@@ -1,0 +1,321 @@
+// Boot, game loop, canvas rendering and input.
+import { W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, coopTier, houseTier, farmName } from './data.js';
+import {
+  G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, nextCoopCost,
+  ensureDaily, applyOffline,
+} from './state.js';
+import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse } from './sprites.js';
+import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, toggleMute, updateMuteButton, buildIntro } from './ui.js';
+import { sfx, unlockAudio } from './audio.js';
+import { submitScore } from './leaderboard.js';
+import { fmt, fmtTime, clamp } from './util.js';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('game');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+// ---------- visual state (not saved) ----------
+const walkers = [];           // chickens walking from the farmhouse to a coop
+const floaters = [];
+const pops = [];              // little eggs and coins that jump
+const fx = Array.from({ length: 34 }, (_, i) => ({ x: (i * 37) % W, y: (i * 53) % H, s: 0.4 + ((i * 7) % 10) / 10, p: i }));
+let bg = null, bgTheme = '';
+let time = 0, crowT = 0;
+
+const walkersTo = (i) => walkers.reduce((a, w) => a + (w.coop === i ? 1 : 0), 0);
+
+function floater(x, y, text, color = '#fff', life = 0.9) { floaters.push({ x, y, text, color, life, max: life }); }
+function popEggs(x, y, n, gold) {
+  for (let i = 0; i < n; i++) pops.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 40, life: 0.7, kind: gold ? 'gold' : 'egg' });
+}
+
+// ---------- events from the rules layer ----------
+on((type, d) => {
+  if (type === 'hatch') {
+    crowT = 0.5;
+    sfx.crow();
+    for (let k = 0; k < d.n; k++) {
+      const jx = (Math.random() - 0.5) * 14, jy = (Math.random() - 0.5) * 8;
+      walkers.push({ coop: d.coop, pts: route(d.coop, jx, jy), seg: 0, x: DOOR.x, y: DOOR.y, delay: k * 0.25, kind: Math.floor(Math.random() * 4), facing: 1 });
+    }
+    floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.3);
+  } else if (type === 'coopfull') {
+    sfx.full();
+    const nxt = nextOpenCoop(d.coop);
+    toast(`⚠ Coop ${d.coop + 1} is full! ${nxt >= 0 ? `Send chickens to Coop ${nxt + 1}.` : 'Upgrade its space or buy another coop.'}`);
+  } else if (type === 'collect') {
+    const s = slot(d.coop);
+    floater(s.x + 24, s.y + 14, `+$${fmt(d.cash)}`, '#8fe070', 1.2);
+    popEggs(s.x + 24, s.y + 24, Math.min(5, d.n), false);
+    if (!d.auto) sfx.collect();
+    if (d.golden) {
+      popEggs(s.x + 24, s.y + 20, 1, true);
+      floater(s.x + 24, s.y - 2, `+${d.golden} 🪙`, '#ffd84a', 1.6);
+      toast(`🥚✨ Golden egg! +${d.golden} coins for the Store`);
+      sfx.golden(); save();
+    }
+  } else if (type === 'newcoop') {
+    sfx.unlock(); save();
+    toast(`🛖 Coop ${d.coop + 1} built! Select it below to send chickens there.`);
+  } else if (type === 'newfarm') {
+    walkers.length = 0;
+    sfx.unlock(); save();
+    modal(`<h3>🌾 Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
+      `<p>Every egg pays <b>+${d.farms * 15}%</b> now, and you earned <b>+${d.coins} 🪙</b>.</p>`, 'Cluck yeah!');
+  } else if (type === 'daily') {
+    toast('New daily challenges are ready!');
+  }
+});
+
+// ---------- rendering ----------
+function render() {
+  const s = G.s, th = themeDef(s.look.theme);
+  if (bgTheme !== th.id) { bg = renderBg(th.id); bgTheme = th.id; }
+  ctx.drawImage(bg, 0, 0);
+
+  // farmhouse
+  const ready = G.hatchCd <= 0 && !coopFull(s.sel);
+  const prog = G.hatchCd > 0 ? 1 - G.hatchCd / G.st.hatchTime : 1;
+  drawHouse(ctx, th, houseTier(G.s.hu.batch || 0, G.s.hu.hatch || 0, s.farms), time, ready, prog);
+
+  // coops
+  const next = ownedCount() < MAX_COOPS ? ownedCount() : -1;
+  for (let i = 0; i < MAX_COOPS; i++) drawSlot(i, i === next, th);
+
+  // rooster
+  const bob = Math.round(Math.sin(time * 3) * 0.6);
+  drawRooster(ctx, s.look, HOME.x, HOME.y + bob - 8, { t: time, crow: crowT, facing: -1 });
+
+  // chickens walking to their coop
+  for (const w of walkers) {
+    if (w.delay > 0) continue;
+    drawHen(ctx, w.x - 5, w.y - 9, { kind: w.kind, walk: true, t: time + w.kind, facing: w.facing });
+  }
+
+  // weather and sky effects
+  drawFx(th);
+
+  // effects
+  for (const p of pops) p.kind === 'gold' ? drawCoin(ctx, p.x, p.y) : drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
+  ctx.font = 'bold 8px monospace';
+  ctx.textAlign = 'center';
+  for (const f of floaters) {
+    ctx.globalAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
+    ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.strokeText(f.text, f.x, f.y);
+    ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function label(text, x, y, color = '#fff', align = 'left') {
+  ctx.font = 'bold 7px monospace';
+  ctx.textAlign = align;
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(text, x, y);
+  ctx.fillStyle = color; ctx.fillText(text, x, y);
+}
+
+function drawSlot(i, isNext, th) {
+  const s = G.s, sl = slot(i), c = s.coops[i], x = sl.x, y = sl.y;
+  if (!c.own) {
+    // empty plot with a for-sale sign
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x, y + 12, 48, 58);
+    ctx.fillStyle = th.fence;
+    for (let k = 0; k < 7; k++) ctx.fillRect(x + k * 8, y + 66, 2, 6);
+    ctx.fillRect(x, y + 68, 48, 2);
+    ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x + 22, y + 24, 3, 28);
+    ctx.fillStyle = isNext ? '#e8d8a8' : '#9a9080'; ctx.fillRect(x + 6, y + 18, 36, 18);
+    ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x + 6, y + 18, 36, 1); ctx.fillRect(x + 6, y + 35, 36, 1);
+    if (isNext) {
+      label('FOR SALE', x + 24, y + 26, '#7a3a14', 'center');
+      label(`$${fmt(nextCoopCost())}`, x + 24, y + 33, G.s.cash >= nextCoopCost() ? '#2a7a1a' : '#8a2a1a', 'center');
+      label(`Coop ${i + 1}`, x + 24, y + 80, '#fff', 'center');
+    } else {
+      label('🔒', x + 24, y + 31, '#fff', 'center');
+    }
+    return;
+  }
+  const q = G.st.coop[i], full = coopFull(i);
+  const eggs = Math.floor(c.eggs);
+  const sel = s.sel === i;
+  drawCoop(ctx, x, y, coopTier(c), th, { eggs });
+  // pen
+  ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(sl.pen.x, sl.pen.y, sl.pen.w, sl.pen.h);
+  ctx.fillStyle = th.fence;
+  ctx.fillRect(sl.pen.x, sl.pen.y + sl.pen.h, sl.pen.w, 1);
+  const shown = Math.min(14, Math.max(0, c.chickens - walkersTo(i)));
+  for (let k = 0; k < shown; k++) {
+    const a = time * 0.35 + k * 1.9 + i, b = time * 0.27 + k * 2.7;
+    const hx = sl.pen.x + 2 + (sl.pen.w - 14) * (0.5 + 0.5 * Math.sin(a));
+    const hy = sl.pen.y + 2 + (sl.pen.h - 12) * (0.5 + 0.5 * Math.sin(b));
+    drawHen(ctx, hx, hy, { kind: (k + i) % 4, walk: Math.cos(a) !== 0 && (k + Math.floor(time)) % 3 !== 0, t: time + k, facing: Math.cos(a) >= 0 ? 1 : -1, peck: Math.sin(time * 2 + k * 3) > 0.85 });
+  }
+  // eggs sitting in the nests (more than the three shown on the coop)
+  const nestFull = eggs >= q.eggCap;
+  // number badge
+  ctx.fillStyle = sel ? '#ffd84a' : 'rgba(0,0,0,.6)'; ctx.fillRect(x, y + 2, 9, 9);
+  label(String(i + 1), x + 4.5, y + 9.5, sel ? '#3b2a1a' : '#fff', 'center');
+  if (sel) {
+    const b = Math.round(Math.sin(time * 6) * 1.5);
+    ctx.fillStyle = '#ffd84a';
+    ctx.fillRect(x + 22, y - 6 + b, 4, 2); ctx.fillRect(x + 23, y - 4 + b, 2, 2);
+    ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 1; ctx.strokeRect(sl.pen.x + 0.5, sl.pen.y + 0.5, sl.pen.w - 1, sl.pen.h - 1);
+  }
+  if (full) {
+    ctx.fillStyle = 'rgba(160,30,20,.85)'; ctx.fillRect(x + 12, y + 48, 24, 9);
+    label('FULL', x + 24, y + 55, '#fff', 'center');
+  }
+  if (eggs >= 1) {
+    ctx.fillStyle = nestFull ? '#d0301f' : '#3a8a2a'; ctx.fillRect(x + 36, y + 2, 12, 9);
+    label(fmt(eggs), x + 42, y + 9.5, '#fff', 'center');
+    if (nestFull) label('!', x + 33, y + 10, '#ff5a4a', 'center');
+  }
+  // status line: hens and eggs
+  drawHen(ctx, x, y + 70, { kind: 0 });
+  label(`${c.chickens}/${q.cap}`, x + 11, y + 78, full ? '#ff9a8a' : '#fff');
+  drawEgg(ctx, x + 36, y + 72, false);
+  label(fmt(eggs), x + 41, y + 78, nestFull ? '#ff9a8a' : '#fff');
+}
+
+function drawFx(th) {
+  if (th.fx === 'none') return;
+  for (const p of fx) {
+    if (th.fx === 'snow') { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); }
+    else if (th.fx === 'petals') { ctx.fillStyle = p.p % 2 ? '#ffb0d0' : '#ffffff'; ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); }
+    else if (th.fx === 'leaves') { ctx.fillStyle = p.p % 2 ? '#e8802a' : '#c04a1a'; ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); }
+    else if (th.fx === 'stars') {
+      const a = 0.4 + 0.6 * Math.abs(Math.sin(time * 1.5 + p.p));
+      ctx.fillStyle = `rgba(255,240,150,${a})`; ctx.fillRect(Math.round(p.x), 40 + Math.round((p.y * 0.8) % 230), 1, 1);
+    }
+  }
+}
+
+// ---------- update ----------
+function update(dt) {
+  time += dt;
+  crowT = Math.max(0, crowT - dt);
+  tick(dt);
+
+  // walkers follow their route, then join the pen
+  for (let i = walkers.length - 1; i >= 0; i--) {
+    const w = walkers[i];
+    if (w.delay > 0) { w.delay -= dt; continue; }
+    let left = 58 * dt;
+    while (left > 0 && w.seg < w.pts.length - 1) {
+      const a = w.pts[w.seg + 1], dx = a.x - w.x, dy = a.y - w.y, d = Math.hypot(dx, dy);
+      if (dx) w.facing = dx > 0 ? 1 : -1;
+      if (d <= left) { w.x = a.x; w.y = a.y; w.seg++; left -= d; } else { w.x += (dx / d) * left; w.y += (dy / d) * left; left = 0; }
+    }
+    if (w.seg >= w.pts.length - 1) walkers.splice(i, 1);
+  }
+  for (const p of fx) {
+    const th = themeDef(G.s.look.theme).fx;
+    if (th === 'snow') { p.y += 14 * p.s * dt; p.x += Math.sin(time + p.p) * 6 * dt; }
+    else if (th === 'petals' || th === 'leaves') { p.y += 10 * p.s * dt; p.x += (6 + Math.sin(time * 1.3 + p.p) * 8) * dt; }
+    else if (th === 'stars') { p.x += Math.sin(time * 0.5 + p.p) * 4 * dt; p.y += Math.cos(time * 0.4 + p.p) * 4 * dt; }
+    if (p.y > H) { p.y = 14; p.x = (p.x * 7) % W; }
+    if (p.x > W) p.x = 0;
+    if (p.x < 0) p.x = W;
+  }
+  for (const f of floaters) { f.life -= dt; f.y -= 14 * dt; }
+  for (let i = floaters.length - 1; i >= 0; i--) if (floaters[i].life <= 0) floaters.splice(i, 1);
+  for (const p of pops) { p.life -= dt; p.vy += 160 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  for (let i = pops.length - 1; i >= 0; i--) if (pops[i].life <= 0) pops.splice(i, 1);
+}
+
+// ---------- input ----------
+function toGame(e) {
+  const r = canvas.getBoundingClientRect();
+  const sc = Math.min(r.width / W, r.height / H);
+  const ox = (r.width - W * sc) / 2, oy = (r.height - H * sc) / 2;
+  return { x: (e.clientX - r.left - ox) / sc, y: (e.clientY - r.top - oy) / sc };
+}
+const inBox = (p, b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  unlockAudio();
+  const p = toGame(e);
+  if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) return;
+  // rooster: just for fun
+  if (inBox(p, { x: HOME.x - 4, y: HOME.y - 12, w: 32, h: 40 })) { crowT = 0.5; sfx.crow(); floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.1); return; }
+  // farmhouse: hatch chickens
+  if (inBox(p, { x: HOUSE_BOX.x, y: HOUSE_BOX.y - 6, w: HOUSE_BOX.w, h: HOUSE_BOX.h + 14 })) {
+    const r = tapHouse();
+    if (r.r === 'cooling') { sfx.cluck(); }
+    else if (r.r === 'full') { sfx.full(); shakeAlert(); toast(`Coop ${r.coop + 1} is full! Pick another coop below.`); }
+    else if (r.r === 'ok') { floater(HOUSE_BOX.x + 34, HOUSE_BOX.y + 26, `+${r.n} 🐔`, '#fff'); }
+    return;
+  }
+  for (let i = 0; i < MAX_COOPS; i++) {
+    if (!inBox(p, slot(i))) continue;
+    const c = G.s.coops[i];
+    if (!c.own) {
+      if (i === ownedCount()) askBuyCoop(); else toast(`Build Coop ${ownedCount() + 1} first.`);
+      return;
+    }
+    const r = tapCoop(i);
+    if (r.r === 'empty') { sfx.cluck(); floater(slot(i).x + 24, slot(i).y + 20, c.chickens ? 'No eggs yet' : 'No hens here', '#fff', 0.8); }
+    return;
+  }
+});
+function shakeAlert() { const a = $('alert'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); }
+
+// ---------- boot ----------
+let last = 0;
+function frame(ts) {
+  const dt = Math.min(0.25, (ts - last) / 1000 || 0);
+  last = ts;
+  update(dt);
+  render();
+  updateHud();
+  requestAnimationFrame(frame);
+}
+
+function startGame() {
+  $('title').classList.add('hide');
+  if (G.s.taps === 0 && G.s.hatched === 0) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
+}
+
+function boot() {
+  const had = load();
+  const off = had ? applyOffline() : null;
+  ensureDaily();
+  initTabs();
+  save();
+  requestAnimationFrame(frame);
+
+  // title screen rooster
+  const tf = $('titlerooster').getContext('2d');
+  tf.imageSmoothingEnabled = false;
+  const drawTitle = () => { tf.clearRect(0, 0, 144, 160); tf.save(); tf.scale(6, 6); drawRooster(tf, G.s.look, 0, -1, { t: 0, crow: 0 }); tf.restore(); };
+  drawTitle();
+  $('mute').onclick = toggleMute;
+  $('settings').onclick = () => { unlockAudio(); openSettings(); };
+  updateMuteButton();
+  $('play').onclick = () => {
+    unlockAudio();
+    if (!G.s.seenIntro) {
+      buildIntro(() => { G.s.seenIntro = true; save(); startGame(); });
+      $('title').classList.add('hide');
+    } else {
+      startGame();
+      if (off) {
+        modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your hens laid <b>${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b>💵 ${fmt(off.cash)}</b>` : ' (they are waiting in the nests, tap a coop to collect)'}.</p>`, 'Great');
+      }
+    }
+  };
+}
+
+// ---------- persistence ----------
+setInterval(save, 10000);
+setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
+setInterval(ensureDaily, 30000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+window.addEventListener('pagehide', save);
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
+}
+
+boot();
