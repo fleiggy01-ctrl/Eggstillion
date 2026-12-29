@@ -9,23 +9,26 @@ export const GAME = {
 };
 
 // ---- Canvas layout (pixel-art resolution, scaled up with CSS) ----
-export const W = 192;
-export const H = 300;
+// The farm is W x H game pixels. The canvas itself grows to the shape of the screen, so the sky, grass and hedges
+// always reach every edge (see resize() in main.js).
+export const W = 216;
+export const H = 330;
 export const MAX_COOPS = 6;
-export const HOUSE_BOX = { x: 8, y: 14, w: 68, h: 56 };
-export const DOOR = { x: 42, y: 70 };           // farmhouse door (chickens leave from here)
-export const HOME = { x: 112, y: 52 };          // where the rooster stands
-export const LANE1 = 92;                         // horizontal path below the farmhouse
-export const LANE2 = 188;                        // horizontal path between the two coop rows
-export const GAPS = [66, 126];                   // vertical paths between coop columns
+export const HOUSE_BOX = { x: 74, y: 16, w: 68, h: 56 };   // centred at the top of the farm
+export const DOOR = { x: 108, y: 72 };          // farmhouse door (chickens leave from here)
+export const HOME = { x: 40, y: 56 };           // where the rooster stands, beside the farmhouse
+export const LANE1 = 96;                         // horizontal path below the farmhouse
+export const LANE2 = 204;                        // horizontal path between the two coop rows
+export const GAPS = [73, 143];                   // vertical paths between coop columns
 
-// Each coop slot: sprite (48x40) on top, a pen below it, a status line under that.
+// Each coop slot is 60 wide: the 48px coop sprite on top, a roomy pen below it, then a status line.
 export function slot(i) {
   const col = i % 3, row = Math.floor(i / 3);
-  const x = 12 + col * 60, y = 100 + row * 94;
+  const x = 8 + col * 70, y = 106 + row * 106;
   return {
-    x, y, w: 48, h: 82, col, row,
-    pen: { x: x + 2, y: y + 43, w: 44, h: 26 },
+    x, y, w: 60, h: 96, col, row,
+    sx: x + 6,                                         // left edge of the coop sprite
+    pen: { x: x + 2, y: y + 44, w: 56, h: 36 },
     gap: col === 2 ? GAPS[1] : GAPS[0],
   };
 }

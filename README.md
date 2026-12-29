@@ -24,5 +24,8 @@ A mobile-first incremental game about chickens and eggs, in the style of Spudill
 ## Test
     node test/sim.mjs 180    # rules checks, then a bot plays 180 minutes (try 6000 to watch it work through all 100 farms)
 
+## Credits
+Pixelify Sans (SIL Open Font License 1.1, `css/fonts/OFL-PixelifySans.txt`) is used for headings, buttons and numbers.
+
 ## Layout
 `js/data.js` content and economy formulas, `js/state.js` rules, `js/sprites.js` pixel art, `js/ui.js` panels, `js/main.js` loop and input.

@@ -214,7 +214,10 @@ export function drawHouse(c, theme, tier, t, ready, prog, noBar = false) {
   R(c, x + 1, y + 17, w - 2, 2, rd);
   // chimney with smoke
   R(c, x + 48, y + 6, 6, 10, '#8a5a4a'); R(c, x + 47, y + 5, 8, 2, '#6a4034');
-  for (let k = 0; k < 3; k++) { const a = ((t * 0.5 + k / 3) % 1); R(c, x + 50 + Math.sin(a * 6 + k) * 3, y + 4 - a * 14, 3, 3, `rgba(240,240,240,${0.7 - a * 0.7})`); }
+  for (let k = 0; k < 4; k++) {   // smoke: grey puffs with a darker rim, so they show against the sky
+    const a = ((t * 0.4 + k / 4) % 1), px = x + 49 + Math.sin(a * 6 + k) * 3, py = y + 3 - a * 18, sz = 3 + Math.floor(a * 3), al = 0.95 - a * 0.85;
+    R(c, px - 1, py - 1, sz + 2, sz + 2, `rgba(70,70,86,${al * 0.55})`); R(c, px, py, sz, sz, `rgba(214,218,226,${al})`);
+  }
   // walls
   R(c, x + 4, y + 19, w - 8, 35, wall);
   for (let k = 0; k < 8; k++) R(c, x + 4 + k * 8, y + 19, 1, 35, wd);
@@ -236,51 +239,60 @@ export function drawHouse(c, theme, tier, t, ready, prog, noBar = false) {
     R(c, x + 4, y + 57, w - 8, 4, 'rgba(0,0,0,.45)');
     R(c, x + 5, y + 58, Math.round((w - 10) * prog), 2, ready ? '#7fe070' : '#ffd84a');
   }
-  // ready bounce arrow
-  if (ready) { const b = Math.round(Math.sin(t * 6) * 2); R(c, x + 31, y + 8 + b - 8, 4, 2, '#fff'); R(c, x + 32, y + 10 + b - 8, 2, 2, '#fff'); }
+  // ready marker: a bright egg bubble that bobs above the sign (dark outline so it never disappears into the sky)
+  if (ready) {
+    const bb = Math.round(Math.sin(t * 5) * 2), bx = x + w / 2 - 8, by = y - 12 + bb;
+    R(c, bx, by, 16, 12, '#2a1a10'); R(c, bx + 1, by + 1, 14, 10, '#ffe680'); R(c, bx + 2, by + 1, 12, 1, '#fffbe0');
+    R(c, bx + 6, by + 12, 4, 2, '#2a1a10'); R(c, bx + 7, by + 11, 2, 2, '#ffe680');
+    drawEgg(c, bx + 6, by + 3, false);
+  }
   void DOOR;
 }
 
 // ---------- background ----------
-// Draws the whole backdrop. w is the full canvas width; the game area (192 wide) sits in the middle, ox from the left.
-export function renderBg(themeId, w = W, ox = 0) {
+// Draws the whole backdrop for a canvas of w x h. The farm (W x H) sits ox, oy from the top-left, so on a wide or tall
+// screen the extra is sky, hills, grass and hedges, never empty bars.
+export function renderBg(themeId, w = W, h = H, ox = 0, oy = 0) {
   const th = themeDef(themeId);
   const cv = document.createElement('canvas');
-  cv.width = w; cv.height = H;
+  cv.width = w; cv.height = h;
   const c = cv.getContext('2d');
   c.imageSmoothingEnabled = false;
   const r = rng('egg-bg-' + th.id);
-  // sky
-  R(c, 0, 0, w, 10, th.sky[0]); R(c, 0, 10, w, 8, th.sky[1]);
-  if (th.fx === 'stars') for (let i = 0; i < 24; i++) R(c, Math.floor(r() * w), Math.floor(r() * 16), 1, 1, '#fff');
-  else for (let i = 0; i < Math.ceil(w / 64); i++) { const cx = 14 + i * 64 + Math.floor(r() * 20), cy = 2 + Math.floor(r() * 6); R(c, cx, cy + 2, 18, 4, 'rgba(255,255,255,.8)'); R(c, cx + 4, cy, 10, 3, 'rgba(255,255,255,.8)'); }
-  R(c, w - 36, 3, 8, 8, th.sun); R(c, w - 37, 4, 10, 6, th.sun); R(c, w - 35, 2, 6, 10, th.sun);
+  const SKY = oy + 40;                                    // the sky is taller than before
+  // sky in bands
+  const bands = [th.sky[0], shade(th.sky[0], 10), th.sky[1], shade(th.sky[1], 8)];
+  bands.forEach((col, i) => R(c, 0, Math.floor((SKY * i) / bands.length), w, Math.ceil(SKY / bands.length) + 1, col));
+  if (th.fx === 'stars') for (let i = 0; i < w / 6; i++) R(c, Math.floor(r() * w), Math.floor(r() * SKY), 1, 1, '#fff');
+  else for (let i = 0; i < Math.ceil(w / 70); i++) { const cx = 10 + i * 70 + Math.floor(r() * 24), cy = oy + 2 + Math.floor(r() * 10); R(c, cx, cy + 3, 22, 5, 'rgba(255,255,255,.85)'); R(c, cx + 5, cy, 12, 4, 'rgba(255,255,255,.85)'); R(c, cx, cy + 7, 22, 1, 'rgba(200,215,230,.6)'); }
+  R(c, w - 44, oy + 4, 10, 10, th.sun); R(c, w - 45, oy + 5, 12, 8, th.sun); R(c, w - 43, oy + 3, 8, 12, th.sun);
+  // far hills along the horizon
+  c.globalAlpha = 0.55;
+  for (let x = 0; x < w; x++) { const top = SKY - 8 - Math.round(5 * Math.sin(x / 19 + 1) + 3 * Math.sin(x / 7)); R(c, x, top, 1, SKY - top + 2, th.tree); }
+  c.globalAlpha = 1;
   // grass
-  R(c, 0, 18, w, H - 18, th.g1);
-  for (let i = 0; i < w * 2.7; i++) { const x = Math.floor(r() * w), y = 18 + Math.floor(r() * (H - 18)); R(c, x, y, 2, 1, th.g2); }
+  R(c, 0, SKY, w, h - SKY, th.g1);
+  for (let i = 0; i < (w * h) / 150; i++) { const x = Math.floor(r() * w), y = SKY + Math.floor(r() * (h - SKY)); R(c, x, y, 2, 1, th.g2); }
   // paths (game coordinates)
-  c.save(); c.translate(ox, 0);
+  c.save(); c.translate(ox, oy);
   const P = (x, y, pw, ph) => { R(c, x, y, pw, ph, th.path); for (let i = 0; i < pw * ph / 10; i++) R(c, x + Math.floor(r() * pw), y + Math.floor(r() * ph), 1, 1, th.path2); };
   P(DOOR.x - 5, DOOR.y, 10, LANE1 - DOOR.y + 5);
-  P(DOOR.x - 5, LANE1 - 5, GAPS[1] - DOOR.x + 10, 10);
-  GAPS.forEach((g) => P(g - 4, LANE1 - 5, 8, LANE2 - LANE1 + 100));
-  P(GAPS[0] - 4, LANE2 - 4, GAPS[1] - GAPS[0] + 80, 8);
+  P(GAPS[0] - 4, LANE1 - 5, GAPS[1] - GAPS[0] + 8, 10);
+  GAPS.forEach((g) => P(g - 4, LANE1 - 5, 8, 106 + 106 + 60 - LANE1));
+  P(GAPS[0] - 4, LANE2 - 4, GAPS[1] - GAPS[0] + 8, 8);
   c.restore();
   // greenery hugging the edges of the screen: hedges down both sides and along the bottom, trees up top
   const leaf = th.tree, leafD = shade(th.tree, -35), leafL = shade(th.tree, 30);
   const hedge = (x, y, hw, hh) => { R(c, x, y, hw, hh, leafD); for (let i = 0; i < hw * hh / 6; i++) R(c, x + Math.floor(r() * hw), y + Math.floor(r() * hh), 2, 2, i % 3 ? leaf : leafL); R(c, x, y, hw, 1, leafL); };
-  hedge(0, 56, 5, H - 56); hedge(w - 5, 56, 5, H - 56);
-  hedge(0, H - 4, w, 4);
-  tree(c, w - 22, 22, th); tree(c, w - 44, 8, th);
-  if (ox >= 16) tree(c, 0, 26, th);
-  if (w > 230) tree(c, w - 66, 28, th);
-  tree(c, ox + 118, 10, th);
-  [[8, 276], [w - 24, 276], [8, 98], [w - 24, 98]].forEach(([x, y]) => bush(c, x, y, leaf, leafD, leafL));
-  bush(c, ox + 84, 84, leaf, leafD, leafL); bush(c, ox + 100, 86, leaf, leafD, leafL);
+  hedge(0, SKY + 8, 5, h - SKY - 8); hedge(w - 5, SKY + 8, 5, h - SKY - 8);
+  hedge(0, h - 4, w, 4);
+  tree(c, 8, SKY - 6, th); tree(c, w - 30, SKY - 8, th);
+  if (ox >= 20) { tree(c, 34, SKY - 4, th); tree(c, w - 56, SKY - 4, th); }
+  [[8, h - 28], [w - 24, h - 28], [8, SKY + 70], [w - 24, SKY + 70]].forEach(([x, y]) => bush(c, x, y, leaf, leafD, leafL));
   // flowers and tufts
-  for (let i = 0; i < w / 4.5; i++) {
-    const x = Math.floor(r() * (w - 24)) + 12, y = 22 + Math.floor(r() * 268);
-    if (inPath(x - ox, y)) continue;
+  for (let i = 0; i < w / 4; i++) {
+    const x = Math.floor(r() * (w - 24)) + 12, y = SKY + 6 + Math.floor(r() * (h - SKY - 14));
+    if (inPath(x - ox, y - oy)) continue;
     R(c, x, y + 1, 1, 2, th.g2); R(c, x - 1, y, 3, 1, i % 3 ? th.flower : '#ffffff'); R(c, x, y - 1, 1, 3, i % 3 ? th.flower : '#ffffff');
   }
   return cv;
@@ -291,7 +303,6 @@ function inPath(x, y) {
   if (y > LANE2 - 8 && y < LANE2 + 8) return true;
   return GAPS.some((g) => Math.abs(x - g) < 7);
 }
-
 function bush(c, x, y, leaf, leafD, leafL) {
   R(c, x + 1, y + 6, 12, 2, 'rgba(0,0,0,.18)');
   R(c, x, y + 3, 14, 4, leafD); R(c, x + 2, y + 1, 10, 6, leaf); R(c, x + 4, y, 6, 3, leaf);
@@ -322,8 +333,14 @@ export function drawSheep(c, x, y, o = {}) {
 }
 
 // ---------- pixel icons (no emoji fonts needed) ----------
-const PAL = { r: '#d0301f', R: '#a02218', o: '#f0a020', y: '#ffd84a', Y: '#d8a010', w: '#fff3dc', s: '#d8c8a8', k: '#2e1c12', b: '#8a5a34', B: '#6a4020', l: '#c89a5a', g: '#4a9a38', G: '#2e7a2c', n: '#3b6fb5', e: '#9aa4b0', E: '#6c7480', p: '#f08aa0', c: '#c0562e', C: '#8a3a1e' };
+const PAL = { S: '#8a8a8a', t: '#d8d8d8', q: '#6ab8f0', r: '#d0301f', R: '#a02218', o: '#f0a020', y: '#ffd84a', Y: '#d8a010', w: '#fff3dc', s: '#d8c8a8', k: '#2e1c12', b: '#8a5a34', B: '#6a4020', l: '#c89a5a', g: '#4a9a38', G: '#2e7a2c', n: '#3b6fb5', e: '#9aa4b0', E: '#6c7480', p: '#f08aa0', c: '#c0562e', C: '#8a3a1e' };
 const ICONS = {
+  sound: ['.....S......', '....SS...q..', 'SSSSSS.q..q.', 'SSSSSS..q.q.', 'SSSSSS..q.q.', 'SSSSSS.q..q.', '....SS...q..', '.....S......'],
+  muted: ['.....S......', '....SS......', 'SSSSSS.r..r.', 'SSSSSS..rr..', 'SSSSSS..rr..', 'SSSSSS.r..r.', '....SS......', '.....S......'],
+  gear: ['.....tt.....', '..t.tttt.t..', '..tttttttt..', '...ttSStt...', 'ttttS..Stttt', 'ttttS..Stttt', '...ttSStt...', '..tttttttt..', '..t.tttt.t..', '.....tt.....'],
+  close: ['rr....rr', 'rrr..rrr', '.rrrrrr.', '..rrrr..', '..rrrr..', '.rrrrrr.', 'rrr..rrr', 'rr....rr'],
+  check: ['.......g', '......gg', '.....gg.', 'g...gg..', 'gg.gg...', '.ggg....', '..g.....'],
+  fullscreen: ['www..www', 'w......w', 'w......w', '........', '........', 'w......w', 'w......w', 'www..www'],
   plus: ['GGGGGGGGGG', 'GggggggggG', 'GgggwwgggG', 'GgggwwgggG', 'GgwwwwwwgG', 'GgwwwwwwgG', 'GgggwwgggG', 'GgggwwgggG', 'GggggggggG', 'GGGGGGGGGG'],
   skills: ['...gggg...', '..gggggg..', '.gggGgggg.', 'gggggggggg', '.gggGgggg.', '..gggggg..', '....bb....', '....bb....', '....bb....', '...bbbb...'],
   lock: ['..eeee..', '.e....e.', '.e....e.', 'yyyyyyyy', 'yyyBByyy', 'yyyBByyy', 'yyyyyyyy'],
@@ -340,13 +357,24 @@ const ICONS = {
   hen: ['...rr.....', '..wwwwr...', '..wkwwoo..', 'sswwwww...', 'swwwwwww..', 'swwwwwww..', '.wwwwww...', '..wwwws...', '...o.o....', '...o.o....'],
 };
 const iconCache = {};
+// Every icon sits on a square canvas and gets a dark outline, the same as Spudillion's.
 export function iconURL(id) {
   if (iconCache[id]) return iconCache[id];
   const rows = ICONS[id];
+  const w0 = Math.max(...rows.map((r) => r.length)), h0 = rows.length, size = Math.max(14, w0 + 2, h0 + 2);
   const cv = document.createElement('canvas');
-  cv.width = Math.max(...rows.map((r) => r.length)); cv.height = rows.length;
+  cv.width = size; cv.height = size;
   const c = cv.getContext('2d');
-  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (PAL[ch]) R(c, x, y, 1, 1, PAL[ch]); }));
+  const ox = Math.floor((size - w0) / 2), oy = Math.floor((size - h0) / 2);
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (PAL[ch]) R(c, ox + x, oy + y, 1, 1, PAL[ch]); }));
+  const img = c.getImageData(0, 0, size, size), d = img.data, solid = new Uint8Array(size * size);
+  for (let i = 0; i < solid.length; i++) solid[i] = d[i * 4 + 3] > 0 ? 1 : 0;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const i = y * size + x;
+    if (solid[i]) continue;
+    if ((x > 0 && solid[i - 1]) || (x < size - 1 && solid[i + 1]) || (y > 0 && solid[i - size]) || (y < size - 1 && solid[i + size])) { d[i * 4] = 42; d[i * 4 + 1] = 26; d[i * 4 + 2] = 18; d[i * 4 + 3] = 255; }
+  }
+  c.putImageData(img, 0, 0);
   return (iconCache[id] = cv.toDataURL());
 }
 export const ico = (id) => `<img class="pi" src="${iconURL(id)}" alt="">`;

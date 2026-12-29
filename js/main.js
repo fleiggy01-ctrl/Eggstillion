@@ -22,14 +22,14 @@ ctx.imageSmoothingEnabled = false;
 const walkers = [];           // chickens walking from the farmhouse to a coop
 const floaters = [];
 const pops = [];              // little eggs and coins that jump
-const fx = Array.from({ length: 40 }, (_, i) => ({ x: (i * 37) % 360, y: (i * 53) % H, s: 0.4 + ((i * 7) % 10) / 10, p: i }));
+const fx = Array.from({ length: 40 }, (_, i) => ({ x: (i * 37) % 360, y: (i * 53) % 330, s: 0.4 + ((i * 7) % 10) / 10, p: i }));
 let bg = null, bgTheme = '';
-const view = { w: W, ox: 0 };   // canvas is wider than the 192px game area on wide screens; the extra is scenery
+const view = { w: W, h: H, ox: 0, oy: 0 };   // canvas is wider than the 192px game area on wide screens; the extra is scenery
 
 // Wild chickens and sheep wander the grassy edges. Purely for atmosphere; tap one for a sound.
 const zones = () => ({
-  yard: { x: 140, y: 58, w: Math.max(30, W + view.ox - 12 - 140), h: 28 },     // right of the farmhouse
-  south: { x: 12 - view.ox + 4, y: 278, w: W + 2 * view.ox - 40, h: 16 },     // below the coops, full width
+  yard: { x: 156, y: 56, w: Math.max(30, W + view.ox - 12 - 156), h: 30 },     // right of the farmhouse
+  south: { x: 12 - view.ox + 4, y: H - 28, w: W + 2 * view.ox - 40, h: 16 },     // below the coops, full width
 });
 const critters = [
   { type: 'sheep', zone: 'yard', x: 150, y: 66 }, { type: 'sheep', zone: 'south', x: 40, y: 280 },
@@ -80,12 +80,12 @@ on((type, d) => {
     toast(`Coop ${d.from + 1} is full. Moving on to Coop ${d.to + 1}.`);
   } else if (type === 'collect') {
     const s = slot(d.coop);
-    floater(s.x + 24, s.y + 14, `+$${fmt(d.cash)}`, '#8fe070', 1.2);
-    popEggs(s.x + 24, s.y + 24, Math.min(5, d.n), false);
+    floater(s.sx + 24, s.y + 14, `+$${fmt(d.cash)}`, '#8fe070', 1.2);
+    popEggs(s.sx + 24, s.y + 24, Math.min(5, d.n), false);
     if (!d.auto) sfx.collect();
     if (d.golden) {
-      popEggs(s.x + 24, s.y + 20, 1, true);
-      floater(s.x + 24, s.y - 2, `+${d.golden} coins`, '#ffd84a', 1.6);
+      popEggs(s.sx + 24, s.y + 20, 1, true);
+      floater(s.sx + 24, s.y - 2, `+${d.golden} coins`, '#ffd84a', 1.6);
       toast(`Golden egg! +${d.golden} coins for the Skill Tree`);
       sfx.golden(); save();
     }
@@ -110,9 +110,9 @@ on((type, d) => {
 // ---------- rendering ----------
 function render() {
   const s = G.s, th = themeDef(s.look.theme);
-  if (bgTheme !== th.id) { bg = renderBg(th.id, view.w, view.ox); bgTheme = th.id; $('canvaswrap').style.background = th.g1; }
+  if (bgTheme !== th.id) { bg = renderBg(th.id, view.w, view.h, view.ox, view.oy); bgTheme = th.id; $('canvaswrap').style.background = th.g1; }
   ctx.drawImage(bg, 0, 0);
-  ctx.save(); ctx.translate(view.ox, 0);
+  ctx.save(); ctx.translate(view.ox, view.oy);
 
   // farmhouse
   const ready = G.hatchCd <= 0 && !coopFull(s.sel);
@@ -127,7 +127,7 @@ function render() {
 
   // rooster
   const bob = Math.round(Math.sin(time * 3) * 0.6);
-  drawRooster(ctx, s.look, HOME.x, HOME.y + bob - 8, { t: time, crow: crowT, facing: -1 });
+  drawRooster(ctx, s.look, HOME.x, HOME.y + bob - 8, { t: time, crow: crowT, facing: 1 });
 
   // chickens walking to their coop
   for (const w of walkers) {
@@ -137,7 +137,7 @@ function render() {
 
   ctx.restore();
   drawFx(th);
-  ctx.save(); ctx.translate(view.ox, 0);
+  ctx.save(); ctx.translate(view.ox, view.oy);
 
   // effects
   for (const p of pops) p.kind === 'gold' ? drawCoin(ctx, p.x, p.y) : drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
@@ -160,18 +160,18 @@ function label(text, x, y, color = '#fff', align = 'left') {
 }
 
 function drawSlot(i, isNext, th) {
-  const s = G.s, sl = slot(i), c = s.coops[i], x = sl.x, y = sl.y;
+  const s = G.s, sl = slot(i), c = s.coops[i], x = sl.sx, y = sl.y, cx = x + 24;
   if (!c.own) {
     // an empty building plot: tilled soil with corner posts. The next one shows a pulsing +.
-    ctx.fillStyle = 'rgba(70,45,25,.28)'; ctx.fillRect(x + 2, y + 18, 44, 48);
-    ctx.fillStyle = 'rgba(70,45,25,.2)';
-    for (let k = 0; k < 5; k++) ctx.fillRect(x + 2, y + 24 + k * 9, 44, 1);
+    ctx.fillStyle = 'rgba(70,45,25,.26)'; ctx.fillRect(sl.x + 2, y + 20, 56, 58);
+    ctx.fillStyle = 'rgba(70,45,25,.18)';
+    for (let k = 0; k < 6; k++) ctx.fillRect(sl.x + 2, y + 26 + k * 9, 56, 1);
     ctx.fillStyle = th.fence;
-    [[x + 1, y + 16], [x + 45, y + 16], [x + 1, y + 63], [x + 45, y + 63]].forEach(([px, py]) => ctx.fillRect(px, py, 3, 5));
+    [[sl.x + 1, y + 18], [sl.x + 56, y + 18], [sl.x + 1, y + 74], [sl.x + 56, y + 74]].forEach(([px, py]) => ctx.fillRect(px, py, 3, 5));
     if (isNext) {
       const pulse = 0.5 + 0.4 * Math.sin(time * 3);
       ctx.fillStyle = `rgba(255,255,255,${pulse})`;
-      ctx.fillRect(x + 21, y + 38, 6, 2); ctx.fillRect(x + 23, y + 36, 2, 6);
+      ctx.fillRect(cx - 3, y + 46, 6, 2); ctx.fillRect(cx - 1, y + 44, 2, 6);
     }
     return;
   }
@@ -179,38 +179,34 @@ function drawSlot(i, isNext, th) {
   const eggs = Math.floor(c.eggs);
   const sel = s.sel === i;
   drawCoop(ctx, x, y, coopTier(c), th, { eggs });
-  // pen
-  ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(sl.pen.x, sl.pen.y, sl.pen.w, sl.pen.h);
+  // pen: a roomy yard for the flock to wander in
+  ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sl.pen.x, sl.pen.y, sl.pen.w, sl.pen.h);
   ctx.fillStyle = th.fence;
   ctx.fillRect(sl.pen.x, sl.pen.y + sl.pen.h, sl.pen.w, 1);
   const shown = Math.min(14, Math.max(0, c.chickens - walkersTo(i)));
   for (let k = 0; k < shown; k++) {
-    const a = time * 0.35 + k * 1.9 + i, b = time * 0.27 + k * 2.7;
+    const a = time * 0.3 + k * 1.9 + i, b = time * 0.23 + k * 2.7;
     const hx = sl.pen.x + 2 + (sl.pen.w - 14) * (0.5 + 0.5 * Math.sin(a));
     const hy = sl.pen.y + 2 + (sl.pen.h - 12) * (0.5 + 0.5 * Math.sin(b));
     drawHen(ctx, hx, hy, { kind: (k + i) % 4, walk: Math.cos(a) !== 0 && (k + Math.floor(time)) % 3 !== 0, t: time + k, facing: Math.cos(a) >= 0 ? 1 : -1, peck: Math.sin(time * 2 + k * 3) > 0.85 });
   }
-  // eggs sitting in the nests (more than the three shown on the coop)
   const nestFull = eggs >= q.eggCap;
   // number badge
-  ctx.fillStyle = sel ? '#ffd84a' : 'rgba(0,0,0,.6)'; ctx.fillRect(x, y + 2, 9, 9);
-  label(String(i + 1), x + 4.5, y + 9.5, sel ? '#3b2a1a' : '#fff', 'center');
+  ctx.fillStyle = sel ? '#ffd84a' : 'rgba(0,0,0,.6)'; ctx.fillRect(sl.x, y + 2, 9, 9);
+  label(String(i + 1), sl.x + 4.5, y + 9.5, sel ? '#3b2a1a' : '#fff', 'center');
   if (sel) {
     const b = Math.round(Math.sin(time * 6) * 1.5);
     ctx.fillStyle = '#ffd84a';
-    ctx.fillRect(x + 22, y - 6 + b, 4, 2); ctx.fillRect(x + 23, y - 4 + b, 2, 2);
+    ctx.fillRect(cx - 2, y - 6 + b, 4, 2); ctx.fillRect(cx - 1, y - 4 + b, 2, 2);
     ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 1; ctx.strokeRect(sl.pen.x + 0.5, sl.pen.y + 0.5, sl.pen.w - 1, sl.pen.h - 1);
-  }
-  if (full) {
-    ctx.fillStyle = 'rgba(160,30,20,.85)'; ctx.fillRect(x + 12, y + 48, 24, 9);
-    label('FULL', x + 24, y + 55, '#fff', 'center');
   }
   if (nestFull) { ctx.fillStyle = '#d0301f'; ctx.fillRect(x + 41, y + 2, 7, 9); label('!', x + 44.5, y + 9.5, '#fff', 'center'); }
   // status line: hens and eggs
-  drawHen(ctx, x, y + 70, { kind: 0 });
-  label(`${c.chickens}/${q.cap}`, x + 11, y + 78, full ? '#ff9a8a' : '#fff');
-  drawEgg(ctx, x + 36, y + 72, false);
-  label(fmt(eggs), x + 41, y + 78, nestFull ? '#ff9a8a' : '#fff');
+  const ly = y + 94;
+  drawHen(ctx, sl.x + 2, ly - 8, { kind: 0 });
+  label(`${c.chickens}/${q.cap}`, sl.x + 14, ly, full ? '#ff9a8a' : '#fff');
+  drawEgg(ctx, sl.x + 40, ly - 6, false);
+  label(fmt(eggs), sl.x + 46, ly, nestFull ? '#ff9a8a' : '#fff');
 }
 
 function drawFx(th) {
@@ -250,7 +246,7 @@ function update(dt) {
     if (th === 'snow') { p.y += 14 * p.s * dt; p.x += Math.sin(time + p.p) * 6 * dt; }
     else if (th === 'petals' || th === 'leaves') { p.y += 10 * p.s * dt; p.x += (6 + Math.sin(time * 1.3 + p.p) * 8) * dt; }
     else if (th === 'stars') { p.x += Math.sin(time * 0.5 + p.p) * 4 * dt; p.y += Math.cos(time * 0.4 + p.p) * 4 * dt; }
-    if (p.y > H) { p.y = 14; p.x = (p.x * 7) % view.w; }
+    if (p.y > view.h) { p.y = 14; p.x = (p.x * 7) % view.w; }
     if (p.x > view.w) p.x = 0;
     if (p.x < 0) p.x = view.w;
   }
@@ -263,9 +259,7 @@ function update(dt) {
 // ---------- input ----------
 function toGame(e) {
   const r = canvas.getBoundingClientRect();
-  const sc = Math.min(r.width / view.w, r.height / H);
-  const ox = (r.width - view.w * sc) / 2, oy = (r.height - H * sc) / 2;
-  return { x: (e.clientX - r.left - ox) / sc - view.ox, y: (e.clientY - r.top - oy) / sc };
+  return { x: ((e.clientX - r.left) * view.w) / r.width - view.ox, y: ((e.clientY - r.top) * view.h) / r.height - view.oy };
 }
 const inBox = (p, b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
 
@@ -273,7 +267,7 @@ canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
   const p = toGame(e);
-  if (p.x < -view.ox || p.y < 0 || p.x > W + view.ox || p.y > H) return;
+  if (p.x < -view.ox || p.y < -view.oy || p.x > W + view.ox || p.y > H + view.oy) return;
   for (const c of critters) {
     const bx = critterBox(c);
     if (inBox(p, { x: c.x - 3, y: c.y - 3, w: bx.w + 6, h: bx.h + 6 })) {
@@ -300,7 +294,7 @@ canvas.addEventListener('pointerdown', (e) => {
       return;
     }
     const r = tapCoop(i);
-    if (r.r === 'empty') { sfx.cluck(); floater(slot(i).x + 24, slot(i).y + 20, c.chickens ? 'No eggs yet' : 'No hens here', '#fff', 0.8); }
+    if (r.r === 'empty') { sfx.cluck(); floater(slot(i).sx + 24, slot(i).y + 20, c.chickens ? 'No eggs yet' : 'No hens here', '#fff', 0.8); }
     return;
   }
 });
@@ -311,13 +305,15 @@ function shakeAlert() { const a = $('alert'); a.classList.remove('shake'); void 
 function resize() {
   const r = canvas.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  const w = clamp(Math.round((H * r.width / r.height) / 2) * 2, W, 480);
-  if (w === view.w) return;
-  view.w = w; view.ox = (w - W) / 2;
-  canvas.width = w;
+  // One game pixel is s screen pixels. The canvas covers the whole stage, so any extra width or height is scenery.
+  const s = Math.min(r.width / W, r.height / H);
+  const w = clamp(Math.round(r.width / s / 2) * 2, W, 900), h = clamp(Math.round(r.height / s / 2) * 2, H, 700);
+  if (w === view.w && h === view.h) return;
+  view.w = w; view.h = h; view.ox = (w - W) / 2; view.oy = (h - H) / 2;
+  canvas.width = w; canvas.height = h;
   ctx.imageSmoothingEnabled = false;
   bgTheme = '';
-  for (const c of critters) { const z = zones()[c.zone]; c.x = clamp(c.x, z.x, z.x + z.w - 16); c.tx = c.x; c.ty = c.y; c.wait = 0.5; }
+  for (const c of critters) { const z = zones()[c.zone]; c.x = clamp(c.x, z.x, z.x + z.w - 16); c.y = clamp(c.y, z.y, z.y + z.h - 12); c.tx = c.x; c.ty = c.y; c.wait = 0.5; }
 }
 window.addEventListener('resize', resize);
 if (window.ResizeObserver) new ResizeObserver(resize).observe($('canvaswrap'));

@@ -1,3 +1,7 @@
+/* Pixelify Sans (SIL Open Font License 1.1, see css/fonts/OFL-PixelifySans.txt): crisp pixel lettering for headings,
+   buttons, tabs and numbers. Longer text stays in the plain font. */
+@font-face { font-family: 'Pixelify'; src: url('fonts/PixelifySans.ttf') format('truetype'); font-weight: 400 700; font-display: swap; }
+:root { --pixel: 'Pixelify', ui-rounded, "Trebuchet MS", system-ui, sans-serif; }
 :root {
   --bg: #2d2014; --panel: #4a3522; --panel2: #5e4530; --line: #7a5a3a; --ink: #fff3dc; --dim: #cbb592;
   --accent: #f1c40f; --good: #5fbf4a; --bad: #c0392b;
@@ -22,8 +26,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 .bar { position: relative; flex: 1; height: 16px; background: rgba(0,0,0,.4); border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
 .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(#8fd46a, #4fa03a); }
 .bar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-size: 11px; line-height: 15px; text-shadow: 0 1px 0 #000; }
-#canvaswrap { flex: 1; min-height: 0; padding: 0 4px; }
-#game { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; touch-action: none; display: block; border-radius: 6px; }
+#canvaswrap { flex: 1; min-height: 0; padding: 0; background: #7ec8f0; }
+#game { width: 100%; height: 100%; object-fit: fill; image-rendering: pixelated; touch-action: none; display: block; border-radius: 0; }
 #farmbar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-weight: 700; font-size: 13px; }
 #farmname { white-space: nowrap; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
 #coopbar { display: flex; gap: 4px; margin: 6px 8px 0; }
@@ -200,3 +204,18 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 .bonus { color: #e8a040; font-size: 12px; margin-left: 4px; }
 
 .chip.more { width: 100%; margin-top: 6px; color: var(--accent); border-style: dashed; }
+
+/* ---- polish: pixel lettering, crisper buttons, tidy HUD ---- */
+h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, #tabs button, .stat b, #farmname, #farmpct, #alert,
+#coopbar button, .row .info b, .lvl, .rank b, .rank .n, .creator label, .bar em, .toast { font-family: var(--pixel); font-weight: 600; letter-spacing: .2px; }
+.buy small, .chip small, #coopbar button small { font-family: var(--pixel); font-weight: 500; }
+#tabs button { font-size: 11px; }
+.stat b { font-size: 15px; }
+.big, .buy, .chip, .seg button, #coopbar button, #alert, .row, .farmcard, .toast { border-radius: 5px; }
+.buy, .chip, .seg button, .big { box-shadow: inset 0 -3px 0 rgba(0,0,0,.28), inset 0 2px 0 rgba(255,255,255,.2); }
+.hudbtn { width: 38px; border: 2px solid #2a1a10; background: var(--panel2); box-shadow: inset 0 -3px 0 rgba(0,0,0,.28), inset 0 2px 0 rgba(255,255,255,.18); }
+.hudbtn .pi { width: 24px; height: 24px; }
+#sheetclose { width: 34px; height: 34px; border-radius: 6px; border: 2px solid #2a1a10; background: var(--panel2); display: grid; place-items: center; padding: 0; }
+#sheetclose .pi { width: 20px; height: 20px; }
+.stat { border: 2px solid #2a1a10; background: rgba(0,0,0,.3); border-radius: 6px; }
+#farmbar { background: rgba(0,0,0,.18); }
