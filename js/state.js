@@ -1,6 +1,6 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
-  MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, PRODUCTS, COIN_PACKS, ADS, firstId,
+  MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf,
 } from './data.js';
@@ -265,7 +265,16 @@ export function buyHouseUpgrade(id, qty = 1) {
 }
 
 // ---------- prestige: buy a new farm (up to 100) ----------
-export const allFarmsOwned = () => G.s.farms >= MAX_FARMS;
+export const allFarmsOwned = () => G.s.farms >= BUYABLE_FARMS;
+// Each farm bought unlocks one more cosmetic (see FARM_REWARDS). Called on purchase and on load so nothing is ever missed.
+export function grantFarmRewards() {
+  const fresh = [];
+  for (let k = 1; k <= Math.min(G.s.farms, FARM_REWARDS.length); k++) {
+    const r = FARM_REWARDS[k - 1], key = `${r.slot}:${r.id}`;
+    if (!G.s.owned[key]) { G.s.owned[key] = 1; fresh.push(r); }
+  }
+  return fresh;
+}
 export const nextFarmCost = () => (allFarmsOwned() ? Infinity : Math.ceil(farmCost(G.s.farms) * (1 - G.st.farmDisc)));
 export const canBuyFarm = () => !allFarmsOwned() && G.s.cash >= nextFarmCost();
 export const farmCostAt = (n) => Math.ceil(farmCost(n) * (1 - G.st.farmDisc));
@@ -282,7 +291,8 @@ export function buyFarm() {
   s.sel = 0;
   G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
   recalc();
-  emit('newfarm', { farms: s.farms, coins: gain });
+  const rewards = grantFarmRewards();
+  emit('newfarm', { farms: s.farms, coins: gain, reward: rewards[rewards.length - 1] || null });
   return true;
 }
 
@@ -443,6 +453,7 @@ export function load() {
     } catch (e) { G.s = base; }
   } else G.s = base;
   sanitizeNumbers();
+  grantFarmRewards();
   sanitizeLook();
   recalc();
   G.alerted = coopFull(G.s.sel) ? G.s.sel : -1;
@@ -452,7 +463,7 @@ export function load() {
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
   for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades']) s[k] = fix(s[k]);
-  s.farms = Math.floor(Math.min(s.farms, MAX_FARMS));
+  s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
   s.coops.forEach((c, i) => {
     c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
     c.cap = Math.floor(fix(c.cap, 0, 30)); c.speed = Math.floor(fix(c.speed, 0, 30));

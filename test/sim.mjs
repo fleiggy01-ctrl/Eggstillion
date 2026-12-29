@@ -92,7 +92,7 @@ assert.ok(buyFarm());
 assert.equal(G.s.farms, 1); assert.equal(ownedCount(), 1); assert.ok(G.s.coins > 0);
 assert.ok(G.st.valueMult > 1, 'farm bonus');
 // cosmetics: every item has exactly one source; achievements and purchases unlock them
-for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap'].includes(it.src), `${slot}:${it.id} source`);
+for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap', 'farm'].includes(it.src), `${slot}:${it.id} source`);
 for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'ach')) assert.ok(D.ACHIEVEMENTS.some((a) => a.id === it.ach && a.reward.id === it.id), `achievement for ${it.id}`);
 for (const a of D.ACHIEVEMENTS) if (a.reward.slot) assert.equal(D.itemOf(a.reward.slot, a.reward.id).src, 'ach', `${a.id} rewards an achievement item`);
 fresh();
@@ -140,11 +140,21 @@ const v0 = G.st.valueMult; buySkill('m_val1'); assert.ok(G.st.valueMult > v0);
 G.s.coins = 0; assert.equal(buySkill('h_cap1'), false, 'needs coins');
 assert.ok(skillLevels() >= 4);
 // 100 farms
-assert.equal(D.MAX_FARMS, 100);
-for (let n = 0; n < 99; n++) assert.ok(D.farmCost(n + 1) > D.farmCost(n), 'farm prices rise');
-assert.equal(new Set(Array.from({ length: 101 }, (_, n) => D.farmName(n))).size, 101, '101 unique farm names');
-fresh(); G.s.farms = 99; G.s.cash = 1e60; recalc(); assert.ok(canBuyFarm()); assert.ok(buyFarm()); assert.equal(G.s.farms, 100);
-G.s.cash = 1e90; assert.equal(canBuyFarm(), false, 'no farm 101'); assert.equal(buyFarm(), false);
+assert.equal(D.MAX_FARMS, 100); assert.equal(D.BUYABLE_FARMS, 99);
+for (let n = 0; n < 98; n++) assert.ok(D.farmCost(n + 1) > D.farmCost(n), 'farm prices rise');
+assert.equal(new Set(Array.from({ length: 100 }, (_, n) => D.farmName(n))).size, 100, '100 unique farm names');
+fresh(); G.s.farms = 98; G.s.cash = 1e60; recalc(); assert.ok(canBuyFarm()); assert.ok(buyFarm()); assert.equal(G.s.farms, 99);
+G.s.cash = 1e90; assert.equal(canBuyFarm(), false, 'only 99 farms to buy (100 with the starting one)'); assert.equal(buyFarm(), false);
+// every farm bought unlocks exactly one more cosmetic: 99 in all
+assert.equal(D.FARM_REWARDS.length, 99);
+assert.equal(new Set(D.FARM_REWARDS.map((r) => `${r.slot}:${r.id}`)).size, 99, 'rewards are all different');
+for (let k = 1; k <= 99; k++) { const r = D.FARM_REWARDS[k - 1], it = D.itemOf(r.slot, r.id); assert.ok(it && it.src === 'farm' && it.farm === k, `farm ${k} reward`); }
+assert.equal(Object.values(D.ITEMS).flat().filter((i) => i.src === 'farm').length, 99, 'exactly 99 farm items');
+fresh(); G.s.cash = 1e12; const fr1 = D.FARM_REWARDS[0], fr2 = D.FARM_REWARDS[1];
+assert.equal(owns(fr1.slot, fr1.id), false); assert.ok(buyFarm()); assert.ok(owns(fr1.slot, fr1.id) && !owns(fr2.slot, fr2.id), 'farm 1 unlocks reward 1 only');
+G.s.cash = 1e15; assert.ok(buyFarm()); assert.ok(owns(fr2.slot, fr2.id));
+for (const it of Object.values(D.ITEMS).flat()) assert.ok(it.name && it.id, 'item has a name');
+{ const names = Object.values(D.ITEMS).flat().map((i) => i.name); assert.equal(new Set(names).size, names.length, 'item names are unique'); }
 // offline
 fresh(); G.s.coops[0].chickens = 4; recalc(); G.s.lastSeen = Date.now() - 3600e3;
 const off = applyOffline(); assert.ok(off && off.eggs > 0 && off.eggs <= 12);
@@ -174,7 +184,7 @@ const log = [];
 let treeDone = false;
 let nextLog = 0;
 const startTotal = () => G.s.total;
-G.listeners.push((type, d) => { if (type === 'newfarm' && (d.farms % 10 === 0 || d.farms < 4)) log.push(`${(t / 3600).toFixed(1)}h NEW FARM ${d.farms}`); });
+G.listeners.push((type, d) => { if (type === 'newfarm' && (d.farms % 10 === 0 || d.farms === 99 || d.farms < 4)) log.push(`${(t / 3600).toFixed(1)}h NEW FARM ${d.farms}`); });
 const dt = 0.1;
 while (t < maxMin * 60) {
   // Human-ish: taps the farmhouse as soon as it is ready, collects every ~4s, moves on when a coop is full.
@@ -186,7 +196,7 @@ while (t < maxMin * 60) {
   if (Math.floor(t * 10) % 20 === 0) {
     for (let k = 0; k < 8; k++) {
       let bought = false;
-      if (G.s.cash >= nextFarmCost() && G.s.farms < 100) { buyFarm(); bought = true; }
+      if (G.s.cash >= nextFarmCost() && G.s.farms < D.BUYABLE_FARMS) { buyFarm(); bought = true; }
       for (const k of D.SKILLS) { while (buySkill(k.id)) bought = true; }
       if (!treeDone && skillLevels() === D.SKILLS.reduce((a, k) => a + k.max, 0)) { treeDone = true; log.push(`${(t / 3600).toFixed(1)}h SKILL TREE COMPLETE at farm ${G.s.farms}`); }
       bought = buyCoop() || bought;

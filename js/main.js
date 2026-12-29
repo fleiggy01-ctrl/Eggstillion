@@ -96,7 +96,8 @@ on((type, d) => {
     walkers.length = 0;
     sfx.unlock(); save();
     modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
-      `<p>Every egg pays <b>+${d.farms * 15}%</b> now, and you earned <b>+${d.coins} coins</b>.</p>`, 'Cluck yeah!');
+      `<p>Every egg pays <b>x${G.st.farmMult.toFixed(2)}</b> now, and you earned <b>+${d.coins} coins</b>.</p>` +
+      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : ''), 'Cluck yeah!');
   } else if (type === 'achievement') {
     sfx.unlock(); save();
     const r = d.a.reward;

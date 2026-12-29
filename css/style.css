@@ -198,3 +198,5 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 .row.skill.sub { margin-left: 14px; border-left-width: 5px; }
 
 .bonus { color: #e8a040; font-size: 12px; margin-left: 4px; }
+
+.chip.more { width: 100%; margin-top: 6px; color: var(--accent); border-style: dashed; }

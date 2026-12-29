@@ -69,8 +69,9 @@ export const HATCH_BASE = 3;      // seconds between hatches
 export const COLLECT_BASE = 8;    // seconds between automatic collections
 export const houseTier = (batch, hatch, farms) => Math.min(3, Math.floor((batch + hatch + farms * 4) / 12));
 
-// ---- Prestige: buy a new farm (there are 100 of them) ----
-export const MAX_FARMS = 100;
+// ---- Prestige: buy a new farm (100 farms in all, 99 to buy; each purchase unlocks a cosmetic) ----
+export const MAX_FARMS = 100;                    // farms in all: the one you start on plus 99 to buy
+export const BUYABLE_FARMS = MAX_FARMS - 1;
 export const farmCost = (n) => Math.round(1.5e6 * Math.pow(1.5, n));      // price of farm number n + 2 (n = farms already bought)
 export const FARM_BONUS = 0.25;                 // every farm owned multiplies egg cash by 1.25 (compounding)
 export const farmCoins = (n) => 5 + 3 * n;      // skill coins for starting farm number n + 2
@@ -159,6 +160,80 @@ export const THEMES = [
   { id: 'night',  name: 'Starry Night',  icon: '🌙', fx: 'stars',  sky: ['#10183a', '#2a3a6a'], g1: '#2f5a3a', g2: '#274c32', path: '#6a5a48', path2: '#54463a', fence: '#6a5a48', wall: '#6a5238', roof: '#4a2a3a', cwall: '#74583c', croof: '#503038', flower: '#a0c0ff', sun: '#f0f0d8', tree: '#1f4a2f' },
   { id: 'candy',  name: 'Candy Land',    icon: '🍭', fx: 'petals', sky: ['#ffb0e0', '#c8f0ff'], g1: '#a8e8c0', g2: '#98d8b0', path: '#ffd0e8', path2: '#f0b8d8', fence: '#ffffff', wall: '#ffd8f0', roof: '#ff6aa8', cwall: '#fff0b8', croof: '#7ad0f0', flower: '#ff6aa8', sun: '#fff8a0', tree: '#ff9ac8' },
 ];
+// ---- Farm rewards: buying farm number k (k = 1..99) unlocks one more cosmetic, 99 in all ----
+const hex = (h, s, l) => {
+  h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return '#' + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+};
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const farmItems = { feather: [], theme: [], hat: [], costume: [], acc: [], comb: [] };
+// 24 feather colours
+[['Coral', 8, 70, 62], ['Peach', 25, 80, 75], ['Apricot', 32, 85, 62], ['Lemon', 52, 90, 68], ['Lime', 85, 65, 55], ['Fern', 115, 40, 45],
+  ['Jade', 150, 50, 48], ['Aqua', 175, 60, 55], ['Sky Blue', 200, 70, 68], ['Cobalt', 220, 65, 48], ['Indigo', 245, 45, 42], ['Lavender', 265, 50, 72],
+  ['Orchid', 285, 45, 60], ['Magenta', 310, 65, 52], ['Rose', 335, 60, 66], ['Cherry', 350, 75, 45], ['Cocoa', 22, 40, 30], ['Sand', 40, 35, 70],
+  ['Pearl', 210, 12, 88], ['Smoke', 220, 8, 55], ['Frost', 195, 40, 86], ['Ember', 14, 85, 52], ['Moss', 95, 35, 35], ['Twilight', 255, 50, 28],
+].forEach(([name, h, s, l]) => farmItems.feather.push({ id: slug(name), name, c: hex(h, s, l), acc: hex(h + 150, s, Math.max(20, l - 12)), icon: '' }));
+// 24 farm themes: a hue and a mood (day, dusk, night or grey) give the whole palette
+const makeTheme = (name, h, mood, fx) => {
+  const gh = 100 + (h % 60), night = mood === 'night', dusk = mood === 'dusk', grey = mood === 'grey';
+  const sat = grey ? 12 : 40, lg = night ? 26 : dusk ? 36 : 42;
+  const sky = night ? [hex(h, 50, 14), hex(h, 45, 28)] : dusk ? [hex(h + 20, 55, 40), hex(h + 40, 75, 66)] : grey ? ['#9aa8b4', '#c8d2da'] : [hex(190 + (h % 40), 65, 70), hex(190 + (h % 40), 70, 85)];
+  return {
+    id: slug(name), name, icon: '', fx, sky, g1: hex(gh, sat, lg), g2: hex(gh, sat, lg - 5), path: hex(h + 10, grey ? 10 : 30, night ? 38 : 60), path2: hex(h + 10, grey ? 10 : 30, night ? 30 : 48),
+    fence: hex(h + 25, 25, night ? 40 : 66), wall: hex(h + 12, grey ? 12 : 35, night ? 34 : 54), roof: hex(h + 160, grey ? 14 : 48, night ? 28 : 40),
+    cwall: hex(h + 12, grey ? 12 : 38, night ? 38 : 60), croof: hex(h + 150, grey ? 14 : 50, night ? 32 : 44), flower: hex(h, 75, night ? 75 : 62),
+    sun: night ? '#f0f0d8' : dusk ? '#ffd0a0' : '#fff6b0', tree: fx === 'petals' ? hex(h, 55, 70) : hex(gh, 45, night ? 20 : 28),
+  };
+};
+[['Lavender Fields', 270, 'day', 'petals'], ['Peach Orchard', 22, 'day', 'petals'], ['Mint Meadow', 150, 'day', 'none'], ['Ocean Breeze', 195, 'day', 'none'],
+  ['Rose Garden', 340, 'day', 'petals'], ['Golden Wheat', 48, 'day', 'none'], ['Misty Moor', 210, 'grey', 'none'], ['Cherry Grove', 350, 'day', 'petals'],
+  ['Emerald Valley', 135, 'day', 'none'], ['Copper Canyon', 20, 'dusk', 'none'], ['Moonlit Pasture', 235, 'night', 'stars'], ['Aurora Farm', 160, 'night', 'stars'],
+  ['Stormy Skies', 215, 'grey', 'none'], ['Sunrise Ranch', 25, 'dusk', 'none'], ['Twilight Farm', 280, 'dusk', 'stars'], ['Pumpkin Patch', 28, 'day', 'leaves'],
+  ['Frosty Morning', 190, 'grey', 'snow'], ['Bamboo Grove', 105, 'day', 'none'], ['Lagoon Farm', 175, 'day', 'none'], ['Berry Fields', 320, 'day', 'none'],
+  ['Sandstone Mesa', 38, 'dusk', 'none'], ['Maple Hill', 12, 'day', 'leaves'], ['Starfall Farm', 250, 'night', 'stars'], ['Cotton Candy Farm', 300, 'day', 'petals'],
+].forEach(([name, h, mood, fx]) => farmItems.theme.push(makeTheme(name, h, mood, fx)));
+// 18 hats: 6 new shapes and 12 colour variants. kind is the drawing; tint recolours it.
+const tinted = (list, slotKind) => list.map(([name, kind, a, b]) => ({ id: slug(name), name, kind, tint: { a, b }, icon: '' }));
+farmItems.hat = [
+  ...[['Flower Crown', 'flowers'], ['Sporty Headband', 'headband', '#d0301f'], ['Bucket Hat', 'bucket'], ['Sailor Cap', 'sailor'], ['Santa Hat', 'santa'], ['Bunny Ears', 'bunny']]
+    .map(([name, kind, a]) => ({ id: slug(name), name, kind, tint: a ? { a } : undefined, icon: '' })),
+  ...tinted([['Red Cap', 'cap', '#c0392b', '#ffd84a'], ['Green Cap', 'cap', '#2e8b57', '#fff'], ['Yellow Cap', 'cap', '#e8b030', '#222'],
+    ['Blue Beanie', 'beanie', '#3b6fb5', '#fff'], ['Green Beanie', 'beanie', '#2e8b57', '#ffd84a'], ['Pink Beanie', 'beanie', '#e87aa8', '#fff'],
+    ['Blue Party Hat', 'party', '#3aa0e0', '#ff6aa8'], ['Green Party Hat', 'party', '#4ac04a', '#ffd84a'], ['White Top Hat', 'tophat', '#f4f0e6', '#222'],
+    ['Purple Top Hat', 'tophat', '#5a3a90', '#ffd84a'], ['Blue Straw Hat', 'straw', '#e8d090', '#3b6fb5'], ['Blue Wizard Hat', 'wizard', '#3b6fb5']]),
+];
+// 15 costumes, all colour variants
+farmItems.costume = tinted([['Red Overalls', 'overalls', '#c0392b'], ['Yellow Overalls', 'overalls', '#e8b030'], ['Purple Overalls', 'overalls', '#7b4fb0'],
+  ['Red Sweater', 'sweater', '#c0392b'], ['Blue Sweater', 'sweater', '#3b6fb5'], ['Orange Sweater', 'sweater', '#e8802a'],
+  ['Green Hoodie', 'hoodie', '#2e8b57'], ['Pink Hoodie', 'hoodie', '#e87aa8'], ['Charcoal Hoodie', 'hoodie', '#3a3a44'],
+  ['Navy Tuxedo', 'tuxedo', '#1f2f5f'], ['Burgundy Tuxedo', 'tuxedo', '#6a1a2a'], ['Blue Scrubs', 'labcoat', '#7ac0e0'],
+  ['Blue Cape', 'cape', '#3b6fb5'], ['Purple Cape', 'cape', '#7b4fb0'], ['Green Cape', 'cape', '#2e8b57']]);
+// 12 accessories: 6 new shapes and 6 colour variants
+farmItems.acc = [
+  ...[['Bow Tie', 'bowtie', '#d0301f', '#8a1a10'], ['Eye Patch', 'eyepatch'], ['Daisy', 'daisy'], ['Jingle Bell', 'bell', '#d0301f'], ['Pearl Necklace', 'pearls'], ['Aviator Goggles', 'goggles']]
+    .map(([name, kind, a, b]) => ({ id: slug(name), name, kind, tint: a ? { a, b } : undefined, icon: '' })),
+  ...tinted([['Green Scarf', 'scarf', '#2e8b57', '#fff'], ['Blue Scarf', 'scarf', '#3b6fb5', '#fff'], ['Yellow Scarf', 'scarf', '#e8b030', '#c0392b'],
+    ['Blue Bandana', 'bandana', '#3b6fb5'], ['Green Bandana', 'bandana', '#2e8b57'], ['Red Glasses', 'glasses', '#d0301f']]),
+];
+// 6 comb colours
+farmItems.comb = tinted([['Golden Comb', 'single', '#e8b030'], ['Blue Rose Comb', 'rose', '#3b6fb5'], ['Purple Spiky Comb', 'spiky', '#7b4fb0'],
+  ['Pink Comb', 'single', '#e87aa8'], ['Green Rose Comb', 'rose', '#2e8b57'], ['Shadow Spiky Comb', 'spiky', '#2a2a30']]);
+export const FARM_REWARDS = [];   // FARM_REWARDS[k - 1] = { slot, id } is unlocked by buying farm k
+{
+  const target = { feather: 24, theme: 24, hat: 18, costume: 15, acc: 12, comb: 6 }, given = {}, total = 99;
+  for (let k = 1; k <= total; k++) {
+    // spread the slots evenly over the 99 farms: always take the slot furthest behind its share
+    const slotId = Object.keys(target).reduce((best, s) => ((target[s] * k) / total - (given[s] || 0) > (target[best] * k) / total - (given[best] || 0) ? s : best));
+    const it = farmItems[slotId][given[slotId] || 0];
+    given[slotId] = (given[slotId] || 0) + 1;
+    it.src = 'farm'; it.farm = k;
+    FARM_REWARDS.push({ slot: slotId, id: it.id });
+  }
+  FEATHERS.push(...farmItems.feather); THEMES.push(...farmItems.theme); HATS.push(...farmItems.hat);
+  COSTUMES.push(...farmItems.costume); ACCS.push(...farmItems.acc); COMBS.push(...farmItems.comb);
+}
 // How each cosmetic is obtained: 'free' (everyone has it), an achievement id, or a price in US cents for an
 // in-app purchase. Cosmetics never change how the game plays. Skill coins are only spent in the skill tree.
 const SRC = {
@@ -167,7 +242,7 @@ const SRC = {
   'hat:straw': 'eggs_100', 'hat:party': 'hatch_50', 'hat:beanie': 'hatch_500', 'hat:cap': 'hatch_5k', 'hat:cowboy': 'eggs_1m', 'hat:chef': 'eggs_10b',
   'costume:overalls': 'coops_3', 'costume:sweater': 'coops_6', 'costume:hoodie': 'farms_5', 'costume:labcoat': 'daily_30',
   'acc:glasses': 'eggs_1k', 'acc:bandana': 'gold_1', 'acc:shades': 'gold_25', 'acc:scarf': 'daily_7',
-  'theme:spring': 'farms_15', 'theme:autumn': 'farms_40', 'theme:winter': 'farms_100',
+  'theme:spring': 'farms_15', 'theme:autumn': 'farms_40', 'theme:winter': 'farms_99',
   'feather:rosy': 99, 'feather:mint': 199, 'feather:royal': 299, 'comb:spiky': 99,
   'hat:pirate': 199, 'hat:tophat': 199, 'hat:wizard': 299, 'hat:viking': 299, 'hat:crown': 499,
   'costume:tuxedo': 299, 'costume:cape': 299, 'costume:pirate': 399, 'costume:armor': 499,
@@ -177,6 +252,7 @@ const SRC = {
 export const ITEMS = { feather: FEATHERS, comb: COMBS, hat: HATS, costume: COSTUMES, acc: ACCS, theme: THEMES };
 for (const [slotId, list] of Object.entries(ITEMS)) {
   for (const it of list) {
+    if (it.src === 'farm') { it.product = `item_${slotId}_${it.id}`; continue; }
     const s = SRC[`${slotId}:${it.id}`];
     if (s === undefined) throw new Error(`no source for ${slotId}:${it.id}`);
     it.src = s === 'free' ? 'free' : typeof s === 'number' ? 'iap' : 'ach';
@@ -227,7 +303,7 @@ export const ACHIEVEMENTS = [
   { id: 'farms_5',   name: 'Land Owner',       stat: 'farms',   goal: 5,     reward: { slot: 'costume', id: 'hoodie' } },
   { id: 'farms_15',  name: 'Rural Mogul',      stat: 'farms',   goal: 15,    reward: { slot: 'theme', id: 'spring' } },
   { id: 'farms_40',  name: 'Agri Baron',       stat: 'farms',   goal: 40,    reward: { slot: 'theme', id: 'autumn' } },
-  { id: 'farms_100', name: 'Egg Empire',       stat: 'farms',   goal: 100,   reward: { slot: 'theme', id: 'winter' } },
+  { id: 'farms_99',  name: 'Egg Empire',       stat: 'farms',   goal: 99,    reward: { slot: 'theme', id: 'winter' } },
   { id: 'gold_1',    name: 'Shiny!',           stat: 'goldens', goal: 1,     reward: { slot: 'acc', id: 'bandana' } },
   { id: 'gold_25',   name: 'Gold Digger',      stat: 'goldens', goal: 25,    reward: { slot: 'acc', id: 'shades' } },
   { id: 'daily_7',   name: 'Regular',          stat: 'claims',  goal: 7,     reward: { slot: 'acc', id: 'scarf' } },

@@ -1,6 +1,6 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
-  MAX_COOPS, MAX_FARMS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
+  MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
   farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText,
 } from './data.js';
 import {
@@ -303,31 +303,33 @@ function panelFarms() {
     if (j > 0) { toast('Buy the farm before it first.'); return; }
     if (!canBuyFarm()) { toast('You need more cash for a new farm.'); return; }
     confirmBox(`<h3>Buy ${farmName(n + 1)}?</h3><p>You start over on a fresh farm with one coop. Your skills, coins, cosmetics and daily streak stay.</p>` +
-      `<p>Eggs will pay <b>x${(1 + FARM_BONUS).toFixed(2)}</b> more for each farm you own, and you get <b>${farmCoinsAt(n)} ${ico('coin')}</b>.</p>`,
+      `<p>Eggs will pay <b>x${(1 + FARM_BONUS).toFixed(2)}</b> more for each farm you own, you get <b>${farmCoinsAt(n)} ${ico('coin')}</b>, and you unlock <b>${itemOf(FARM_REWARDS[n].slot, FARM_REWARDS[n].id).name}</b>.</p>`,
       `Buy for ${ico('cash')} ${fmt(farmCostAt(n))}`, () => { buyFarm(); closeSheet(); });
   };
   const rebuild = () => {
     built = G.s.farms;
     list.innerHTML = '';
-    if (allFarmsOwned()) { list.appendChild(el('div', 'note', 'You own all 100 farms. There is nothing left to buy. Enjoy your empire!')); return; }
-    const last = Math.min(MAX_FARMS, G.s.farms + FARM_ROWS);
+    if (allFarmsOwned()) { list.appendChild(el('div', 'note', 'You own all 100 farms and every farm reward. There is nothing left to buy. Enjoy your empire!')); return; }
+    const last = Math.min(BUYABLE_FARMS, G.s.farms + FARM_ROWS);
     for (let n = G.s.farms, j = 0; n < last; n++, j++) {
       const row = el('div', 'row' + (j ? ' locked' : ''));
-      row.appendChild(farmThumb(n + 1));
-      row.appendChild(el('div', 'info', `<b>${farmName(n + 1)}</b><small>Farm ${n + 2} of ${MAX_FARMS} · eggs pay x${Math.pow(1 + FARM_BONUS, n + 1).toFixed(2)} in total</small><small>${farmCoinsAt(n)} ${ico('coin')} coins and ${ico('cash')} ${fmt(farmStartCash(n + 1))} to start</small>`));
+      const rw = FARM_REWARDS[n], item = itemOf(rw.slot, rw.id);
+      if (rw.slot === 'theme') { const sw = el('div', 'swatch'); sw.style.background = `linear-gradient(${item.sky[0]} 0 28%, ${item.g1} 28% 70%, ${item.path} 70%)`; row.appendChild(sw); }
+      else { row.appendChild(roosterCanvas({ ...G.s.look, [rw.slot]: rw.id }, 2, null, 24, 30)); row.lastChild.className = 'pv'; }
+      row.appendChild(el('div', 'info', `<b>${farmName(n + 1)}</b><small>Farm ${n + 2} of ${MAX_FARMS} · eggs pay x${Math.pow(1 + FARM_BONUS, n + 1).toFixed(2)} in total</small><small>Unlocks <b>${item.name}</b> · ${farmCoinsAt(n)} ${ico('coin')} coins</small>`));
       const b = el('button', 'buy', `${j ? 'Locked' : 'Buy'}<small>${ico('cash')} ${fmt(farmCostAt(n))}</small>`);
       b.dataset.j = j;
       b.onclick = () => ask(j);
       row.appendChild(b);
       list.appendChild(row);
     }
-    if (last < MAX_FARMS) list.appendChild(el('div', 'note', `${MAX_FARMS - last} more farms ahead, up to ${MAX_FARMS}.`));
+    if (last < BUYABLE_FARMS) list.appendChild(el('div', 'note', `${BUYABLE_FARMS - last} more farms ahead, up to farm ${MAX_FARMS}.`));
   };
   const update = () => {
     const s = G.s, cost = nextFarmCost();
     if (built !== s.farms) rebuild();
     card.querySelector('h3').textContent = farmName(s.farms);
-    card.querySelector('.cur').textContent = s.farms ? `Your farm ${s.farms + 1} of ${MAX_FARMS}. Eggs pay x${G.st.farmMult.toFixed(2)}.` : `Your first farm. There are ${MAX_FARMS} to collect.`;
+    card.querySelector('.cur').textContent = s.farms ? `Your farm ${s.farms + 1} of ${MAX_FARMS}. Eggs pay x${G.st.farmMult.toFixed(2)}.` : `Your first farm. There are ${MAX_FARMS} in all, and each one you buy unlocks a new look for your rooster.`;
     card.querySelector('.bar i').style.width = (allFarmsOwned() ? 100 : Math.min(100, (s.cash / cost) * 100)) + '%';
     card.querySelector('.bar em').innerHTML = allFarmsOwned() ? 'Complete' : `${ico('cash')} ${fmt(s.cash)} / ${fmt(cost)}`;
     const first = list.querySelector('button[data-j="0"]');
@@ -584,21 +586,30 @@ export function buildCustomiser({ first = false, onDone, doneText } = {}) {
     const have = ITEMS[sl.id].filter((it) => owns(sl.id, it.id));
     root.appendChild(el('label', '', `${sl.label} (${have.length} of ${ITEMS[sl.id].length} owned)`));
     const wrap = el('div', 'opts');
+    const lockedWrap = el('div', 'opts');
+    lockedWrap.hidden = true;
     const btns = [];
+    let lockedCount = 0;
     ITEMS[sl.id].forEach((it) => {
       const own = owns(sl.id, it.id);
       if (!own && first) return;
-      const how = it.src === 'iap' ? priceText(it.price) : `Achievement`;
+      const how = it.src === 'iap' ? priceText(it.price) : it.src === 'farm' ? `Farm ${it.farm + 1}` : 'Achievement';
       const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${how}</small>`);
       if (own) {
         b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
         b.classList.toggle('on', G.s.look[sl.id] === it.id);
         btns.push({ b, it });
       } else if (it.src === 'iap') b.onclick = () => openStore(sl.id, it.id);
+      else if (it.src === 'farm') b.onclick = () => toast(`Buy farm ${it.farm + 1} (the ${farmName(it.farm)}) to unlock ${it.name}.`);
       else b.onclick = () => { const a = ACHIEVEMENTS.find((x) => x.id === it.ach); toast(`Achievement: ${a.name}. ${achText(a)}.`); };
-      wrap.appendChild(b);
+      if (own) wrap.appendChild(b); else { lockedWrap.appendChild(b); lockedCount++; }
     });
     root.appendChild(wrap);
+    if (lockedCount) {
+      const more = el('button', 'chip more', `Show ${lockedCount} locked`);
+      more.onclick = () => { lockedWrap.hidden = !lockedWrap.hidden; more.textContent = lockedWrap.hidden ? `Show ${lockedCount} locked` : 'Hide locked'; };
+      root.append(more, lockedWrap);
+    }
   });
   if (first) root.appendChild(el('div', 'note', 'Win more outfits with achievements, or find them in the Store (the green plus at the top).'));
   else root.appendChild(el('div', 'note', 'Faded items are not yours yet. Tap one to see how to get it.'));
