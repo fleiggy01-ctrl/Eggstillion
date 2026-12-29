@@ -8,7 +8,7 @@ import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse,
 import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro } from './ui.js';
 import { sfx, unlockAudio } from './audio.js';
 import { submitScore } from './leaderboard.js';
-import { initShop } from './shop.js';
+import { initShop, initAds } from './shop.js';
 import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js';
 import { startTitle, stopTitle } from './title.js';
 import { fmt, fmtTime, clamp } from './util.js';
@@ -369,6 +369,7 @@ function boot() {
   ensureDaily();
   initTabs();
   initShop();
+  initAds();
   save();
   resize();
   requestAnimationFrame(frame);

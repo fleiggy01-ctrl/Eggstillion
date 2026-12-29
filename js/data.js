@@ -312,3 +312,6 @@ export const COIN_PACKS = [
   { id: 'coins_1500', coins: 1500, price: 4999, first: 4499, bonus: 50 },
 ];
 export const firstId = (id) => `${id}_first`;
+
+// ---- Rewarded ads: opt-in only, in the Android app. A few free skill coins a day. ----
+export const ADS = { coins: 2, perDay: 10 };

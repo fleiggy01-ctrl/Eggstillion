@@ -4,7 +4,7 @@ import * as D from '../js/data.js';
 import {
   G, newState, recalc, tick, tapHouse, tapCoop, selectCoop, nextOpenCoop, coopFull, ownedCount, buyCoop, buyCoopUpgrade,
   buyHouseUpgrade, buyFarm, load, nextFarmCost, canBuyFarm, equip, owns, claimDaily, ensureDaily, applyOffline,
-  buySkill, creditCoinPack, firstOfferAvailable, skillState, checkAchievements, grantProduct, skillLevels,
+  buySkill, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, skillState, checkAchievements, grantProduct, skillLevels,
 } from '../js/state.js';
 
 const fresh = () => { G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc(); };
@@ -117,6 +117,15 @@ assert.equal(D.ITEMS.feather.filter((f) => f.src === 'free').length, 5, 'five st
   assert.equal(G.s.coins, c0 + 200);
   assert.equal(firstOfferAvailable(D.COIN_PACKS[1]), true, 'other packs keep their offer');
   for (const p of D.COIN_PACKS) assert.equal(p.first, Math.round(p.price * 0.9), `${p.id} first price is 10% off`);
+}
+// rewarded ads: a fixed number a day, each worth a few coins
+{
+  fresh(); const c0 = G.s.coins;
+  assert.equal(adsLeftToday(), D.ADS.perDay);
+  for (let i = 0; i < D.ADS.perDay; i++) assert.equal(creditAdReward(), D.ADS.coins);
+  assert.equal(adsLeftToday(), 0); assert.equal(creditAdReward(), 0, 'daily limit');
+  assert.equal(G.s.coins, c0 + D.ADS.perDay * D.ADS.coins);
+  G.s.ads.day = '2000-01-01'; assert.equal(adsLeftToday(), D.ADS.perDay, 'new day resets the limit');
 }
 // skill tree: costs rise by level and tier, prerequisites gate, effects apply
 for (const k of D.SKILLS) for (let l = 0; l < k.max - 1; l++) assert.ok(D.skillCost(k, l + 1) > D.skillCost(k, l), `${k.id} levels cost more`);

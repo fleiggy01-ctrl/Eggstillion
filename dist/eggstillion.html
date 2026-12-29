@@ -629,11 +629,14 @@ const COIN_PACKS = [
 ];
 const firstId = (id) => `${id}_first`;
 
-return {GAME,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,MAX_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId};
+// ---- Rewarded ads: opt-in only, in the Android app. A few free skill coins a day. ----
+const ADS = { coins: 2, perDay: 10 };
+
+return {GAME,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,MAX_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, PRODUCTS, COIN_PACKS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, } = M_data;
+const { MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, PRODUCTS, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, } = M_data;
 
 const { rng, dayKey } = M_util;
 
@@ -664,6 +667,7 @@ function newState() {
     purchases: {},            // in-app purchase product ids restored or bought
     credited: {},             // coin pack transactions already paid out (so none is paid twice)
     firstUsed: {},            // coin packs whose first-purchase discount is used up
+    ads: { day: '', count: 0 },   // rewarded ads watched today
     look: { ...DEFAULT_LOOK },
     owned: {},                // purchased cosmetics: { 'hat:crown': 1 }
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
@@ -965,6 +969,19 @@ function creditCoinPack(productId, txId) {
   G.s.coins += pack.coins;
   return pack.coins;
 }
+// Rewarded ads: ADS.perDay a day (local time), ADS.coins each.
+function adsLeftToday() {
+  const a = G.s.ads;
+  return a.day === dayKey() ? Math.max(0, ADS.perDay - a.count) : ADS.perDay;
+}
+function creditAdReward() {
+  if (adsLeftToday() <= 0) return 0;
+  const a = G.s.ads, today = dayKey();
+  if (a.day !== today) { a.day = today; a.count = 0; }
+  a.count++;
+  G.s.coins += ADS.coins;
+  return ADS.coins;
+}
 // Real-money purchases (see shop.js) end up here once the store confirms them.
 function grantProduct(productId) {
   const p = PRODUCTS.find((x) => x.id === productId);
@@ -1088,6 +1105,8 @@ function sanitizeNumbers() {
   if (!s.purchases || typeof s.purchases !== 'object') s.purchases = {};
   if (!s.credited || typeof s.credited !== 'object') s.credited = {};
   if (!s.firstUsed || typeof s.firstUsed !== 'object') s.firstUsed = {};
+  if (!s.ads || typeof s.ads.day !== 'string') s.ads = { day: '', count: 0 };
+  s.ads.count = Math.floor(fix(s.ads.count, 0, ADS.perDay));
   if (!s.skills || typeof s.skills !== 'object') s.skills = {};
   for (const k of SKILLS) s.skills[k.id] = Math.floor(fix(s.skills[k.id], 0, k.max));
   s.maxCoops = Math.max(1, Math.floor(s.maxCoops), s.coops.filter((c) => c.own).length);
@@ -1097,7 +1116,7 @@ function resetSave() {
   G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,nextFarmCost,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,load,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,nextFarmCost,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,load,resetSave};
 })();
 const M_sprites = (() => {
 // Pixel art drawn with rectangles: the rooster, hens, coops, farmhouse and farm backgrounds.
@@ -2057,17 +2076,21 @@ const M_shop = (() => {
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
 const { PRODUCTS, COIN_PACKS, firstId, priceText } = M_data;
 
-const { G, grantProduct, creditCoinPack, firstOfferAvailable } = M_state;
+const { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward } = M_state;
 
 
 const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
+// AdMob rewarded ad unit for Eggstillion (create it in AdMob, see MONETIZATION.md). Empty keeps ads switched off.
+// While ADS_TESTING is true, Google's test ads are used. Set it to false for release.
+const ADMOB_REWARDED_UNIT = '';
+const ADS_TESTING = true;
 
 const P = () => (window.Capacitor && window.Capacitor.Plugins) || {};
 const listeners = new Set();
 const onShopChange = (fn) => listeners.add(fn);
 const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } });
 
-const shop = { available: false, products: new Map(), busy: false };
+const shop = { available: false, products: new Map(), busy: false, adReady: false, adBusy: false, consentOk: false };
 const ITEM_IDS = PRODUCTS.map((p) => p.id);
 const PACK_IDS = COIN_PACKS.flatMap((p) => [p.id, firstId(p.id)]);
 const IDS = [...ITEM_IDS, ...PACK_IDS];
@@ -2170,13 +2193,68 @@ async function restorePurchases() {
   }
 }
 
-return {REVENUECAT_API_KEY,onShopChange,shop,purchaseErrorMessage,initShop,priceOf,packOffer,buy,restorePurchases};
+// ---------- rewarded ads ----------
+// Privacy choices (keep these when changing this file): ads are non-personalised (npa), Google's consent form is
+// shown where the law requires it, and an ad only ever plays after the player taps "Watch an ad".
+const adsEnabled = () => !!(P().AdMob && ADMOB_REWARDED_UNIT);
+
+async function initAds() {
+  const { AdMob } = P();
+  if (!AdMob || !ADMOB_REWARDED_UNIT) return;
+  try {
+    await AdMob.initialize({ initializeForTesting: ADS_TESTING });
+    let info = await AdMob.requestConsentInfo({ tagForUnderAgeOfConsent: false });
+    if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') info = await AdMob.showConsentForm();
+    shop.consentOk = !!(info && info.canRequestAds);
+    if (shop.consentOk) await loadAd();
+  } catch (e) {
+    shop.consentOk = false;
+  }
+  changed();
+}
+async function loadAd() {
+  const { AdMob } = P();
+  if (!AdMob || shop.adReady) return;
+  try {
+    await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_UNIT, isTesting: ADS_TESTING, npa: true });
+    shop.adReady = true;
+  } catch (e) {
+    shop.adReady = false;
+  }
+  changed();
+}
+
+// Only ever called from the player's tap on "Watch". Returns { ok, coins?, message? }.
+async function watchAd() {
+  const { AdMob } = P();
+  if (!AdMob || !ADMOB_REWARDED_UNIT) return { ok: false, message: 'Ads are available in the Android app.' };
+  if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ads for today. Come back tomorrow!' };
+  if (!shop.consentOk) return { ok: false, message: 'Ads are not available right now.' };
+  if (!shop.adReady) { await loadAd(); if (!shop.adReady) return { ok: false, message: 'No ad is ready yet. Try again in a moment.' }; }
+  if (shop.adBusy) return { ok: false, message: null };
+  shop.adBusy = true; changed();
+  try {
+    const reward = await AdMob.showRewardVideoAd();
+    shop.adReady = false;
+    if (!reward) return { ok: false, message: 'Watch the whole ad to earn skill coins.' };
+    const coins = creditAdReward();
+    return { ok: coins > 0, coins };
+  } catch (e) {
+    shop.adReady = false;
+    return { ok: false, message: 'The ad could not play. Try again in a moment.' };
+  } finally {
+    shop.adBusy = false; changed();
+    loadAd();   // get the next one ready
+  }
+}
+
+return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,purchaseErrorMessage,initShop,priceOf,packOffer,buy,restorePurchases,adsEnabled,initAds,watchAd};
 })();
 const M_ui = (() => {
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
-const { MAX_COOPS, MAX_FARMS, COIN_PACKS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText, } = M_data;
+const { MAX_COOPS, MAX_FARMS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, } = M_state;
+const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, } = M_state;
 
 const { fmt, fmtTime } = M_util;
 
@@ -2186,7 +2264,7 @@ const { loadBoard } = M_leaderboard;
 
 const { sfx, applyVolumes, unlockAudio } = M_audio;
 
-const { shop, onShopChange, priceOf, packOffer, buy: buyProduct, restorePurchases } = M_shop;
+const { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy: buyProduct, restorePurchases } = M_shop;
 
 
 const $ = (id) => document.getElementById(id);
@@ -2616,6 +2694,26 @@ function packRow(pack, refresh) {
   };
   return { row, btn, offer: info.querySelector('.offer') };
 }
+function adRow(refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('coin')));
+  const info = el('div', 'info', `<b>Watch an ad for ${ADS.coins} skill coins</b><small class="adnote"></small>`);
+  row.appendChild(info);
+  const btn = el('button', 'buy coin', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    const r = await watchAd();
+    if (r.ok) { sfx.golden(); toast(`+${r.coins} skill coins!`); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  const update = () => {
+    const left = adsLeftToday();
+    info.querySelector('.adnote').textContent = !adsEnabled() ? 'Ads are available in the Android app.' : left > 0 ? `Only plays when you tap. ${left} left today.` : 'That is all the ads for today.';
+    btn.className = 'buy coin' + (!adsEnabled() || left <= 0 || shop.adBusy ? ' no' : '');
+    btn.innerHTML = `Watch<small>+${ADS.coins} ${ico('coin')}</small>`;
+  };
+  return { row, update };
+}
 function panelStore() {
   const root = el('div');
   const intro = el('div', 'note');
@@ -2626,15 +2724,18 @@ function panelStore() {
   const restore = el('button', 'chip', 'Restore purchases');
   restore.onclick = async () => { const r = await restorePurchases(); if (r.message) toast(r.message); draw(); };
   root.appendChild(restore);
-  let rows = [], packs = [];
+  let rows = [], packs = [], adUpdate = null;
   const draw = () => {
-    list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = [];
+    list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; adUpdate = null;
     [{ id: 'coins', label: 'Coins' }, ...SLOTS].forEach((sl) => {
       const b = el('button', 'chip' + (sl.id === storeSlot ? ' on' : ''), sl.label);
       b.onclick = () => { storeSlot = sl.id; draw(); };
       tabs.appendChild(b);
     });
     if (storeSlot === 'coins') {
+      list.appendChild(el('div', 'branch', 'Free skill coins'));
+      const ad = adRow(draw); adUpdate = ad.update; list.appendChild(ad.row);
+      list.appendChild(el('div', 'branch', 'Skill coin packs'));
       COIN_PACKS.forEach((p) => { const r = packRow(p, draw); packs.push({ p, ...r }); list.appendChild(r.row); });
     } else {
       ITEMS[storeSlot].filter((it) => it.src === 'iap').forEach((it) => {
@@ -2650,6 +2751,7 @@ function panelStore() {
       ? `You have <b>${fmt(G.s.coins)}</b> ${ico('coin')}. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.`
       : 'Outfits and farm themes for your rooster. They only change looks and never change how the game plays. Many more can be earned for free with achievements (Me tab).';
     foot.textContent = shop.available ? 'Purchases go through Google Play. Tap Restore purchases on a new phone.' : 'Purchases are available in the Android app. You can look at everything here.';
+    if (adUpdate) adUpdate();
     packs.forEach(({ p, btn, offer }) => {
       const o = packOffer(p);
       btn.className = 'buy coin' + (!shop.available ? ' no' : '');
@@ -2912,7 +3014,7 @@ const { sfx, unlockAudio } = M_audio;
 
 const { submitScore } = M_leaderboard;
 
-const { initShop } = M_shop;
+const { initShop, initAds } = M_shop;
 
 const { logoCanvas, signCanvas, buttonCanvas, creditCanvas } = M_pixelfont;
 
@@ -3277,6 +3379,7 @@ function boot() {
   ensureDaily();
   initTabs();
   initShop();
+  initAds();
   save();
   resize();
   requestAnimationFrame(frame);

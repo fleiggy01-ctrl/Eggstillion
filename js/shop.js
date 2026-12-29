@@ -9,16 +9,20 @@
 //
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
 import { PRODUCTS, COIN_PACKS, firstId, priceText } from './data.js';
-import { G, grantProduct, creditCoinPack, firstOfferAvailable } from './state.js';
+import { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward } from './state.js';
 
 export const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
+// AdMob rewarded ad unit for Eggstillion (create it in AdMob, see MONETIZATION.md). Empty keeps ads switched off.
+// While ADS_TESTING is true, Google's test ads are used. Set it to false for release.
+export const ADMOB_REWARDED_UNIT = '';
+export const ADS_TESTING = true;
 
 const P = () => (window.Capacitor && window.Capacitor.Plugins) || {};
 const listeners = new Set();
 export const onShopChange = (fn) => listeners.add(fn);
 const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } });
 
-export const shop = { available: false, products: new Map(), busy: false };
+export const shop = { available: false, products: new Map(), busy: false, adReady: false, adBusy: false, consentOk: false };
 const ITEM_IDS = PRODUCTS.map((p) => p.id);
 const PACK_IDS = COIN_PACKS.flatMap((p) => [p.id, firstId(p.id)]);
 const IDS = [...ITEM_IDS, ...PACK_IDS];
@@ -118,5 +122,60 @@ export async function restorePurchases() {
     return { ok: false, message: purchaseErrorMessage(e) || 'Restore was cancelled.' };
   } finally {
     shop.busy = false; changed();
+  }
+}
+
+// ---------- rewarded ads ----------
+// Privacy choices (keep these when changing this file): ads are non-personalised (npa), Google's consent form is
+// shown where the law requires it, and an ad only ever plays after the player taps "Watch an ad".
+export const adsEnabled = () => !!(P().AdMob && ADMOB_REWARDED_UNIT);
+
+export async function initAds() {
+  const { AdMob } = P();
+  if (!AdMob || !ADMOB_REWARDED_UNIT) return;
+  try {
+    await AdMob.initialize({ initializeForTesting: ADS_TESTING });
+    let info = await AdMob.requestConsentInfo({ tagForUnderAgeOfConsent: false });
+    if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') info = await AdMob.showConsentForm();
+    shop.consentOk = !!(info && info.canRequestAds);
+    if (shop.consentOk) await loadAd();
+  } catch (e) {
+    shop.consentOk = false;
+  }
+  changed();
+}
+async function loadAd() {
+  const { AdMob } = P();
+  if (!AdMob || shop.adReady) return;
+  try {
+    await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_UNIT, isTesting: ADS_TESTING, npa: true });
+    shop.adReady = true;
+  } catch (e) {
+    shop.adReady = false;
+  }
+  changed();
+}
+
+// Only ever called from the player's tap on "Watch". Returns { ok, coins?, message? }.
+export async function watchAd() {
+  const { AdMob } = P();
+  if (!AdMob || !ADMOB_REWARDED_UNIT) return { ok: false, message: 'Ads are available in the Android app.' };
+  if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ads for today. Come back tomorrow!' };
+  if (!shop.consentOk) return { ok: false, message: 'Ads are not available right now.' };
+  if (!shop.adReady) { await loadAd(); if (!shop.adReady) return { ok: false, message: 'No ad is ready yet. Try again in a moment.' }; }
+  if (shop.adBusy) return { ok: false, message: null };
+  shop.adBusy = true; changed();
+  try {
+    const reward = await AdMob.showRewardVideoAd();
+    shop.adReady = false;
+    if (!reward) return { ok: false, message: 'Watch the whole ad to earn skill coins.' };
+    const coins = creditAdReward();
+    return { ok: coins > 0, coins };
+  } catch (e) {
+    shop.adReady = false;
+    return { ok: false, message: 'The ad could not play. Try again in a moment.' };
+  } finally {
+    shop.adBusy = false; changed();
+    loadAd();   // get the next one ready
   }
 }

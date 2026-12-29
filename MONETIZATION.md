@@ -60,5 +60,15 @@ Regenerate this table with `node tools/products.mjs`.
 3. Paste the key into `REVENUECAT_API_KEY` (`js/shop.js`). Use a `test_` key first to try purchases without real money.
 4. **Setup > License testing** in the Play Console: add your Google account so test purchases are free.
 
-## Not included
-Rewarded ads (Spudillion has a "Watch an ad for 2 coins" row) are not built here.
+## Rewarded ads
+`js/shop.js` has the AdMob side (rewarded video). The Store's Coins tab shows "Watch an ad for 2 skill coins", up to
+10 a day (`ADS` in `js/data.js`). Ads are off until you do this:
+1. Create an AdMob account, add the Android app, and create a **Rewarded** ad unit (reward: 2 x Skill Coins).
+2. Paste the ad unit id into `ADMOB_REWARDED_UNIT` in `js/shop.js`, and add the AdMob **app id** to the Android manifest.
+3. Put your publisher line in `app-ads.txt` on your developer website.
+4. Add your own phone under AdMob **Settings > Test devices** before trying ads on it. `ADS_TESTING` is `true` (Google test
+   ads) until you set it to `false` for release.
+5. Update the Play Console **Data safety** and **Ads** answers.
+
+Privacy settings in code (keep them): ads only play after the player taps Watch, ads are non-personalised, and Google's
+consent form shows where the law requires it. No Eggstillion ad unit exists yet, so none is hard-coded here.

@@ -1,6 +1,6 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
-  MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, PRODUCTS, COIN_PACKS, firstId,
+  MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, PRODUCTS, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf,
 } from './data.js';
@@ -32,6 +32,7 @@ export function newState() {
     purchases: {},            // in-app purchase product ids restored or bought
     credited: {},             // coin pack transactions already paid out (so none is paid twice)
     firstUsed: {},            // coin packs whose first-purchase discount is used up
+    ads: { day: '', count: 0 },   // rewarded ads watched today
     look: { ...DEFAULT_LOOK },
     owned: {},                // purchased cosmetics: { 'hat:crown': 1 }
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
@@ -333,6 +334,19 @@ export function creditCoinPack(productId, txId) {
   G.s.coins += pack.coins;
   return pack.coins;
 }
+// Rewarded ads: ADS.perDay a day (local time), ADS.coins each.
+export function adsLeftToday() {
+  const a = G.s.ads;
+  return a.day === dayKey() ? Math.max(0, ADS.perDay - a.count) : ADS.perDay;
+}
+export function creditAdReward() {
+  if (adsLeftToday() <= 0) return 0;
+  const a = G.s.ads, today = dayKey();
+  if (a.day !== today) { a.day = today; a.count = 0; }
+  a.count++;
+  G.s.coins += ADS.coins;
+  return ADS.coins;
+}
 // Real-money purchases (see shop.js) end up here once the store confirms them.
 export function grantProduct(productId) {
   const p = PRODUCTS.find((x) => x.id === productId);
@@ -456,6 +470,8 @@ function sanitizeNumbers() {
   if (!s.purchases || typeof s.purchases !== 'object') s.purchases = {};
   if (!s.credited || typeof s.credited !== 'object') s.credited = {};
   if (!s.firstUsed || typeof s.firstUsed !== 'object') s.firstUsed = {};
+  if (!s.ads || typeof s.ads.day !== 'string') s.ads = { day: '', count: 0 };
+  s.ads.count = Math.floor(fix(s.ads.count, 0, ADS.perDay));
   if (!s.skills || typeof s.skills !== 'object') s.skills = {};
   for (const k of SKILLS) s.skills[k.id] = Math.floor(fix(s.skills[k.id], 0, k.max));
   s.maxCoops = Math.max(1, Math.floor(s.maxCoops), s.coops.filter((c) => c.own).length);

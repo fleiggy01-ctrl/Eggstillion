@@ -1,18 +1,18 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
-  MAX_COOPS, MAX_FARMS, COIN_PACKS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
+  MAX_COOPS, MAX_FARMS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
   farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText,
 } from './data.js';
 import {
   G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount,
   buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens,
-  coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue,
+  coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday,
 } from './state.js';
 import { fmt, fmtTime } from './util.js';
 import { drawRooster, ico } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
 import { sfx, applyVolumes, unlockAudio } from './audio.js';
-import { shop, onShopChange, priceOf, packOffer, buy as buyProduct, restorePurchases } from './shop.js';
+import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases } from './shop.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -441,6 +441,26 @@ function packRow(pack, refresh) {
   };
   return { row, btn, offer: info.querySelector('.offer') };
 }
+function adRow(refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('coin')));
+  const info = el('div', 'info', `<b>Watch an ad for ${ADS.coins} skill coins</b><small class="adnote"></small>`);
+  row.appendChild(info);
+  const btn = el('button', 'buy coin', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    const r = await watchAd();
+    if (r.ok) { sfx.golden(); toast(`+${r.coins} skill coins!`); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  const update = () => {
+    const left = adsLeftToday();
+    info.querySelector('.adnote').textContent = !adsEnabled() ? 'Ads are available in the Android app.' : left > 0 ? `Only plays when you tap. ${left} left today.` : 'That is all the ads for today.';
+    btn.className = 'buy coin' + (!adsEnabled() || left <= 0 || shop.adBusy ? ' no' : '');
+    btn.innerHTML = `Watch<small>+${ADS.coins} ${ico('coin')}</small>`;
+  };
+  return { row, update };
+}
 function panelStore() {
   const root = el('div');
   const intro = el('div', 'note');
@@ -451,15 +471,18 @@ function panelStore() {
   const restore = el('button', 'chip', 'Restore purchases');
   restore.onclick = async () => { const r = await restorePurchases(); if (r.message) toast(r.message); draw(); };
   root.appendChild(restore);
-  let rows = [], packs = [];
+  let rows = [], packs = [], adUpdate = null;
   const draw = () => {
-    list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = [];
+    list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; adUpdate = null;
     [{ id: 'coins', label: 'Coins' }, ...SLOTS].forEach((sl) => {
       const b = el('button', 'chip' + (sl.id === storeSlot ? ' on' : ''), sl.label);
       b.onclick = () => { storeSlot = sl.id; draw(); };
       tabs.appendChild(b);
     });
     if (storeSlot === 'coins') {
+      list.appendChild(el('div', 'branch', 'Free skill coins'));
+      const ad = adRow(draw); adUpdate = ad.update; list.appendChild(ad.row);
+      list.appendChild(el('div', 'branch', 'Skill coin packs'));
       COIN_PACKS.forEach((p) => { const r = packRow(p, draw); packs.push({ p, ...r }); list.appendChild(r.row); });
     } else {
       ITEMS[storeSlot].filter((it) => it.src === 'iap').forEach((it) => {
@@ -475,6 +498,7 @@ function panelStore() {
       ? `You have <b>${fmt(G.s.coins)}</b> ${ico('coin')}. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.`
       : 'Outfits and farm themes for your rooster. They only change looks and never change how the game plays. Many more can be earned for free with achievements (Me tab).';
     foot.textContent = shop.available ? 'Purchases go through Google Play. Tap Restore purchases on a new phone.' : 'Purchases are available in the Android app. You can look at everything here.';
+    if (adUpdate) adUpdate();
     packs.forEach(({ p, btn, offer }) => {
       const o = packOffer(p);
       btn.className = 'buy coin' + (!shop.available ? ' no' : '');
