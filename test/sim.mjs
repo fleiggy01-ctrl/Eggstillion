@@ -78,6 +78,12 @@ fresh(); G.s.cash = 1e9; buyHouseUpgrade('autohatch'); buyHouseUpgrade('autocoll
 for (let t = 0; t < 120; t += 0.1) tick(0.1);
 assert.equal(G.s.coops[0].chickens, 4, 'auto hatch fills coop then stops');
 assert.ok(G.s.total > 0, 'auto collect sells eggs');
+// auto hatch hands over to the next coop with room, and pauses only when all coops are full
+fresh(); G.s.cash = 1e9; buyCoop(); buyCoop(); buyHouseUpgrade('autohatch');
+G.s.hu.batch = 3; recalc();
+for (let t = 0; t < 200; t += 0.1) tick(0.1);
+assert.deepEqual(G.s.coops.slice(0, 3).map((c) => c.chickens), [4, 4, 4], 'auto hatch filled all three coops');
+assert.equal(G.s.sel, 2, 'stays on the last coop when none have room');
 // prestige
 fresh(); G.s.cash = nextFarmCost() - 1; assert.equal(buyFarm(), false);
 G.s.cash = nextFarmCost() + 10; G.s.coins = 0; G.s.look.hat = 'none';

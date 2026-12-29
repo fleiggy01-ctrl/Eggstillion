@@ -74,6 +74,15 @@ export const nextOpenCoop = (from = G.s.sel) => {
 export const totalChickens = () => G.s.coops.reduce((a, c) => a + (c.own ? c.chickens : 0), 0);
 
 // ---------- hatching ----------
+// With the Auto Hatchery, a full coop hands over to the next coop with room by itself.
+function autoAdvance() {
+  if (!G.st.autoHatch || !coopFull(G.s.sel)) return false;
+  const from = G.s.sel, to = nextOpenCoop(from);
+  if (to < 0) return false;
+  G.s.sel = to; G.alerted = -1;
+  emit('autoadvance', { from, to });
+  return true;
+}
 function hatch(manual) {
   const s = G.s, i = s.sel, c = s.coops[i];
   if (G.hatchCd > 0) return { r: 'cooling' };
@@ -88,7 +97,7 @@ function hatch(manual) {
   if (manual) { s.crows++; dailyAdd('crow', 1); }
   recalc();
   emit('hatch', { coop: i, n });
-  if (coopFull(i)) { G.alerted = i; emit('coopfull', { coop: i }); }
+  if (coopFull(i) && !autoAdvance()) { G.alerted = i; emit('coopfull', { coop: i }); }
   return { r: 'ok', n, coop: i };
 }
 export const tapHouse = () => hatch(true);
@@ -151,6 +160,7 @@ export function tick(dt) {
     G.collectT += dt;
     if (G.collectT >= G.st.collectEvery) { G.collectT = 0; collectAll(); }
   }
+  if (G.st.autoHatch) autoAdvance();
   if (G.st.autoHatch && G.hatchCd <= 0) hatch(false);
   // Warn once when the selected coop is full, so the player can send chickens to the next one.
   if (coopFull(s.sel) && G.alerted !== s.sel) { G.alerted = s.sel; emit('coopfull', { coop: s.sel }); }

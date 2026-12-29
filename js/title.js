@@ -6,21 +6,25 @@ import { drawHouse, drawCoop, drawRooster, drawHen, drawSheep, drawEgg, shade } 
 import { G } from './state.js';
 import { rng } from './util.js';
 
-const SW = 120;
+let SW = 120;
 let canvas = null, ctx = null, SH = 260, running = false, last = 0, time = 0;
 let herd = [], clouds = [], birds = [], nextBird = 3, grass = null, layoutKey = '', crowT = 0, nextCrow = 2.5;
 
 const rect = (col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
-const horizon = () => Math.round(SH * 0.4);
-const band = () => ({ x0: 40, x1: SW - 18, y0: horizon() + 58, y1: Math.round(SH * 0.8) });
+const horizon = () => Math.round(SH * (SH <= 210 ? 0.54 : 0.4));   // short (landscape) scenes sit lower so the sign clears the buildings
+const cx = () => Math.round((SW - 120) / 2);   // the farm group stays centred when the screen is wide
+const band = () => ({ x0: cx() + 40, x1: cx() + 102, y0: horizon() + 58, y1: Math.min(SH - 4, Math.max(Math.round(SH * 0.8), horizon() + 70)) });
 const SPEED = { hen: 9, sheep: 5 };
 
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
-  if (r.width < 10) return;
-  const sh = Math.max(180, Math.round((SW * r.height) / r.width));
-  if (sh === SH && canvas.width === SW) return;
-  SH = sh;
+  if (r.width < 10 || r.height < 10) return;
+  const asp = r.width / r.height;
+  // Portrait: 120 pixels across. Wider screens keep a 200 pixel height and gain width instead.
+  const sw = asp < 0.75 ? 120 : Math.max(120, Math.round(200 * asp));
+  const sh = asp < 0.75 ? Math.max(180, Math.round((120 * r.height) / r.width)) : 200;
+  if (sh === SH && sw === SW && canvas.width === SW) return;
+  SW = sw; SH = sh;
   canvas.width = SW; canvas.height = SH;
   ctx.imageSmoothingEnabled = false;
   grass = null;
@@ -54,7 +58,7 @@ function renderGrass(th) {
   for (let x = 2; x < SW; x += 8) R(th.fence, x, fy - 5, 2, 8);
   R(th.fence, 0, fy - 3, SW, 1); R(th.fence, 0, fy, SW, 1);
   // a dirt path from the farmhouse door down the meadow
-  const px = 86;
+  const px = cx() + 86;
   for (let y = hz + 40; y < SH; y++) R(th.path, px - Math.floor((y - hz - 40) / 14), y, 10 + Math.floor((y - hz - 40) / 7), 1);
   return cv;
 }
@@ -118,20 +122,20 @@ function draw() {
   const base = hz + 40;
   // the farmhouse on the right and the chicken coop beside it
   ctx.save();
-  ctx.translate(SW - 76 - 4, base - 70);
+  ctx.translate(cx() + 40, base - 70);
   drawHouse(ctx, th, 2 + Math.min(1, G.s.farms), time, false, 1, true);
   ctx.restore();
-  drawCoop(ctx, 2, base - 42, 2, th, { eggs: 2 });
+  drawCoop(ctx, cx() + 2, base - 42, 2, th, { eggs: 2 });
   // a few eggs in the grass
-  [[60, base + 12], [66, base + 15], [44, base + 17]].forEach(([x, y]) => drawEgg(ctx, x, y, false));
+  [[60, base + 12], [66, base + 15], [44, base + 17]].map(([x, y]) => [x + cx(), y]).forEach(([x, y]) => drawEgg(ctx, x, y, false));
   // the player's rooster by the coop, with the flock sorted back to front
   const items = herd.map((a) => ({ y: a.y, a }));
   items.push({ y: base + 30, rooster: true });
   for (const it of items.sort((p, q) => p.y - q.y)) {
     if (it.rooster) {
       const bob = Math.round(Math.sin(time * 3) * 0.6);
-      rect('rgba(0,0,0,.18)', 14, base + 28, 18, 2);
-      drawRooster(ctx, G.s.look, 10, base + bob, { t: time, crow: crowT, facing: 1 });
+      rect('rgba(0,0,0,.18)', cx() + 14, base + 28, 18, 2);
+      drawRooster(ctx, G.s.look, cx() + 10, base + bob, { t: time, crow: crowT, facing: 1 });
       continue;
     }
     const a = it.a, x = Math.round(a.x), moving = a.mode === 'walk';

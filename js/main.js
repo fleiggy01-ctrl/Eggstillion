@@ -75,6 +75,8 @@ on((type, d) => {
     sfx.full();
     const nxt = nextOpenCoop(d.coop);
     toast(`Coop ${d.coop + 1} is full! ${nxt >= 0 ? `Send chickens to Coop ${nxt + 1}.` : 'Upgrade its space or buy another coop.'}`);
+  } else if (type === 'autoadvance') {
+    toast(`Coop ${d.from + 1} is full. Moving on to Coop ${d.to + 1}.`);
   } else if (type === 'collect') {
     const s = slot(d.coop);
     floater(s.x + 24, s.y + 14, `+$${fmt(d.cash)}`, '#8fe070', 1.2);
@@ -303,7 +305,7 @@ function shakeAlert() { const a = $('alert'); a.classList.remove('shake'); void 
 function resize() {
   const r = canvas.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  const w = clamp(Math.round((H * r.width / r.height) / 2) * 2, W, 360);
+  const w = clamp(Math.round((H * r.width / r.height) / 2) * 2, W, 480);
   if (w === view.w) return;
   view.w = w; view.ox = (w - W) / 2;
   canvas.width = w;
@@ -331,7 +333,7 @@ function drawTitleArt() {
 function sizeTitleArt() {
   const logo = titleArt['logo-img'];
   if (!logo) return;
-  const k = Math.min(4, (Math.min(window.innerWidth, 520) * 0.9) / logo.width);
+  const k = Math.min(4, (Math.min(window.innerWidth, 520) * 0.9) / logo.width, (window.innerHeight * (window.innerHeight < 520 ? 0.15 : 0.2)) / logo.height);
   for (const [id, cv] of Object.entries(titleArt)) {
     const kk = id === 'legal-img' ? Math.min(k * 0.75, (Math.min(window.innerWidth, 520) * 0.9) / cv.width) : k;
     $(id).style.width = Math.round(cv.width * kk) + 'px';
