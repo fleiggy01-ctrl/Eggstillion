@@ -1,0 +1,103 @@
+// In-app purchases for cosmetics, through RevenueCat (Google Play Billing underneath) in the Android app.
+// In a plain browser nothing is for sale: the Store shows the items and explains that purchases happen
+// in the app. Nothing here can unlock an item without the store confirming the payment.
+//
+// Setup: create each product in PRODUCTS (js/data.js) as a NON-CONSUMABLE in the Play Console and RevenueCat,
+// then paste the RevenueCat public SDK key below. Product ids look like `item_hat_crown`.
+//
+// Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
+import { PRODUCTS, priceText } from './data.js';
+import { G, grantProduct } from './state.js';
+
+export const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
+
+const P = () => (window.Capacitor && window.Capacitor.Plugins) || {};
+const listeners = new Set();
+export const onShopChange = (fn) => listeners.add(fn);
+const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } });
+
+export const shop = { available: false, products: new Map(), busy: false };
+const IDS = PRODUCTS.map((p) => p.id);
+
+// RevenueCat error codes; native rejections carry them as strings.
+const ERR = { CANCELLED: '1', STORE_PROBLEM: '2', NOT_ALLOWED: '3', UNAVAILABLE: '5', ALREADY_OWNED: '6', NETWORK: '10', PENDING: '20', CONFIG: '23' };
+const errCode = (e) => String((e && (e.code ?? (e.data && e.data.code))) ?? '');
+export function purchaseErrorMessage(e) {
+  switch (errCode(e)) {
+    case ERR.CANCELLED: return null;   // the player backed out: say nothing
+    case ERR.PENDING: return 'Payment pending. Your item arrives as soon as Google Play confirms it.';
+    case ERR.NETWORK: return 'No connection. Check your internet and try again.';
+    case ERR.NOT_ALLOWED: return 'Purchases are turned off on this device or account.';
+    case ERR.UNAVAILABLE: return 'That item is not available right now.';
+    case ERR.ALREADY_OWNED: return 'You already own this. Tap Restore purchases to bring it back.';
+    case ERR.STORE_PROBLEM: return 'Google Play had a problem. Please try again in a moment.';
+    case ERR.CONFIG: return 'The Store is not set up yet.';
+    default: return 'Something went wrong. You have not been charged.';
+  }
+}
+
+// Items the store reports as owned (entitlement or transaction with the same product id).
+function applyCustomerInfo(info) {
+  if (!info) return 0;
+  const ids = new Set(Object.keys((info.entitlements && info.entitlements.active) || {}));
+  for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) ids.add(tx.productIdentifier);
+  let n = 0;
+  for (const id of ids) if (IDS.includes(id) && !G.s.purchases[id] && grantProduct(id)) n++;
+  return n;
+}
+
+export async function initShop() {
+  const { Purchases } = P();
+  if (!Purchases || !REVENUECAT_API_KEY) return;
+  try {
+    await Purchases.configure({ apiKey: REVENUECAT_API_KEY, appUserID: null, diagnosticsEnabled: false, adTrackingEnabled: false, deviceIdentifierCollectionMode: 'MANUAL_ONLY' });
+    await Purchases.addCustomerInfoUpdateListener((info) => { applyCustomerInfo(info); changed(); });
+    const { products } = await Purchases.getProducts({ productIdentifiers: IDS, type: 'NON_SUBSCRIPTION' });
+    shop.products = new Map((products || []).map((p) => [p.identifier, p]));
+    const { customerInfo } = await Purchases.getCustomerInfo();
+    applyCustomerInfo(customerInfo);
+    shop.available = true;
+  } catch (e) {
+    shop.available = false;   // offline or misconfigured: the Store says so; the game is unaffected
+  }
+  changed();
+}
+
+// Localized price from Google Play, or the list price as a fallback.
+export const priceOf = (item) => (shop.products.get(item.product) && shop.products.get(item.product).priceString) || priceText(item.price);
+
+// Returns { ok, message }. Only grants the item after the store confirms the purchase.
+export async function buy(item) {
+  const { Purchases } = P();
+  if (!Purchases || !shop.available) return { ok: false, message: 'Purchases are available in the Android app.' };
+  const product = shop.products.get(item.product);
+  if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
+  if (shop.busy) return { ok: false, message: null };
+  shop.busy = true; changed();
+  try {
+    const res = await Purchases.purchaseStoreProduct({ product });
+    applyCustomerInfo(res.customerInfo);
+    grantProduct(item.product);
+    return { ok: true, message: null };
+  } catch (e) {
+    return { ok: false, message: purchaseErrorMessage(e) };
+  } finally {
+    shop.busy = false; changed();
+  }
+}
+
+export async function restorePurchases() {
+  const { Purchases } = P();
+  if (!Purchases || !shop.available) return { ok: false, message: 'Purchases are available in the Android app.' };
+  if (shop.busy) return { ok: false, message: null };
+  shop.busy = true; changed();
+  try {
+    const { customerInfo } = await Purchases.restorePurchases();
+    const n = applyCustomerInfo(customerInfo);
+    return { ok: true, message: n > 0 ? `Restored ${n} item${n === 1 ? '' : 's'}.` : 'Everything you own is already here.' };
+  } catch (e) {
+    return { ok: false, message: purchaseErrorMessage(e) || 'Restore was cancelled.' };
+  } finally {
+    shop.busy = false; changed();
+  }
+}

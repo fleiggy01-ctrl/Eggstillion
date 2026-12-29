@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import * as D from '../js/data.js';
 import {
   G, newState, recalc, tick, tapHouse, tapCoop, selectCoop, nextOpenCoop, coopFull, ownedCount, buyCoop, buyCoopUpgrade,
-  buyHouseUpgrade, buyFarm, load, nextFarmCost, buyItem, equip, owns, claimDaily, ensureDaily, applyOffline,
+  buyHouseUpgrade, buyFarm, load, nextFarmCost, canBuyFarm, equip, owns, claimDaily, ensureDaily, applyOffline,
+  buySkill, skillState, checkAchievements, grantProduct, skillLevels,
 } from '../js/state.js';
 
 const fresh = () => { G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc(); };
@@ -16,7 +17,7 @@ for (const id of ['cap', 'speed']) for (let l = 0; l < 29; l++) assert.ok(D.coop
 for (const slot of Object.keys(D.ITEMS)) {
   const ids = D.ITEMS[slot].map((x) => x.id);
   assert.equal(new Set(ids).size, ids.length, `${slot} ids unique`);
-  assert.ok(D.itemOf(slot, D.DEFAULT_LOOK[slot]).cost === 0, `${slot} default is free`);
+  assert.equal(D.itemOf(slot, D.DEFAULT_LOOK[slot]).src, 'free', `${slot} default is free`);
 }
 for (let n = 0; n < 40; n++) assert.ok(D.farmName(n) && D.farmName(n) !== D.farmName(n + 1), 'farm names differ');
 
@@ -90,13 +91,37 @@ G.s.cash = nextFarmCost() + 10; G.s.coins = 0; G.s.look.hat = 'none';
 assert.ok(buyFarm());
 assert.equal(G.s.farms, 1); assert.equal(ownedCount(), 1); assert.ok(G.s.coins > 0);
 assert.ok(G.st.valueMult > 1, 'farm bonus');
-// store and cosmetics
+// cosmetics: every item has exactly one source; achievements and purchases unlock them
+for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap'].includes(it.src), `${slot}:${it.id} source`);
+for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'ach')) assert.ok(D.ACHIEVEMENTS.some((a) => a.id === it.ach && a.reward.id === it.id), `achievement for ${it.id}`);
+for (const a of D.ACHIEVEMENTS) if (a.reward.slot) assert.equal(D.itemOf(a.reward.slot, a.reward.id).src, 'ach', `${a.id} rewards an achievement item`);
 fresh();
-assert.equal(buyItem('hat', 'crown'), false, 'no coins');
-G.s.coins = 500;
-assert.ok(buyItem('hat', 'crown')); assert.equal(G.s.coins, 300);
-assert.ok(owns('hat', 'crown')); assert.ok(equip('hat', 'crown')); assert.equal(G.s.look.hat, 'crown');
-assert.equal(equip('hat', 'wizard'), false, 'not owned');
+assert.equal(owns('hat', 'straw'), false);
+G.s.total = 100; checkAchievements();
+assert.ok(owns('hat', 'straw') && G.s.ach.eggs_100, 'achievement unlocks its hat');
+assert.ok(equip('hat', 'straw')); assert.equal(G.s.look.hat, 'straw');
+assert.equal(owns('hat', 'crown'), false); assert.equal(equip('hat', 'crown'), false, 'paid item is locked');
+assert.ok(grantProduct('item_hat_crown') && owns('hat', 'crown'), 'purchase unlocks the item');
+assert.equal(grantProduct('item_hat_nothing'), false);
+{ const c0 = G.s.coins; G.s.taps = 500; checkAchievements(); assert.equal(G.s.coins, c0 + 10, 'coin achievement pays once'); checkAchievements(); assert.equal(G.s.coins, c0 + 10); }
+// skill tree: costs rise by level and tier, prerequisites gate, effects apply
+for (const k of D.SKILLS) for (let l = 0; l < k.max - 1; l++) assert.ok(D.skillCost(k, l + 1) > D.skillCost(k, l), `${k.id} levels cost more`);
+for (const k of D.SKILLS) if (k.req) { const p = D.SKILLS.find((x) => x.id === k.req[0]); assert.ok(p && k.req[1] <= p.max && k.tier >= p.tier, `${k.id} prerequisite`); }
+assert.ok(D.SKILLS.length >= 35, 'extensive tree');
+fresh(); G.s.coins = 1000;
+assert.equal(buySkill('h_val1'), false, 'locked by prerequisite');
+const cap0 = G.st.coop[0].cap, c1 = G.s.coins;
+assert.ok(buySkill('h_cap1')); assert.equal(G.st.coop[0].cap, cap0 + 1); assert.ok(G.s.coins < c1);
+assert.ok(buySkill('h_lay1')); assert.ok(buySkill('h_val1'), 'unlocked after prerequisite');
+const v0 = G.st.valueMult; buySkill('m_val1'); assert.ok(G.st.valueMult > v0);
+G.s.coins = 0; assert.equal(buySkill('h_cap1'), false, 'needs coins');
+assert.ok(skillLevels() >= 4);
+// 100 farms
+assert.equal(D.MAX_FARMS, 100);
+for (let n = 0; n < 99; n++) assert.ok(D.farmCost(n + 1) > D.farmCost(n), 'farm prices rise');
+assert.equal(new Set(Array.from({ length: 101 }, (_, n) => D.farmName(n))).size, 101, '101 unique farm names');
+fresh(); G.s.farms = 99; G.s.cash = 1e60; recalc(); assert.ok(canBuyFarm()); assert.ok(buyFarm()); assert.equal(G.s.farms, 100);
+G.s.cash = 1e90; assert.equal(canBuyFarm(), false, 'no farm 101'); assert.equal(buyFarm(), false);
 // offline
 fresh(); G.s.coops[0].chickens = 4; recalc(); G.s.lastSeen = Date.now() - 3600e3;
 const off = applyOffline(); assert.ok(off && off.eggs > 0 && off.eggs <= 12);
@@ -125,7 +150,7 @@ const maxMin = Number(process.argv[2] || 240);
 const log = [];
 let nextLog = 0;
 const startTotal = () => G.s.total;
-G.listeners.push((type, d) => { if (type === 'newcoop') log.push(`${(t / 60).toFixed(1)}m coop ${d.coop + 1}`); if (type === 'newfarm') log.push(`${(t / 60).toFixed(1)}m NEW FARM ${d.farms}`); });
+G.listeners.push((type, d) => { if (type === 'newfarm' && (d.farms % 10 === 0 || d.farms < 4)) log.push(`${(t / 3600).toFixed(1)}h NEW FARM ${d.farms}`); });
 const dt = 0.1;
 while (t < maxMin * 60) {
   // Human-ish: taps the farmhouse as soon as it is ready, collects every ~4s, moves on when a coop is full.
@@ -137,14 +162,15 @@ while (t < maxMin * 60) {
   if (Math.floor(t * 10) % 20 === 0) {
     for (let k = 0; k < 8; k++) {
       let bought = false;
-      if (G.s.cash >= nextFarmCost() && (t > 600)) { buyFarm(); bought = true; }
+      if (G.s.cash >= nextFarmCost() && G.s.farms < 100) { buyFarm(); bought = true; }
+      for (const k of D.SKILLS) { while (buySkill(k.id)) bought = true; }
       bought = buyCoop() || bought;
       for (const u of ['autocollect', 'autohatch', 'batch', 'hatch', 'market', 'collector']) bought = buyHouseUpgrade(u) || bought;
       G.s.coops.forEach((c, i) => { if (c.own) { bought = buyCoopUpgrade(i, 'cap') || bought; bought = buyCoopUpgrade(i, 'speed') || bought; } });
       if (!bought) break;
     }
   }
-  if (t >= nextLog) { nextLog += 1800; log.push(`${(t / 60).toFixed(0)}m cash ${Math.round(G.s.cash)} eggs ${Math.round(G.s.total)} chickens ${G.s.coops.map((c) => c.chickens).join('/')} $/s ${G.st.cashRate.toFixed(1)}`); }
+  if (t >= nextLog) { nextLog += 3600 * 5; log.push(`${(t / 60).toFixed(0)}m cash ${Math.round(G.s.cash)} eggs ${G.s.total.toExponential(2)} farms ${G.s.farms} skills ${skillLevels()} coins ${Math.round(G.s.coins)} chickens ${G.s.coops.map((c) => c.chickens).join('/')} $/s ${G.st.cashRate.toFixed(1)}`); }
 }
 console.log(log.join('\n'));
 void startTotal;

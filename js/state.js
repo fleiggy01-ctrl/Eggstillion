@@ -1,7 +1,7 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
-  MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE,
-  coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE,
+  MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, PRODUCTS,
+  coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf,
 } from './data.js';
 import { rng, dayKey } from './util.js';
@@ -26,6 +26,10 @@ export function newState() {
     sel: 0,                   // coop that new chickens walk to
     coops: freshCoops(),
     hu: {},                   // farmhouse upgrade levels
+    skills: {},               // skill tree levels (permanent)
+    ach: {},                  // achievements earned
+    claims: 0, maxCoops: 1, upgrades: 0,   // counters for achievements
+    purchases: {},            // in-app purchase product ids restored or bought
     look: { ...DEFAULT_LOOK },
     owned: {},                // purchased cosmetics: { 'hat:crown': 1 }
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
@@ -40,6 +44,7 @@ export const G = {
   hatchCd: 0,        // seconds until the farmhouse can hatch again
   collectT: 0,
   alerted: -1,       // coop index we already warned about being full
+  achT: 0,           // timer for checking achievements
   listeners: [],
 };
 export const on = (fn) => G.listeners.push(fn);
@@ -47,21 +52,47 @@ const emit = (type, data = {}) => { for (const fn of G.listeners) fn(type, data)
 const lvl = (o, id) => o[id] || 0;
 
 // ---------- derived stats ----------
+export const skillLevel = (id) => lvl(G.s.skills, id);
+export const skillLevels = () => SKILLS.reduce((a, k) => a + lvl(G.s.skills, k.id), 0);
+
 export function recalc() {
   const s = G.s, st = G.st, hu = (id) => lvl(s.hu, id);
-  st.batch = 1 + hu('batch');
-  st.hatchTime = Math.max(0.3, HATCH_BASE * Math.pow(0.9, hu('hatch')));
+  // Sum every skill's effect: 'add' effects add up, 'mul' effects multiply per level.
+  const add = {}, mul = {};
+  for (const k of SKILLS) {
+    const l = lvl(s.skills, k.id);
+    if (!l) continue;
+    for (const [key, v] of Object.entries(k.add || {})) add[key] = (add[key] || 0) + v * l;
+    for (const [key, v] of Object.entries(k.mul || {})) mul[key] = (mul[key] || 1) * Math.pow(v, l);
+  }
+  st.fx = { add, mul };
+  const A = (k) => add[k] || 0, M = (k) => mul[k] || 1;
+  st.batch = 1 + hu('batch') + A('batch');
+  st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch'));
+  st.autoMul = M('auto');
+  st.twin = A('twin'); st.crow = A('crow');
   st.autoHatch = hu('autohatch') > 0;
   st.autoCollect = hu('autocollect') > 0;
-  st.collectEvery = Math.max(1, COLLECT_BASE * Math.pow(0.85, hu('collector')));
-  st.valueMult = (1 + 0.25 * hu('market')) * (1 + FARM_BONUS * s.farms);
+  st.collectEvery = Math.max(0.5, COLLECT_BASE * Math.pow(0.85, hu('collector')) * M('collect'));
+  st.farmMult = Math.pow(1 + FARM_BONUS + A('farmb'), s.farms);
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult;
+  st.tapBonus = 1 + A('tap');
+  st.offlineEff = Math.min(1.5, 0.5 + A('offline'));
+  st.goldenChance = Math.min(0.15, GOLDEN_CHANCE + A('gold'));
+  st.discount = Math.min(0.9, A('discount'));
+  st.coopDisc = Math.min(0.9, A('coopdisc'));
+  st.farmDisc = Math.min(0.9, A('farmdisc'));
   st.coop = s.coops.map((c, i) => {
-    const interval = intervalAt(c.speed), value = eggValue(i) * st.valueMult;
+    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay')), value = eggValue(i) * st.valueMult;
+    const cap = capAt(c.cap) + A('cap');
     const eggRate = c.own ? c.chickens / interval : 0;
-    return { cap: capAt(c.cap), eggCap: eggCapAt(c.cap), interval, value, eggRate, cashRate: eggRate * value };
+    return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest')) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
   });
   st.cashRate = st.coop.reduce((a, c) => a + c.cashRate, 0);
 }
+// Prices with the Builders skills applied.
+export const coopUpgradeCost = (id, coop, l) => Math.ceil(coopUpgCost(id, coop, l) * (1 - G.st.discount));
+export const houseUpgradeCost = (u, l) => Math.ceil(houseUpgCost(u, l) * (1 - G.st.discount));
 export const ownedCount = () => G.s.coops.filter((c) => c.own).length;
 export const coopFull = (i) => G.s.coops[i].chickens >= G.st.coop[i].cap;
 export const nextOpenCoop = (from = G.s.sel) => {
@@ -89,10 +120,13 @@ function hatch(manual) {
   if (!c || !c.own) return { r: 'nocoop' };
   const room = G.st.coop[i].cap - c.chickens;
   if (room <= 0) return { r: 'full', coop: i };
-  const n = Math.min(G.st.batch, room);
+  let n = G.st.batch;
+  if (Math.random() < G.st.twin) n++;
+  n = Math.min(n, room);
   c.chickens += n;
   s.hatched += n;
-  G.hatchCd = G.st.hatchTime;
+  G.hatchCd = G.st.hatchTime * (manual ? 1 : G.st.autoMul);
+  if (manual && Math.random() < G.st.crow) G.hatchCd = 0;
   dailyAdd('hatch', n);
   if (manual) { s.crows++; dailyAdd('crow', 1); }
   recalc();
@@ -112,11 +146,11 @@ export function selectCoop(i) {
 }
 
 // ---------- eggs ----------
-function collect(i) {
+function collect(i, manual = false) {
   const c = G.s.coops[i];
   const n = Math.floor(c.eggs + 1e-9);
   if (n < 1) return null;
-  const cash = n * G.st.coop[i].value;
+  const cash = n * G.st.coop[i].value * (manual ? G.st.tapBonus : 1);
   c.eggs -= n;
   G.s.cash += cash;
   G.s.total += n;
@@ -126,13 +160,14 @@ function collect(i) {
 export function tapCoop(i) {
   const c = G.s.coops[i];
   if (!c || !c.own) return { r: 'locked' };
-  const got = collect(i);
+  const got = collect(i, true);
   if (!got) return { r: 'empty' };
   G.s.taps++;
   dailyAdd('taps', 1);
   let golden = 0;
-  if (Math.random() < GOLDEN_CHANCE) {
-    golden = goldenValue(G.s.farms);
+  if (Math.random() < G.st.goldenChance) {
+    golden = goldenValue(G.s.farms) + (G.st.fx.add.goldv || 0);
+    if (Math.random() < (G.st.fx.add.jackpot || 0)) golden *= 5;
     G.s.coins += golden;
     G.s.goldens++;
     dailyAdd('golden', 1);
@@ -160,6 +195,8 @@ export function tick(dt) {
     G.collectT += dt;
     if (G.collectT >= G.st.collectEvery) { G.collectT = 0; collectAll(); }
   }
+  G.achT += dt;
+  if (G.achT >= 1) { G.achT = 0; checkAchievements(); }
   if (G.st.autoHatch) autoAdvance();
   if (G.st.autoHatch && G.hatchCd <= 0) hatch(false);
   // Warn once when the selected coop is full, so the player can send chickens to the next one.
@@ -183,12 +220,15 @@ export function bulkCost(costAt, owned, max, budget, qty) {
   return { n, total };
 }
 
-export const nextCoopCost = () => (ownedCount() >= MAX_COOPS ? Infinity : coopCost(ownedCount()));
+export const coopBuildCost = (n) => Math.ceil(coopCost(n) * (1 - G.st.coopDisc));
+export const nextCoopCost = () => (ownedCount() >= MAX_COOPS ? Infinity : coopBuildCost(ownedCount()));
 export function buyCoop() {
   const s = G.s, n = ownedCount();
-  if (n >= MAX_COOPS || s.cash < coopCost(n)) return false;
-  s.cash -= coopCost(n);
+  if (n >= MAX_COOPS || s.cash < coopBuildCost(n)) return false;
+  s.cash -= coopBuildCost(n);
   s.coops[n].own = true;
+  s.maxCoops = Math.max(s.maxCoops, n + 1);
+  s.upgrades++;
   dailyAdd('buy', 1);
   recalc();
   emit('newcoop', { coop: n });
@@ -198,10 +238,11 @@ export function buyCoopUpgrade(i, id, qty = 1) {
   const s = G.s, c = s.coops[i], u = COOP_UPG.find((x) => x.id === id);
   if (!c || !c.own) return false;
   const owned = c[id];
-  const b = bulkCost((l) => coopUpgCost(id, i, l), owned, u.max, s.cash, qty);
+  const b = bulkCost((l) => coopUpgradeCost(id, i, l), owned, u.max, s.cash, qty);
   if (b.n < 1 || b.total > s.cash) return false;
   s.cash -= b.total;
   c[id] = owned + b.n;
+  s.upgrades += b.n;
   dailyAdd('buy', b.n);
   recalc();
   if (id === 'cap' && !coopFull(i) && G.alerted === i) G.alerted = -1;
@@ -210,25 +251,29 @@ export function buyCoopUpgrade(i, id, qty = 1) {
 export function buyHouseUpgrade(id, qty = 1) {
   const s = G.s, u = HOUSE_UPG.find((x) => x.id === id);
   const owned = lvl(s.hu, id);
-  const b = bulkCost((l) => houseUpgCost(u, l), owned, u.max, s.cash, qty);
+  const b = bulkCost((l) => houseUpgradeCost(u, l), owned, u.max, s.cash, qty);
   if (b.n < 1 || b.total > s.cash) return false;
   s.cash -= b.total;
   s.hu[id] = owned + b.n;
+  s.upgrades += b.n;
   dailyAdd('buy', b.n);
   recalc();
   return true;
 }
 
-// ---------- prestige: buy a new farm ----------
-export const nextFarmCost = () => farmCost(G.s.farms);
-export const canBuyFarm = () => G.s.cash >= nextFarmCost();
+// ---------- prestige: buy a new farm (up to 100) ----------
+export const allFarmsOwned = () => G.s.farms >= MAX_FARMS;
+export const nextFarmCost = () => (allFarmsOwned() ? Infinity : Math.ceil(farmCost(G.s.farms) * (1 - G.st.farmDisc)));
+export const canBuyFarm = () => !allFarmsOwned() && G.s.cash >= nextFarmCost();
+export const farmCostAt = (n) => Math.ceil(farmCost(n) * (1 - G.st.farmDisc));
+export const farmCoinsAt = (n) => farmCoins(n) + (G.st.fx.add.farmcoins || 0);
 export function buyFarm() {
   const s = G.s;
   if (!canBuyFarm()) return false;
-  const gain = farmCoins(s.farms);
+  const gain = farmCoinsAt(s.farms);
   s.farms++;
   s.coins += gain;
-  s.cash = farmStartCash(s.farms);
+  s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
   s.coops = freshCoops();
   s.hu = {};
   s.sel = 0;
@@ -238,13 +283,46 @@ export function buyFarm() {
   return true;
 }
 
+// ---------- skill tree (skill coins) ----------
+export function skillState(id) {
+  const k = SKILLS.find((x) => x.id === id), l = lvl(G.s.skills, id);
+  const need = k.req ? { id: k.req[0], lvl: k.req[1] } : null;
+  const unlocked = !need || lvl(G.s.skills, need.id) >= need.lvl;
+  return { k, l, need, unlocked, maxed: l >= k.max, cost: skillCost(k, l) };
+}
+export function buySkill(id) {
+  const { l, unlocked, maxed, cost } = skillState(id);
+  if (!unlocked || maxed || G.s.coins < cost) return false;
+  G.s.coins -= cost;
+  G.s.skills[id] = l + 1;
+  recalc();
+  checkAchievements();
+  return true;
+}
+
+// ---------- achievements ----------
+export const statValue = (stat) => (stat === 'skills' ? skillLevels() : G.s[stat] || 0);
+export function checkAchievements() {
+  const s = G.s, fresh = [];
+  for (const a of ACHIEVEMENTS) {
+    if (s.ach[a.id] || statValue(a.stat) < a.goal) continue;
+    s.ach[a.id] = 1;
+    if (a.reward.coins) s.coins += a.reward.coins;
+    else s.owned[`${a.reward.slot}:${a.reward.id}`] = 1;
+    fresh.push(a);
+    emit('achievement', { a });
+  }
+  return fresh;
+}
+
 // ---------- cosmetics (bought with coins in the Store) ----------
 export const owns = (slot, id) => isFree(slot, id) || !!G.s.owned[`${slot}:${id}`];
-export function buyItem(slot, id) {
-  const it = itemOf(slot, id);
-  if (!it || owns(slot, id) || G.s.coins < it.cost) return false;
-  G.s.coins -= it.cost;
-  G.s.owned[`${slot}:${id}`] = 1;
+// Real-money purchases (see shop.js) end up here once the store confirms them.
+export function grantProduct(productId) {
+  const p = PRODUCTS.find((x) => x.id === productId);
+  if (!p) return false;
+  G.s.owned[`${p.slot}:${p.item}`] = 1;
+  G.s.purchases[productId] = 1;
   return true;
 }
 export function equip(slot, id) {
@@ -285,12 +363,13 @@ export function ensureDaily() {
 export function dailyAdd(id, n) {
   for (const t of G.s.daily.tasks) if (t.id === id && t.prog < t.target) t.prog = Math.min(t.target, t.prog + n);
 }
-export const dailyReward = (t) => t.base + Math.min(G.s.daily.streak, 7);
+export const dailyReward = (t) => Math.ceil((t.base + Math.min(G.s.daily.streak, 7)) * (1 + (G.st.fx.add.daily || 0)));
 export function claimDaily(i) {
   const t = G.s.daily.tasks[i];
   if (!t || t.claimed || t.prog < t.target) return 0;
   if (!G.s.daily.streakCounted) { G.s.daily.streak++; G.s.daily.streakCounted = true; }
   t.claimed = true;
+  G.s.claims++;
   const r = dailyReward(t);
   G.s.coins += r;
   return r;
@@ -307,7 +386,7 @@ export function applyOffline(now = Date.now()) {
   s.coops.forEach((c, i) => {
     const q = G.st.coop[i];
     if (!c.own || q.eggRate <= 0) return;
-    const made = q.eggRate * elapsed * 0.5;
+    const made = q.eggRate * elapsed * G.st.offlineEff;
     if (G.st.autoCollect) { eggs += made; cash += made * q.value; s.total += made; }
     else { const add = Math.min(q.eggCap - c.eggs, made); if (add > 0) { c.eggs += add; eggs += add; } }
   });
@@ -342,8 +421,8 @@ export function load() {
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
-  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens']) s[k] = fix(s[k]);
-  s.farms = Math.floor(s.farms);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades']) s[k] = fix(s[k]);
+  s.farms = Math.floor(Math.min(s.farms, MAX_FARMS));
   s.coops.forEach((c, i) => {
     c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
     c.cap = Math.floor(fix(c.cap, 0, 30)); c.speed = Math.floor(fix(c.speed, 0, 30));
@@ -357,6 +436,11 @@ function sanitizeNumbers() {
   if (typeof s.name !== 'string') s.name = 'Rooster';
   s.name = s.name.slice(0, 16) || 'Rooster';
   if (!s.owned || typeof s.owned !== 'object') s.owned = {};
+  if (!s.ach || typeof s.ach !== 'object') s.ach = {};
+  if (!s.purchases || typeof s.purchases !== 'object') s.purchases = {};
+  if (!s.skills || typeof s.skills !== 'object') s.skills = {};
+  for (const k of SKILLS) s.skills[k.id] = Math.floor(fix(s.skills[k.id], 0, k.max));
+  s.maxCoops = Math.max(1, Math.floor(s.maxCoops), s.coops.filter((c) => c.own).length);
 }
 export function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
