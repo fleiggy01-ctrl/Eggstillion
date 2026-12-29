@@ -215,7 +215,7 @@ function panelCoops() {
       }
       row.querySelector('.a').innerHTML = `${ico('hen')} ${c.chickens}/${q.cap} chickens · ${ico('egg')} ${Math.floor(c.eggs)}/${q.eggCap} in nests`;
       row.querySelector('.b').innerHTML = `${q.eggRate.toFixed(2)} eggs/s · ${ico('cash')} ${fmt(q.value)} each · ${fmt(q.cashRate)}/s`;
-      sendBtn.textContent = G.s.sel === i ? '✔ Chickens go here' : 'Send chickens here';
+      sendBtn.textContent = G.s.sel === i ? 'Chickens go here' : 'Send chickens here';
       sendBtn.classList.toggle('no', G.s.sel === i);
       COOP_UPG.forEach((u, k) => {
         const owned = c[u.id];
@@ -259,7 +259,7 @@ function panelHouse() {
       row.querySelector('.lvl').textContent = u.max === 1 ? '' : ` Lv ${owned}`;
       row.querySelector('.eff').textContent = effect(u.id);
       const b = bulkCost((l) => houseUpgradeCost(u, l), owned, u.max, G.s.cash, buyMode);
-      btn.innerHTML = maxed ? (u.max === 1 ? 'Built ✔' : 'MAX') : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${ico('cash')} ${fmt(b.total)}</small>`;
+      btn.innerHTML = maxed ? (u.max === 1 ? `${ico('check')} Built` : 'MAX') : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${ico('cash')} ${fmt(b.total)}</small>`;
       btn.classList.toggle('no', maxed || b.total > G.s.cash);
     });
     return row;
@@ -538,7 +538,7 @@ function panelDaily() {
       row.querySelector('i').style.width = (tk.prog / tk.target) * 100 + '%';
       row.querySelector('em').textContent = `${fmt(Math.floor(tk.prog))} / ${fmt(tk.target)}`;
       const done = tk.prog >= tk.target;
-      btn.innerHTML = tk.claimed ? 'Done ✔' : `Claim<small>${ico('coin')} ${dailyReward(tk)}</small>`;
+      btn.innerHTML = tk.claimed ? `${ico('check')} Done` : `Claim<small>${ico('coin')} ${dailyReward(tk)}</small>`;
       btn.classList.toggle('no', tk.claimed || !done);
     };
   });
@@ -646,7 +646,7 @@ export function toggleFullscreen() {
 }
 export function updateMuteButton() {
   const b = $('mute');
-  if (b) b.textContent = G.s.settings.muted ? '🔇' : '🔊';
+  if (b) b.innerHTML = ico(G.s.settings.muted ? 'muted' : 'sound');
 }
 export function toggleMute() {
   unlockAudio();
@@ -655,7 +655,7 @@ export function toggleMute() {
 }
 export function openSettings() {
   const card = $('modalcard');
-  card.innerHTML = '<h3>⚙ Settings</h3>';
+  card.innerHTML = '<h3>Settings</h3>';
   const st = G.s.settings;
   const slider = (label, key) => {
     const row = el('div', 'setting', `<span>${label}</span>`);
@@ -669,11 +669,11 @@ export function openSettings() {
   };
   slider('Master', 'master'); slider('Music', 'music'); slider('Effects', 'sfx');
   const mute = el('button', 'chip', '');
-  const label = () => { mute.textContent = st.muted ? '🔇 Sound is muted (tap to unmute)' : '🔊 Mute all sound'; };
+  const label = () => { mute.textContent = st.muted ? 'Sound is muted (tap to unmute)' : 'Mute all sound'; };
   mute.onclick = () => { toggleMute(); label(); };
   label();
-  const fs = el('button', 'chip', fsEl() ? '⤡ Exit fullscreen' : '⤢ Fullscreen mode');
-  fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? '⤡ Exit fullscreen' : '⤢ Fullscreen mode'; }, 300); };
+  const fs = el('button', 'chip', fsEl() ? 'Exit fullscreen' : 'Fullscreen mode');
+  fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? 'Exit fullscreen' : 'Fullscreen mode'; }, 300); };
   card.append(mute, fs);
   if (!fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   const close = el('button', 'big', 'Close');
@@ -706,7 +706,7 @@ function panelAchievements() {
       row.classList.toggle('done', done);
       row.querySelector('i').style.width = (v / a.goal) * 100 + '%';
       row.querySelector('em').textContent = `${fmt(Math.floor(v))} / ${fmt(a.goal)}`;
-      tag.innerHTML = done ? 'Done ✔' : '';
+      tag.innerHTML = done ? `${ico('check')} Done` : '';
     });
     root.appendChild(row);
   });

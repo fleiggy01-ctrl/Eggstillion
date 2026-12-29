@@ -1,6 +1,6 @@
 // Offline cache for the app shell. Bump VERSION when files change. Requests revalidate with the server so updates show up on the next load.
-const VERSION = 'eggstillion-v5';
-const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg',
+const VERSION = 'eggstillion-v6';
+const FILES = ['./', 'index.html', 'css/style.css', 'css/fonts/PixelifySans.ttf', 'manifest.webmanifest', 'icons/icon.svg',
   'js/main.js', 'js/ui.js', 'js/state.js', 'js/data.js', 'js/sprites.js', 'js/util.js', 'js/audio.js', 'js/leaderboard.js', 'js/pixelfont.js', 'js/title.js', 'js/shop.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

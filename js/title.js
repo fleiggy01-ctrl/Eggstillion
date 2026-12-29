@@ -1,7 +1,7 @@
 // Animated title screen: sky, sun, drifting clouds, hills, the farmhouse, a chicken coop, the player's
 // rooster and a small flock of hens and sheep wandering the meadow.
 // Drawn at a chunky pixel scale (120 game pixels across) behind the logo and Play button.
-import { themeDef } from './data.js';
+import { themeDef, HOUSE_BOX } from './data.js';
 import { drawHouse, drawCoop, drawRooster, drawHen, drawSheep, drawEgg, shade } from './sprites.js';
 import { G } from './state.js';
 import { rng } from './util.js';
@@ -122,7 +122,7 @@ function draw() {
   const base = hz + 40;
   // the farmhouse on the right and the chicken coop beside it
   ctx.save();
-  ctx.translate(cx() + 40, base - 70);
+  ctx.translate(cx() + 40 - (HOUSE_BOX.x - 8), base - 70 - (HOUSE_BOX.y - 14));
   drawHouse(ctx, th, 2 + Math.min(1, G.s.farms), time, false, 1, true);
   ctx.restore();
   drawCoop(ctx, cx() + 2, base - 42, 2, th, { eggs: 2 });
