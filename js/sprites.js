@@ -147,50 +147,59 @@ export function drawCoin(c, x, y) {
 }
 
 // ---------- coop ----------
-// 48 x 40 box. tier 0..3 changes the look: plain wood, painted, lamp, gold roof.
+// 48 x 40 box. A raised hen house: stilts, sloping shed roof, pop-hole with a ramp, and a nest box on the side.
+// tier 0..3: plain wood, painted trim, heat lamp, gold roof with a weather vane.
 export function drawCoop(c, x, y, tier, theme, o = {}) {
   const wall = theme.cwall;
-  let roof = theme.croof;
-  if (tier >= 3) roof = '#d8a820';
-  const wd = shade(wall, -30), rd = shade(roof, -30), rl = shade(roof, 20);
-  // roof (stepped trapezoid)
-  for (let i = 0; i < 9; i++) R(c, x + 4 + i * 2 - 0, y + 3 + i, 40 - i * 4 + 0, 1, i % 2 ? rd : roof);
-  for (let i = 0; i < 9; i++) { R(c, x + 4 + i * 2, y + 3 + i, 2, 1, rl); }
-  R(c, x + 2, y + 12, 44, 2, rd);
-  // walls
-  R(c, x + 5, y + 14, 38, 22, wall);
-  for (let k = 0; k < 6; k++) R(c, x + 5 + k * 7, y + 14, 1, 22, wd);
-  R(c, x + 5, y + 36, 38, 2, wd);
-  // door hole + ramp
-  R(c, x + 19, y + 22, 10, 14, '#3a2418'); R(c, x + 20, y + 23, 8, 13, '#5a3a24');
-  R(c, x + 17, y + 36, 14, 3, shade(wall, -45));
-  for (let k = 0; k < 3; k++) R(c, x + 18 + k * 5, y + 37, 1, 2, shade(wall, -70));
-  // nest window with eggs
-  R(c, x + 8, y + 22, 8, 8, '#3a2418'); R(c, x + 9, y + 23, 6, 6, '#7a5a38');
-  const n = Math.min(3, o.eggs || 0);
-  for (let k = 0; k < n; k++) drawEgg(c, x + 9 + k * 2, y + 25 + (k % 2), false);
-  // window / lamp
-  R(c, x + 32, y + 22, 8, 7, '#3a2418'); R(c, x + 33, y + 23, 6, 5, tier >= 2 ? '#ffe9a0' : '#9ac8e8');
-  R(c, x + 35, y + 23, 1, 5, '#3a2418');
-  if (tier >= 2) { R(c, x + 23, y + 14, 2, 3, '#555'); R(c, x + 22, y + 17, 4, 2, '#ffe070'); }
-  if (tier >= 1) { R(c, x + 5, y + 14, 38, 1, shade(wall, 40)); R(c, x + 5, y + 35, 38, 1, shade(wall, 40)); }
-  // chimney on high tiers
-  if (tier >= 3) { R(c, x + 34, y + 2, 5, 6, '#8a4a3a'); R(c, x + 33, y + 1, 7, 2, '#6a3a2a'); }
+  const roof = tier >= 3 ? '#d8a820' : theme.croof;
+  const wd = shade(wall, -32), rd = shade(roof, -30), rl = shade(roof, 22), post = shade(wall, -55);
+  // stilts
+  R(c, x + 9, y + 31, 3, 9, post); R(c, x + 33, y + 31, 3, 9, post);
+  R(c, x + 8, y + 39, 5, 1, shade(post, -20)); R(c, x + 32, y + 39, 5, 1, shade(post, -20));
+  // floor boards
+  R(c, x + 6, y + 30, 36, 2, wd);
+  // body
+  R(c, x + 7, y + 12, 34, 18, wall);
+  for (let k = 0; k < 5; k++) R(c, x + 7 + k * 7, y + 12, 1, 18, wd);
+  if (tier >= 1) { R(c, x + 7, y + 28, 34, 2, shade(wall, 35)); R(c, x + 7, y + 12, 1, 18, shade(wall, 35)); R(c, x + 40, y + 12, 1, 18, shade(wall, 35)); }
+  // pop-hole door and ramp
+  R(c, x + 17, y + 18, 9, 12, '#2e1c12'); R(c, x + 18, y + 19, 7, 11, '#4a2e1e');
+  R(c, x + 16, y + 17, 11, 1, wd);
+  for (let k = 0; k < 10; k++) R(c, x + 17 + Math.floor(k * 0.3), y + 30 + k, 9, 1, k % 3 === 0 ? shade(wall, -60) : shade(wall, -42));
+  // little round vent and a perch
+  R(c, x + 10, y + 17, 4, 4, '#2e1c12'); R(c, x + 11, y + 18, 2, 2, tier >= 2 ? '#ffe9a0' : '#7a5a38');
+  R(c, x + 3, y + 24, 5, 1, post); R(c, x + 3, y + 25, 1, 3, post);
+  // nest box on the right with a hinged lid
+  R(c, x + 41, y + 19, 7, 11, shade(wall, -12)); R(c, x + 41, y + 19, 1, 11, wd);
+  R(c, x + 42, y + 23, 5, 6, '#2e1c12'); R(c, x + 43, y + 24, 3, 5, '#8a6a3a');
+  const n = Math.min(2, o.eggs || 0);
+  for (let k = 0; k < n; k++) drawEgg(c, x + 42 + k * 2, y + 25 + k, false);
+  for (let k = 0; k < 7; k++) R(c, x + 41 + k, y + 17 - Math.floor(k * 0.25), 1, 3, k % 2 ? rd : roof);
+  // shed roof sloping down to the right, with an overhang and shingle rows
+  for (let k = 0; k < 40; k++) {
+    const top = y + 4 + Math.floor(k * 0.16);
+    R(c, x + 4 + k, top, 1, 8, roof);
+    R(c, x + 4 + k, top + 7, 1, 2, rd);
+    if (k % 6 === 2) R(c, x + 4 + k, top + 2, 1, 4, rl);
+  }
+  for (let k = 0; k < 40; k += 2) R(c, x + 4 + k, y + 4 + Math.floor(k * 0.16), 2, 1, rl);
+  if (tier >= 2) { R(c, x + 23, y + 12, 1, 3, '#555'); R(c, x + 21, y + 15, 5, 3, '#ffe070'); R(c, x + 22, y + 18, 3, 1, 'rgba(255,224,112,.5)'); }
+  if (tier >= 3) { R(c, x + 14, y - 1, 1, 6, '#444'); R(c, x + 12, y - 1, 5, 2, '#d0301f'); R(c, x + 11, y + 1, 1, 1, '#444'); }
 }
 
 // ---------- farmhouse ----------
 export function drawHouse(c, theme, tier, t, ready, prog) {
   const { x, y, w } = HOUSE_BOX;
   const wall = theme.wall, roof = tier >= 3 ? '#d8a820' : theme.roof, rd = shade(roof, -28), wd = shade(wall, -28);
-  // roof
-  for (let i = 0; i < 12; i++) R(c, x + 6 + i * 2, y + 4 + i, w - 12 - i * 4 + 4, 1, i % 2 ? rd : roof);
-  R(c, x + 2, y + 16, w - 4, 2, rd);
+  // roof: narrow at the ridge, wide at the eaves
+  for (let i = 0; i < 13; i++) { const rw = 18 + i * 4; R(c, x + w / 2 - rw / 2, y + 4 + i, rw, 1, i % 2 ? rd : roof); }
+  R(c, x + 1, y + 17, w - 2, 2, rd);
   // chimney with smoke
-  R(c, x + 50, y + 2, 6, 10, '#8a5a4a'); R(c, x + 49, y + 1, 8, 2, '#6a4034');
-  for (let k = 0; k < 3; k++) { const a = ((t * 0.5 + k / 3) % 1); R(c, x + 52 + Math.sin(a * 6 + k) * 3, y - a * 14, 3, 3, `rgba(240,240,240,${0.7 - a * 0.7})`); }
+  R(c, x + 48, y + 6, 6, 10, '#8a5a4a'); R(c, x + 47, y + 5, 8, 2, '#6a4034');
+  for (let k = 0; k < 3; k++) { const a = ((t * 0.5 + k / 3) % 1); R(c, x + 50 + Math.sin(a * 6 + k) * 3, y + 4 - a * 14, 3, 3, `rgba(240,240,240,${0.7 - a * 0.7})`); }
   // walls
-  R(c, x + 4, y + 18, w - 8, 36, wall);
-  for (let k = 0; k < 8; k++) R(c, x + 4 + k * 8, y + 18, 1, 36, wd);
+  R(c, x + 4, y + 19, w - 8, 35, wall);
+  for (let k = 0; k < 8; k++) R(c, x + 4 + k * 8, y + 19, 1, 35, wd);
   R(c, x + 4, y + 52, w - 8, 3, wd);
   // door
   R(c, x + 26, y + 32, 14, 22, '#4a2a18'); R(c, x + 27, y + 33, 12, 21, '#7a4a2a'); R(c, x + 38, y + 44, 1, 2, '#ffd84a');
@@ -234,12 +243,18 @@ export function renderBg(themeId) {
   P(DOOR.x - 5, LANE1 - 5, GAPS[1] - DOOR.x + 10, 10);
   GAPS.forEach((g) => P(g - 4, LANE1 - 5, 8, LANE2 - LANE1 + 100));
   P(GAPS[0] - 4, LANE2 - 4, GAPS[1] - GAPS[0] + 80, 8);
-  // fence along the bottom and sides
-  for (let x = 4; x < W - 4; x += 8) { R(c, x, 282, 2, 10, th.fence); }
-  R(c, 2, 285, W - 4, 2, th.fence); R(c, 2, 289, W - 4, 2, shade(th.fence, -20));
+  // greenery: hedges down both sides and along the bottom, trees and bushes in the corners
+  const leaf = th.tree, leafD = shade(th.tree, -35), leafL = shade(th.tree, 30);
+  const hedge = (x, y, w, h) => { R(c, x, y, w, h, leafD); for (let i = 0; i < w * h / 6; i++) R(c, x + Math.floor(r() * w), y + Math.floor(r() * h), 2, 2, i % 3 ? leaf : leafL); };
+  hedge(0, 98, 6, 186); hedge(W - 6, 98, 6, 186);
+  hedge(0, 296, W, 4);
+  [[2, 96], [W - 14, 96], [0, 276], [W - 20, 276]].forEach(([x, y]) => bush(c, x, y, leaf, leafD, leafL));
+  tree(c, 150, 16, th); tree(c, 176, 24, th); tree(c, 118, 10, th);
+  tree(c, 2, 20, th);
+  bush(c, 84, 84, leaf, leafD, leafL); bush(c, 100, 86, leaf, leafD, leafL);
   // flowers and tufts
-  for (let i = 0; i < 26; i++) {
-    const x = Math.floor(r() * (W - 6)) + 2, y = 20 + Math.floor(r() * 258);
+  for (let i = 0; i < 40; i++) {
+    const x = Math.floor(r() * (W - 20)) + 8, y = 20 + Math.floor(r() * 270);
     if (inPath(x, y)) continue;
     R(c, x, y + 1, 1, 2, th.g2); R(c, x - 1, y, 3, 1, i % 3 ? th.flower : '#ffffff'); R(c, x, y - 1, 1, 3, i % 3 ? th.flower : '#ffffff');
   }
@@ -252,3 +267,59 @@ function inPath(x, y) {
   return GAPS.some((g) => Math.abs(x - g) < 7);
 }
 export const slotInfo = slot;
+
+function bush(c, x, y, leaf, leafD, leafL) {
+  R(c, x + 1, y + 6, 12, 2, 'rgba(0,0,0,.18)');
+  R(c, x, y + 3, 14, 4, leafD); R(c, x + 2, y + 1, 10, 6, leaf); R(c, x + 4, y, 6, 3, leaf);
+  R(c, x + 3, y + 2, 2, 1, leafL); R(c, x + 8, y + 3, 2, 1, leafL);
+}
+function tree(c, x, y, th) {
+  const leaf = th.tree, leafD = shade(th.tree, -35), leafL = shade(th.tree, 30);
+  R(c, x + 2, y + 28, 16, 3, 'rgba(0,0,0,.18)');
+  R(c, x + 8, y + 18, 4, 12, '#6b4423'); R(c, x + 8, y + 18, 1, 12, '#8a5a33');
+  R(c, x, y + 8, 20, 10, leafD); R(c, x + 2, y + 3, 16, 14, leaf); R(c, x + 5, y, 10, 6, leaf);
+  R(c, x + 5, y + 5, 3, 2, leafL); R(c, x + 12, y + 9, 3, 2, leafL); R(c, x + 4, y + 12, 3, 2, leafL);
+}
+
+// ---------- farm animals ----------
+// Sheep, 16 x 11, facing right. graze lowers the head.
+export function drawSheep(c, x, y, o = {}) {
+  const t = o.t || 0, step = o.walk ? Math.floor(t * 4) % 2 : 0;
+  c.save();
+  c.translate(Math.round(x), Math.round(y));
+  if (o.facing === -1) { c.translate(16, 0); c.scale(-1, 1); }
+  const wool = '#f6f4ee', wd = '#d6d2c6', face = '#3a3636';
+  R(c, 3, 9, 1, 2 - step, '#2a2626'); R(c, 6, 9, 1, 1 + step, '#2a2626'); R(c, 9, 9, 1, 2 - step, '#2a2626'); R(c, 12, 9, 1, 1 + step, '#2a2626');
+  R(c, 1, 3, 12, 6, wool); R(c, 2, 1, 4, 3, wool); R(c, 6, 0, 5, 3, wool); R(c, 10, 1, 3, 3, wool); R(c, 0, 4, 1, 3, wool);
+  R(c, 2, 8, 10, 1, wd); R(c, 1, 6, 2, 2, wd); R(c, 8, 5, 3, 1, wd);
+  const hy = o.graze ? 5 : 2;
+  R(c, 12, hy, 4, 5, face); R(c, 11, hy - 1, 3, 2, wool); R(c, 14, hy + 1, 1, 1, '#fff'); R(c, 11, hy + 1, 2, 1, face);
+  c.restore();
+}
+
+// ---------- pixel icons (no emoji fonts needed) ----------
+const PAL = { r: '#d0301f', R: '#a02218', o: '#f0a020', y: '#ffd84a', Y: '#d8a010', w: '#fff3dc', s: '#d8c8a8', k: '#2e1c12', b: '#8a5a34', B: '#6a4020', l: '#c89a5a', g: '#4a9a38', G: '#2e7a2c', n: '#3b6fb5', e: '#9aa4b0', E: '#6c7480', p: '#f08aa0', c: '#c0562e', C: '#8a3a1e' };
+const ICONS = {
+  store: ['rwrwrwrwrw', 'rwrwrwrwrw', 'RRRRRRRRRR', '.l......l.', '.l.nnnn.l.', '.l.nnnn.l.', '.llllkkll.', '.llllkkll.', '.llllkkll.', 'bbbbbbbbbb'],
+  egg: ['...ww...', '..wwww..', '.wwwwww.', '.wwwwww.', 'wwwwwwww', 'wwwwwwww', 'wwwwwwws', '.wwwwwss', '.swwwss.', '..ssss..'],
+  coin: ['..YYYY..', '.YyyyyY.', 'YyywyyyY', 'Yywyyyy Y'.replace(' ', 'y'), 'YyyyyyyY', 'YyyyyyyY', 'YyyyyyYY', '.YyyyyY.', '..YYYY..'],
+  cash: ['GGGGGGGGGG', 'GggggggggG', 'GggyyyyggG', 'GgyyggyygG', 'GggyyyyggG', 'GgyyggyygG', 'GggyyyyggG', 'GggggggggG', 'GGGGGGGGGG'],
+  coop: ['..rrrrrrrr', '.rrrrrrrrr', 'rrrrrrrrrC', '.llllllll.', '.llkkllll.', '.llkkllll.', '.llkkllll.', '.llBBllll.', 'B.lllllll.', 'B..bbb..B.'],
+  house: ['....rr....', '...rrrr...', '..rrrrrr..', '.rrrrrrrr.', 'rrrrrrrrrr', '.llllllll.', '.lnnllnnl.', '.lnnlkkkl.', '.llllkkkl.', '.llllkkkl.'],
+  farm: ['..rr..rr..', '.rrrrrrrr.', 'rrrrrrrrrr', 'rwrrrrrwrr', 'rrwrrrwrrr', 'rrrwwwrrrr', 'rrrwwwrrrr', 'rrwrrrwrrr', 'rwrrrrrwrr', 'rrrrrrrrrr'],
+  daily: ['..e....e..', 'rrrrrrrrrr', 'rrrrrrrrrr', 'wwwwwwwwww', 'wkwwkkwwkw', 'wwwwwwwwww', 'wkkwwkwwkw', 'wwwwwwwwww', 'wkwwkkwkkw', 'wwwwwwwwww'],
+  ranks: ['yyyyyyyyyy', 'yyyyyyyyyy', 'y.yyyyyy.y', 'y.yyyyyy.y', '..yyyyyy..', '...yyyy...', '....yy....', '....yy....', '...YYYY...', '..YYYYYY..'],
+  me: ['...r.r....', '..rrrrr...', '..ccccc...', '.ccwkcc...', '.cccckcoo.', '.ccccccoo.', '.ccccccr..', '..cccccr..', '...ccc....', '....oo....'],
+  hen: ['...rr.....', '..wwwwr...', '..wkwwoo..', 'sswwwww...', 'swwwwwww..', 'swwwwwww..', '.wwwwww...', '..wwwws...', '...o.o....', '...o.o....'],
+};
+const iconCache = {};
+export function iconURL(id) {
+  if (iconCache[id]) return iconCache[id];
+  const rows = ICONS[id];
+  const cv = document.createElement('canvas');
+  cv.width = Math.max(...rows.map((r) => r.length)); cv.height = rows.length;
+  const c = cv.getContext('2d');
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (PAL[ch]) R(c, x, y, 1, 1, PAL[ch]); }));
+  return (iconCache[id] = cv.toDataURL());
+}
+export const ico = (id) => `<img class="pi" src="${iconURL(id)}" alt="">`;

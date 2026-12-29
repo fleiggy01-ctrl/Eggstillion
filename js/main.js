@@ -1,11 +1,11 @@
 // Boot, game loop, canvas rendering and input.
 import { W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, coopTier, houseTier, farmName } from './data.js';
 import {
-  G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, nextCoopCost,
+  G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
   ensureDaily, applyOffline,
 } from './state.js';
-import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse } from './sprites.js';
-import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, toggleMute, updateMuteButton, buildIntro } from './ui.js';
+import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep } from './sprites.js';
+import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro } from './ui.js';
 import { sfx, unlockAudio } from './audio.js';
 import { submitScore } from './leaderboard.js';
 import { fmt, fmtTime, clamp } from './util.js';
@@ -21,6 +21,34 @@ const floaters = [];
 const pops = [];              // little eggs and coins that jump
 const fx = Array.from({ length: 34 }, (_, i) => ({ x: (i * 37) % W, y: (i * 53) % H, s: 0.4 + ((i * 7) % 10) / 10, p: i }));
 let bg = null, bgTheme = '';
+
+// Wild chickens and sheep wander the grassy edges. Purely for atmosphere; tap one for a sound.
+const ZONES = {
+  yard: { x: 140, y: 58, w: 46, h: 28 },      // right of the farmhouse
+  south: { x: 12, y: 278, w: 164, h: 16 },    // below the coops
+};
+const critters = [
+  { type: 'sheep', zone: 'yard', x: 150, y: 66 }, { type: 'sheep', zone: 'south', x: 40, y: 280 },
+  { type: 'hen', zone: 'yard', x: 168, y: 74, kind: 1 }, { type: 'hen', zone: 'south', x: 110, y: 282, kind: 3 },
+  { type: 'hen', zone: 'south', x: 150, y: 284, kind: 1 }, { type: 'hen', zone: 'south', x: 80, y: 281, kind: 2 },
+].map((c, i) => ({ ...c, tx: c.x, ty: c.y, wait: 0.5 + i * 0.7, facing: i % 2 ? -1 : 1, graze: false, id: i }));
+const critterBox = (c) => (c.type === 'sheep' ? { w: 16, h: 11 } : { w: 10, h: 10 });
+function updateCritters(dt) {
+  for (const c of critters) {
+    const z = ZONES[c.zone], bx = critterBox(c);
+    if (c.wait > 0) { c.wait -= dt; if (c.wait <= 0) { c.graze = false; c.tx = z.x + Math.random() * (z.w - bx.w); c.ty = z.y + Math.random() * (z.h - bx.h); } continue; }
+    const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy), sp = (c.type === 'sheep' ? 7 : 13) * dt;
+    if (d <= sp) { c.x = c.tx; c.y = c.ty; c.wait = 1.5 + Math.random() * 4; c.graze = true; }
+    else { c.x += (dx / d) * sp; c.y += (dy / d) * sp; if (Math.abs(dx) > 0.5) c.facing = dx > 0 ? 1 : -1; }
+  }
+}
+function drawCritters() {
+  for (const c of [...critters].sort((a, b) => a.y - b.y)) {
+    const moving = c.wait <= 0;
+    if (c.type === 'sheep') drawSheep(ctx, c.x, c.y, { t: time, walk: moving, graze: c.graze, facing: c.facing });
+    else drawHen(ctx, c.x, c.y, { kind: c.kind, t: time + c.id, walk: moving, facing: c.facing, peck: c.graze && Math.sin(time * 4 + c.id) > 0.3 });
+  }
+}
 let time = 0, crowT = 0;
 
 const walkersTo = (i) => walkers.reduce((a, w) => a + (w.coop === i ? 1 : 0), 0);
@@ -43,7 +71,7 @@ on((type, d) => {
   } else if (type === 'coopfull') {
     sfx.full();
     const nxt = nextOpenCoop(d.coop);
-    toast(`⚠ Coop ${d.coop + 1} is full! ${nxt >= 0 ? `Send chickens to Coop ${nxt + 1}.` : 'Upgrade its space or buy another coop.'}`);
+    toast(`Coop ${d.coop + 1} is full! ${nxt >= 0 ? `Send chickens to Coop ${nxt + 1}.` : 'Upgrade its space or buy another coop.'}`);
   } else if (type === 'collect') {
     const s = slot(d.coop);
     floater(s.x + 24, s.y + 14, `+$${fmt(d.cash)}`, '#8fe070', 1.2);
@@ -51,18 +79,18 @@ on((type, d) => {
     if (!d.auto) sfx.collect();
     if (d.golden) {
       popEggs(s.x + 24, s.y + 20, 1, true);
-      floater(s.x + 24, s.y - 2, `+${d.golden} 🪙`, '#ffd84a', 1.6);
-      toast(`🥚✨ Golden egg! +${d.golden} coins for the Store`);
+      floater(s.x + 24, s.y - 2, `+${d.golden} coins`, '#ffd84a', 1.6);
+      toast(`Golden egg! +${d.golden} coins to spend in the Store`);
       sfx.golden(); save();
     }
   } else if (type === 'newcoop') {
     sfx.unlock(); save();
-    toast(`🛖 Coop ${d.coop + 1} built! Select it below to send chickens there.`);
+    toast(`Coop ${d.coop + 1} built! Select it below to send chickens there.`);
   } else if (type === 'newfarm') {
     walkers.length = 0;
     sfx.unlock(); save();
-    modal(`<h3>🌾 Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
-      `<p>Every egg pays <b>+${d.farms * 15}%</b> now, and you earned <b>+${d.coins} 🪙</b>.</p>`, 'Cluck yeah!');
+    modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
+      `<p>Every egg pays <b>+${d.farms * 15}%</b> now, and you earned <b>+${d.coins} coins</b>.</p>`, 'Cluck yeah!');
   } else if (type === 'daily') {
     toast('New daily challenges are ready!');
   }
@@ -71,7 +99,7 @@ on((type, d) => {
 // ---------- rendering ----------
 function render() {
   const s = G.s, th = themeDef(s.look.theme);
-  if (bgTheme !== th.id) { bg = renderBg(th.id); bgTheme = th.id; }
+  if (bgTheme !== th.id) { bg = renderBg(th.id); bgTheme = th.id; $('canvaswrap').style.background = th.g1; }
   ctx.drawImage(bg, 0, 0);
 
   // farmhouse
@@ -82,6 +110,8 @@ function render() {
   // coops
   const next = ownedCount() < MAX_COOPS ? ownedCount() : -1;
   for (let i = 0; i < MAX_COOPS; i++) drawSlot(i, i === next, th);
+
+  drawCritters();
 
   // rooster
   const bob = Math.round(Math.sin(time * 3) * 0.6);
@@ -118,20 +148,15 @@ function label(text, x, y, color = '#fff', align = 'left') {
 function drawSlot(i, isNext, th) {
   const s = G.s, sl = slot(i), c = s.coops[i], x = sl.x, y = sl.y;
   if (!c.own) {
-    // empty plot with a for-sale sign
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x, y + 12, 48, 58);
+    // an empty, fenced patch of grass. The next one shows a small + so it is clear it can be built on.
+    ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(x, y + 14, 48, 56);
     ctx.fillStyle = th.fence;
     for (let k = 0; k < 7; k++) ctx.fillRect(x + k * 8, y + 66, 2, 6);
     ctx.fillRect(x, y + 68, 48, 2);
-    ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x + 22, y + 24, 3, 28);
-    ctx.fillStyle = isNext ? '#e8d8a8' : '#9a9080'; ctx.fillRect(x + 6, y + 18, 36, 18);
-    ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x + 6, y + 18, 36, 1); ctx.fillRect(x + 6, y + 35, 36, 1);
     if (isNext) {
-      label('FOR SALE', x + 24, y + 26, '#7a3a14', 'center');
-      label(`$${fmt(nextCoopCost())}`, x + 24, y + 33, G.s.cash >= nextCoopCost() ? '#2a7a1a' : '#8a2a1a', 'center');
-      label(`Coop ${i + 1}`, x + 24, y + 80, '#fff', 'center');
-    } else {
-      label('🔒', x + 24, y + 31, '#fff', 'center');
+      const pulse = 0.55 + 0.35 * Math.sin(time * 3);
+      ctx.fillStyle = `rgba(255,255,255,${pulse})`;
+      ctx.fillRect(x + 21, y + 32, 6, 2); ctx.fillRect(x + 23, y + 30, 2, 6);
     }
     return;
   }
@@ -195,6 +220,7 @@ function update(dt) {
   time += dt;
   crowT = Math.max(0, crowT - dt);
   tick(dt);
+  updateCritters(dt);
 
   // walkers follow their route, then join the pen
   for (let i = walkers.length - 1; i >= 0; i--) {
@@ -237,6 +263,14 @@ canvas.addEventListener('pointerdown', (e) => {
   unlockAudio();
   const p = toGame(e);
   if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) return;
+  for (const c of critters) {
+    const bx = critterBox(c);
+    if (inBox(p, { x: c.x - 3, y: c.y - 3, w: bx.w + 6, h: bx.h + 6 })) {
+      if (c.type === 'sheep') { sfx.baa(); floater(c.x + 8, c.y - 4, 'Baa!', '#fff', 0.9); } else { sfx.cluck(); floater(c.x + 5, c.y - 4, 'Bawk!', '#fff', 0.9); }
+      c.wait = 2; c.graze = false;
+      return;
+    }
+  }
   // rooster: just for fun
   if (inBox(p, { x: HOME.x - 4, y: HOME.y - 12, w: 32, h: 40 })) { crowT = 0.5; sfx.crow(); floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.1); return; }
   // farmhouse: hatch chickens
@@ -244,7 +278,7 @@ canvas.addEventListener('pointerdown', (e) => {
     const r = tapHouse();
     if (r.r === 'cooling') { sfx.cluck(); }
     else if (r.r === 'full') { sfx.full(); shakeAlert(); toast(`Coop ${r.coop + 1} is full! Pick another coop below.`); }
-    else if (r.r === 'ok') { floater(HOUSE_BOX.x + 34, HOUSE_BOX.y + 26, `+${r.n} 🐔`, '#fff'); }
+    else if (r.r === 'ok') { floater(HOUSE_BOX.x + 34, HOUSE_BOX.y + 26, `+${r.n}`, '#fff'); }
     return;
   }
   for (let i = 0; i < MAX_COOPS; i++) {
@@ -291,6 +325,7 @@ function boot() {
   const drawTitle = () => { tf.clearRect(0, 0, 144, 160); tf.save(); tf.scale(6, 6); drawRooster(tf, G.s.look, 0, -1, { t: 0, crow: 0 }); tf.restore(); };
   drawTitle();
   $('mute').onclick = toggleMute;
+  $('store').onclick = () => { unlockAudio(); openStore(); };
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
   updateMuteButton();
   $('play').onclick = () => {
