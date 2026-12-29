@@ -412,6 +412,9 @@ const SLOTS = [
 const FEATHERS = [
   { id: 'classic', name: 'Classic Red',    c: '#c0562e', acc: '#2e8b6a', icon: '🟠' },
   { id: 'snow',    name: 'Snow White',     c: '#f4f0e6', acc: '#9ab0c8', icon: '⚪' },
+  { id: 'chestnut', name: 'Chestnut',    c: '#8a4a2a', acc: '#2e6a4a', icon: '' },
+  { id: 'ash',      name: 'Speckled Grey', c: '#9a9aa4', acc: '#4a5a8a', icon: '' },
+  { id: 'honey',    name: 'Honey Gold',   c: '#d89a4a', acc: '#7a3a1a', icon: '' },
   { id: 'midnight',name: 'Midnight',      c: '#34343f', acc: '#3aa0a0', icon: '⚫' },
   { id: 'sunny',   name: 'Sunny Yellow',  c: '#e8b030', acc: '#d0701a', icon: '🟡' },
   { id: 'slate',   name: 'Slate Blue',    c: '#6a86a8', acc: '#2a4a78', icon: '🔵' },
@@ -473,7 +476,7 @@ const THEMES = [
 // How each cosmetic is obtained: 'free' (everyone has it), an achievement id, or a price in US cents for an
 // in-app purchase. Cosmetics never change how the game plays. Skill coins are only spent in the skill tree.
 const SRC = {
-  'feather:classic': 'free', 'feather:snow': 'free', 'comb:single': 'free', 'hat:none': 'free', 'costume:none': 'free', 'acc:none': 'free', 'theme:meadow': 'free',
+  'feather:classic': 'free', 'feather:snow': 'free', 'feather:chestnut': 'free', 'feather:ash': 'free', 'feather:honey': 'free', 'comb:single': 'free', 'hat:none': 'free', 'costume:none': 'free', 'acc:none': 'free', 'theme:meadow': 'free',
   'feather:sunny': 'eggs_10k', 'feather:midnight': 'eggs_100k', 'feather:slate': 'eggs_100m', 'comb:rose': 'farms_1',
   'hat:straw': 'eggs_100', 'hat:party': 'hatch_50', 'hat:beanie': 'hatch_500', 'hat:cap': 'hatch_5k', 'hat:cowboy': 'eggs_1m', 'hat:chef': 'eggs_10b',
   'costume:overalls': 'coops_3', 'costume:sweater': 'coops_6', 'costume:hoodie': 'farms_5', 'costume:labcoat': 'daily_30',
@@ -565,7 +568,7 @@ const BRANCHES = [
   { id: 'barn',   name: 'Builders',  desc: 'Cheaper coops, upgrades and farms' },
 ];
 // tier sets how deep a skill sits in the tree, and so its starting price.
-const TIER_COST = [3, 6, 10, 18, 30, 50, 85, 140];
+const TIER_COST = [3, 8, 22, 59, 159, 430, 1162, 3138];
 const SKILLS = [
   // Hens
   { id: 'h_cap1', b: 'hens', tier: 0, name: 'Plump Hens',       desc: '+1 chicken space in every coop',      max: 8,  add: { cap: 1 } },
@@ -612,11 +615,20 @@ const SKILLS = [
 ];
 const skillCost = (s, lvl) => Math.ceil(TIER_COST[s.tier] * Math.pow(1.24, lvl)) + lvl;
 
-return {GAME,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,MAX_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost};
+// ---- Skill coin packs (in-app purchases, consumable). Prices in US cents. ----
+const COIN_PACKS = [
+  { id: 'coins_250',   coins: 250,   price: 99 },
+  { id: 'coins_1300',  coins: 1300,  price: 499 },
+  { id: 'coins_2800',  coins: 2800,  price: 999 },
+  { id: 'coins_6000',  coins: 6000,  price: 1999 },
+  { id: 'coins_16000', coins: 16000, price: 4999 },
+];
+
+return {GAME,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,MAX_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, PRODUCTS, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, } = M_data;
+const { MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, PRODUCTS, COIN_PACKS, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, } = M_data;
 
 const { rng, dayKey } = M_util;
 
@@ -645,6 +657,7 @@ function newState() {
     ach: {},                  // achievements earned
     claims: 0, maxCoops: 1, upgrades: 0,   // counters for achievements
     purchases: {},            // in-app purchase product ids restored or bought
+    credited: {},             // coin pack transactions already paid out (so none is paid twice)
     look: { ...DEFAULT_LOOK },
     owned: {},                // purchased cosmetics: { 'hat:crown': 1 }
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
@@ -932,6 +945,16 @@ function checkAchievements() {
 
 // ---------- cosmetics (bought with coins in the Store) ----------
 const owns = (slot, id) => isFree(slot, id) || !!G.s.owned[`${slot}:${id}`];
+// Pays out a coin pack once per store transaction. Returns the coins added (0 if already paid or unknown).
+function creditCoinPack(productId, txId) {
+  const pack = COIN_PACKS.find((p) => p.id === productId);
+  if (!pack || !txId || G.s.credited[txId]) return 0;
+  G.s.credited[txId] = 1;
+  const ids = Object.keys(G.s.credited);
+  if (ids.length > 300) for (const k of ids.slice(0, ids.length - 300)) delete G.s.credited[k];
+  G.s.coins += pack.coins;
+  return pack.coins;
+}
 // Real-money purchases (see shop.js) end up here once the store confirms them.
 function grantProduct(productId) {
   const p = PRODUCTS.find((x) => x.id === productId);
@@ -1053,6 +1076,7 @@ function sanitizeNumbers() {
   if (!s.owned || typeof s.owned !== 'object') s.owned = {};
   if (!s.ach || typeof s.ach !== 'object') s.ach = {};
   if (!s.purchases || typeof s.purchases !== 'object') s.purchases = {};
+  if (!s.credited || typeof s.credited !== 'object') s.credited = {};
   if (!s.skills || typeof s.skills !== 'object') s.skills = {};
   for (const k of SKILLS) s.skills[k.id] = Math.floor(fix(s.skills[k.id], 0, k.max));
   s.maxCoops = Math.max(1, Math.floor(s.maxCoops), s.coops.filter((c) => c.own).length);
@@ -1062,7 +1086,7 @@ function resetSave() {
   G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,nextFarmCost,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,load,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,nextFarmCost,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,creditCoinPack,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,load,resetSave};
 })();
 const M_sprites = (() => {
 // Pixel art drawn with rectangles: the rooster, hens, coops, farmhouse and farm backgrounds.
@@ -2014,13 +2038,14 @@ const M_shop = (() => {
 // In a plain browser nothing is for sale: the Store shows the items and explains that purchases happen
 // in the app. Nothing here can unlock an item without the store confirming the payment.
 //
-// Setup: create each product in PRODUCTS (js/data.js) as a NON-CONSUMABLE in the Play Console and RevenueCat,
-// then paste the RevenueCat public SDK key below. Product ids look like `item_hat_crown`.
+// Setup: in the Play Console and RevenueCat create each outfit in PRODUCTS (js/data.js) as a NON-CONSUMABLE
+// (ids like `item_hat_crown`) and each skill coin pack in COIN_PACKS as a CONSUMABLE (ids like `coins_250`),
+// then paste the RevenueCat public SDK key below.
 //
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
-const { PRODUCTS, priceText } = M_data;
+const { PRODUCTS, COIN_PACKS, priceText } = M_data;
 
-const { G, grantProduct } = M_state;
+const { G, grantProduct, creditCoinPack } = M_state;
 
 
 const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
@@ -2031,7 +2056,9 @@ const onShopChange = (fn) => listeners.add(fn);
 const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } });
 
 const shop = { available: false, products: new Map(), busy: false };
-const IDS = PRODUCTS.map((p) => p.id);
+const ITEM_IDS = PRODUCTS.map((p) => p.id);
+const PACK_IDS = COIN_PACKS.map((p) => p.id);
+const IDS = [...ITEM_IDS, ...PACK_IDS];
 
 // RevenueCat error codes; native rejections carry them as strings.
 const ERR = { CANCELLED: '1', STORE_PROBLEM: '2', NOT_ALLOWED: '3', UNAVAILABLE: '5', ALREADY_OWNED: '6', NETWORK: '10', PENDING: '20', CONFIG: '23' };
@@ -2056,7 +2083,11 @@ function applyCustomerInfo(info) {
   const ids = new Set(Object.keys((info.entitlements && info.entitlements.active) || {}));
   for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) ids.add(tx.productIdentifier);
   let n = 0;
-  for (const id of ids) if (IDS.includes(id) && !G.s.purchases[id] && grantProduct(id)) n++;
+  for (const id of ids) if (ITEM_IDS.includes(id) && !G.s.purchases[id] && grantProduct(id)) n++;
+  // Coin packs are consumables: each store transaction pays out exactly once.
+  for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) {
+    if (PACK_IDS.includes(tx.productIdentifier) && creditCoinPack(tx.productIdentifier, tx.transactionIdentifier)) n++;
+  }
   return n;
 }
 
@@ -2078,20 +2109,25 @@ async function initShop() {
 }
 
 // Localized price from Google Play, or the list price as a fallback.
-const priceOf = (item) => (shop.products.get(item.product) && shop.products.get(item.product).priceString) || priceText(item.price);
+const priceOf = (item) => { const id = item.product || item.id; return (shop.products.get(id) && shop.products.get(id).priceString) || priceText(item.price); };
 
-// Returns { ok, message }. Only grants the item after the store confirms the purchase.
-async function buy(item) {
+// Returns { ok, message }. Grants the item or coins only after the store confirms the purchase.
+// `thing` is an outfit from ITEMS (has .product) or a coin pack from COIN_PACKS.
+async function buy(thing) {
   const { Purchases } = P();
+  const id = thing.product || thing.id;
   if (!Purchases || !shop.available) return { ok: false, message: 'Purchases are available in the Android app.' };
-  const product = shop.products.get(item.product);
+  const product = shop.products.get(id);
   if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
     const res = await Purchases.purchaseStoreProduct({ product });
+    if (PACK_IDS.includes(id)) {
+      const txId = res.transaction && res.transaction.transactionIdentifier;
+      if (txId) creditCoinPack(id, txId);
+    } else grantProduct(id);
     applyCustomerInfo(res.customerInfo);
-    grantProduct(item.product);
     return { ok: true, message: null };
   } catch (e) {
     return { ok: false, message: purchaseErrorMessage(e) };
@@ -2120,7 +2156,7 @@ return {REVENUECAT_API_KEY,onShopChange,shop,purchaseErrorMessage,initShop,price
 })();
 const M_ui = (() => {
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
-const { MAX_COOPS, MAX_FARMS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText, } = M_data;
+const { MAX_COOPS, MAX_FARMS, COIN_PACKS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText, } = M_data;
 
 const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, } = M_state;
 
@@ -2508,7 +2544,7 @@ function panelSkills() {
 }
 
 // ---------- store (in-app purchases for cosmetics) ----------
-let storeSlot = 'hat';
+let storeSlot = 'coins';
 let storeFocus = null;
 function focusStoreItem() {
   if (!storeFocus) return;
@@ -2518,7 +2554,7 @@ function focusStoreItem() {
 }
 // The Store opens from the green plus next to the coins, or when you tap a purchasable item you do not own yet.
 function openStore(slotId, itemId) {
-  if (slotId) storeSlot = slotId;
+  storeSlot = slotId || 'coins';
   storeFocus = itemId ? `${slotId}:${itemId}` : null;
   if (current) closeSheet();
   openTab('store');
@@ -2546,33 +2582,55 @@ function storeRow(slotId, it, refresh) {
   };
   return { row, btn, st: row.querySelector('.st') };
 }
+function packRow(pack, refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('coin')));
+  row.appendChild(el('div', 'info', `<b>${fmt(pack.coins)} skill coins</b><small>Spend them in the Skills tab</small>`));
+  const btn = el('button', 'buy coin', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    const r = await buyProduct(pack);
+    if (r.ok) { sfx.unlock(); toast(`+${fmt(pack.coins)} skill coins!`); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  return { row, btn };
+}
 function panelStore() {
   const root = el('div');
-  root.appendChild(el('div', 'note', 'Outfits and farm themes for your rooster. They are only for looks and never change how the game plays. Plenty more can be earned for free with achievements (Me tab).'));
+  const intro = el('div', 'note');
   const tabs = el('div', 'opts');
   const list = el('div');
   const foot = el('div', 'note');
-  root.append(tabs, list, foot);
+  root.append(intro, tabs, list, foot);
   const restore = el('button', 'chip', 'Restore purchases');
   restore.onclick = async () => { const r = await restorePurchases(); if (r.message) toast(r.message); draw(); };
   root.appendChild(restore);
-  let rows = [];
+  let rows = [], packs = [];
   const draw = () => {
-    list.innerHTML = ''; tabs.innerHTML = ''; rows = [];
-    SLOTS.forEach((sl) => {
+    list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = [];
+    [{ id: 'coins', label: 'Coins' }, ...SLOTS].forEach((sl) => {
       const b = el('button', 'chip' + (sl.id === storeSlot ? ' on' : ''), sl.label);
       b.onclick = () => { storeSlot = sl.id; draw(); };
       tabs.appendChild(b);
     });
-    ITEMS[storeSlot].filter((it) => it.src === 'iap').forEach((it) => {
-      const r = storeRow(storeSlot, it, () => { draw(); });
-      rows.push({ it, ...r });
-      list.appendChild(r.row);
-    });
+    if (storeSlot === 'coins') {
+      COIN_PACKS.forEach((p) => { const r = packRow(p, draw); packs.push({ p, ...r }); list.appendChild(r.row); });
+    } else {
+      ITEMS[storeSlot].filter((it) => it.src === 'iap').forEach((it) => {
+        const r = storeRow(storeSlot, it, () => { draw(); });
+        rows.push({ it, ...r });
+        list.appendChild(r.row);
+      });
+    }
     update();
   };
   const update = () => {
+    intro.innerHTML = storeSlot === 'coins'
+      ? `You have <b>${fmt(G.s.coins)}</b> ${ico('coin')}. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.`
+      : 'Outfits and farm themes for your rooster. They only change looks and never change how the game plays. Many more can be earned for free with achievements (Me tab).';
     foot.textContent = shop.available ? 'Purchases go through Google Play. Tap Restore purchases on a new phone.' : 'Purchases are available in the Android app. You can look at everything here.';
+    packs.forEach(({ p, btn }) => { btn.className = 'buy coin' + (!shop.available ? ' no' : ''); btn.innerHTML = `Buy<small>${priceOf(p)}</small>`; });
     rows.forEach(({ it, row, btn, st }) => {
       const own = owns(storeSlot, it.id), on = G.s.look[storeSlot] === it.id;
       row.classList.toggle('equipped', on);

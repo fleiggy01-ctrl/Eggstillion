@@ -1,6 +1,6 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
-  MAX_COOPS, MAX_FARMS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
+  MAX_COOPS, MAX_FARMS, COIN_PACKS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
   farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText,
 } from './data.js';
 import {
@@ -387,7 +387,7 @@ function panelSkills() {
 }
 
 // ---------- store (in-app purchases for cosmetics) ----------
-let storeSlot = 'hat';
+let storeSlot = 'coins';
 let storeFocus = null;
 function focusStoreItem() {
   if (!storeFocus) return;
@@ -397,7 +397,7 @@ function focusStoreItem() {
 }
 // The Store opens from the green plus next to the coins, or when you tap a purchasable item you do not own yet.
 export function openStore(slotId, itemId) {
-  if (slotId) storeSlot = slotId;
+  storeSlot = slotId || 'coins';
   storeFocus = itemId ? `${slotId}:${itemId}` : null;
   if (current) closeSheet();
   openTab('store');
@@ -425,33 +425,55 @@ function storeRow(slotId, it, refresh) {
   };
   return { row, btn, st: row.querySelector('.st') };
 }
+function packRow(pack, refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('coin')));
+  row.appendChild(el('div', 'info', `<b>${fmt(pack.coins)} skill coins</b><small>Spend them in the Skills tab</small>`));
+  const btn = el('button', 'buy coin', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    const r = await buyProduct(pack);
+    if (r.ok) { sfx.unlock(); toast(`+${fmt(pack.coins)} skill coins!`); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  return { row, btn };
+}
 function panelStore() {
   const root = el('div');
-  root.appendChild(el('div', 'note', 'Outfits and farm themes for your rooster. They are only for looks and never change how the game plays. Plenty more can be earned for free with achievements (Me tab).'));
+  const intro = el('div', 'note');
   const tabs = el('div', 'opts');
   const list = el('div');
   const foot = el('div', 'note');
-  root.append(tabs, list, foot);
+  root.append(intro, tabs, list, foot);
   const restore = el('button', 'chip', 'Restore purchases');
   restore.onclick = async () => { const r = await restorePurchases(); if (r.message) toast(r.message); draw(); };
   root.appendChild(restore);
-  let rows = [];
+  let rows = [], packs = [];
   const draw = () => {
-    list.innerHTML = ''; tabs.innerHTML = ''; rows = [];
-    SLOTS.forEach((sl) => {
+    list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = [];
+    [{ id: 'coins', label: 'Coins' }, ...SLOTS].forEach((sl) => {
       const b = el('button', 'chip' + (sl.id === storeSlot ? ' on' : ''), sl.label);
       b.onclick = () => { storeSlot = sl.id; draw(); };
       tabs.appendChild(b);
     });
-    ITEMS[storeSlot].filter((it) => it.src === 'iap').forEach((it) => {
-      const r = storeRow(storeSlot, it, () => { draw(); });
-      rows.push({ it, ...r });
-      list.appendChild(r.row);
-    });
+    if (storeSlot === 'coins') {
+      COIN_PACKS.forEach((p) => { const r = packRow(p, draw); packs.push({ p, ...r }); list.appendChild(r.row); });
+    } else {
+      ITEMS[storeSlot].filter((it) => it.src === 'iap').forEach((it) => {
+        const r = storeRow(storeSlot, it, () => { draw(); });
+        rows.push({ it, ...r });
+        list.appendChild(r.row);
+      });
+    }
     update();
   };
   const update = () => {
+    intro.innerHTML = storeSlot === 'coins'
+      ? `You have <b>${fmt(G.s.coins)}</b> ${ico('coin')}. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.`
+      : 'Outfits and farm themes for your rooster. They only change looks and never change how the game plays. Many more can be earned for free with achievements (Me tab).';
     foot.textContent = shop.available ? 'Purchases go through Google Play. Tap Restore purchases on a new phone.' : 'Purchases are available in the Android app. You can look at everything here.';
+    packs.forEach(({ p, btn }) => { btn.className = 'buy coin' + (!shop.available ? ' no' : ''); btn.innerHTML = `Buy<small>${priceOf(p)}</small>`; });
     rows.forEach(({ it, row, btn, st }) => {
       const own = owns(storeSlot, it.id), on = G.s.look[storeSlot] === it.id;
       row.classList.toggle('equipped', on);

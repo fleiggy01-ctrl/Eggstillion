@@ -98,6 +98,9 @@ export const SLOTS = [
 export const FEATHERS = [
   { id: 'classic', name: 'Classic Red',    c: '#c0562e', acc: '#2e8b6a', icon: '🟠' },
   { id: 'snow',    name: 'Snow White',     c: '#f4f0e6', acc: '#9ab0c8', icon: '⚪' },
+  { id: 'chestnut', name: 'Chestnut',    c: '#8a4a2a', acc: '#2e6a4a', icon: '' },
+  { id: 'ash',      name: 'Speckled Grey', c: '#9a9aa4', acc: '#4a5a8a', icon: '' },
+  { id: 'honey',    name: 'Honey Gold',   c: '#d89a4a', acc: '#7a3a1a', icon: '' },
   { id: 'midnight',name: 'Midnight',      c: '#34343f', acc: '#3aa0a0', icon: '⚫' },
   { id: 'sunny',   name: 'Sunny Yellow',  c: '#e8b030', acc: '#d0701a', icon: '🟡' },
   { id: 'slate',   name: 'Slate Blue',    c: '#6a86a8', acc: '#2a4a78', icon: '🔵' },
@@ -159,7 +162,7 @@ export const THEMES = [
 // How each cosmetic is obtained: 'free' (everyone has it), an achievement id, or a price in US cents for an
 // in-app purchase. Cosmetics never change how the game plays. Skill coins are only spent in the skill tree.
 const SRC = {
-  'feather:classic': 'free', 'feather:snow': 'free', 'comb:single': 'free', 'hat:none': 'free', 'costume:none': 'free', 'acc:none': 'free', 'theme:meadow': 'free',
+  'feather:classic': 'free', 'feather:snow': 'free', 'feather:chestnut': 'free', 'feather:ash': 'free', 'feather:honey': 'free', 'comb:single': 'free', 'hat:none': 'free', 'costume:none': 'free', 'acc:none': 'free', 'theme:meadow': 'free',
   'feather:sunny': 'eggs_10k', 'feather:midnight': 'eggs_100k', 'feather:slate': 'eggs_100m', 'comb:rose': 'farms_1',
   'hat:straw': 'eggs_100', 'hat:party': 'hatch_50', 'hat:beanie': 'hatch_500', 'hat:cap': 'hatch_5k', 'hat:cowboy': 'eggs_1m', 'hat:chef': 'eggs_10b',
   'costume:overalls': 'coops_3', 'costume:sweater': 'coops_6', 'costume:hoodie': 'farms_5', 'costume:labcoat': 'daily_30',
@@ -251,7 +254,7 @@ export const BRANCHES = [
   { id: 'barn',   name: 'Builders',  desc: 'Cheaper coops, upgrades and farms' },
 ];
 // tier sets how deep a skill sits in the tree, and so its starting price.
-export const TIER_COST = [3, 6, 10, 18, 30, 50, 85, 140];
+export const TIER_COST = [3, 8, 22, 59, 159, 430, 1162, 3138];
 export const SKILLS = [
   // Hens
   { id: 'h_cap1', b: 'hens', tier: 0, name: 'Plump Hens',       desc: '+1 chicken space in every coop',      max: 8,  add: { cap: 1 } },
@@ -297,3 +300,12 @@ export const SKILLS = [
   { id: 'b_land', b: 'barn', tier: 6, name: 'Land Deal',         desc: '-2% on the price of new farms',      max: 10, add: { farmdisc: 0.02 }, req: ['b_coop', 5] },
 ];
 export const skillCost = (s, lvl) => Math.ceil(TIER_COST[s.tier] * Math.pow(1.24, lvl)) + lvl;
+
+// ---- Skill coin packs (in-app purchases, consumable). Prices in US cents. ----
+export const COIN_PACKS = [
+  { id: 'coins_250',   coins: 250,   price: 99 },
+  { id: 'coins_1300',  coins: 1300,  price: 499 },
+  { id: 'coins_2800',  coins: 2800,  price: 999 },
+  { id: 'coins_6000',  coins: 6000,  price: 1999 },
+  { id: 'coins_16000', coins: 16000, price: 4999 },
+];

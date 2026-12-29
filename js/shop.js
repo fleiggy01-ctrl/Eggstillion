@@ -2,12 +2,13 @@
 // In a plain browser nothing is for sale: the Store shows the items and explains that purchases happen
 // in the app. Nothing here can unlock an item without the store confirming the payment.
 //
-// Setup: create each product in PRODUCTS (js/data.js) as a NON-CONSUMABLE in the Play Console and RevenueCat,
-// then paste the RevenueCat public SDK key below. Product ids look like `item_hat_crown`.
+// Setup: in the Play Console and RevenueCat create each outfit in PRODUCTS (js/data.js) as a NON-CONSUMABLE
+// (ids like `item_hat_crown`) and each skill coin pack in COIN_PACKS as a CONSUMABLE (ids like `coins_250`),
+// then paste the RevenueCat public SDK key below.
 //
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
-import { PRODUCTS, priceText } from './data.js';
-import { G, grantProduct } from './state.js';
+import { PRODUCTS, COIN_PACKS, priceText } from './data.js';
+import { G, grantProduct, creditCoinPack } from './state.js';
 
 export const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
 
@@ -17,7 +18,9 @@ export const onShopChange = (fn) => listeners.add(fn);
 const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } });
 
 export const shop = { available: false, products: new Map(), busy: false };
-const IDS = PRODUCTS.map((p) => p.id);
+const ITEM_IDS = PRODUCTS.map((p) => p.id);
+const PACK_IDS = COIN_PACKS.map((p) => p.id);
+const IDS = [...ITEM_IDS, ...PACK_IDS];
 
 // RevenueCat error codes; native rejections carry them as strings.
 const ERR = { CANCELLED: '1', STORE_PROBLEM: '2', NOT_ALLOWED: '3', UNAVAILABLE: '5', ALREADY_OWNED: '6', NETWORK: '10', PENDING: '20', CONFIG: '23' };
@@ -42,7 +45,11 @@ function applyCustomerInfo(info) {
   const ids = new Set(Object.keys((info.entitlements && info.entitlements.active) || {}));
   for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) ids.add(tx.productIdentifier);
   let n = 0;
-  for (const id of ids) if (IDS.includes(id) && !G.s.purchases[id] && grantProduct(id)) n++;
+  for (const id of ids) if (ITEM_IDS.includes(id) && !G.s.purchases[id] && grantProduct(id)) n++;
+  // Coin packs are consumables: each store transaction pays out exactly once.
+  for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) {
+    if (PACK_IDS.includes(tx.productIdentifier) && creditCoinPack(tx.productIdentifier, tx.transactionIdentifier)) n++;
+  }
   return n;
 }
 
@@ -64,20 +71,25 @@ export async function initShop() {
 }
 
 // Localized price from Google Play, or the list price as a fallback.
-export const priceOf = (item) => (shop.products.get(item.product) && shop.products.get(item.product).priceString) || priceText(item.price);
+export const priceOf = (item) => { const id = item.product || item.id; return (shop.products.get(id) && shop.products.get(id).priceString) || priceText(item.price); };
 
-// Returns { ok, message }. Only grants the item after the store confirms the purchase.
-export async function buy(item) {
+// Returns { ok, message }. Grants the item or coins only after the store confirms the purchase.
+// `thing` is an outfit from ITEMS (has .product) or a coin pack from COIN_PACKS.
+export async function buy(thing) {
   const { Purchases } = P();
+  const id = thing.product || thing.id;
   if (!Purchases || !shop.available) return { ok: false, message: 'Purchases are available in the Android app.' };
-  const product = shop.products.get(item.product);
+  const product = shop.products.get(id);
   if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
     const res = await Purchases.purchaseStoreProduct({ product });
+    if (PACK_IDS.includes(id)) {
+      const txId = res.transaction && res.transaction.transactionIdentifier;
+      if (txId) creditCoinPack(id, txId);
+    } else grantProduct(id);
     applyCustomerInfo(res.customerInfo);
-    grantProduct(item.product);
     return { ok: true, message: null };
   } catch (e) {
     return { ok: false, message: purchaseErrorMessage(e) };

@@ -4,7 +4,7 @@ import * as D from '../js/data.js';
 import {
   G, newState, recalc, tick, tapHouse, tapCoop, selectCoop, nextOpenCoop, coopFull, ownedCount, buyCoop, buyCoopUpgrade,
   buyHouseUpgrade, buyFarm, load, nextFarmCost, canBuyFarm, equip, owns, claimDaily, ensureDaily, applyOffline,
-  buySkill, skillState, checkAchievements, grantProduct, skillLevels,
+  buySkill, creditCoinPack, skillState, checkAchievements, grantProduct, skillLevels,
 } from '../js/state.js';
 
 const fresh = () => { G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc(); };
@@ -103,6 +103,12 @@ assert.ok(equip('hat', 'straw')); assert.equal(G.s.look.hat, 'straw');
 assert.equal(owns('hat', 'crown'), false); assert.equal(equip('hat', 'crown'), false, 'paid item is locked');
 assert.ok(grantProduct('item_hat_crown') && owns('hat', 'crown'), 'purchase unlocks the item');
 assert.equal(grantProduct('item_hat_nothing'), false);
+// accessories are earned or bought, never free (apart from wearing nothing); five free feather colours to start
+for (const it of D.ITEMS.acc) assert.ok(it.id === 'none' ? it.src === 'free' : it.src !== 'free', `accessory ${it.id} is earned or bought`);
+assert.equal(D.ITEMS.feather.filter((f) => f.src === 'free').length, 5, 'five starting feather colours');
+// coin packs pay out once per transaction
+{ const c0 = G.s.coins; assert.equal(creditCoinPack('coins_250', 'tx1'), 250); assert.equal(creditCoinPack('coins_250', 'tx1'), 0, 'same transaction is not paid twice'); assert.equal(creditCoinPack('coins_250', 'tx2'), 250); assert.equal(creditCoinPack('coins_nothing', 'tx3'), 0); assert.equal(G.s.coins, c0 + 500); }
+for (let i = 0; i < D.COIN_PACKS.length - 1; i++) assert.ok(D.COIN_PACKS[i + 1].coins / D.COIN_PACKS[i + 1].price >= D.COIN_PACKS[i].coins / D.COIN_PACKS[i].price - 1e-9, 'bigger packs are better value');
 { const c0 = G.s.coins; G.s.taps = 500; checkAchievements(); assert.equal(G.s.coins, c0 + 10, 'coin achievement pays once'); checkAchievements(); assert.equal(G.s.coins, c0 + 10); }
 // skill tree: costs rise by level and tier, prerequisites gate, effects apply
 for (const k of D.SKILLS) for (let l = 0; l < k.max - 1; l++) assert.ok(D.skillCost(k, l + 1) > D.skillCost(k, l), `${k.id} levels cost more`);
@@ -148,6 +154,7 @@ fresh();
 let t = 0;
 const maxMin = Number(process.argv[2] || 240);
 const log = [];
+let treeDone = false;
 let nextLog = 0;
 const startTotal = () => G.s.total;
 G.listeners.push((type, d) => { if (type === 'newfarm' && (d.farms % 10 === 0 || d.farms < 4)) log.push(`${(t / 3600).toFixed(1)}h NEW FARM ${d.farms}`); });
@@ -164,6 +171,7 @@ while (t < maxMin * 60) {
       let bought = false;
       if (G.s.cash >= nextFarmCost() && G.s.farms < 100) { buyFarm(); bought = true; }
       for (const k of D.SKILLS) { while (buySkill(k.id)) bought = true; }
+      if (!treeDone && skillLevels() === D.SKILLS.reduce((a, k) => a + k.max, 0)) { treeDone = true; log.push(`${(t / 3600).toFixed(1)}h SKILL TREE COMPLETE at farm ${G.s.farms}`); }
       bought = buyCoop() || bought;
       for (const u of ['autocollect', 'autohatch', 'batch', 'hatch', 'market', 'collector']) bought = buyHouseUpgrade(u) || bought;
       G.s.coops.forEach((c, i) => { if (c.own) { bought = buyCoopUpgrade(i, 'cap') || bought; bought = buyCoopUpgrade(i, 'speed') || bought; } });
