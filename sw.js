@@ -1,5 +1,5 @@
-// Offline cache for the app shell. Bump VERSION when files change.
-const VERSION = 'eggstillion-v1';
+// Offline cache for the app shell. Bump VERSION when files change. Requests revalidate with the server so updates show up on the next load.
+const VERSION = 'eggstillion-v3';
 const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg',
   'js/main.js', 'js/ui.js', 'js/state.js', 'js/data.js', 'js/sprites.js', 'js/util.js', 'js/audio.js', 'js/leaderboard.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES))); self.skipWaiting(); });
@@ -9,7 +9,7 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
-  e.respondWith(fetch(e.request).then((r) => {
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => {
     const copy = r.clone();
     caches.open(VERSION).then((c) => c.put(e.request, copy));
     return r;
