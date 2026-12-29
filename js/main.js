@@ -1,5 +1,5 @@
 // Boot, game loop, canvas rendering and input.
-import { GAME, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, coopTier, houseTier, farmName } from './data.js';
+import { GAME, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName } from './data.js';
 import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
   ensureDaily, applyOffline,
@@ -8,6 +8,7 @@ import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse,
 import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro } from './ui.js';
 import { sfx, unlockAudio } from './audio.js';
 import { submitScore } from './leaderboard.js';
+import { initShop, initAds } from './shop.js';
 import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js';
 import { startTitle, stopTitle } from './title.js';
 import { fmt, fmtTime, clamp } from './util.js';
@@ -85,7 +86,7 @@ on((type, d) => {
     if (d.golden) {
       popEggs(s.x + 24, s.y + 20, 1, true);
       floater(s.x + 24, s.y - 2, `+${d.golden} coins`, '#ffd84a', 1.6);
-      toast(`Golden egg! +${d.golden} coins to spend in the Store`);
+      toast(`Golden egg! +${d.golden} coins for the Skill Tree`);
       sfx.golden(); save();
     }
   } else if (type === 'newcoop') {
@@ -95,7 +96,12 @@ on((type, d) => {
     walkers.length = 0;
     sfx.unlock(); save();
     modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
-      `<p>Every egg pays <b>+${d.farms * 15}%</b> now, and you earned <b>+${d.coins} coins</b>.</p>`, 'Cluck yeah!');
+      `<p>Every egg pays <b>x${G.st.farmMult.toFixed(2)}</b> now, and you earned <b>+${d.coins} coins</b>.</p>` +
+      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : ''), 'Cluck yeah!');
+  } else if (type === 'achievement') {
+    sfx.unlock(); save();
+    const r = d.a.reward;
+    toast(`Achievement: ${d.a.name}! ${r.coins ? `+${r.coins} coins` : `Unlocked ${itemOf(r.slot, r.id).name} in the Me tab`}`);
   } else if (type === 'daily') {
     toast('New daily challenges are ready!');
   }
@@ -363,6 +369,8 @@ function boot() {
   const off = had ? applyOffline() : null;
   ensureDaily();
   initTabs();
+  initShop();
+  initAds();
   save();
   resize();
   requestAnimationFrame(frame);

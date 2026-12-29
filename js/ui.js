@@ -1,16 +1,18 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
-  MAX_COOPS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, GOLDEN_CHANCE, FARM_BONUS,
-  coopUpgCost, houseUpgCost, farmCost, farmName, farmCoins, farmStartCash, goldenValue, themeDef, eggValue,
+  MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
+  farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText,
 } from './data.js';
 import {
   G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount,
-  buyFarm, canBuyFarm, nextFarmCost, buyItem, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens,
+  buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens,
+  coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday,
 } from './state.js';
 import { fmt, fmtTime } from './util.js';
 import { drawRooster, ico } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
 import { sfx, applyVolumes, unlockAudio } from './audio.js';
+import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases } from './shop.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -74,16 +76,16 @@ let lastHud = '', lastBar = '';
 export function updateHud() {
   const s = G.s, st = G.st;
   const cost = nextFarmCost();
-  const pct = Math.min(100, (s.cash / cost) * 100);
+  const pct = allFarmsOwned() ? 100 : Math.min(100, (s.cash / cost) * 100);
   const key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.farms, pct.toFixed(1)].join('|');
   if (key !== lastHud) {
     lastHud = key;
     $('cash').textContent = fmt(s.cash);
     $('coins').textContent = fmt(s.coins);
     $('total').textContent = fmt(Math.floor(s.total));
-    $('farmname').textContent = farmName(s.farms) + (s.farms ? ` (farm ${s.farms + 1})` : '');
+    $('farmname').textContent = farmName(s.farms) + (s.farms ? ` (${s.farms + 1}/${MAX_FARMS})` : '');
     $('farmfill').style.width = pct + '%';
-    $('farmpct').innerHTML = `Next farm ${ico('cash')} ${fmt(cost)}`;
+    $('farmpct').innerHTML = allFarmsOwned() ? 'All 100 farms owned!' : `Next farm ${ico('cash')} ${fmt(cost)}`;
   }
   // coop chips and the alert banner
   const n = ownedCount();
@@ -137,8 +139,8 @@ export function updateHud() {
 }
 
 // ---------- panels ----------
-const TITLES = { coops: 'Coops', house: 'Farmhouse', farms: 'Farms for Sale', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster', store: 'Store' };
-const TAB_ICONS = { coops: 'coop', house: 'house', farms: 'farm', daily: 'daily', ranks: 'ranks', me: 'me' };
+const TITLES = { coops: 'Coops', house: 'Farmhouse', skills: 'Skill Tree', farms: 'Farms for Sale', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster', store: 'Store' };
+const TAB_ICONS = { coops: 'coop', house: 'house', skills: 'skills', farms: 'farm', daily: 'daily', ranks: 'ranks', me: 'me' };
 
 export function initTabs() {
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => openTab(b.dataset.tab); b.querySelector('span').innerHTML = ico(TAB_ICONS[b.dataset.tab]); });
@@ -153,7 +155,7 @@ export function closeSheet() {
 }
 export function openTab(tab) {
   if (current && current.tab === tab) { closeSheet(); return; }
-  const builders = { coops: panelCoops, house: panelHouse, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
+  const builders = { coops: panelCoops, house: panelHouse, skills: panelSkills, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
   const panel = builders[tab]();
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
@@ -217,7 +219,7 @@ function panelCoops() {
       sendBtn.classList.toggle('no', G.s.sel === i);
       COOP_UPG.forEach((u, k) => {
         const owned = c[u.id];
-        const b = bulkCost((l) => coopUpgCost(u.id, i, l), owned, u.max, G.s.cash, buyMode);
+        const b = bulkCost((l) => coopUpgradeCost(u.id, i, l), owned, u.max, G.s.cash, buyMode);
         const maxed = owned >= u.max;
         bs[k].innerHTML = maxed ? `${u.name}<small>MAX</small>` : `${u.name} Lv${owned}${b.n > 1 ? ' x' + b.n : ''}<small>${u.desc} · ${ico('cash')} ${fmt(b.total)}</small>`;
         bs[k].classList.toggle('no', maxed || b.total > G.s.cash);
@@ -256,7 +258,7 @@ function panelHouse() {
       const owned = G.s.hu[u.id] || 0, maxed = owned >= u.max;
       row.querySelector('.lvl').textContent = u.max === 1 ? '' : ` Lv ${owned}`;
       row.querySelector('.eff').textContent = effect(u.id);
-      const b = bulkCost((l) => houseUpgCost(u, l), owned, u.max, G.s.cash, buyMode);
+      const b = bulkCost((l) => houseUpgradeCost(u, l), owned, u.max, G.s.cash, buyMode);
       btn.innerHTML = maxed ? (u.max === 1 ? 'Built ✔' : 'MAX') : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${ico('cash')} ${fmt(b.total)}</small>`;
       btn.classList.toggle('no', maxed || b.total > G.s.cash);
     });
@@ -287,6 +289,7 @@ function farmThumb(k) {
   c.fillStyle = th.tree; c.fillRect(0, 14, 3, 5); c.fillRect(21, 14, 3, 5);
   return cv;
 }
+const FARM_ROWS = 12;   // how many upcoming farms are listed at once
 function panelFarms() {
   const root = el('div');
   const card = el('div', 'farmcard');
@@ -296,44 +299,97 @@ function panelFarms() {
   root.append(card, info, el('div', 'branch', 'Farms for sale'), list);
   let built = -1;
   const ask = (j) => {
-    const n = G.s.farms + j, cost = farmCost(n);
+    const n = G.s.farms + j;
     if (j > 0) { toast('Buy the farm before it first.'); return; }
     if (!canBuyFarm()) { toast('You need more cash for a new farm.'); return; }
-    confirmBox(`<h3>Buy ${farmName(n + 1)}?</h3><p>You start over on a fresh farm with one coop. Your coins, cosmetics and daily streak stay.</p>` +
-      `<p>Eggs will pay <b>+${Math.round(FARM_BONUS * 100)}%</b> more for each farm you have, and you get <b>${farmCoins(n)} ${ico('coin')}</b>.</p>`,
-      `Buy for ${ico('cash')} ${fmt(cost)}`, () => { buyFarm(); closeSheet(); });
+    confirmBox(`<h3>Buy ${farmName(n + 1)}?</h3><p>You start over on a fresh farm with one coop. Your skills, coins, cosmetics and daily streak stay.</p>` +
+      `<p>Eggs will pay <b>x${(1 + FARM_BONUS).toFixed(2)}</b> more for each farm you own, you get <b>${farmCoinsAt(n)} ${ico('coin')}</b>, and you unlock <b>${itemOf(FARM_REWARDS[n].slot, FARM_REWARDS[n].id).name}</b>.</p>`,
+      `Buy for ${ico('cash')} ${fmt(farmCostAt(n))}`, () => { buyFarm(); closeSheet(); });
   };
   const rebuild = () => {
     built = G.s.farms;
     list.innerHTML = '';
-    for (let j = 0; j < 4; j++) {
-      const n = G.s.farms + j;
+    if (allFarmsOwned()) { list.appendChild(el('div', 'note', 'You own all 100 farms and every farm reward. There is nothing left to buy. Enjoy your empire!')); return; }
+    const last = Math.min(BUYABLE_FARMS, G.s.farms + FARM_ROWS);
+    for (let n = G.s.farms, j = 0; n < last; n++, j++) {
       const row = el('div', 'row' + (j ? ' locked' : ''));
-      row.appendChild(farmThumb(n + 1));
-      row.appendChild(el('div', 'info', `<b>${farmName(n + 1)}</b><small>Eggs pay +${Math.round(FARM_BONUS * 100 * (n + 1))}% in total</small><small>${farmCoins(n)} ${ico('coin')} coins and ${ico('cash')} ${fmt(farmStartCash(n + 1))} to start</small>`));
-      const b = el('button', 'buy', `${j ? 'Locked' : 'Buy'}<small>${ico('cash')} ${fmt(farmCost(n))}</small>`);
+      const rw = FARM_REWARDS[n], item = itemOf(rw.slot, rw.id);
+      if (rw.slot === 'theme') { const sw = el('div', 'swatch'); sw.style.background = `linear-gradient(${item.sky[0]} 0 28%, ${item.g1} 28% 70%, ${item.path} 70%)`; row.appendChild(sw); }
+      else { row.appendChild(roosterCanvas({ ...G.s.look, [rw.slot]: rw.id }, 2, null, 24, 30)); row.lastChild.className = 'pv'; }
+      row.appendChild(el('div', 'info', `<b>${farmName(n + 1)}</b><small>Farm ${n + 2} of ${MAX_FARMS} · eggs pay x${Math.pow(1 + FARM_BONUS, n + 1).toFixed(2)} in total</small><small>Unlocks <b>${item.name}</b> · ${farmCoinsAt(n)} ${ico('coin')} coins</small>`));
+      const b = el('button', 'buy', `${j ? 'Locked' : 'Buy'}<small>${ico('cash')} ${fmt(farmCostAt(n))}</small>`);
       b.dataset.j = j;
       b.onclick = () => ask(j);
       row.appendChild(b);
       list.appendChild(row);
     }
+    if (last < BUYABLE_FARMS) list.appendChild(el('div', 'note', `${BUYABLE_FARMS - last} more farms ahead, up to farm ${MAX_FARMS}.`));
   };
   const update = () => {
     const s = G.s, cost = nextFarmCost();
     if (built !== s.farms) rebuild();
     card.querySelector('h3').textContent = farmName(s.farms);
-    card.querySelector('.cur').textContent = s.farms ? `Your farm #${s.farms + 1}. Eggs pay +${Math.round(FARM_BONUS * 100 * s.farms)}%.` : 'Your first farm.';
-    card.querySelector('.bar i').style.width = Math.min(100, (s.cash / cost) * 100) + '%';
-    card.querySelector('.bar em').innerHTML = `${ico('cash')} ${fmt(s.cash)} / ${fmt(cost)}`;
-    list.querySelector('button[data-j="0"]').classList.toggle('no', !canBuyFarm());
+    card.querySelector('.cur').textContent = s.farms ? `Your farm ${s.farms + 1} of ${MAX_FARMS}. Eggs pay x${G.st.farmMult.toFixed(2)}.` : `Your first farm. There are ${MAX_FARMS} in all, and each one you buy unlocks a new look for your rooster.`;
+    card.querySelector('.bar i').style.width = (allFarmsOwned() ? 100 : Math.min(100, (s.cash / cost) * 100)) + '%';
+    card.querySelector('.bar em').innerHTML = allFarmsOwned() ? 'Complete' : `${ico('cash')} ${fmt(s.cash)} / ${fmt(cost)}`;
+    const first = list.querySelector('button[data-j="0"]');
+    if (first) first.classList.toggle('no', !canBuyFarm());
     list.querySelectorAll('button:not([data-j="0"])').forEach((b) => b.classList.add('no'));
-    info.textContent = 'Buying a new farm resets your cash, coops and farmhouse upgrades. Your coins, rooster outfits and themes stay.';
+    info.textContent = 'Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.';
   };
   return { el: root, update };
 }
 
-// ---------- store ----------
-let storeSlot = 'hat';
+// ---------- skill tree ----------
+const effectText = (k, l) => {
+  const parts = [];
+  for (const [key, v] of Object.entries(k.add || {})) parts.push([key, v * l]);
+  return parts.length ? 'Now: ' + parts.map(([key, v]) => {
+    if (['value', 'tap', 'start', 'offline', 'daily'].includes(key)) return `+${Math.round(v * 100)}%`;
+    if (key === 'nest') return `+${Math.round(v * 100)}% storage`;
+    if (['gold', 'jackpot'].includes(key)) return `+${(v * 100).toFixed(1)}%`;
+    if (['twin', 'crow'].includes(key)) return `+${Math.round(v * 100)}%`;
+    if (['discount', 'coopdisc', 'farmdisc'].includes(key)) return `-${Math.round(v * 100)}%`;
+    if (key === 'farmb') return `+${Math.round(v * 100)}% per farm`;
+    return `+${v}`;
+  }).join(', ') : `Now: -${Math.round((1 - Math.pow(Object.values(k.mul)[0], l)) * 100)}%`;
+};
+function panelSkills() {
+  const root = el('div');
+  const head = el('div', 'note');
+  root.appendChild(head);
+  const rows = [];
+  BRANCHES.forEach((br) => {
+    root.appendChild(el('div', 'branch', `${br.name}<span class="bdesc"> · ${br.desc}</span>`));
+    SKILLS.filter((k) => k.b === br.id).forEach((k) => {
+      const row = el('div', 'row skill');
+      row.innerHTML = `<div class="info"><b class="nm"></b><small class="ds"></small><small class="ef"></small><small class="rq"></small></div>`;
+      const btn = el('button', 'buy coin', '');
+      row.appendChild(btn);
+      btn.onclick = () => { if (buySkill(k.id)) { sfx.buy(); save(); update(); } };
+      rows.push(() => {
+        const st = skillState(k.id);
+        row.classList.toggle('locked', !st.unlocked);
+        row.classList.toggle('sub', !!st.need);
+        row.querySelector('.nm').innerHTML = `${k.name}<span class="lvl"> ${st.l}/${k.max}</span>`;
+        row.querySelector('.ds').textContent = k.desc;
+        row.querySelector('.ef').textContent = st.l ? effectText(k, st.l) : '';
+        row.querySelector('.rq').textContent = st.unlocked ? '' : `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}`;
+        btn.innerHTML = st.maxed ? 'MAX' : `Learn<small>${ico('coin')} ${fmt(st.cost)}</small>`;
+        btn.classList.toggle('no', st.maxed || !st.unlocked || G.s.coins < st.cost);
+      });
+      root.appendChild(row);
+    });
+  });
+  const update = () => {
+    head.innerHTML = `You have <b>${fmt(G.s.coins)}</b> ${ico('coin')}. Skills stay when you buy a new farm. Earn coins from golden eggs, daily challenges, achievements and new farms. ${skillLevels()} levels learned.`;
+    rows.forEach((f) => f());
+  };
+  return { el: root, update };
+}
+
+// ---------- store (in-app purchases for cosmetics) ----------
+let storeSlot = 'coins';
 let storeFocus = null;
 function focusStoreItem() {
   if (!storeFocus) return;
@@ -341,14 +397,14 @@ function focusStoreItem() {
   storeFocus = null;
   if (row) { row.scrollIntoView({ block: 'center' }); row.classList.add('flash'); }
 }
-// The Store opens from the button in the top bar, or when you pick something you do not own yet.
+// The Store opens from the green plus next to the coins, or when you tap a purchasable item you do not own yet.
 export function openStore(slotId, itemId) {
-  if (slotId) storeSlot = slotId;
+  storeSlot = slotId || 'coins';
   storeFocus = itemId ? `${slotId}:${itemId}` : null;
   if (current) closeSheet();
   openTab('store');
 }
-function itemRow(slotId, it, refresh) {
+function storeRow(slotId, it, refresh) {
   const row = el('div', 'row');
   row.dataset.item = `${slotId}:${it.id}`;
   if (slotId === 'theme') {
@@ -356,55 +412,110 @@ function itemRow(slotId, it, refresh) {
     sw.style.background = `linear-gradient(${it.sky[0]} 0 28%, ${it.g1} 28% 70%, ${it.path} 70%)`;
     row.appendChild(sw);
   } else {
-    row.appendChild(roosterCanvas({ ...G.s.look, [slotId]: it.id }, 2, null, 24, 30, { dy: 0 }));
+    row.appendChild(roosterCanvas({ ...G.s.look, [slotId]: it.id }, 2, null, 24, 30));
     row.lastChild.className = 'pv';
   }
-  const info = el('div', 'info', `<b>${it.name}</b><small class="st"></small>`);
-  row.appendChild(info);
+  row.appendChild(el('div', 'info', `<b>${it.name}</b><small class="st"></small>`));
   const btn = el('button', 'buy', '');
   row.appendChild(btn);
-  btn.onclick = () => {
+  btn.onclick = async () => {
     if (owns(slotId, it.id)) { equip(slotId, it.id); sfx.cluck(); save(); refresh(); return; }
-    if (buyItem(slotId, it.id)) { equip(slotId, it.id); sfx.unlock(); toast(`${it.name} bought and equipped!`); save(); refresh(); }
-    else toast(`Not enough coins. Golden eggs and daily challenges pay coins.`);
+    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    const r = await buyProduct(it);
+    if (r.ok) { equip(slotId, it.id); sfx.unlock(); toast(`${it.name} is yours!`); save(); refresh(); }
+    else if (r.message) toast(r.message);
   };
-  return { row, btn, st: info.querySelector('.st') };
+  return { row, btn, st: row.querySelector('.st') };
+}
+function packRow(pack, refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('coin')));
+  const info = el('div', 'info', `<b>${fmt(pack.coins)} skill coins${pack.bonus ? ` <span class="bonus">+${pack.bonus}% bonus</span>` : ''}</b><small class="offer"></small>`);
+  row.appendChild(info);
+  const btn = el('button', 'buy coin', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    const offer = packOffer(pack);
+    const r = await buyProduct({ id: offer.id });
+    if (r.ok) { sfx.unlock(); toast(`+${fmt(pack.coins)} skill coins!`); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  return { row, btn, offer: info.querySelector('.offer') };
+}
+function adRow(refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('coin')));
+  const info = el('div', 'info', `<b>Watch an ad for ${ADS.coins} skill coins</b><small class="adnote"></small>`);
+  row.appendChild(info);
+  const btn = el('button', 'buy coin', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    const r = await watchAd();
+    if (r.ok) { sfx.golden(); toast(`+${r.coins} skill coins!`); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  const update = () => {
+    const left = adsLeftToday();
+    info.querySelector('.adnote').textContent = !adsEnabled() ? 'Ads are available in the Android app.' : left > 0 ? `Only plays when you tap. ${left} left today.` : 'That is all the ads for today.';
+    btn.className = 'buy coin' + (!adsEnabled() || left <= 0 || shop.adBusy ? ' no' : '');
+    btn.innerHTML = `Watch<small>+${ADS.coins} ${ico('coin')}</small>`;
+  };
+  return { row, update };
 }
 function panelStore() {
   const root = el('div');
-  const coins = el('div', 'note');
-  root.appendChild(coins);
+  const intro = el('div', 'note');
   const tabs = el('div', 'opts');
-  root.appendChild(tabs);
   const list = el('div');
-  root.appendChild(list);
-  let rows = [];
+  const foot = el('div', 'note');
+  root.append(intro, tabs, list, foot);
+  const restore = el('button', 'chip', 'Restore purchases');
+  restore.onclick = async () => { const r = await restorePurchases(); if (r.message) toast(r.message); draw(); };
+  root.appendChild(restore);
+  let rows = [], packs = [], adUpdate = null;
   const draw = () => {
-    list.innerHTML = '';
-    rows = [];
-    tabs.innerHTML = '';
-    SLOTS.forEach((sl) => {
+    list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; adUpdate = null;
+    [{ id: 'coins', label: 'Coins' }, ...SLOTS].forEach((sl) => {
       const b = el('button', 'chip' + (sl.id === storeSlot ? ' on' : ''), sl.label);
       b.onclick = () => { storeSlot = sl.id; draw(); };
       tabs.appendChild(b);
     });
-    ITEMS[storeSlot].forEach((it) => {
-      const r = itemRow(storeSlot, it, () => { draw(); update(); });
-      rows.push({ it, ...r });
-      list.appendChild(r.row);
-    });
+    if (storeSlot === 'coins') {
+      list.appendChild(el('div', 'branch', 'Free skill coins'));
+      const ad = adRow(draw); adUpdate = ad.update; list.appendChild(ad.row);
+      list.appendChild(el('div', 'branch', 'Skill coin packs'));
+      COIN_PACKS.forEach((p) => { const r = packRow(p, draw); packs.push({ p, ...r }); list.appendChild(r.row); });
+    } else {
+      ITEMS[storeSlot].filter((it) => it.src === 'iap').forEach((it) => {
+        const r = storeRow(storeSlot, it, () => { draw(); });
+        rows.push({ it, ...r });
+        list.appendChild(r.row);
+      });
+    }
     update();
   };
   const update = () => {
-    coins.innerHTML = `You have ${fmt(G.s.coins)} ${ico('coin')}. Find golden eggs (${GOLDEN_CHANCE * 100}% of taps on a coop, worth ${goldenValue(G.s.farms)} ${ico('coin')}), complete daily challenges, and buy new farms to earn more.`;
+    intro.innerHTML = storeSlot === 'coins'
+      ? `You have <b>${fmt(G.s.coins)}</b> ${ico('coin')}. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.`
+      : 'Outfits and farm themes for your rooster. They only change looks and never change how the game plays. Many more can be earned for free with achievements (Me tab).';
+    foot.textContent = shop.available ? 'Purchases go through Google Play. Tap Restore purchases on a new phone.' : 'Purchases are available in the Android app. You can look at everything here.';
+    if (adUpdate) adUpdate();
+    packs.forEach(({ p, btn, offer }) => {
+      const o = packOffer(p);
+      btn.className = 'buy coin' + (!shop.available ? ' no' : '');
+      btn.innerHTML = `Buy<small>${priceOf({ id: o.id, price: o.price })}</small>`;
+      offer.textContent = o.discounted ? `First purchase 10% off (normally ${priceOf({ id: p.id, price: p.price })})` : 'Spend them in the Skills tab';
+    });
     rows.forEach(({ it, row, btn, st }) => {
       const own = owns(storeSlot, it.id), on = G.s.look[storeSlot] === it.id;
       row.classList.toggle('equipped', on);
-      st.textContent = own ? (on ? 'Equipped' : 'Owned') : `Costs ${it.cost} coins`;
-      btn.className = 'buy' + (on ? ' on' : own ? ' owned' : ' coin') + (!own && G.s.coins < it.cost ? ' no' : '');
-      btn.innerHTML = on ? 'Wearing' : own ? 'Equip' : `Buy<small>${ico('coin')} ${it.cost}</small>`;
+      st.textContent = own ? (on ? 'Equipped' : 'Owned') : 'In-app purchase';
+      btn.className = 'buy' + (on ? ' on' : own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
+      btn.innerHTML = on ? 'Wearing' : own ? 'Equip' : `Buy<small>${priceOf(it)}</small>`;
     });
   };
+  onShopChange(update);
   draw();
   return { el: root, update };
 }
@@ -475,22 +586,33 @@ export function buildCustomiser({ first = false, onDone, doneText } = {}) {
     const have = ITEMS[sl.id].filter((it) => owns(sl.id, it.id));
     root.appendChild(el('label', '', `${sl.label} (${have.length} of ${ITEMS[sl.id].length} owned)`));
     const wrap = el('div', 'opts');
+    const lockedWrap = el('div', 'opts');
+    lockedWrap.hidden = true;
     const btns = [];
+    let lockedCount = 0;
     ITEMS[sl.id].forEach((it) => {
       const own = owns(sl.id, it.id);
       if (!own && first) return;
-      const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${it.cost} coins</small>`);
+      const how = it.src === 'iap' ? priceText(it.price) : it.src === 'farm' ? `Farm ${it.farm + 1}` : 'Achievement';
+      const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${how}</small>`);
       if (own) {
         b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
         b.classList.toggle('on', G.s.look[sl.id] === it.id);
         btns.push({ b, it });
-      } else b.onclick = () => openStore(sl.id, it.id);
-      wrap.appendChild(b);
+      } else if (it.src === 'iap') b.onclick = () => openStore(sl.id, it.id);
+      else if (it.src === 'farm') b.onclick = () => toast(`Buy farm ${it.farm + 1} (the ${farmName(it.farm)}) to unlock ${it.name}.`);
+      else b.onclick = () => { const a = ACHIEVEMENTS.find((x) => x.id === it.ach); toast(`Achievement: ${a.name}. ${achText(a)}.`); };
+      if (own) wrap.appendChild(b); else { lockedWrap.appendChild(b); lockedCount++; }
     });
     root.appendChild(wrap);
+    if (lockedCount) {
+      const more = el('button', 'chip more', `Show ${lockedCount} locked`);
+      more.onclick = () => { lockedWrap.hidden = !lockedWrap.hidden; more.textContent = lockedWrap.hidden ? `Show ${lockedCount} locked` : 'Hide locked'; };
+      root.append(more, lockedWrap);
+    }
   });
-  if (first) root.appendChild(el('div', 'note', 'Earn coins from golden eggs and daily challenges, then spend them in the Store (the shop button at the top) on hats, costumes and farm themes.'));
-  else root.appendChild(el('div', 'note', 'Faded items are not yours yet. Tap one to see it in the Store.'));
+  if (first) root.appendChild(el('div', 'note', 'Win more outfits with achievements, or find them in the Store (the green plus at the top).'));
+  else root.appendChild(el('div', 'note', 'Faded items are not yours yet. Tap one to see how to get it.'));
   if (onDone) {
     const d = el('button', 'big', doneText || 'Done');
     d.style.marginTop = '12px';
@@ -560,7 +682,61 @@ export function openSettings() {
   $('modal').hidden = false;
 }
 
+export const achText = (a) => STAT_TEXT[a.stat].replace('{n}', fmt(a.goal)).replace('{s}', a.goal === 1 ? '' : 's');
+const rewardText = (r) => (r.coins ? `${r.coins} skill coins` : itemOf(r.slot, r.id).name);
+function panelAchievements() {
+  const root = el('div');
+  const head = el('div', 'note');
+  root.appendChild(head);
+  const rows = [];
+  ACHIEVEMENTS.forEach((a) => {
+    const row = el('div', 'row task');
+    if (a.reward.slot) {
+      row.appendChild(a.reward.slot === 'theme' ? el('div', 'swatch') : roosterCanvas({ ...G.s.look, [a.reward.slot]: a.reward.id }, 2, null, 24, 30));
+      if (a.reward.slot !== 'theme') row.lastChild.className = 'pv';
+      else { const t = itemOf('theme', a.reward.id); row.lastChild.style.background = `linear-gradient(${t.sky[0]} 0 28%, ${t.g1} 28% 70%, ${t.path} 70%)`; }
+    } else row.appendChild(el('div', 'ic', ico('coin')));
+    row.appendChild(el('div', 'info', `<b></b><small class="ds"></small><div class="bar"><i></i><em></em></div>`));
+    row.querySelector('b').textContent = a.name;
+    row.querySelector('.ds').textContent = `${achText(a)}. Reward: ${rewardText(a.reward)}`;
+    const tag = el('div', 'tag', '');
+    row.appendChild(tag);
+    rows.push(() => {
+      const v = Math.min(a.goal, statValue(a.stat)), done = !!G.s.ach[a.id];
+      row.classList.toggle('done', done);
+      row.querySelector('i').style.width = (v / a.goal) * 100 + '%';
+      row.querySelector('em').textContent = `${fmt(Math.floor(v))} / ${fmt(a.goal)}`;
+      tag.innerHTML = done ? 'Done ✔' : '';
+    });
+    root.appendChild(row);
+  });
+  const update = () => { head.textContent = `${Object.keys(G.s.ach).length} of ${ACHIEVEMENTS.length} achievements earned. Rewards unlock by themselves.`; rows.forEach((f) => f()); };
+  return { el: root, update };
+}
+let meView = 'wear';
 function panelMe() {
+  const root = el('div');
+  const seg = el('div', 'seg');
+  const body = el('div');
+  root.append(seg, body);
+  let sub = null;
+  const show = (v) => {
+    meView = v;
+    seg.innerHTML = '';
+    [['wear', 'Wardrobe'], ['ach', 'Achievements']].forEach(([id, name]) => {
+      const b = el('button', id === v ? 'on' : '', name);
+      b.onclick = () => show(id);
+      seg.appendChild(b);
+    });
+    body.innerHTML = '';
+    sub = v === 'ach' ? panelAchievements() : panelWardrobe();
+    body.appendChild(sub.el);
+    if (sub.update) sub.update();
+  };
+  show(meView);
+  return { el: root, update: () => { if (sub && sub.update) sub.update(); } };
+}
+function panelWardrobe() {
   const root = el('div');
   root.appendChild(buildCustomiser());
   const s = G.s;

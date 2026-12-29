@@ -69,19 +69,21 @@ export const HATCH_BASE = 3;      // seconds between hatches
 export const COLLECT_BASE = 8;    // seconds between automatic collections
 export const houseTier = (batch, hatch, farms) => Math.min(3, Math.floor((batch + hatch + farms * 4) / 12));
 
-// ---- Prestige: buy a new farm ----
-export const farmCost = (n) => Math.round(1.5e6 * Math.pow(10, n));
-export const FARM_BONUS = 0.15;                 // +15% egg cash per farm bought
-export const farmCoins = (n) => 5 + 3 * n;      // coins for starting farm number n+1
-export const farmStartCash = (n) => Math.round(50 * n * n);
+// ---- Prestige: buy a new farm (100 farms in all, 99 to buy; each purchase unlocks a cosmetic) ----
+export const MAX_FARMS = 100;                    // farms in all: the one you start on plus 99 to buy
+export const BUYABLE_FARMS = MAX_FARMS - 1;
+export const farmCost = (n) => Math.round(1.5e6 * Math.pow(1.5, n));      // price of farm number n + 2 (n = farms already bought)
+export const FARM_BONUS = 0.25;                 // every farm owned multiplies egg cash by 1.25 (compounding)
+export const farmCoins = (n) => 5 + 3 * n;      // skill coins for starting farm number n + 2
+export const farmStartCash = (n) => Math.round(50 * n * n * Math.pow(1.12, n));
 const FARM_ADJ = ['Sunny', 'Cozy', 'Lucky', 'Happy', 'Golden', 'Misty', 'Merry', 'Breezy', 'Clover', 'Maple', 'Windy', 'Plucky'];
 const FARM_NOUN = ['Meadow', 'Acres', 'Roost', 'Hollow', 'Barnyard', 'Hills', 'Pastures', 'Glen', 'Corner', 'Ridge', 'Valley', 'Grove'];
+// Every name is different for the first 144 farms: the adjective cycles, the noun steps along as it wraps.
 export function farmName(n) {
   if (n === 0) return 'Humble Henhouse Farm';
-  const r = rng('egg-farm-' + n);
-  const a = FARM_ADJ[Math.floor(r() * FARM_ADJ.length)], b = FARM_NOUN[Math.floor(r() * FARM_NOUN.length)];
-  const round = Math.floor((n - 1) / (FARM_ADJ.length));
-  return `${a} ${b}${round ? ' ' + (round + 1) : ''}`;
+  const i = (n - 1) % 144, r = i % FARM_ADJ.length, q = Math.floor(i / FARM_ADJ.length);
+  const round = Math.floor((n - 1) / 144);
+  return `${FARM_ADJ[r]} ${FARM_NOUN[(q + r * 5) % FARM_NOUN.length]}${round ? ' ' + (round + 1) : ''}`;
 }
 
 // ---- Cosmetics ----
@@ -95,74 +97,179 @@ export const SLOTS = [
   { id: 'theme',   label: 'Farm Themes', icon: '🏞' },
 ];
 export const FEATHERS = [
-  { id: 'classic', name: 'Classic Red',   cost: 0,  c: '#c0562e', acc: '#2e8b6a', icon: '🟠' },
-  { id: 'snow',    name: 'Snow White',    cost: 0,  c: '#f4f0e6', acc: '#9ab0c8', icon: '⚪' },
-  { id: 'midnight',name: 'Midnight',      cost: 15, c: '#34343f', acc: '#3aa0a0', icon: '⚫' },
-  { id: 'sunny',   name: 'Sunny Yellow',  cost: 15, c: '#e8b030', acc: '#d0701a', icon: '🟡' },
-  { id: 'slate',   name: 'Slate Blue',    cost: 25, c: '#6a86a8', acc: '#2a4a78', icon: '🔵' },
-  { id: 'rosy',    name: 'Rosy Pink',     cost: 25, c: '#e07a9a', acc: '#a02a60', icon: '🌸' },
-  { id: 'mint',    name: 'Mint',          cost: 40, c: '#6ac8a0', acc: '#2a7a6a', icon: '🟢' },
-  { id: 'royal',   name: 'Royal Purple',  cost: 60, c: '#7b4fb0', acc: '#e0c040', icon: '🟣' },
+  { id: 'classic', name: 'Classic Red',    c: '#c0562e', acc: '#2e8b6a', icon: '🟠' },
+  { id: 'snow',    name: 'Snow White',     c: '#f4f0e6', acc: '#9ab0c8', icon: '⚪' },
+  { id: 'chestnut', name: 'Chestnut',    c: '#8a4a2a', acc: '#2e6a4a', icon: '' },
+  { id: 'ash',      name: 'Speckled Grey', c: '#9a9aa4', acc: '#4a5a8a', icon: '' },
+  { id: 'honey',    name: 'Honey Gold',   c: '#d89a4a', acc: '#7a3a1a', icon: '' },
+  { id: 'midnight',name: 'Midnight',      c: '#34343f', acc: '#3aa0a0', icon: '⚫' },
+  { id: 'sunny',   name: 'Sunny Yellow',  c: '#e8b030', acc: '#d0701a', icon: '🟡' },
+  { id: 'slate',   name: 'Slate Blue',    c: '#6a86a8', acc: '#2a4a78', icon: '🔵' },
+  { id: 'rosy',    name: 'Rosy Pink',     c: '#e07a9a', acc: '#a02a60', icon: '🌸' },
+  { id: 'mint',    name: 'Mint',          c: '#6ac8a0', acc: '#2a7a6a', icon: '🟢' },
+  { id: 'royal',   name: 'Royal Purple',  c: '#7b4fb0', acc: '#e0c040', icon: '🟣' },
 ];
 export const COMBS = [
-  { id: 'single', name: 'Classic Comb', cost: 0,  icon: '🔺' },
-  { id: 'rose',   name: 'Rose Comb',    cost: 20, icon: '🌹' },
-  { id: 'spiky',  name: 'Spiky Comb',   cost: 35, icon: '⚡' },
+  { id: 'single', name: 'Classic Comb',  icon: '🔺' },
+  { id: 'rose',   name: 'Rose Comb',    icon: '🌹' },
+  { id: 'spiky',  name: 'Spiky Comb',   icon: '⚡' },
 ];
 export const HATS = [
-  { id: 'none',   name: 'No hat',      cost: 0,   icon: '🚫' },
-  { id: 'straw',  name: 'Straw Hat',   cost: 20,  icon: '👒' },
-  { id: 'cap',    name: 'Ball Cap',    cost: 25,  icon: '🧢' },
-  { id: 'party',  name: 'Party Hat',   cost: 30,  icon: '🎉' },
-  { id: 'beanie', name: 'Beanie',      cost: 30,  icon: '🧶' },
-  { id: 'cowboy', name: 'Cowboy Hat',  cost: 45,  icon: '🤠' },
-  { id: 'chef',   name: 'Chef Hat',    cost: 50,  icon: '👨‍🍳' },
-  { id: 'pirate', name: 'Pirate Hat',  cost: 70,  icon: '🏴‍☠️' },
-  { id: 'tophat', name: 'Top Hat',     cost: 80,  icon: '🎩' },
-  { id: 'wizard', name: 'Wizard Hat',  cost: 90,  icon: '🧙' },
-  { id: 'viking', name: 'Viking Helm', cost: 100, icon: '⚔️' },
-  { id: 'crown',  name: 'Golden Crown',cost: 200, icon: '👑' },
+  { id: 'none',   name: 'No hat',        icon: '🚫' },
+  { id: 'straw',  name: 'Straw Hat',    icon: '👒' },
+  { id: 'cap',    name: 'Ball Cap',     icon: '🧢' },
+  { id: 'party',  name: 'Party Hat',    icon: '🎉' },
+  { id: 'beanie', name: 'Beanie',       icon: '🧶' },
+  { id: 'cowboy', name: 'Cowboy Hat',   icon: '🤠' },
+  { id: 'chef',   name: 'Chef Hat',     icon: '👨‍🍳' },
+  { id: 'pirate', name: 'Pirate Hat',   icon: '🏴‍☠️' },
+  { id: 'tophat', name: 'Top Hat',      icon: '🎩' },
+  { id: 'wizard', name: 'Wizard Hat',   icon: '🧙' },
+  { id: 'viking', name: 'Viking Helm', icon: '⚔️' },
+  { id: 'crown',  name: 'Golden Crown',icon: '👑' },
 ];
 export const COSTUMES = [
-  { id: 'none',    name: 'Just feathers', cost: 0,   icon: '🚫' },
-  { id: 'overalls',name: 'Farm Overalls', cost: 30,  icon: '👖' },
-  { id: 'sweater', name: 'Cozy Sweater',  cost: 35,  icon: '🧶' },
-  { id: 'hoodie',  name: 'Blue Hoodie',   cost: 50,  icon: '🧥' },
-  { id: 'labcoat', name: 'Lab Coat',      cost: 60,  icon: '🥼' },
-  { id: 'tuxedo',  name: 'Tuxedo',        cost: 80,  icon: '🤵' },
-  { id: 'cape',    name: 'Hero Cape',     cost: 90,  icon: '🦸' },
-  { id: 'pirate',  name: 'Pirate Coat',   cost: 100, icon: '🦜' },
-  { id: 'armor',   name: 'Knight Armor',  cost: 150, icon: '🛡️' },
+  { id: 'none',    name: 'Just feathers',   icon: '🚫' },
+  { id: 'overalls',name: 'Farm Overalls',  icon: '👖' },
+  { id: 'sweater', name: 'Cozy Sweater',   icon: '🧶' },
+  { id: 'hoodie',  name: 'Blue Hoodie',    icon: '🧥' },
+  { id: 'labcoat', name: 'Lab Coat',       icon: '🥼' },
+  { id: 'tuxedo',  name: 'Tuxedo',         icon: '🤵' },
+  { id: 'cape',    name: 'Hero Cape',      icon: '🦸' },
+  { id: 'pirate',  name: 'Pirate Coat',   icon: '🦜' },
+  { id: 'armor',   name: 'Knight Armor',  icon: '🛡️' },
 ];
 export const ACCS = [
-  { id: 'none',     name: 'Nothing',       cost: 0,  icon: '🚫' },
-  { id: 'glasses',  name: 'Round Glasses', cost: 20, icon: '👓' },
-  { id: 'bandana',  name: 'Red Bandana',   cost: 25, icon: '🔴' },
-  { id: 'shades',   name: 'Cool Shades',   cost: 30, icon: '🕶️' },
-  { id: 'scarf',    name: 'Striped Scarf', cost: 35, icon: '🧣' },
-  { id: 'monocle',  name: 'Monocle',       cost: 40, icon: '🧐' },
-  { id: 'phones',   name: 'Headphones',    cost: 55, icon: '🎧' },
-  { id: 'medal',    name: 'Gold Medal',    cost: 60, icon: '🥇' },
+  { id: 'none',     name: 'Nothing',        icon: '🚫' },
+  { id: 'glasses',  name: 'Round Glasses', icon: '👓' },
+  { id: 'bandana',  name: 'Red Bandana',   icon: '🔴' },
+  { id: 'shades',   name: 'Cool Shades',   icon: '🕶️' },
+  { id: 'scarf',    name: 'Striped Scarf', icon: '🧣' },
+  { id: 'monocle',  name: 'Monocle',       icon: '🧐' },
+  { id: 'phones',   name: 'Headphones',    icon: '🎧' },
+  { id: 'medal',    name: 'Gold Medal',    icon: '🥇' },
 ];
 // Themes recolour the whole farm. fx: weather or sky particles drawn on top.
 export const THEMES = [
-  { id: 'meadow', name: 'Green Meadow',  cost: 0,   icon: '🌿', fx: 'none',   sky: ['#7ec8f0', '#bfe6f5'], g1: '#5fa341', g2: '#548f38', path: '#c9a063', path2: '#b08a50', fence: '#d8b878', wall: '#b98a50', roof: '#b03a2e', cwall: '#c89a5a', croof: '#a84030', flower: '#f4d03f', sun: '#fff3a0', tree: '#2f7d32' },
-  { id: 'spring', name: 'Blossom Spring',cost: 90,  icon: '🌸', fx: 'petals', sky: ['#a8d8f8', '#f4e4f0'], g1: '#7ac05a', g2: '#6ab04a', path: '#d8b890', path2: '#c0a078', fence: '#f4e8e0', wall: '#e8c8a8', roof: '#d86a8a', cwall: '#f0d0b0', croof: '#e08aa0', flower: '#ff9ac0', sun: '#fff8c0', tree: '#f09ac0' },
-  { id: 'autumn', name: 'Autumn Harvest',cost: 60,  icon: '🍂', fx: 'leaves', sky: ['#f0b878', '#f8dca8'], g1: '#b88a38', g2: '#a87a2e', path: '#8a6a40', path2: '#6e5230', fence: '#8a6a40', wall: '#8a5a30', roof: '#8a3a22', cwall: '#a06a38', croof: '#7a3220', flower: '#e8503a', sun: '#ffd080', tree: '#d0642a' },
-  { id: 'winter', name: 'Snowy Winter',  cost: 80,  icon: '❄️', fx: 'snow',   sky: ['#aac4d8', '#dce8f0'], g1: '#e4eef4', g2: '#d0e0ea', path: '#b8a890', path2: '#a09078', fence: '#9a8a78', wall: '#9a7a58', roof: '#4a6a8a', cwall: '#a88860', croof: '#5a7a9a', flower: '#8ad0f0', sun: '#ffffff', tree: '#2f6a5f' },
-  { id: 'sunset', name: 'Golden Sunset', cost: 100, icon: '🌅', fx: 'none',   sky: ['#f0705a', '#f8c070'], g1: '#6a9a4a', g2: '#5a8a3c', path: '#c08a58', path2: '#a87444', fence: '#c8905a', wall: '#b07848', roof: '#8a2a3a', cwall: '#b88050', croof: '#8a3040', flower: '#ffb040', sun: '#ffe080', tree: '#3a7a3a' },
-  { id: 'desert', name: 'Desert Ranch',  cost: 110, icon: '🌵', fx: 'none',   sky: ['#7ed0f0', '#f8e8b8'], g1: '#e0c080', g2: '#d4b270', path: '#c09860', path2: '#a88048', fence: '#a07848', wall: '#d0a068', roof: '#b0583a', cwall: '#d8aa70', croof: '#a85030', flower: '#e85a8a', sun: '#fff0a0', tree: '#7a9a4a' },
-  { id: 'night',  name: 'Starry Night',  cost: 120, icon: '🌙', fx: 'stars',  sky: ['#10183a', '#2a3a6a'], g1: '#2f5a3a', g2: '#274c32', path: '#6a5a48', path2: '#54463a', fence: '#6a5a48', wall: '#6a5238', roof: '#4a2a3a', cwall: '#74583c', croof: '#503038', flower: '#a0c0ff', sun: '#f0f0d8', tree: '#1f4a2f' },
-  { id: 'candy',  name: 'Candy Land',    cost: 150, icon: '🍭', fx: 'petals', sky: ['#ffb0e0', '#c8f0ff'], g1: '#a8e8c0', g2: '#98d8b0', path: '#ffd0e8', path2: '#f0b8d8', fence: '#ffffff', wall: '#ffd8f0', roof: '#ff6aa8', cwall: '#fff0b8', croof: '#7ad0f0', flower: '#ff6aa8', sun: '#fff8a0', tree: '#ff9ac8' },
+  { id: 'meadow', name: 'Green Meadow',    icon: '🌿', fx: 'none',   sky: ['#7ec8f0', '#bfe6f5'], g1: '#5fa341', g2: '#548f38', path: '#c9a063', path2: '#b08a50', fence: '#d8b878', wall: '#b98a50', roof: '#b03a2e', cwall: '#c89a5a', croof: '#a84030', flower: '#f4d03f', sun: '#fff3a0', tree: '#2f7d32' },
+  { id: 'spring', name: 'Blossom Spring', icon: '🌸', fx: 'petals', sky: ['#a8d8f8', '#f4e4f0'], g1: '#7ac05a', g2: '#6ab04a', path: '#d8b890', path2: '#c0a078', fence: '#f4e8e0', wall: '#e8c8a8', roof: '#d86a8a', cwall: '#f0d0b0', croof: '#e08aa0', flower: '#ff9ac0', sun: '#fff8c0', tree: '#f09ac0' },
+  { id: 'autumn', name: 'Autumn Harvest', icon: '🍂', fx: 'leaves', sky: ['#f0b878', '#f8dca8'], g1: '#b88a38', g2: '#a87a2e', path: '#8a6a40', path2: '#6e5230', fence: '#8a6a40', wall: '#8a5a30', roof: '#8a3a22', cwall: '#a06a38', croof: '#7a3220', flower: '#e8503a', sun: '#ffd080', tree: '#d0642a' },
+  { id: 'winter', name: 'Snowy Winter',   icon: '❄️', fx: 'snow',   sky: ['#aac4d8', '#dce8f0'], g1: '#e4eef4', g2: '#d0e0ea', path: '#b8a890', path2: '#a09078', fence: '#9a8a78', wall: '#9a7a58', roof: '#4a6a8a', cwall: '#a88860', croof: '#5a7a9a', flower: '#8ad0f0', sun: '#ffffff', tree: '#2f6a5f' },
+  { id: 'sunset', name: 'Golden Sunset', icon: '🌅', fx: 'none',   sky: ['#f0705a', '#f8c070'], g1: '#6a9a4a', g2: '#5a8a3c', path: '#c08a58', path2: '#a87444', fence: '#c8905a', wall: '#b07848', roof: '#8a2a3a', cwall: '#b88050', croof: '#8a3040', flower: '#ffb040', sun: '#ffe080', tree: '#3a7a3a' },
+  { id: 'desert', name: 'Desert Ranch',  icon: '🌵', fx: 'none',   sky: ['#7ed0f0', '#f8e8b8'], g1: '#e0c080', g2: '#d4b270', path: '#c09860', path2: '#a88048', fence: '#a07848', wall: '#d0a068', roof: '#b0583a', cwall: '#d8aa70', croof: '#a85030', flower: '#e85a8a', sun: '#fff0a0', tree: '#7a9a4a' },
+  { id: 'night',  name: 'Starry Night',  icon: '🌙', fx: 'stars',  sky: ['#10183a', '#2a3a6a'], g1: '#2f5a3a', g2: '#274c32', path: '#6a5a48', path2: '#54463a', fence: '#6a5a48', wall: '#6a5238', roof: '#4a2a3a', cwall: '#74583c', croof: '#503038', flower: '#a0c0ff', sun: '#f0f0d8', tree: '#1f4a2f' },
+  { id: 'candy',  name: 'Candy Land',    icon: '🍭', fx: 'petals', sky: ['#ffb0e0', '#c8f0ff'], g1: '#a8e8c0', g2: '#98d8b0', path: '#ffd0e8', path2: '#f0b8d8', fence: '#ffffff', wall: '#ffd8f0', roof: '#ff6aa8', cwall: '#fff0b8', croof: '#7ad0f0', flower: '#ff6aa8', sun: '#fff8a0', tree: '#ff9ac8' },
 ];
+// ---- Farm rewards: buying farm number k (k = 1..99) unlocks one more cosmetic, 99 in all ----
+const hex = (h, s, l) => {
+  h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return '#' + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+};
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const farmItems = { feather: [], theme: [], hat: [], costume: [], acc: [], comb: [] };
+// 24 feather colours
+[['Coral', 8, 70, 62], ['Peach', 25, 80, 75], ['Apricot', 32, 85, 62], ['Lemon', 52, 90, 68], ['Lime', 85, 65, 55], ['Fern', 115, 40, 45],
+  ['Jade', 150, 50, 48], ['Aqua', 175, 60, 55], ['Sky Blue', 200, 70, 68], ['Cobalt', 220, 65, 48], ['Indigo', 245, 45, 42], ['Lavender', 265, 50, 72],
+  ['Orchid', 285, 45, 60], ['Magenta', 310, 65, 52], ['Rose', 335, 60, 66], ['Cherry', 350, 75, 45], ['Cocoa', 22, 40, 30], ['Sand', 40, 35, 70],
+  ['Pearl', 210, 12, 88], ['Smoke', 220, 8, 55], ['Frost', 195, 40, 86], ['Ember', 14, 85, 52], ['Moss', 95, 35, 35], ['Twilight', 255, 50, 28],
+].forEach(([name, h, s, l]) => farmItems.feather.push({ id: slug(name), name, c: hex(h, s, l), acc: hex(h + 150, s, Math.max(20, l - 12)), icon: '' }));
+// 24 farm themes: a hue and a mood (day, dusk, night or grey) give the whole palette
+const makeTheme = (name, h, mood, fx) => {
+  const gh = 100 + (h % 60), night = mood === 'night', dusk = mood === 'dusk', grey = mood === 'grey';
+  const sat = grey ? 12 : 40, lg = night ? 26 : dusk ? 36 : 42;
+  const sky = night ? [hex(h, 50, 14), hex(h, 45, 28)] : dusk ? [hex(h + 20, 55, 40), hex(h + 40, 75, 66)] : grey ? ['#9aa8b4', '#c8d2da'] : [hex(190 + (h % 40), 65, 70), hex(190 + (h % 40), 70, 85)];
+  return {
+    id: slug(name), name, icon: '', fx, sky, g1: hex(gh, sat, lg), g2: hex(gh, sat, lg - 5), path: hex(h + 10, grey ? 10 : 30, night ? 38 : 60), path2: hex(h + 10, grey ? 10 : 30, night ? 30 : 48),
+    fence: hex(h + 25, 25, night ? 40 : 66), wall: hex(h + 12, grey ? 12 : 35, night ? 34 : 54), roof: hex(h + 160, grey ? 14 : 48, night ? 28 : 40),
+    cwall: hex(h + 12, grey ? 12 : 38, night ? 38 : 60), croof: hex(h + 150, grey ? 14 : 50, night ? 32 : 44), flower: hex(h, 75, night ? 75 : 62),
+    sun: night ? '#f0f0d8' : dusk ? '#ffd0a0' : '#fff6b0', tree: fx === 'petals' ? hex(h, 55, 70) : hex(gh, 45, night ? 20 : 28),
+  };
+};
+[['Lavender Fields', 270, 'day', 'petals'], ['Peach Orchard', 22, 'day', 'petals'], ['Mint Meadow', 150, 'day', 'none'], ['Ocean Breeze', 195, 'day', 'none'],
+  ['Rose Garden', 340, 'day', 'petals'], ['Golden Wheat', 48, 'day', 'none'], ['Misty Moor', 210, 'grey', 'none'], ['Cherry Grove', 350, 'day', 'petals'],
+  ['Emerald Valley', 135, 'day', 'none'], ['Copper Canyon', 20, 'dusk', 'none'], ['Moonlit Pasture', 235, 'night', 'stars'], ['Aurora Farm', 160, 'night', 'stars'],
+  ['Stormy Skies', 215, 'grey', 'none'], ['Sunrise Ranch', 25, 'dusk', 'none'], ['Twilight Farm', 280, 'dusk', 'stars'], ['Pumpkin Patch', 28, 'day', 'leaves'],
+  ['Frosty Morning', 190, 'grey', 'snow'], ['Bamboo Grove', 105, 'day', 'none'], ['Lagoon Farm', 175, 'day', 'none'], ['Berry Fields', 320, 'day', 'none'],
+  ['Sandstone Mesa', 38, 'dusk', 'none'], ['Maple Hill', 12, 'day', 'leaves'], ['Starfall Farm', 250, 'night', 'stars'], ['Cotton Candy Farm', 300, 'day', 'petals'],
+].forEach(([name, h, mood, fx]) => farmItems.theme.push(makeTheme(name, h, mood, fx)));
+// 18 hats: 6 new shapes and 12 colour variants. kind is the drawing; tint recolours it.
+const tinted = (list, slotKind) => list.map(([name, kind, a, b]) => ({ id: slug(name), name, kind, tint: { a, b }, icon: '' }));
+farmItems.hat = [
+  ...[['Flower Crown', 'flowers'], ['Sporty Headband', 'headband', '#d0301f'], ['Bucket Hat', 'bucket'], ['Sailor Cap', 'sailor'], ['Santa Hat', 'santa'], ['Bunny Ears', 'bunny']]
+    .map(([name, kind, a]) => ({ id: slug(name), name, kind, tint: a ? { a } : undefined, icon: '' })),
+  ...tinted([['Red Cap', 'cap', '#c0392b', '#ffd84a'], ['Green Cap', 'cap', '#2e8b57', '#fff'], ['Yellow Cap', 'cap', '#e8b030', '#222'],
+    ['Blue Beanie', 'beanie', '#3b6fb5', '#fff'], ['Green Beanie', 'beanie', '#2e8b57', '#ffd84a'], ['Pink Beanie', 'beanie', '#e87aa8', '#fff'],
+    ['Blue Party Hat', 'party', '#3aa0e0', '#ff6aa8'], ['Green Party Hat', 'party', '#4ac04a', '#ffd84a'], ['White Top Hat', 'tophat', '#f4f0e6', '#222'],
+    ['Purple Top Hat', 'tophat', '#5a3a90', '#ffd84a'], ['Blue Straw Hat', 'straw', '#e8d090', '#3b6fb5'], ['Blue Wizard Hat', 'wizard', '#3b6fb5']]),
+];
+// 15 costumes, all colour variants
+farmItems.costume = tinted([['Red Overalls', 'overalls', '#c0392b'], ['Yellow Overalls', 'overalls', '#e8b030'], ['Purple Overalls', 'overalls', '#7b4fb0'],
+  ['Red Sweater', 'sweater', '#c0392b'], ['Blue Sweater', 'sweater', '#3b6fb5'], ['Orange Sweater', 'sweater', '#e8802a'],
+  ['Green Hoodie', 'hoodie', '#2e8b57'], ['Pink Hoodie', 'hoodie', '#e87aa8'], ['Charcoal Hoodie', 'hoodie', '#3a3a44'],
+  ['Navy Tuxedo', 'tuxedo', '#1f2f5f'], ['Burgundy Tuxedo', 'tuxedo', '#6a1a2a'], ['Blue Scrubs', 'labcoat', '#7ac0e0'],
+  ['Blue Cape', 'cape', '#3b6fb5'], ['Purple Cape', 'cape', '#7b4fb0'], ['Green Cape', 'cape', '#2e8b57']]);
+// 12 accessories: 6 new shapes and 6 colour variants
+farmItems.acc = [
+  ...[['Bow Tie', 'bowtie', '#d0301f', '#8a1a10'], ['Eye Patch', 'eyepatch'], ['Daisy', 'daisy'], ['Jingle Bell', 'bell', '#d0301f'], ['Pearl Necklace', 'pearls'], ['Aviator Goggles', 'goggles']]
+    .map(([name, kind, a, b]) => ({ id: slug(name), name, kind, tint: a ? { a, b } : undefined, icon: '' })),
+  ...tinted([['Green Scarf', 'scarf', '#2e8b57', '#fff'], ['Blue Scarf', 'scarf', '#3b6fb5', '#fff'], ['Yellow Scarf', 'scarf', '#e8b030', '#c0392b'],
+    ['Blue Bandana', 'bandana', '#3b6fb5'], ['Green Bandana', 'bandana', '#2e8b57'], ['Red Glasses', 'glasses', '#d0301f']]),
+];
+// 6 comb colours
+farmItems.comb = tinted([['Golden Comb', 'single', '#e8b030'], ['Blue Rose Comb', 'rose', '#3b6fb5'], ['Purple Spiky Comb', 'spiky', '#7b4fb0'],
+  ['Pink Comb', 'single', '#e87aa8'], ['Green Rose Comb', 'rose', '#2e8b57'], ['Shadow Spiky Comb', 'spiky', '#2a2a30']]);
+export const FARM_REWARDS = [];   // FARM_REWARDS[k - 1] = { slot, id } is unlocked by buying farm k
+{
+  const target = { feather: 24, theme: 24, hat: 18, costume: 15, acc: 12, comb: 6 }, given = {}, total = 99;
+  for (let k = 1; k <= total; k++) {
+    // spread the slots evenly over the 99 farms: always take the slot furthest behind its share
+    const slotId = Object.keys(target).reduce((best, s) => ((target[s] * k) / total - (given[s] || 0) > (target[best] * k) / total - (given[best] || 0) ? s : best));
+    const it = farmItems[slotId][given[slotId] || 0];
+    given[slotId] = (given[slotId] || 0) + 1;
+    it.src = 'farm'; it.farm = k;
+    FARM_REWARDS.push({ slot: slotId, id: it.id });
+  }
+  FEATHERS.push(...farmItems.feather); THEMES.push(...farmItems.theme); HATS.push(...farmItems.hat);
+  COSTUMES.push(...farmItems.costume); ACCS.push(...farmItems.acc); COMBS.push(...farmItems.comb);
+}
+// How each cosmetic is obtained: 'free' (everyone has it), an achievement id, or a price in US cents for an
+// in-app purchase. Cosmetics never change how the game plays. Skill coins are only spent in the skill tree.
+const SRC = {
+  'feather:classic': 'free', 'feather:snow': 'free', 'feather:chestnut': 'free', 'feather:ash': 'free', 'feather:honey': 'free', 'comb:single': 'free', 'hat:none': 'free', 'costume:none': 'free', 'acc:none': 'free', 'theme:meadow': 'free',
+  'feather:sunny': 'eggs_10k', 'feather:midnight': 'eggs_100k', 'feather:slate': 'eggs_100m', 'comb:rose': 'farms_1',
+  'hat:straw': 'eggs_100', 'hat:party': 'hatch_50', 'hat:beanie': 'hatch_500', 'hat:cap': 'hatch_5k', 'hat:cowboy': 'eggs_1m', 'hat:chef': 'eggs_10b',
+  'costume:overalls': 'coops_3', 'costume:sweater': 'coops_6', 'costume:hoodie': 'farms_5', 'costume:labcoat': 'daily_30',
+  'acc:glasses': 'eggs_1k', 'acc:bandana': 'gold_1', 'acc:shades': 'gold_25', 'acc:scarf': 'daily_7',
+  'theme:spring': 'farms_15', 'theme:autumn': 'farms_40', 'theme:winter': 'farms_99',
+  'feather:rosy': 99, 'feather:mint': 199, 'feather:royal': 299, 'comb:spiky': 99,
+  'hat:pirate': 199, 'hat:tophat': 199, 'hat:wizard': 299, 'hat:viking': 299, 'hat:crown': 499,
+  'costume:tuxedo': 299, 'costume:cape': 299, 'costume:pirate': 399, 'costume:armor': 499,
+  'acc:monocle': 99, 'acc:phones': 199, 'acc:medal': 199,
+  'theme:sunset': 299, 'theme:desert': 299, 'theme:night': 399, 'theme:candy': 499,
+};
 export const ITEMS = { feather: FEATHERS, comb: COMBS, hat: HATS, costume: COSTUMES, acc: ACCS, theme: THEMES };
+for (const [slotId, list] of Object.entries(ITEMS)) {
+  for (const it of list) {
+    if (it.src === 'farm') { it.product = `item_${slotId}_${it.id}`; continue; }
+    const s = SRC[`${slotId}:${it.id}`];
+    if (s === undefined) throw new Error(`no source for ${slotId}:${it.id}`);
+    it.src = s === 'free' ? 'free' : typeof s === 'number' ? 'iap' : 'ach';
+    if (it.src === 'iap') it.price = s;
+    if (it.src === 'ach') it.ach = s;
+    it.product = `item_${slotId}_${it.id}`;
+  }
+}
 export const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id);
 export const DEFAULT_LOOK = { feather: 'classic', comb: 'single', hat: 'none', costume: 'none', acc: 'none', theme: 'meadow' };
-export const isFree = (slotId, id) => { const it = itemOf(slotId, id); return !!it && it.cost === 0; };
+export const isFree = (slotId, id) => { const it = itemOf(slotId, id); return !!it && it.src === 'free'; };
+export const priceText = (cents) => `A$${(cents / 100).toFixed(2)}`;   // list price; Google Play shows the local price
+export const PRODUCTS = Object.entries(ITEMS).flatMap(([slotId, list]) => list.filter((it) => it.src === 'iap').map((it) => ({ id: it.product, slot: slotId, item: it.id, price: it.price })));
 
 // ---- Golden eggs: a flat 1% chance each time you collect eggs by tapping a coop ----
 export const GOLDEN_CHANCE = 0.01;
-export const goldenValue = (farms) => 1 + farms;
+export const goldenValue = (farms) => 1 + Math.floor(farms / 25);
 
 // ---- Daily challenges ----
 export const DAILY_TEMPLATES = [
@@ -176,3 +283,111 @@ export const DAILY_TEMPLATES = [
 
 // ---- Farm backgrounds: decor placement is seeded so each theme looks the same every run ----
 export const themeDef = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
+
+// ---- Achievements: earning them unlocks cosmetics (or a few skill coins) ----
+// stat: which counter is checked. reward: { slot, id } for a cosmetic, or { coins }.
+export const ACHIEVEMENTS = [
+  { id: 'eggs_100',  name: 'First Basket',     stat: 'total',   goal: 100,   reward: { slot: 'hat', id: 'straw' } },
+  { id: 'eggs_1k',   name: 'Egg Collector',    stat: 'total',   goal: 1e3,   reward: { slot: 'acc', id: 'glasses' } },
+  { id: 'eggs_10k',  name: 'Egg Hoarder',      stat: 'total',   goal: 1e4,   reward: { slot: 'feather', id: 'sunny' } },
+  { id: 'eggs_100k', name: 'Egg Baron',        stat: 'total',   goal: 1e5,   reward: { slot: 'feather', id: 'midnight' } },
+  { id: 'eggs_1m',   name: 'Egg Millionaire',  stat: 'total',   goal: 1e6,   reward: { slot: 'hat', id: 'cowboy' } },
+  { id: 'eggs_100m', name: 'Egg Tycoon',       stat: 'total',   goal: 1e8,   reward: { slot: 'feather', id: 'slate' } },
+  { id: 'eggs_10b',  name: 'Egg Emperor',      stat: 'total',   goal: 1e10,  reward: { slot: 'hat', id: 'chef' } },
+  { id: 'hatch_50',  name: 'Proud Parent',     stat: 'hatched', goal: 50,    reward: { slot: 'hat', id: 'party' } },
+  { id: 'hatch_500', name: 'Hatchery Hero',    stat: 'hatched', goal: 500,   reward: { slot: 'hat', id: 'beanie' } },
+  { id: 'hatch_5k',  name: 'Flock Master',     stat: 'hatched', goal: 5e3,   reward: { slot: 'hat', id: 'cap' } },
+  { id: 'coops_3',   name: 'Growing Flock',    stat: 'maxCoops', goal: 3,    reward: { slot: 'costume', id: 'overalls' } },
+  { id: 'coops_6',   name: 'Full House',       stat: 'maxCoops', goal: 6,    reward: { slot: 'costume', id: 'sweater' } },
+  { id: 'farms_1',   name: 'Fresh Start',      stat: 'farms',   goal: 1,     reward: { slot: 'comb', id: 'rose' } },
+  { id: 'farms_5',   name: 'Land Owner',       stat: 'farms',   goal: 5,     reward: { slot: 'costume', id: 'hoodie' } },
+  { id: 'farms_15',  name: 'Rural Mogul',      stat: 'farms',   goal: 15,    reward: { slot: 'theme', id: 'spring' } },
+  { id: 'farms_40',  name: 'Agri Baron',       stat: 'farms',   goal: 40,    reward: { slot: 'theme', id: 'autumn' } },
+  { id: 'farms_99',  name: 'Egg Empire',       stat: 'farms',   goal: 99,    reward: { slot: 'theme', id: 'winter' } },
+  { id: 'gold_1',    name: 'Shiny!',           stat: 'goldens', goal: 1,     reward: { slot: 'acc', id: 'bandana' } },
+  { id: 'gold_25',   name: 'Gold Digger',      stat: 'goldens', goal: 25,    reward: { slot: 'acc', id: 'shades' } },
+  { id: 'daily_7',   name: 'Regular',          stat: 'claims',  goal: 7,     reward: { slot: 'acc', id: 'scarf' } },
+  { id: 'daily_30',  name: 'Dedicated',        stat: 'claims',  goal: 30,    reward: { slot: 'costume', id: 'labcoat' } },
+  { id: 'taps_500',  name: 'Busy Fingers',     stat: 'taps',    goal: 500,   reward: { coins: 10 } },
+  { id: 'crow_1k',   name: 'Early Riser',      stat: 'crows',   goal: 1e3,   reward: { coins: 15 } },
+  { id: 'upg_100',   name: 'Upgrader',         stat: 'upgrades', goal: 100,  reward: { coins: 20 } },
+  { id: 'skill_25',  name: 'Quick Learner',    stat: 'skills',  goal: 25,    reward: { coins: 25 } },
+  { id: 'skill_100', name: 'Wise Old Rooster', stat: 'skills',  goal: 100,   reward: { coins: 60 } },
+];
+export const STAT_TEXT = {
+  total: 'Collect {n} eggs', hatched: 'Hatch {n} chickens', maxCoops: 'Own {n} coops at once', farms: 'Buy {n} farm{s}',
+  goldens: 'Find {n} golden egg{s}', claims: 'Claim {n} daily challenge{s}', taps: 'Collect eggs by tapping {n} times',
+  crows: 'Tap the farmhouse {n} times', upgrades: 'Buy {n} upgrades', skills: 'Learn {n} skill levels',
+};
+
+// ---- Skill tree: spend skill coins. Permanent: it survives buying a new farm. ----
+// fx: the effect of ONE level. add: summed, mul: multiplied per level.
+export const BRANCHES = [
+  { id: 'hens',   name: 'Hens',      desc: 'Bigger flocks that lay faster' },
+  { id: 'hatch',  name: 'Hatchery',  desc: 'More chickens, sooner' },
+  { id: 'market', name: 'Market',    desc: 'Better prices and richer farms' },
+  { id: 'luck',   name: 'Fortune',   desc: 'Golden eggs and coins' },
+  { id: 'barn',   name: 'Builders',  desc: 'Cheaper coops, upgrades and farms' },
+];
+// tier sets how deep a skill sits in the tree, and so its starting price.
+export const TIER_COST = [3, 8, 22, 59, 159, 430, 1162, 3138];
+export const SKILLS = [
+  // Hens
+  { id: 'h_cap1', b: 'hens', tier: 0, name: 'Plump Hens',       desc: '+1 chicken space in every coop',      max: 8,  add: { cap: 1 } },
+  { id: 'h_lay1', b: 'hens', tier: 0, name: 'Quick Layers',     desc: 'Hens lay 3% faster',                  max: 10, mul: { lay: 0.97 } },
+  { id: 'h_val1', b: 'hens', tier: 1, name: 'Fresh Eggs',       desc: '+5% egg cash',                        max: 10, add: { value: 0.05 }, req: ['h_lay1', 1] },
+  { id: 'h_nest', b: 'hens', tier: 1, name: 'Deep Nests',       desc: '+10% egg storage in nests',           max: 8,  add: { nest: 0.1 }, req: ['h_cap1', 1] },
+  { id: 'h_lay2', b: 'hens', tier: 2, name: 'Morning Song',     desc: 'Hens lay 4% faster',                  max: 10, mul: { lay: 0.96 }, req: ['h_lay1', 3] },
+  { id: 'h_cap2', b: 'hens', tier: 3, name: 'Roomy Roosts',     desc: '+2 chicken space in every coop',      max: 6,  add: { cap: 2 }, req: ['h_cap1', 3] },
+  { id: 'h_lay3', b: 'hens', tier: 5, name: 'Golden Hens',      desc: 'Hens lay 5% faster',                  max: 10, mul: { lay: 0.95 }, req: ['h_lay2', 5] },
+  { id: 'h_val2', b: 'hens', tier: 6, name: 'Premium Brand',    desc: '+8% egg cash',                        max: 10, add: { value: 0.08 }, req: ['h_val1', 5] },
+  { id: 'h_cap3', b: 'hens', tier: 6, name: 'Grand Coops',      desc: '+3 chicken space in every coop',      max: 6,  add: { cap: 3 }, req: ['h_cap2', 3] },
+  // Hatchery
+  { id: 't_time1', b: 'hatch', tier: 0, name: 'Warm Nest',       desc: 'Hatch 4% faster',                    max: 10, mul: { hatch: 0.96 } },
+  { id: 't_batch1', b: 'hatch', tier: 1, name: 'Bigger Brood',   desc: '+1 chicken per hatch',               max: 5,  add: { batch: 1 }, req: ['t_time1', 1] },
+  { id: 't_twin', b: 'hatch', tier: 2, name: 'Lucky Clutch',     desc: '+3% chance of an extra chicken',     max: 10, add: { twin: 0.03 }, req: ['t_batch1', 1] },
+  { id: 't_crow', b: 'hatch', tier: 3, name: 'Mighty Crow',      desc: '+4% chance a house tap skips the wait', max: 10, add: { crow: 0.04 }, req: ['t_time1', 3] },
+  { id: 't_time2', b: 'hatch', tier: 3, name: 'Incubator Pro',   desc: 'Hatch 5% faster',                    max: 10, mul: { hatch: 0.95 }, req: ['t_time1', 5] },
+  { id: 't_auto', b: 'hatch', tier: 4, name: 'Tireless Hatchery', desc: 'Auto Hatchery works 8% faster',    max: 8,  mul: { auto: 0.92 }, req: ['t_time2', 3] },
+  { id: 't_batch2', b: 'hatch', tier: 5, name: 'Hatchery Wing',  desc: '+2 chickens per hatch',              max: 5,  add: { batch: 2 }, req: ['t_batch1', 3] },
+  { id: 't_time3', b: 'hatch', tier: 7, name: 'Phoenix Heat',    desc: 'Hatch 6% faster',                    max: 10, mul: { hatch: 0.94 }, req: ['t_time2', 5] },
+  // Market
+  { id: 'm_val1', b: 'market', tier: 0, name: "Farmer's Market", desc: '+6% egg cash',                       max: 10, add: { value: 0.06 } },
+  { id: 'm_tap', b: 'market', tier: 1, name: 'Hands-On Approach', desc: '+10% cash when you tap a coop',     max: 10, add: { tap: 0.1 }, req: ['m_val1', 1] },
+  { id: 'm_col1', b: 'market', tier: 2, name: 'Quick Collector', desc: 'Egg Collector works 6% faster',      max: 10, mul: { collect: 0.94 }, req: ['m_tap', 2] },
+  { id: 'm_start', b: 'market', tier: 2, name: 'Seed Money',     desc: '+25% starting cash on a new farm',   max: 10, add: { start: 0.25 }, req: ['m_val1', 3] },
+  { id: 'm_off1', b: 'market', tier: 3, name: 'Night Shift',     desc: '+5% offline earnings',               max: 10, add: { offline: 0.05 }, req: ['m_val1', 4] },
+  { id: 'm_val2', b: 'market', tier: 4, name: 'Brand Loyalty',   desc: '+8% egg cash',                       max: 10, add: { value: 0.08 }, req: ['m_val1', 6] },
+  { id: 'm_farm', b: 'market', tier: 5, name: 'Farm Network',    desc: '+1% to every farm bonus',            max: 10, add: { farmb: 0.01 }, req: ['m_val2', 3] },
+  { id: 'm_off2', b: 'market', tier: 6, name: 'Always Open',     desc: '+6% offline earnings',               max: 7,  add: { offline: 0.06 }, req: ['m_off1', 5] },
+  { id: 'm_val3', b: 'market', tier: 7, name: 'Egg Empire',      desc: '+12% egg cash',                      max: 10, add: { value: 0.12 }, req: ['m_val2', 6] },
+  // Fortune
+  { id: 'l_gold1', b: 'luck', tier: 0, name: 'Golden Touch',     desc: '+0.3% golden egg chance',            max: 10, add: { gold: 0.003 } },
+  { id: 'l_daily', b: 'luck', tier: 1, name: 'Daily Dozen',      desc: '+10% coins from daily challenges',   max: 10, add: { daily: 0.1 }, req: ['l_gold1', 1] },
+  { id: 'l_goldv', b: 'luck', tier: 2, name: 'Heavy Yolk',       desc: '+1 coin per golden egg',             max: 5,  add: { goldv: 1 }, req: ['l_gold1', 3] },
+  { id: 'l_farm', b: 'luck', tier: 3, name: 'Lucky Farm',        desc: '+1 coin when you buy a new farm',    max: 5,  add: { farmcoins: 1 }, req: ['l_daily', 3] },
+  { id: 'l_gold2', b: 'luck', tier: 4, name: 'Golden Streak',    desc: '+0.3% golden egg chance',            max: 10, add: { gold: 0.003 }, req: ['l_gold1', 6] },
+  { id: 'l_jack', b: 'luck', tier: 6, name: 'Jackpot',           desc: '+2% chance a golden egg pays x5',    max: 5,  add: { jackpot: 0.02 }, req: ['l_goldv', 3] },
+  { id: 'l_gold3', b: 'luck', tier: 7, name: 'Midas Hens',       desc: '+0.3% golden egg chance',            max: 10, add: { gold: 0.003 }, req: ['l_gold2', 6] },
+  // Builders
+  { id: 'b_cost1', b: 'barn', tier: 1, name: 'Bulk Discount',    desc: '-2% on coop and farmhouse upgrades', max: 10, add: { discount: 0.02 } },
+  { id: 'b_coop', b: 'barn', tier: 2, name: 'Coop Builder',      desc: '-5% on building new coops',          max: 10, add: { coopdisc: 0.05 }, req: ['b_cost1', 1] },
+  { id: 'b_cost2', b: 'barn', tier: 5, name: 'Master Builders',  desc: '-2% on coop and farmhouse upgrades', max: 10, add: { discount: 0.02 }, req: ['b_cost1', 5] },
+  { id: 'b_land', b: 'barn', tier: 6, name: 'Land Deal',         desc: '-2% on the price of new farms',      max: 10, add: { farmdisc: 0.02 }, req: ['b_coop', 5] },
+];
+export const skillCost = (s, lvl) => Math.ceil(TIER_COST[s.tier] * Math.pow(1.24, lvl)) + lvl;
+
+// ---- Skill coin packs (in-app purchases, consumable). Prices in Australian cents, as on Spudillion's shop. ----
+// `first` is the price of the matching `<id>_first` product: 10% off, offered until that pack has been bought once.
+// `bonus` is the extra coins compared with the 100-coin pack, shown as a badge.
+export const COIN_PACKS = [
+  { id: 'coins_100',  coins: 100,  price: 499,  first: 449,  bonus: 0 },
+  { id: 'coins_210',  coins: 210,  price: 999,  first: 899,  bonus: 5 },
+  { id: 'coins_440',  coins: 440,  price: 1999, first: 1799, bonus: 10 },
+  { id: 'coins_600',  coins: 600,  price: 2499, first: 2249, bonus: 20 },
+  { id: 'coins_1500', coins: 1500, price: 4999, first: 4499, bonus: 50 },
+];
+export const firstId = (id) => `${id}_first`;
+
+// ---- Rewarded ads: opt-in only, in the Android app. A few free skill coins a day. ----
+export const ADS = { coins: 2, perDay: 10 };

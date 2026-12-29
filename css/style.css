@@ -183,3 +183,20 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
   .title-play { bottom: 22px; }
   .legal { bottom: 2px; }
 }
+
+.plusbtn { flex: none; margin-left: auto; border: 0; background: none; padding: 0; display: grid; place-items: center; }
+.plusbtn .pi { width: 22px; height: 22px; }
+.plusbtn:active { transform: translateY(1px); }
+.row.skill { padding: 6px 8px; }
+.bdesc { color: var(--dim); font-weight: 600; font-size: 12px; }
+.row.done { opacity: .75; }
+.row .tag { flex: none; color: var(--good); font-weight: 800; min-width: 54px; text-align: center; }
+.row .ic .pi { width: 30px; height: 30px; }
+#tabs button { font-size: 9.5px; }
+#tabs button span .pi { width: 24px; height: 24px; }
+
+.row.skill.sub { margin-left: 14px; border-left-width: 5px; }
+
+.bonus { color: #e8a040; font-size: 12px; margin-left: 4px; }
+
+.chip.more { width: 100%; margin-top: 6px; color: var(--accent); border-style: dashed; }
