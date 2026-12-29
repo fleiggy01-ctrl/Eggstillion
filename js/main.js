@@ -19,14 +19,15 @@ ctx.imageSmoothingEnabled = false;
 const walkers = [];           // chickens walking from the farmhouse to a coop
 const floaters = [];
 const pops = [];              // little eggs and coins that jump
-const fx = Array.from({ length: 34 }, (_, i) => ({ x: (i * 37) % W, y: (i * 53) % H, s: 0.4 + ((i * 7) % 10) / 10, p: i }));
+const fx = Array.from({ length: 40 }, (_, i) => ({ x: (i * 37) % 360, y: (i * 53) % H, s: 0.4 + ((i * 7) % 10) / 10, p: i }));
 let bg = null, bgTheme = '';
+const view = { w: W, ox: 0 };   // canvas is wider than the 192px game area on wide screens; the extra is scenery
 
 // Wild chickens and sheep wander the grassy edges. Purely for atmosphere; tap one for a sound.
-const ZONES = {
-  yard: { x: 140, y: 58, w: 46, h: 28 },      // right of the farmhouse
-  south: { x: 12, y: 278, w: 164, h: 16 },    // below the coops
-};
+const zones = () => ({
+  yard: { x: 140, y: 58, w: Math.max(30, W + view.ox - 12 - 140), h: 28 },     // right of the farmhouse
+  south: { x: 12 - view.ox + 4, y: 278, w: W + 2 * view.ox - 40, h: 16 },     // below the coops, full width
+});
 const critters = [
   { type: 'sheep', zone: 'yard', x: 150, y: 66 }, { type: 'sheep', zone: 'south', x: 40, y: 280 },
   { type: 'hen', zone: 'yard', x: 168, y: 74, kind: 1 }, { type: 'hen', zone: 'south', x: 110, y: 282, kind: 3 },
@@ -35,7 +36,7 @@ const critters = [
 const critterBox = (c) => (c.type === 'sheep' ? { w: 16, h: 11 } : { w: 10, h: 10 });
 function updateCritters(dt) {
   for (const c of critters) {
-    const z = ZONES[c.zone], bx = critterBox(c);
+    const z = zones()[c.zone], bx = critterBox(c);
     if (c.wait > 0) { c.wait -= dt; if (c.wait <= 0) { c.graze = false; c.tx = z.x + Math.random() * (z.w - bx.w); c.ty = z.y + Math.random() * (z.h - bx.h); } continue; }
     const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy), sp = (c.type === 'sheep' ? 7 : 13) * dt;
     if (d <= sp) { c.x = c.tx; c.y = c.ty; c.wait = 1.5 + Math.random() * 4; c.graze = true; }
@@ -99,8 +100,9 @@ on((type, d) => {
 // ---------- rendering ----------
 function render() {
   const s = G.s, th = themeDef(s.look.theme);
-  if (bgTheme !== th.id) { bg = renderBg(th.id); bgTheme = th.id; $('canvaswrap').style.background = th.g1; }
+  if (bgTheme !== th.id) { bg = renderBg(th.id, view.w, view.ox); bgTheme = th.id; $('canvaswrap').style.background = th.g1; }
   ctx.drawImage(bg, 0, 0);
+  ctx.save(); ctx.translate(view.ox, 0);
 
   // farmhouse
   const ready = G.hatchCd <= 0 && !coopFull(s.sel);
@@ -123,8 +125,9 @@ function render() {
     drawHen(ctx, w.x - 5, w.y - 9, { kind: w.kind, walk: true, t: time + w.kind, facing: w.facing });
   }
 
-  // weather and sky effects
+  ctx.restore();
   drawFx(th);
+  ctx.save(); ctx.translate(view.ox, 0);
 
   // effects
   for (const p of pops) p.kind === 'gold' ? drawCoin(ctx, p.x, p.y) : drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
@@ -136,6 +139,7 @@ function render() {
     ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
   }
   ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 function label(text, x, y, color = '#fff', align = 'left') {
@@ -148,15 +152,16 @@ function label(text, x, y, color = '#fff', align = 'left') {
 function drawSlot(i, isNext, th) {
   const s = G.s, sl = slot(i), c = s.coops[i], x = sl.x, y = sl.y;
   if (!c.own) {
-    // an empty, fenced patch of grass. The next one shows a small + so it is clear it can be built on.
-    ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(x, y + 14, 48, 56);
+    // an empty building plot: tilled soil with corner posts. The next one shows a pulsing +.
+    ctx.fillStyle = 'rgba(70,45,25,.28)'; ctx.fillRect(x + 2, y + 18, 44, 48);
+    ctx.fillStyle = 'rgba(70,45,25,.2)';
+    for (let k = 0; k < 5; k++) ctx.fillRect(x + 2, y + 24 + k * 9, 44, 1);
     ctx.fillStyle = th.fence;
-    for (let k = 0; k < 7; k++) ctx.fillRect(x + k * 8, y + 66, 2, 6);
-    ctx.fillRect(x, y + 68, 48, 2);
+    [[x + 1, y + 16], [x + 45, y + 16], [x + 1, y + 63], [x + 45, y + 63]].forEach(([px, py]) => ctx.fillRect(px, py, 3, 5));
     if (isNext) {
-      const pulse = 0.55 + 0.35 * Math.sin(time * 3);
+      const pulse = 0.5 + 0.4 * Math.sin(time * 3);
       ctx.fillStyle = `rgba(255,255,255,${pulse})`;
-      ctx.fillRect(x + 21, y + 32, 6, 2); ctx.fillRect(x + 23, y + 30, 2, 6);
+      ctx.fillRect(x + 21, y + 38, 6, 2); ctx.fillRect(x + 23, y + 36, 2, 6);
     }
     return;
   }
@@ -190,11 +195,7 @@ function drawSlot(i, isNext, th) {
     ctx.fillStyle = 'rgba(160,30,20,.85)'; ctx.fillRect(x + 12, y + 48, 24, 9);
     label('FULL', x + 24, y + 55, '#fff', 'center');
   }
-  if (eggs >= 1) {
-    ctx.fillStyle = nestFull ? '#d0301f' : '#3a8a2a'; ctx.fillRect(x + 36, y + 2, 12, 9);
-    label(fmt(eggs), x + 42, y + 9.5, '#fff', 'center');
-    if (nestFull) label('!', x + 33, y + 10, '#ff5a4a', 'center');
-  }
+  if (nestFull) { ctx.fillStyle = '#d0301f'; ctx.fillRect(x + 41, y + 2, 7, 9); label('!', x + 44.5, y + 9.5, '#fff', 'center'); }
   // status line: hens and eggs
   drawHen(ctx, x, y + 70, { kind: 0 });
   label(`${c.chickens}/${q.cap}`, x + 11, y + 78, full ? '#ff9a8a' : '#fff');
@@ -239,9 +240,9 @@ function update(dt) {
     if (th === 'snow') { p.y += 14 * p.s * dt; p.x += Math.sin(time + p.p) * 6 * dt; }
     else if (th === 'petals' || th === 'leaves') { p.y += 10 * p.s * dt; p.x += (6 + Math.sin(time * 1.3 + p.p) * 8) * dt; }
     else if (th === 'stars') { p.x += Math.sin(time * 0.5 + p.p) * 4 * dt; p.y += Math.cos(time * 0.4 + p.p) * 4 * dt; }
-    if (p.y > H) { p.y = 14; p.x = (p.x * 7) % W; }
-    if (p.x > W) p.x = 0;
-    if (p.x < 0) p.x = W;
+    if (p.y > H) { p.y = 14; p.x = (p.x * 7) % view.w; }
+    if (p.x > view.w) p.x = 0;
+    if (p.x < 0) p.x = view.w;
   }
   for (const f of floaters) { f.life -= dt; f.y -= 14 * dt; }
   for (let i = floaters.length - 1; i >= 0; i--) if (floaters[i].life <= 0) floaters.splice(i, 1);
@@ -252,9 +253,9 @@ function update(dt) {
 // ---------- input ----------
 function toGame(e) {
   const r = canvas.getBoundingClientRect();
-  const sc = Math.min(r.width / W, r.height / H);
-  const ox = (r.width - W * sc) / 2, oy = (r.height - H * sc) / 2;
-  return { x: (e.clientX - r.left - ox) / sc, y: (e.clientY - r.top - oy) / sc };
+  const sc = Math.min(r.width / view.w, r.height / H);
+  const ox = (r.width - view.w * sc) / 2, oy = (r.height - H * sc) / 2;
+  return { x: (e.clientX - r.left - ox) / sc - view.ox, y: (e.clientY - r.top - oy) / sc };
 }
 const inBox = (p, b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
 
@@ -262,7 +263,7 @@ canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
   const p = toGame(e);
-  if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) return;
+  if (p.x < -view.ox || p.y < 0 || p.x > W + view.ox || p.y > H) return;
   for (const c of critters) {
     const bx = critterBox(c);
     if (inBox(p, { x: c.x - 3, y: c.y - 3, w: bx.w + 6, h: bx.h + 6 })) {
@@ -295,6 +296,22 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 function shakeAlert() { const a = $('alert'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); }
 
+// ---------- layout ----------
+// Match the canvas to the screen's shape so the grass and hedges reach the edges of the display.
+function resize() {
+  const r = canvas.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const w = clamp(Math.round((H * r.width / r.height) / 2) * 2, W, 360);
+  if (w === view.w) return;
+  view.w = w; view.ox = (w - W) / 2;
+  canvas.width = w;
+  ctx.imageSmoothingEnabled = false;
+  bgTheme = '';
+  for (const c of critters) { const z = zones()[c.zone]; c.x = clamp(c.x, z.x, z.x + z.w - 16); c.tx = c.x; c.ty = c.y; c.wait = 0.5; }
+}
+window.addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe($('canvaswrap'));
+
 // ---------- boot ----------
 let last = 0;
 function frame(ts) {
@@ -317,6 +334,7 @@ function boot() {
   ensureDaily();
   initTabs();
   save();
+  resize();
   requestAnimationFrame(frame);
 
   // title screen rooster
