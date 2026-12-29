@@ -1,0 +1,64 @@
+# Store setup
+
+The game code is done (`js/shop.js`, the Store panel in `js/ui.js`, payout rules in `js/state.js`). This file is the
+setup to do in the Google Play Console and RevenueCat before release. Until `REVENUECAT_API_KEY` in `js/shop.js` is
+filled in, the Store lists everything but cannot sell anything.
+
+Prices are Australian list prices (the same price points as Spudillion). Google Play converts them to local prices and
+the game shows whatever Play reports.
+
+## Products
+
+Regenerate this table with `node tools/products.mjs`.
+
+| Product ID | Type in Play Console | Price (AUD) | Gives |
+|---|---|---|---|
+| `coins_100` | Consumable | A$4.99 | 100 Skill Coins |
+| `coins_100_first` | Consumable | A$4.49 | 100 Skill Coins, first purchase only |
+| `coins_210` | Consumable | A$9.99 | 210 Skill Coins (+5%) |
+| `coins_210_first` | Consumable | A$8.99 | 210 Skill Coins, first purchase only |
+| `coins_440` | Consumable | A$19.99 | 440 Skill Coins (+10%) |
+| `coins_440_first` | Consumable | A$17.99 | 440 Skill Coins, first purchase only |
+| `coins_600` | Consumable | A$24.99 | 600 Skill Coins (+20%) |
+| `coins_600_first` | Consumable | A$22.49 | 600 Skill Coins, first purchase only |
+| `coins_1500` | Consumable | A$49.99 | 1500 Skill Coins (+50%) |
+| `coins_1500_first` | Consumable | A$44.99 | 1500 Skill Coins, first purchase only |
+| `item_feather_rosy` | Non-consumable | A$0.99 | Rosy Pink |
+| `item_feather_mint` | Non-consumable | A$1.99 | Mint |
+| `item_feather_royal` | Non-consumable | A$2.99 | Royal Purple |
+| `item_comb_spiky` | Non-consumable | A$0.99 | Spiky Comb |
+| `item_hat_pirate` | Non-consumable | A$1.99 | Pirate Hat |
+| `item_hat_tophat` | Non-consumable | A$1.99 | Top Hat |
+| `item_hat_wizard` | Non-consumable | A$2.99 | Wizard Hat |
+| `item_hat_viking` | Non-consumable | A$2.99 | Viking Helm |
+| `item_hat_crown` | Non-consumable | A$4.99 | Golden Crown |
+| `item_costume_tuxedo` | Non-consumable | A$2.99 | Tuxedo |
+| `item_costume_cape` | Non-consumable | A$2.99 | Hero Cape |
+| `item_costume_pirate` | Non-consumable | A$3.99 | Pirate Coat |
+| `item_costume_armor` | Non-consumable | A$4.99 | Knight Armor |
+| `item_acc_monocle` | Non-consumable | A$0.99 | Monocle |
+| `item_acc_phones` | Non-consumable | A$1.99 | Headphones |
+| `item_acc_medal` | Non-consumable | A$1.99 | Gold Medal |
+| `item_theme_sunset` | Non-consumable | A$2.99 | Golden Sunset |
+| `item_theme_desert` | Non-consumable | A$2.99 | Desert Ranch |
+| `item_theme_night` | Non-consumable | A$3.99 | Starry Night |
+| `item_theme_candy` | Non-consumable | A$4.99 | Candy Land |
+
+## Rules the code follows
+- **Coin packs** are consumables. Each Google Play transaction id pays out once (`G.s.credited`), so restoring or
+  re-reading customer info never pays twice.
+- **First-purchase discount:** each pack has a `_first` product at 10% off. The game offers it until that pack has been
+  bought once (either product), then offers the normal one.
+- **Outfits and farm themes** are non-consumable and only change looks. Accessories, hats and the rest are never given
+  away for free: they are earned with achievements (`ACHIEVEMENTS` in `js/data.js`) or bought here.
+- Everyone starts with five feather colours, one comb, no hat, costume or accessory, and the Green Meadow theme.
+
+## Setup
+1. Upload a signed build to **Internal testing**, then create every product above in **Monetize > Products > In-app
+   products** with the exact ID and price, and activate it.
+2. In RevenueCat, add the app, import the products, and create a public SDK key for Google Play.
+3. Paste the key into `REVENUECAT_API_KEY` (`js/shop.js`). Use a `test_` key first to try purchases without real money.
+4. **Setup > License testing** in the Play Console: add your Google account so test purchases are free.
+
+## Not included
+Rewarded ads (Spudillion has a "Watch an ad for 2 coins" row) are not built here.

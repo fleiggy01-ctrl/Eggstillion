@@ -196,3 +196,5 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 #tabs button span .pi { width: 24px; height: 24px; }
 
 .row.skill.sub { margin-left: 14px; border-left-width: 5px; }
+
+.bonus { color: #e8a040; font-size: 12px; margin-left: 4px; }

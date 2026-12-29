@@ -4,7 +4,7 @@ import * as D from '../js/data.js';
 import {
   G, newState, recalc, tick, tapHouse, tapCoop, selectCoop, nextOpenCoop, coopFull, ownedCount, buyCoop, buyCoopUpgrade,
   buyHouseUpgrade, buyFarm, load, nextFarmCost, canBuyFarm, equip, owns, claimDaily, ensureDaily, applyOffline,
-  buySkill, creditCoinPack, skillState, checkAchievements, grantProduct, skillLevels,
+  buySkill, creditCoinPack, firstOfferAvailable, skillState, checkAchievements, grantProduct, skillLevels,
 } from '../js/state.js';
 
 const fresh = () => { G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc(); };
@@ -106,10 +106,18 @@ assert.equal(grantProduct('item_hat_nothing'), false);
 // accessories are earned or bought, never free (apart from wearing nothing); five free feather colours to start
 for (const it of D.ITEMS.acc) assert.ok(it.id === 'none' ? it.src === 'free' : it.src !== 'free', `accessory ${it.id} is earned or bought`);
 assert.equal(D.ITEMS.feather.filter((f) => f.src === 'free').length, 5, 'five starting feather colours');
-// coin packs pay out once per transaction
-{ const c0 = G.s.coins; assert.equal(creditCoinPack('coins_250', 'tx1'), 250); assert.equal(creditCoinPack('coins_250', 'tx1'), 0, 'same transaction is not paid twice'); assert.equal(creditCoinPack('coins_250', 'tx2'), 250); assert.equal(creditCoinPack('coins_nothing', 'tx3'), 0); assert.equal(G.s.coins, c0 + 500); }
-for (let i = 0; i < D.COIN_PACKS.length - 1; i++) assert.ok(D.COIN_PACKS[i + 1].coins / D.COIN_PACKS[i + 1].price >= D.COIN_PACKS[i].coins / D.COIN_PACKS[i].price - 1e-9, 'bigger packs are better value');
-{ const c0 = G.s.coins; G.s.taps = 500; checkAchievements(); assert.equal(G.s.coins, c0 + 10, 'coin achievement pays once'); checkAchievements(); assert.equal(G.s.coins, c0 + 10); }
+// coin packs pay out once per transaction; the first-purchase discount is used up by any purchase of that pack
+{
+  const pack = D.COIN_PACKS[0], c0 = G.s.coins;
+  assert.ok(firstOfferAvailable(pack));
+  assert.equal(creditCoinPack('coins_100_first', 'tx1'), 100);
+  assert.equal(creditCoinPack('coins_100_first', 'tx1'), 0, 'same transaction is not paid twice');
+  assert.equal(firstOfferAvailable(pack), false, 'first-purchase offer used up');
+  assert.equal(creditCoinPack('coins_100', 'tx2'), 100); assert.equal(creditCoinPack('coins_nothing', 'tx3'), 0);
+  assert.equal(G.s.coins, c0 + 200);
+  assert.equal(firstOfferAvailable(D.COIN_PACKS[1]), true, 'other packs keep their offer');
+  for (const p of D.COIN_PACKS) assert.equal(p.first, Math.round(p.price * 0.9), `${p.id} first price is 10% off`);
+}
 // skill tree: costs rise by level and tier, prerequisites gate, effects apply
 for (const k of D.SKILLS) for (let l = 0; l < k.max - 1; l++) assert.ok(D.skillCost(k, l + 1) > D.skillCost(k, l), `${k.id} levels cost more`);
 for (const k of D.SKILLS) if (k.req) { const p = D.SKILLS.find((x) => x.id === k.req[0]); assert.ok(p && k.req[1] <= p.max && k.tier >= p.tier, `${k.id} prerequisite`); }

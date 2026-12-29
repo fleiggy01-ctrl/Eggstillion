@@ -12,7 +12,7 @@ import { fmt, fmtTime } from './util.js';
 import { drawRooster, ico } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
 import { sfx, applyVolumes, unlockAudio } from './audio.js';
-import { shop, onShopChange, priceOf, buy as buyProduct, restorePurchases } from './shop.js';
+import { shop, onShopChange, priceOf, packOffer, buy as buyProduct, restorePurchases } from './shop.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -428,16 +428,18 @@ function storeRow(slotId, it, refresh) {
 function packRow(pack, refresh) {
   const row = el('div', 'row');
   row.appendChild(el('div', 'ic', ico('coin')));
-  row.appendChild(el('div', 'info', `<b>${fmt(pack.coins)} skill coins</b><small>Spend them in the Skills tab</small>`));
+  const info = el('div', 'info', `<b>${fmt(pack.coins)} skill coins${pack.bonus ? ` <span class="bonus">+${pack.bonus}% bonus</span>` : ''}</b><small class="offer"></small>`);
+  row.appendChild(info);
   const btn = el('button', 'buy coin', '');
   row.appendChild(btn);
   btn.onclick = async () => {
     if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
-    const r = await buyProduct(pack);
+    const offer = packOffer(pack);
+    const r = await buyProduct({ id: offer.id });
     if (r.ok) { sfx.unlock(); toast(`+${fmt(pack.coins)} skill coins!`); save(); refresh(); }
     else if (r.message) toast(r.message);
   };
-  return { row, btn };
+  return { row, btn, offer: info.querySelector('.offer') };
 }
 function panelStore() {
   const root = el('div');
@@ -473,7 +475,12 @@ function panelStore() {
       ? `You have <b>${fmt(G.s.coins)}</b> ${ico('coin')}. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.`
       : 'Outfits and farm themes for your rooster. They only change looks and never change how the game plays. Many more can be earned for free with achievements (Me tab).';
     foot.textContent = shop.available ? 'Purchases go through Google Play. Tap Restore purchases on a new phone.' : 'Purchases are available in the Android app. You can look at everything here.';
-    packs.forEach(({ p, btn }) => { btn.className = 'buy coin' + (!shop.available ? ' no' : ''); btn.innerHTML = `Buy<small>${priceOf(p)}</small>`; });
+    packs.forEach(({ p, btn, offer }) => {
+      const o = packOffer(p);
+      btn.className = 'buy coin' + (!shop.available ? ' no' : '');
+      btn.innerHTML = `Buy<small>${priceOf({ id: o.id, price: o.price })}</small>`;
+      offer.textContent = o.discounted ? `First purchase 10% off (normally ${priceOf({ id: p.id, price: p.price })})` : 'Spend them in the Skills tab';
+    });
     rows.forEach(({ it, row, btn, st }) => {
       const own = owns(storeSlot, it.id), on = G.s.look[storeSlot] === it.id;
       row.classList.toggle('equipped', on);

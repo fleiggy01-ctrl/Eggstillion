@@ -188,7 +188,7 @@ for (const [slotId, list] of Object.entries(ITEMS)) {
 export const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id);
 export const DEFAULT_LOOK = { feather: 'classic', comb: 'single', hat: 'none', costume: 'none', acc: 'none', theme: 'meadow' };
 export const isFree = (slotId, id) => { const it = itemOf(slotId, id); return !!it && it.src === 'free'; };
-export const priceText = (cents) => `$${(cents / 100).toFixed(2)}`;
+export const priceText = (cents) => `A$${(cents / 100).toFixed(2)}`;   // list price; Google Play shows the local price
 export const PRODUCTS = Object.entries(ITEMS).flatMap(([slotId, list]) => list.filter((it) => it.src === 'iap').map((it) => ({ id: it.product, slot: slotId, item: it.id, price: it.price })));
 
 // ---- Golden eggs: a flat 1% chance each time you collect eggs by tapping a coop ----
@@ -301,11 +301,14 @@ export const SKILLS = [
 ];
 export const skillCost = (s, lvl) => Math.ceil(TIER_COST[s.tier] * Math.pow(1.24, lvl)) + lvl;
 
-// ---- Skill coin packs (in-app purchases, consumable). Prices in US cents. ----
+// ---- Skill coin packs (in-app purchases, consumable). Prices in Australian cents, as on Spudillion's shop. ----
+// `first` is the price of the matching `<id>_first` product: 10% off, offered until that pack has been bought once.
+// `bonus` is the extra coins compared with the 100-coin pack, shown as a badge.
 export const COIN_PACKS = [
-  { id: 'coins_250',   coins: 250,   price: 99 },
-  { id: 'coins_1300',  coins: 1300,  price: 499 },
-  { id: 'coins_2800',  coins: 2800,  price: 999 },
-  { id: 'coins_6000',  coins: 6000,  price: 1999 },
-  { id: 'coins_16000', coins: 16000, price: 4999 },
+  { id: 'coins_100',  coins: 100,  price: 499,  first: 449,  bonus: 0 },
+  { id: 'coins_210',  coins: 210,  price: 999,  first: 899,  bonus: 5 },
+  { id: 'coins_440',  coins: 440,  price: 1999, first: 1799, bonus: 10 },
+  { id: 'coins_600',  coins: 600,  price: 2499, first: 2249, bonus: 20 },
+  { id: 'coins_1500', coins: 1500, price: 4999, first: 4499, bonus: 50 },
 ];
+export const firstId = (id) => `${id}_first`;

@@ -1,6 +1,6 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
-  MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, PRODUCTS, COIN_PACKS,
+  MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, PRODUCTS, COIN_PACKS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf,
 } from './data.js';
@@ -31,6 +31,7 @@ export function newState() {
     claims: 0, maxCoops: 1, upgrades: 0,   // counters for achievements
     purchases: {},            // in-app purchase product ids restored or bought
     credited: {},             // coin pack transactions already paid out (so none is paid twice)
+    firstUsed: {},            // coin packs whose first-purchase discount is used up
     look: { ...DEFAULT_LOOK },
     owned: {},                // purchased cosmetics: { 'hat:crown': 1 }
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
@@ -318,13 +319,17 @@ export function checkAchievements() {
 
 // ---------- cosmetics (bought with coins in the Store) ----------
 export const owns = (slot, id) => isFree(slot, id) || !!G.s.owned[`${slot}:${id}`];
-// Pays out a coin pack once per store transaction. Returns the coins added (0 if already paid or unknown).
+// Pays out a coin pack once per store transaction. Either the normal or the first-purchase product id works.
+// Returns the coins added (0 if already paid or unknown).
+export const packOf = (productId) => COIN_PACKS.find((p) => p.id === productId || firstId(p.id) === productId);
+export const firstOfferAvailable = (pack) => !G.s.firstUsed[pack.id];
 export function creditCoinPack(productId, txId) {
-  const pack = COIN_PACKS.find((p) => p.id === productId);
+  const pack = packOf(productId);
   if (!pack || !txId || G.s.credited[txId]) return 0;
   G.s.credited[txId] = 1;
   const ids = Object.keys(G.s.credited);
   if (ids.length > 300) for (const k of ids.slice(0, ids.length - 300)) delete G.s.credited[k];
+  G.s.firstUsed[pack.id] = 1;   // any purchase of a pack uses up its first-purchase discount
   G.s.coins += pack.coins;
   return pack.coins;
 }
@@ -450,6 +455,7 @@ function sanitizeNumbers() {
   if (!s.ach || typeof s.ach !== 'object') s.ach = {};
   if (!s.purchases || typeof s.purchases !== 'object') s.purchases = {};
   if (!s.credited || typeof s.credited !== 'object') s.credited = {};
+  if (!s.firstUsed || typeof s.firstUsed !== 'object') s.firstUsed = {};
   if (!s.skills || typeof s.skills !== 'object') s.skills = {};
   for (const k of SKILLS) s.skills[k.id] = Math.floor(fix(s.skills[k.id], 0, k.max));
   s.maxCoops = Math.max(1, Math.floor(s.maxCoops), s.coops.filter((c) => c.own).length);

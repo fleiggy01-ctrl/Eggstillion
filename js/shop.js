@@ -3,12 +3,13 @@
 // in the app. Nothing here can unlock an item without the store confirming the payment.
 //
 // Setup: in the Play Console and RevenueCat create each outfit in PRODUCTS (js/data.js) as a NON-CONSUMABLE
-// (ids like `item_hat_crown`) and each skill coin pack in COIN_PACKS as a CONSUMABLE (ids like `coins_250`),
+// (ids like `item_hat_crown`) and each skill coin pack in COIN_PACKS as a CONSUMABLE (ids like `coins_100`, plus a
+// `coins_100_first` product at 10% off for the first purchase of each pack: see MONETIZATION.md),
 // then paste the RevenueCat public SDK key below.
 //
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
-import { PRODUCTS, COIN_PACKS, priceText } from './data.js';
-import { G, grantProduct, creditCoinPack } from './state.js';
+import { PRODUCTS, COIN_PACKS, firstId, priceText } from './data.js';
+import { G, grantProduct, creditCoinPack, firstOfferAvailable } from './state.js';
 
 export const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
 
@@ -19,7 +20,7 @@ const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* i
 
 export const shop = { available: false, products: new Map(), busy: false };
 const ITEM_IDS = PRODUCTS.map((p) => p.id);
-const PACK_IDS = COIN_PACKS.map((p) => p.id);
+const PACK_IDS = COIN_PACKS.flatMap((p) => [p.id, firstId(p.id)]);
 const IDS = [...ITEM_IDS, ...PACK_IDS];
 
 // RevenueCat error codes; native rejections carry them as strings.
@@ -72,6 +73,12 @@ export async function initShop() {
 
 // Localized price from Google Play, or the list price as a fallback.
 export const priceOf = (item) => { const id = item.product || item.id; return (shop.products.get(id) && shop.products.get(id).priceString) || priceText(item.price); };
+
+// The product to sell for a coin pack right now: the 10%-off one until the pack has been bought once.
+export function packOffer(pack) {
+  const discounted = firstOfferAvailable(pack) && (!shop.available || shop.products.has(firstId(pack.id)));
+  return discounted ? { id: firstId(pack.id), price: pack.first, discounted: true } : { id: pack.id, price: pack.price, discounted: false };
+}
 
 // Returns { ok, message }. Grants the item or coins only after the store confirms the purchase.
 // `thing` is an outfit from ITEMS (has .product) or a coin pack from COIN_PACKS.
