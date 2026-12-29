@@ -300,6 +300,7 @@ export function drawSheep(c, x, y, o = {}) {
 // ---------- pixel icons (no emoji fonts needed) ----------
 const PAL = { r: '#d0301f', R: '#a02218', o: '#f0a020', y: '#ffd84a', Y: '#d8a010', w: '#fff3dc', s: '#d8c8a8', k: '#2e1c12', b: '#8a5a34', B: '#6a4020', l: '#c89a5a', g: '#4a9a38', G: '#2e7a2c', n: '#3b6fb5', e: '#9aa4b0', E: '#6c7480', p: '#f08aa0', c: '#c0562e', C: '#8a3a1e' };
 const ICONS = {
+  store: ['rwrwrwrwrw', 'rwrwrwrwrw', 'RRRRRRRRRR', '.l......l.', '.l.nnnn.l.', '.l.nnnn.l.', '.llllkkll.', '.llllkkll.', '.llllkkll.', 'bbbbbbbbbb'],
   egg: ['...ww...', '..wwww..', '.wwwwww.', '.wwwwww.', 'wwwwwwww', 'wwwwwwww', 'wwwwwwws', '.wwwwwss', '.swwwss.', '..ssss..'],
   coin: ['..YYYY..', '.YyyyyY.', 'YyywyyyY', 'Yywyyyy Y'.replace(' ', 'y'), 'YyyyyyyY', 'YyyyyyyY', 'YyyyyyYY', '.YyyyyY.', '..YYYY..'],
   cash: ['GGGGGGGGGG', 'GggggggggG', 'GggyyyyggG', 'GgyyggyygG', 'GggyyyyggG', 'GgyyggyygG', 'GggyyyyggG', 'GggggggggG', 'GGGGGGGGGG'],

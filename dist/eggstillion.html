@@ -159,6 +159,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 .row .ic .pi { width: 30px; height: 30px; }
 .buy small .pi { width: 12px; height: 12px; }
 #canvaswrap { transition: background .3s; }
+.chip.locked { border-style: dashed; }
+.chip.locked small { color: var(--accent); }
+.row.flash { animation: flash 1.2s 2; }
+@keyframes flash { 50% { box-shadow: 0 0 14px var(--accent); } }
+#store .pi { width: 24px; height: 24px; }
 </style>
 </head>
 <body>
@@ -166,6 +171,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
     <header id="hud">
       <div class="stat" title="Cash"><span data-ico="cash"></span><b id="cash">0</b></div>
       <div class="stat" title="Coins (Store)"><span data-ico="coin"></span><b id="coins">0</b></div>
+      <button id="store" class="hudbtn" type="button" aria-label="Store" title="Store"><span data-ico="store"></span></button>
       <div class="stat" title="Total eggs collected"><span data-ico="egg"></span><b id="total">0</b></div>
       <button id="mute" class="hudbtn" type="button" aria-label="Mute">🔊</button>
       <button id="settings" class="hudbtn" type="button" aria-label="Settings">⚙</button>
@@ -1086,6 +1092,7 @@ function drawSheep(c, x, y, o = {}) {
 // ---------- pixel icons (no emoji fonts needed) ----------
 const PAL = { r: '#d0301f', R: '#a02218', o: '#f0a020', y: '#ffd84a', Y: '#d8a010', w: '#fff3dc', s: '#d8c8a8', k: '#2e1c12', b: '#8a5a34', B: '#6a4020', l: '#c89a5a', g: '#4a9a38', G: '#2e7a2c', n: '#3b6fb5', e: '#9aa4b0', E: '#6c7480', p: '#f08aa0', c: '#c0562e', C: '#8a3a1e' };
 const ICONS = {
+  store: ['rwrwrwrwrw', 'rwrwrwrwrw', 'RRRRRRRRRR', '.l......l.', '.l.nnnn.l.', '.l.nnnn.l.', '.llllkkll.', '.llllkkll.', '.llllkkll.', 'bbbbbbbbbb'],
   egg: ['...ww...', '..wwww..', '.wwwwww.', '.wwwwww.', 'wwwwwwww', 'wwwwwwww', 'wwwwwwws', '.wwwwwss', '.swwwss.', '..ssss..'],
   coin: ['..YYYY..', '.YyyyyY.', 'YyywyyyY', 'Yywyyyy Y'.replace(' ', 'y'), 'YyyyyyyY', 'YyyyyyyY', 'YyyyyyYY', '.YyyyyY.', '..YYYY..'],
   cash: ['GGGGGGGGGG', 'GggggggggG', 'GggyyyyggG', 'GgyyggyygG', 'GggyyyyggG', 'GgyyggyygG', 'GggyyyyggG', 'GggggggggG', 'GGGGGGGGGG'],
@@ -1453,7 +1460,7 @@ function updateHud() {
 }
 
 // ---------- panels ----------
-const TITLES = { coops: 'Coops', house: 'Farmhouse', farms: 'Farms for Sale', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster' };
+const TITLES = { coops: 'Coops', house: 'Farmhouse', farms: 'Farms for Sale', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster', store: 'Store' };
 const TAB_ICONS = { coops: 'coop', house: 'house', farms: 'farm', daily: 'daily', ranks: 'ranks', me: 'me' };
 
 function initTabs() {
@@ -1469,7 +1476,7 @@ function closeSheet() {
 }
 function openTab(tab) {
   if (current && current.tab === tab) { closeSheet(); return; }
-  const builders = { coops: panelCoops, house: panelHouse, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe };
+  const builders = { coops: panelCoops, house: panelHouse, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
   const panel = builders[tab]();
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
@@ -1479,6 +1486,7 @@ function openTab(tab) {
   body.scrollTop = 0;
   $('sheet').hidden = false;
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab === 'store') focusStoreItem();
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
 }
@@ -1649,8 +1657,23 @@ function panelFarms() {
 
 // ---------- store ----------
 let storeSlot = 'hat';
+let storeFocus = null;
+function focusStoreItem() {
+  if (!storeFocus) return;
+  const row = document.querySelector(`#sheetbody [data-item="${storeFocus}"]`);
+  storeFocus = null;
+  if (row) { row.scrollIntoView({ block: 'center' }); row.classList.add('flash'); }
+}
+// The Store opens from the button in the top bar, or when you pick something you do not own yet.
+function openStore(slotId, itemId) {
+  if (slotId) storeSlot = slotId;
+  storeFocus = itemId ? `${slotId}:${itemId}` : null;
+  if (current) closeSheet();
+  openTab('store');
+}
 function itemRow(slotId, it, refresh) {
   const row = el('div', 'row');
+  row.dataset.item = `${slotId}:${it.id}`;
   if (slotId === 'theme') {
     const sw = el('div', 'swatch');
     sw.style.background = `linear-gradient(${it.sky[0]} 0 28%, ${it.g1} 28% 70%, ${it.path} 70%)`;
@@ -1753,7 +1776,7 @@ function panelRanks() {
 }
 
 // ---------- rooster customiser (Me tab) ----------
-function buildCustomiser({ first = false, onDone, doneText, onShop } = {}) {
+function buildCustomiser({ first = false, onDone, doneText } = {}) {
   const root = el('div', 'creator');
   const prevWrap = el('div');
   prevWrap.style.alignSelf = 'center';
@@ -1775,21 +1798,22 @@ function buildCustomiser({ first = false, onDone, doneText, onShop } = {}) {
     const have = ITEMS[sl.id].filter((it) => owns(sl.id, it.id));
     root.appendChild(el('label', '', `${sl.label} (${have.length} of ${ITEMS[sl.id].length} owned)`));
     const wrap = el('div', 'opts');
-    const btns = have.map((it) => {
-      const b = el('button', 'chip', it.name);
-      b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
-      b.classList.toggle('on', G.s.look[sl.id] === it.id);
+    const btns = [];
+    ITEMS[sl.id].forEach((it) => {
+      const own = owns(sl.id, it.id);
+      if (!own && first) return;
+      const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${it.cost} coins</small>`);
+      if (own) {
+        b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
+        b.classList.toggle('on', G.s.look[sl.id] === it.id);
+        btns.push({ b, it });
+      } else b.onclick = () => openStore(sl.id, it.id);
       wrap.appendChild(b);
-      return { b, it };
     });
     root.appendChild(wrap);
   });
-  if (first) root.appendChild(el('div', 'note', 'Earn coins from golden eggs and daily challenges, then spend them in the Store on hats, costumes and farm themes.'));
-  else {
-    const go = el('button', 'chip', 'Shop for more in the Store');
-    go.onclick = () => onShop && onShop();
-    root.appendChild(go);
-  }
+  if (first) root.appendChild(el('div', 'note', 'Earn coins from golden eggs and daily challenges, then spend them in the Store (the shop button at the top) on hats, costumes and farm themes.'));
+  else root.appendChild(el('div', 'note', 'Faded items are not yours yet. Tap one to see it in the Store.'));
   if (onDone) {
     const d = el('button', 'big', doneText || 'Done');
     d.style.marginTop = '12px';
@@ -1859,32 +1883,9 @@ function openSettings() {
   $('modal').hidden = false;
 }
 
-let meView = 'wear';
 function panelMe() {
   const root = el('div');
-  const seg = el('div', 'seg');
-  const body = el('div');
-  root.append(seg, body);
-  let sub = null;
-  const show = (v) => {
-    meView = v;
-    seg.innerHTML = '';
-    [['wear', 'Wardrobe'], ['store', 'Store']].forEach(([id, name]) => {
-      const b = el('button', id === v ? 'on' : '', name);
-      b.onclick = () => show(id);
-      seg.appendChild(b);
-    });
-    body.innerHTML = '';
-    sub = v === 'store' ? panelStore() : panelWardrobe();
-    body.appendChild(sub.el);
-    if (sub.update) sub.update();
-  };
-  show(meView);
-  return { el: root, update: () => { if (sub && sub.update) sub.update(); } };
-}
-function panelWardrobe() {
-  const root = el('div');
-  root.appendChild(buildCustomiser({ onShop: openStore }));
+  root.appendChild(buildCustomiser());
   const s = G.s;
   root.appendChild(el('div', 'stats',
     `Eggs collected: ${fmt(Math.floor(s.total))} · Chickens hatched: ${fmt(s.hatched)} · Chickens now: ${fmt(totalChickens())}<br>` +
@@ -1901,9 +1902,8 @@ function panelWardrobe() {
   root.appendChild(danger);
   return { el: root };
 }
-function openStore() { meView = 'store'; closeSheet(); openTab('me'); }
 
-return {toast,modal,confirmBox,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTab,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
+return {toast,modal,confirmBox,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTab,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
@@ -1913,7 +1913,7 @@ const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, owne
 
 const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep } = M_sprites;
 
-const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, toggleMute, updateMuteButton, buildIntro } = M_ui;
+const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro } = M_ui;
 
 const { sfx, unlockAudio } = M_audio;
 
@@ -1992,7 +1992,7 @@ on((type, d) => {
     if (d.golden) {
       popEggs(s.x + 24, s.y + 20, 1, true);
       floater(s.x + 24, s.y - 2, `+${d.golden} coins`, '#ffd84a', 1.6);
-      toast(`Golden egg! +${d.golden} coins to spend in Me > Store`);
+      toast(`Golden egg! +${d.golden} coins to spend in the Store`);
       sfx.golden(); save();
     }
   } else if (type === 'newcoop') {
@@ -2237,6 +2237,7 @@ function boot() {
   const drawTitle = () => { tf.clearRect(0, 0, 144, 160); tf.save(); tf.scale(6, 6); drawRooster(tf, G.s.look, 0, -1, { t: 0, crow: 0 }); tf.restore(); };
   drawTitle();
   $('mute').onclick = toggleMute;
+  $('store').onclick = () => { unlockAudio(); openStore(); };
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
   updateMuteButton();
   $('play').onclick = () => {

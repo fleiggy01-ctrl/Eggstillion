@@ -137,7 +137,7 @@ export function updateHud() {
 }
 
 // ---------- panels ----------
-const TITLES = { coops: 'Coops', house: 'Farmhouse', farms: 'Farms for Sale', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster' };
+const TITLES = { coops: 'Coops', house: 'Farmhouse', farms: 'Farms for Sale', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster', store: 'Store' };
 const TAB_ICONS = { coops: 'coop', house: 'house', farms: 'farm', daily: 'daily', ranks: 'ranks', me: 'me' };
 
 export function initTabs() {
@@ -153,7 +153,7 @@ export function closeSheet() {
 }
 export function openTab(tab) {
   if (current && current.tab === tab) { closeSheet(); return; }
-  const builders = { coops: panelCoops, house: panelHouse, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe };
+  const builders = { coops: panelCoops, house: panelHouse, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
   const panel = builders[tab]();
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
@@ -163,6 +163,7 @@ export function openTab(tab) {
   body.scrollTop = 0;
   $('sheet').hidden = false;
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab === 'store') focusStoreItem();
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
 }
@@ -333,8 +334,23 @@ function panelFarms() {
 
 // ---------- store ----------
 let storeSlot = 'hat';
+let storeFocus = null;
+function focusStoreItem() {
+  if (!storeFocus) return;
+  const row = document.querySelector(`#sheetbody [data-item="${storeFocus}"]`);
+  storeFocus = null;
+  if (row) { row.scrollIntoView({ block: 'center' }); row.classList.add('flash'); }
+}
+// The Store opens from the button in the top bar, or when you pick something you do not own yet.
+export function openStore(slotId, itemId) {
+  if (slotId) storeSlot = slotId;
+  storeFocus = itemId ? `${slotId}:${itemId}` : null;
+  if (current) closeSheet();
+  openTab('store');
+}
 function itemRow(slotId, it, refresh) {
   const row = el('div', 'row');
+  row.dataset.item = `${slotId}:${it.id}`;
   if (slotId === 'theme') {
     const sw = el('div', 'swatch');
     sw.style.background = `linear-gradient(${it.sky[0]} 0 28%, ${it.g1} 28% 70%, ${it.path} 70%)`;
@@ -437,7 +453,7 @@ function panelRanks() {
 }
 
 // ---------- rooster customiser (Me tab) ----------
-export function buildCustomiser({ first = false, onDone, doneText, onShop } = {}) {
+export function buildCustomiser({ first = false, onDone, doneText } = {}) {
   const root = el('div', 'creator');
   const prevWrap = el('div');
   prevWrap.style.alignSelf = 'center';
@@ -459,21 +475,22 @@ export function buildCustomiser({ first = false, onDone, doneText, onShop } = {}
     const have = ITEMS[sl.id].filter((it) => owns(sl.id, it.id));
     root.appendChild(el('label', '', `${sl.label} (${have.length} of ${ITEMS[sl.id].length} owned)`));
     const wrap = el('div', 'opts');
-    const btns = have.map((it) => {
-      const b = el('button', 'chip', it.name);
-      b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
-      b.classList.toggle('on', G.s.look[sl.id] === it.id);
+    const btns = [];
+    ITEMS[sl.id].forEach((it) => {
+      const own = owns(sl.id, it.id);
+      if (!own && first) return;
+      const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${it.cost} coins</small>`);
+      if (own) {
+        b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
+        b.classList.toggle('on', G.s.look[sl.id] === it.id);
+        btns.push({ b, it });
+      } else b.onclick = () => openStore(sl.id, it.id);
       wrap.appendChild(b);
-      return { b, it };
     });
     root.appendChild(wrap);
   });
-  if (first) root.appendChild(el('div', 'note', 'Earn coins from golden eggs and daily challenges, then spend them in the Store on hats, costumes and farm themes.'));
-  else {
-    const go = el('button', 'chip', 'Shop for more in the Store');
-    go.onclick = () => onShop && onShop();
-    root.appendChild(go);
-  }
+  if (first) root.appendChild(el('div', 'note', 'Earn coins from golden eggs and daily challenges, then spend them in the Store (the shop button at the top) on hats, costumes and farm themes.'));
+  else root.appendChild(el('div', 'note', 'Faded items are not yours yet. Tap one to see it in the Store.'));
   if (onDone) {
     const d = el('button', 'big', doneText || 'Done');
     d.style.marginTop = '12px';
@@ -543,32 +560,9 @@ export function openSettings() {
   $('modal').hidden = false;
 }
 
-let meView = 'wear';
 function panelMe() {
   const root = el('div');
-  const seg = el('div', 'seg');
-  const body = el('div');
-  root.append(seg, body);
-  let sub = null;
-  const show = (v) => {
-    meView = v;
-    seg.innerHTML = '';
-    [['wear', 'Wardrobe'], ['store', 'Store']].forEach(([id, name]) => {
-      const b = el('button', id === v ? 'on' : '', name);
-      b.onclick = () => show(id);
-      seg.appendChild(b);
-    });
-    body.innerHTML = '';
-    sub = v === 'store' ? panelStore() : panelWardrobe();
-    body.appendChild(sub.el);
-    if (sub.update) sub.update();
-  };
-  show(meView);
-  return { el: root, update: () => { if (sub && sub.update) sub.update(); } };
-}
-function panelWardrobe() {
-  const root = el('div');
-  root.appendChild(buildCustomiser({ onShop: openStore }));
+  root.appendChild(buildCustomiser());
   const s = G.s;
   root.appendChild(el('div', 'stats',
     `Eggs collected: ${fmt(Math.floor(s.total))} · Chickens hatched: ${fmt(s.hatched)} · Chickens now: ${fmt(totalChickens())}<br>` +
@@ -585,4 +579,3 @@ function panelWardrobe() {
   root.appendChild(danger);
   return { el: root };
 }
-function openStore() { meView = 'store'; closeSheet(); openTab('me'); }

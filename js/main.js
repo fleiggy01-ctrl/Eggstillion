@@ -5,7 +5,7 @@ import {
   ensureDaily, applyOffline,
 } from './state.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep } from './sprites.js';
-import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, toggleMute, updateMuteButton, buildIntro } from './ui.js';
+import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro } from './ui.js';
 import { sfx, unlockAudio } from './audio.js';
 import { submitScore } from './leaderboard.js';
 import { fmt, fmtTime, clamp } from './util.js';
@@ -80,7 +80,7 @@ on((type, d) => {
     if (d.golden) {
       popEggs(s.x + 24, s.y + 20, 1, true);
       floater(s.x + 24, s.y - 2, `+${d.golden} coins`, '#ffd84a', 1.6);
-      toast(`Golden egg! +${d.golden} coins to spend in Me > Store`);
+      toast(`Golden egg! +${d.golden} coins to spend in the Store`);
       sfx.golden(); save();
     }
   } else if (type === 'newcoop') {
@@ -325,6 +325,7 @@ function boot() {
   const drawTitle = () => { tf.clearRect(0, 0, 144, 160); tf.save(); tf.scale(6, 6); drawRooster(tf, G.s.look, 0, -1, { t: 0, crow: 0 }); tf.restore(); };
   drawTitle();
   $('mute').onclick = toggleMute;
+  $('store').onclick = () => { unlockAudio(); openStore(); };
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
   updateMuteButton();
   $('play').onclick = () => {

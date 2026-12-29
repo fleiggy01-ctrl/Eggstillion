@@ -17,7 +17,7 @@ A mobile-first incremental game about chickens and eggs, in the style of Spudill
 - **Farmhouse upgrades:** bigger clutch, faster hatching, egg market, plus automation: Auto Hatchery and Egg Collector (with a speed upgrade).
 - **New Farm (prestige):** buy a new named farm for cash. You restart with one coop, and every farm adds +15% egg cash plus coins.
 - **Coins** come from golden eggs (1% of coop taps), daily challenges and new farms.
-- **Store** (coins): feather colours, combs, hats, costumes, accessories and farm themes. **Me** tab: pick any owned item for your rooster, name him, and see stats.
+- **Store** (coins): open it with the shop button next to the coin counter, or by tapping a faded item you do not own yet in the **Me** tab. It sells feather colours, combs, hats, costumes, accessories and farm themes. The **Me** tab lets you equip owned items, name your rooster and see stats.
 - Offline earnings, daily challenges with streaks, simulated top-100 board, music and sound, PWA.
 
 ## Test
