@@ -1,0 +1,2103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#3b2a1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Eggstillion: From humble egg to egg empire. An incremental chicken-coop game by Busted Plugger Studios.">
+  <title>Eggstillion</title>
+        <style>
+:root {
+  --bg: #2d2014; --panel: #4a3522; --panel2: #5e4530; --line: #7a5a3a; --ink: #fff3dc; --dim: #cbb592;
+  --accent: #f1c40f; --good: #5fbf4a; --bad: #c0392b;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overscroll-behavior: none;
+  font: 14px/1.3 ui-rounded, "Trebuchet MS", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+#app { position: relative; height: 100dvh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column;
+  background: var(--bg); overflow: hidden; padding-top: env(safe-area-inset-top); }
+
+/* HUD */
+#hud { display: flex; gap: 6px; padding: 6px 8px; background: var(--panel); border-bottom: 3px solid var(--line); }
+.stat { flex: 1; display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.25); border-radius: 8px; padding: 4px 8px; min-width: 0; }
+.hudbtn { flex: none; width: 34px; border: 0; border-radius: 8px; background: rgba(0,0,0,.25); font-size: 17px; padding: 0; }
+.stat b { font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Stage */
+#stage { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+#mapbar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-weight: 700; font-size: 13px; }
+#mapname { white-space: nowrap; }
+.bar { position: relative; flex: 1; height: 16px; background: rgba(0,0,0,.4); border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(#8fd46a, #4fa03a); }
+.bar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-size: 11px; line-height: 15px; text-shadow: 0 1px 0 #000; }
+#canvaswrap { flex: 1; min-height: 0; padding: 0 4px; }
+#game { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; touch-action: none; display: block; border-radius: 6px; }
+#farmbar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-weight: 700; font-size: 13px; }
+#farmname { white-space: nowrap; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+#coopbar { display: flex; gap: 4px; margin: 6px 8px 0; }
+#coopbar button { flex: 1; position: relative; border: 3px solid var(--line); border-radius: 10px; background: var(--panel); padding: 6px 0; font-weight: 800; font-size: 14px; }
+#coopbar button small { display: block; font-size: 10px; font-weight: 600; color: var(--dim); }
+#coopbar button.sel { border-color: var(--accent); background: #6d5030; }
+#coopbar button.full small { color: #ff9a8a; }
+#coopbar button.locked { opacity: .35; }
+#coopbar button.next { opacity: .85; border-style: dashed; }
+#alert { margin: 6px 8px 6px; min-height: 40px; display: flex; align-items: center; gap: 8px; border: 3px solid var(--line); border-radius: 12px; background: var(--panel); padding: 6px 10px; font-weight: 700; font-size: 13px; }
+#alert.warn { border-color: var(--bad); background: #5a2a22; animation: pulse .8s infinite alternate; }
+#alert span { flex: 1; }
+#alert button { flex: none; border: 2px solid #3b7a2c; background: #4a9a38; border-radius: 8px; padding: 6px 10px; font-weight: 800; }
+@keyframes pulse { to { box-shadow: 0 0 14px var(--bad); } }
+#toasts { position: absolute; left: 0; right: 0; top: 30px; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; z-index: 5; }
+.toast { background: rgba(0,0,0,.8); border: 1px solid var(--accent); padding: 6px 12px; border-radius: 10px; max-width: 90%; text-align: center; animation: fade 2.6s forwards; }
+@keyframes fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+
+/* Tabs */
+#tabs { display: flex; background: var(--panel); border-top: 3px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+#tabs button { flex: 1; border: 0; background: none; padding: 6px 0 5px; font-size: 10px; color: var(--dim); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+#tabs button span { font-size: 19px; }
+#tabs button.on { color: var(--accent); background: rgba(0,0,0,.25); }
+
+/* Sheet */
+#sheet { position: absolute; left: 0; right: 0; bottom: calc(52px + env(safe-area-inset-bottom)); height: 66%; background: var(--panel); border-top: 3px solid var(--accent);
+  border-radius: 14px 14px 0 0; display: flex; flex-direction: column; z-index: 10; box-shadow: 0 -6px 20px rgba(0,0,0,.5); animation: up .18s ease-out; }
+#sheet[hidden], #modal[hidden] { display: none; }
+@keyframes up { from { transform: translateY(30px); opacity: 0; } }
+#sheet > header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+#sheet h2 { margin: 0; font-size: 17px; }
+#sheetclose { border: 0; background: rgba(0,0,0,.3); border-radius: 50%; width: 30px; height: 30px; }
+#sheetbody { flex: 1; overflow-y: auto; padding: 8px; -webkit-overflow-scrolling: touch; }
+
+.seg { display: flex; gap: 4px; margin-bottom: 8px; }
+.seg button, .chip { flex: 1; border: 2px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 6px 4px; font-size: 13px; }
+.seg button.on, .chip.on { border-color: var(--accent); background: #6d5030; }
+.note { color: var(--dim); font-size: 12px; margin: 6px 2px; }
+.row { display: flex; align-items: center; gap: 8px; background: var(--panel2); border: 2px solid var(--line); border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; }
+.row.locked { opacity: .5; }
+.row .ic { width: 34px; height: 34px; display: grid; place-items: center; font-size: 24px; flex: none; }
+.row .info { flex: 1; min-width: 0; }
+.row .info b { display: block; }
+.row .info small { color: var(--dim); display: block; font-size: 11.5px; }
+.lvl { color: var(--accent); font-size: 12px; margin-left: 4px; }
+.buy { flex: none; min-width: 78px; border: 2px solid #3b7a2c; background: #4a9a38; border-radius: 8px; padding: 5px 6px; font-weight: 800; text-align: center; }
+.buy small { display: block; font-weight: 600; font-size: 11px; color: #e8ffd8; }
+.buy.coin { border-color: #8a6a10; background: #c49a14; }
+.buy[disabled], .buy.no { filter: grayscale(.9) brightness(.7); }
+.buy.alt { margin-top: 4px; min-width: 0; padding: 2px 6px; font-size: 11px; background: #3a6a9a; border-color: #2a4a7a; }
+.col { display: flex; flex-direction: column; }
+.branch { margin: 10px 2px 4px; color: var(--accent); font-weight: 800; }
+.task .bar { height: 12px; margin-top: 4px; }
+.rank { display: flex; gap: 8px; padding: 5px 8px; border-radius: 8px; }
+.rank:nth-child(odd) { background: rgba(0,0,0,.18); }
+.rank.me { background: #6d5030; outline: 2px solid var(--accent); }
+.rank .n { width: 34px; color: var(--dim); }
+.rank .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank b { font-variant-numeric: tabular-nums; }
+
+/* Creator */
+.creator { display: flex; flex-direction: column; gap: 6px; }
+.creator .preview { align-self: center; background: #5fa341; border: 3px solid var(--line); border-radius: 10px; image-rendering: pixelated; }
+.creator label { font-size: 12px; color: var(--dim); margin-top: 4px; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.opts .chip { flex: none; padding: 5px 9px; text-transform: capitalize; }
+.sw { width: 30px; height: 30px; border-radius: 8px; border: 3px solid var(--line); padding: 0; }
+.sw.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+.creator input[type=text] { background: #2d2014; color: var(--ink); border: 2px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; width: 100%; user-select: text; -webkit-user-select: text; }
+.danger { border: 2px solid var(--bad); background: #5a2a22; border-radius: 8px; padding: 8px; }
+
+/* Modal + Title */
+#modal { position: absolute; inset: 0; background: rgba(0,0,0,.65); display: grid; place-items: center; z-index: 30; padding: 16px; }
+.card { background: var(--panel); border: 3px solid var(--accent); border-radius: 14px; padding: 16px; width: 100%; max-height: 90%; overflow-y: auto; text-align: center; }
+.card h3 { margin: 0 0 8px; }
+.card .big { margin-top: 10px; }
+.big { border: 3px solid #3b7a2c; background: #4a9a38; border-radius: 12px; padding: 12px 28px; font-size: 20px; font-weight: 900; }
+#title { position: absolute; inset: 0; z-index: 40; background: linear-gradient(#7ec8f0 0%, #bfe6f5 35%, #5fa341 35%, #4e8a36 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; }
+#title.hide { display: none; }
+.logo { font-size: 46px; font-weight: 900; color: #ffd84a; letter-spacing: 1px; text-shadow: 0 4px 0 #8a4a14, 0 0 0 #000, 3px 3px 0 #5a2a0a, -2px -2px 0 #5a2a0a, 2px -2px 0 #5a2a0a, -2px 2px 0 #5a2a0a; }
+.tag { color: #3b2a1a; font-weight: 800; background: rgba(255,255,255,.55); padding: 4px 12px; border-radius: 20px; }
+#titlerooster { image-rendering: pixelated; width: 144px; height: 160px; }
+.legal { position: absolute; bottom: 10px; font-size: 11px; color: #1f3a14; }
+.fullscreen { position: absolute; inset: 0; z-index: 35; background: var(--bg); overflow-y: auto; padding: 14px; }
+
+/* Locked cosmetics */
+.chip.locked, .sw.locked { opacity: .45; position: relative; }
+.sw.locked::after { content: '🔒'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; }
+.chip small { display: block; font-size: 10px; color: var(--dim); text-transform: none; }
+
+/* Settings */
+.setting { display: flex; align-items: center; gap: 10px; margin: 10px 0; text-align: left; }
+.setting span { width: 70px; }
+.setting input[type=range] { flex: 1; accent-color: var(--accent); }
+.setting output { width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
+.card .chip { width: 100%; margin-top: 8px; padding: 10px; }
+
+/* Store + cosmetics */
+.row canvas.pv { width: 48px; height: 52px; image-rendering: pixelated; border-radius: 8px; flex: none; background: rgba(0,0,0,.2); }
+.row.equipped { border-color: var(--accent); }
+.buy.owned { border-color: #3a6a9a; background: #3a6a9a; }
+.buy.on { border-color: var(--accent); background: #8a6a10; }
+.swatch { width: 48px; height: 52px; border-radius: 8px; flex: none; border: 2px solid var(--line); }
+.chip.on b { color: var(--accent); }
+.chip .ico { font-size: 16px; margin-right: 4px; }
+.creator .preview { width: 144px; height: 160px; }
+.opts .chip { text-transform: none; }
+.farmcard { background: var(--panel2); border: 2px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; text-align: center; }
+.farmcard h3 { margin: 0 0 4px; }
+.farmcard .bar { margin: 8px 0; }
+.stats { color: var(--dim); font-size: 12px; margin: 8px 2px; line-height: 1.5; }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.btns .buy { flex: 1 1 90px; min-width: 0; }
+.row.coop { flex-wrap: wrap; }
+.row.coop .info { flex-basis: 60%; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div class="stat" title="Cash"><span>💵</span><b id="cash">0</b></div>
+      <div class="stat" title="Coins (Store)"><span>🪙</span><b id="coins">0</b></div>
+      <div class="stat" title="Total eggs collected"><span>🥚</span><b id="total">0</b></div>
+      <button id="mute" class="hudbtn" type="button" aria-label="Mute">🔊</button>
+      <button id="settings" class="hudbtn" type="button" aria-label="Settings">⚙</button>
+    </header>
+
+    <main id="stage">
+      <div id="farmbar">
+        <span id="farmname">Humble Henhouse Farm</span>
+        <div class="bar"><i id="farmfill"></i><em id="farmpct"></em></div>
+      </div>
+      <div id="canvaswrap"><canvas id="game" width="192" height="300"></canvas></div>
+      <div id="coopbar" aria-label="Choose which coop new chickens walk to"></div>
+      <div id="alert"><span id="alerttext"></span></div>
+      <div id="toasts" aria-live="polite"></div>
+    </main>
+
+    <nav id="tabs">
+      <button data-tab="coops"><span>🛖</span>Coops</button>
+      <button data-tab="house"><span>🏠</span>House</button>
+      <button data-tab="farms"><span>🌾</span>Farms</button>
+      <button data-tab="store"><span>🛍</span>Store</button>
+      <button data-tab="daily"><span>📅</span>Daily</button>
+      <button data-tab="ranks"><span>🏆</span>Ranks</button>
+      <button data-tab="me"><span>🐓</span>Me</button>
+    </nav>
+
+    <section id="sheet" hidden>
+      <header><h2 id="sheettitle"></h2><button id="sheetclose" type="button" aria-label="Close">✕</button></header>
+      <div id="sheetbody"></div>
+    </section>
+
+    <div id="modal" hidden><div class="card" id="modalcard"></div></div>
+
+    <div id="title">
+      <div class="logo">Eggstillion</div>
+      <div class="tag">From humble egg to egg empire</div>
+      <canvas id="titlerooster" width="144" height="160"></canvas>
+      <button id="play" class="big" type="button">Play</button>
+      <div class="legal">&copy; 2025 Busted Plugger Studios. All rights reserved.</div>
+    </div>
+  </div>
+  <script>
+const M_util = (() => {
+// Small shared helpers: seeded RNG, number formatting, colour helpers.
+
+function hashStr(s) {
+  let h = 1779033703 ^ s.length;
+  for (let i = 0; i < s.length; i++) {
+    h = Math.imul(h ^ s.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+function rng(seed) {
+  let a = typeof seed === 'string' ? hashStr(seed) : seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+
+function fmt(n) {
+  if (!isFinite(n)) return '∞';
+  if (n < 0) return '-' + fmt(-n);
+  if (n < 1000) return n < 10 && n % 1 ? (Math.floor(n * 10) / 10).toString() : Math.floor(n).toString();
+  let e = Math.floor(Math.log10(n) / 3);
+  if (e >= SUF.length) return n.toExponential(2).replace('+', '');
+  let v = n / Math.pow(10, e * 3);
+  let s = v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : v.toFixed(0);
+  if (parseFloat(s) >= 1000 && e + 1 < SUF.length) { e++; s = (v / 1000).toFixed(2); }
+  return s + SUF[e];
+}
+
+function fmtTime(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return h ? `${h}h ${m}m` : m ? `${m}m ${s}s` : `${s}s`;
+}
+
+const hsl = (h, s, l) => `hsl(${Math.round(h) % 360},${Math.round(s)}%,${Math.round(l)}%)`;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function dayKey(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+return {hashStr,rng,fmt,fmtTime,hsl,clamp,dayKey};
+})();
+const M_data = (() => {
+// Static game data: layout, economy formulas, cosmetics, farms and daily challenge templates.
+const { rng, hsl } = M_util;
+
+
+const GAME = {
+  name: 'Eggstillion',
+  tagline: 'From humble egg to egg empire',
+  studio: 'Busted Plugger Studios',
+  year: 2025,
+};
+
+// ---- Canvas layout (pixel-art resolution, scaled up with CSS) ----
+const W = 192;
+const H = 300;
+const MAX_COOPS = 6;
+const HOUSE_BOX = { x: 8, y: 14, w: 68, h: 56 };
+const DOOR = { x: 42, y: 70 };           // farmhouse door (chickens leave from here)
+const HOME = { x: 112, y: 52 };          // where the rooster stands
+const LANE1 = 92;                         // horizontal path below the farmhouse
+const LANE2 = 188;                        // horizontal path between the two coop rows
+const GAPS = [66, 126];                   // vertical paths between coop columns
+
+// Each coop slot: sprite (48x40) on top, a pen below it, a status line under that.
+function slot(i) {
+  const col = i % 3, row = Math.floor(i / 3);
+  const x = 12 + col * 60, y = 100 + row * 94;
+  return {
+    x, y, w: 48, h: 82, col, row,
+    pen: { x: x + 2, y: y + 43, w: 44, h: 26 },
+    gap: col === 2 ? GAPS[1] : GAPS[0],
+  };
+}
+// Waypoints a chicken follows from the farmhouse door to the pen of coop i.
+function route(i, jx = 0, jy = 0) {
+  const s = slot(i);
+  const px = s.pen.x + s.pen.w / 2 + jx, py = s.pen.y + s.pen.h / 2 + jy;
+  return [{ x: DOOR.x, y: DOOR.y }, { x: DOOR.x, y: LANE1 }, { x: s.gap, y: LANE1 }, { x: s.gap, y: py }, { x: px, y: py }];
+}
+
+// ---- Coops ----
+// Buying the Nth coop (n = coops already owned, 1..5) costs more than the previous one.
+const coopCost = (n) => Math.round(200 * Math.pow(3.4, n - 1));
+const COOP_UPG = [
+  { id: 'cap',   name: 'Coop Space',   desc: '+2 chickens', base: 25, growth: 1.55, max: 30 },
+  { id: 'speed', name: 'Laying Speed', desc: 'Hens lay 10% faster', base: 35, growth: 1.6, max: 30 },
+];
+// Each later coop makes upgrades cost 2.6x more than the one before it.
+const coopUpgCost = (id, coop, lvl) => {
+  const u = COOP_UPG.find((x) => x.id === id);
+  return Math.ceil(u.base * Math.pow(u.growth, lvl) * Math.pow(2.6, coop));
+};
+const capAt = (lvl) => 4 + 2 * lvl;
+const eggCapAt = (lvl) => capAt(lvl) * 3;             // eggs a coop holds before the nests are full
+const intervalAt = (lvl) => Math.max(0.5, 4 * Math.pow(0.9, lvl)); // seconds per egg, per hen
+const eggValue = (coop) => Math.pow(3, coop);          // later coops lay more valuable eggs
+const coopTier = (c) => Math.min(3, Math.floor((c.cap + c.speed) / 14));
+
+// ---- Farmhouse upgrades (cash) ----
+// kind: 'hatch' | 'auto' | 'market'
+const HOUSE_UPG = [
+  { id: 'batch',   kind: 'hatch',  name: 'Bigger Clutch',   desc: '+1 chicken per hatch',            base: 80,   growth: 1.9, max: 20 },
+  { id: 'hatch',   kind: 'hatch',  name: 'Warm Incubator',  desc: '-10% hatch time',                 base: 60,   growth: 1.7, max: 20 },
+  { id: 'market',  kind: 'market', name: 'Egg Market',      desc: '+25% cash per egg',               base: 150,  growth: 2.1, max: Infinity },
+  { id: 'autohatch', kind: 'auto', name: 'Auto Hatchery',   desc: 'Hatches chickens by itself (pauses when the selected coop is full)', base: 1200, growth: 1, max: 1 },
+  { id: 'autocollect', kind: 'auto', name: 'Egg Collector', desc: 'Collects eggs from every coop automatically', base: 900, growth: 1, max: 1 },
+  { id: 'collector', kind: 'auto', name: 'Faster Collector', desc: '-15% time between collections', base: 800, growth: 2.2, max: 10 },
+];
+const houseUpgCost = (u, lvl) => Math.ceil(u.base * Math.pow(u.growth, lvl));
+const HATCH_BASE = 3;      // seconds between hatches
+const COLLECT_BASE = 8;    // seconds between automatic collections
+const houseTier = (batch, hatch, farms) => Math.min(3, Math.floor((batch + hatch + farms * 4) / 12));
+
+// ---- Prestige: buy a new farm ----
+const farmCost = (n) => Math.round(1.5e6 * Math.pow(10, n));
+const FARM_BONUS = 0.15;                 // +15% egg cash per farm bought
+const farmCoins = (n) => 5 + 3 * n;      // coins for starting farm number n+1
+const farmStartCash = (n) => Math.round(50 * n * n);
+const FARM_ADJ = ['Sunny', 'Cozy', 'Lucky', 'Happy', 'Golden', 'Misty', 'Merry', 'Breezy', 'Clover', 'Maple', 'Windy', 'Plucky'];
+const FARM_NOUN = ['Meadow', 'Acres', 'Roost', 'Hollow', 'Barnyard', 'Hills', 'Pastures', 'Glen', 'Corner', 'Ridge', 'Valley', 'Grove'];
+function farmName(n) {
+  if (n === 0) return 'Humble Henhouse Farm';
+  const r = rng('egg-farm-' + n);
+  const a = FARM_ADJ[Math.floor(r() * FARM_ADJ.length)], b = FARM_NOUN[Math.floor(r() * FARM_NOUN.length)];
+  const round = Math.floor((n - 1) / (FARM_ADJ.length));
+  return `${a} ${b}${round ? ' ' + (round + 1) : ''}`;
+}
+
+// ---- Cosmetics ----
+// Every cosmetic is { id, name, cost (coins), icon }. Cost 0 means everyone owns it.
+const SLOTS = [
+  { id: 'feather', label: 'Feathers', icon: '🪶' },
+  { id: 'comb',    label: 'Comb',     icon: '🐓' },
+  { id: 'hat',     label: 'Hats',     icon: '🎩' },
+  { id: 'costume', label: 'Costumes', icon: '🧥' },
+  { id: 'acc',     label: 'Accessories', icon: '🕶' },
+  { id: 'theme',   label: 'Farm Themes', icon: '🏞' },
+];
+const FEATHERS = [
+  { id: 'classic', name: 'Classic Red',   cost: 0,  c: '#c0562e', acc: '#2e8b6a', icon: '🟠' },
+  { id: 'snow',    name: 'Snow White',    cost: 0,  c: '#f4f0e6', acc: '#9ab0c8', icon: '⚪' },
+  { id: 'midnight',name: 'Midnight',      cost: 15, c: '#34343f', acc: '#3aa0a0', icon: '⚫' },
+  { id: 'sunny',   name: 'Sunny Yellow',  cost: 15, c: '#e8b030', acc: '#d0701a', icon: '🟡' },
+  { id: 'slate',   name: 'Slate Blue',    cost: 25, c: '#6a86a8', acc: '#2a4a78', icon: '🔵' },
+  { id: 'rosy',    name: 'Rosy Pink',     cost: 25, c: '#e07a9a', acc: '#a02a60', icon: '🌸' },
+  { id: 'mint',    name: 'Mint',          cost: 40, c: '#6ac8a0', acc: '#2a7a6a', icon: '🟢' },
+  { id: 'royal',   name: 'Royal Purple',  cost: 60, c: '#7b4fb0', acc: '#e0c040', icon: '🟣' },
+];
+const COMBS = [
+  { id: 'single', name: 'Classic Comb', cost: 0,  icon: '🔺' },
+  { id: 'rose',   name: 'Rose Comb',    cost: 20, icon: '🌹' },
+  { id: 'spiky',  name: 'Spiky Comb',   cost: 35, icon: '⚡' },
+];
+const HATS = [
+  { id: 'none',   name: 'No hat',      cost: 0,   icon: '🚫' },
+  { id: 'straw',  name: 'Straw Hat',   cost: 20,  icon: '👒' },
+  { id: 'cap',    name: 'Ball Cap',    cost: 25,  icon: '🧢' },
+  { id: 'party',  name: 'Party Hat',   cost: 30,  icon: '🎉' },
+  { id: 'beanie', name: 'Beanie',      cost: 30,  icon: '🧶' },
+  { id: 'cowboy', name: 'Cowboy Hat',  cost: 45,  icon: '🤠' },
+  { id: 'chef',   name: 'Chef Hat',    cost: 50,  icon: '👨‍🍳' },
+  { id: 'pirate', name: 'Pirate Hat',  cost: 70,  icon: '🏴‍☠️' },
+  { id: 'tophat', name: 'Top Hat',     cost: 80,  icon: '🎩' },
+  { id: 'wizard', name: 'Wizard Hat',  cost: 90,  icon: '🧙' },
+  { id: 'viking', name: 'Viking Helm', cost: 100, icon: '⚔️' },
+  { id: 'crown',  name: 'Golden Crown',cost: 200, icon: '👑' },
+];
+const COSTUMES = [
+  { id: 'none',    name: 'Just feathers', cost: 0,   icon: '🚫' },
+  { id: 'overalls',name: 'Farm Overalls', cost: 30,  icon: '👖' },
+  { id: 'sweater', name: 'Cozy Sweater',  cost: 35,  icon: '🧶' },
+  { id: 'hoodie',  name: 'Blue Hoodie',   cost: 50,  icon: '🧥' },
+  { id: 'labcoat', name: 'Lab Coat',      cost: 60,  icon: '🥼' },
+  { id: 'tuxedo',  name: 'Tuxedo',        cost: 80,  icon: '🤵' },
+  { id: 'cape',    name: 'Hero Cape',     cost: 90,  icon: '🦸' },
+  { id: 'pirate',  name: 'Pirate Coat',   cost: 100, icon: '🦜' },
+  { id: 'armor',   name: 'Knight Armor',  cost: 150, icon: '🛡️' },
+];
+const ACCS = [
+  { id: 'none',     name: 'Nothing',       cost: 0,  icon: '🚫' },
+  { id: 'glasses',  name: 'Round Glasses', cost: 20, icon: '👓' },
+  { id: 'bandana',  name: 'Red Bandana',   cost: 25, icon: '🔴' },
+  { id: 'shades',   name: 'Cool Shades',   cost: 30, icon: '🕶️' },
+  { id: 'scarf',    name: 'Striped Scarf', cost: 35, icon: '🧣' },
+  { id: 'monocle',  name: 'Monocle',       cost: 40, icon: '🧐' },
+  { id: 'phones',   name: 'Headphones',    cost: 55, icon: '🎧' },
+  { id: 'medal',    name: 'Gold Medal',    cost: 60, icon: '🥇' },
+];
+// Themes recolour the whole farm. fx: weather or sky particles drawn on top.
+const THEMES = [
+  { id: 'meadow', name: 'Green Meadow',  cost: 0,   icon: '🌿', fx: 'none',   sky: ['#7ec8f0', '#bfe6f5'], g1: '#5fa341', g2: '#548f38', path: '#c9a063', path2: '#b08a50', fence: '#d8b878', wall: '#b98a50', roof: '#b03a2e', cwall: '#c89a5a', croof: '#a84030', flower: '#f4d03f', sun: '#fff3a0' },
+  { id: 'spring', name: 'Blossom Spring',cost: 90,  icon: '🌸', fx: 'petals', sky: ['#a8d8f8', '#f4e4f0'], g1: '#7ac05a', g2: '#6ab04a', path: '#d8b890', path2: '#c0a078', fence: '#f4e8e0', wall: '#e8c8a8', roof: '#d86a8a', cwall: '#f0d0b0', croof: '#e08aa0', flower: '#ff9ac0', sun: '#fff8c0' },
+  { id: 'autumn', name: 'Autumn Harvest',cost: 60,  icon: '🍂', fx: 'leaves', sky: ['#f0b878', '#f8dca8'], g1: '#b88a38', g2: '#a87a2e', path: '#8a6a40', path2: '#6e5230', fence: '#8a6a40', wall: '#8a5a30', roof: '#8a3a22', cwall: '#a06a38', croof: '#7a3220', flower: '#e8503a', sun: '#ffd080' },
+  { id: 'winter', name: 'Snowy Winter',  cost: 80,  icon: '❄️', fx: 'snow',   sky: ['#aac4d8', '#dce8f0'], g1: '#e4eef4', g2: '#d0e0ea', path: '#b8a890', path2: '#a09078', fence: '#9a8a78', wall: '#9a7a58', roof: '#4a6a8a', cwall: '#a88860', croof: '#5a7a9a', flower: '#8ad0f0', sun: '#ffffff' },
+  { id: 'sunset', name: 'Golden Sunset', cost: 100, icon: '🌅', fx: 'none',   sky: ['#f0705a', '#f8c070'], g1: '#6a9a4a', g2: '#5a8a3c', path: '#c08a58', path2: '#a87444', fence: '#c8905a', wall: '#b07848', roof: '#8a2a3a', cwall: '#b88050', croof: '#8a3040', flower: '#ffb040', sun: '#ffe080' },
+  { id: 'desert', name: 'Desert Ranch',  cost: 110, icon: '🌵', fx: 'none',   sky: ['#7ed0f0', '#f8e8b8'], g1: '#e0c080', g2: '#d4b270', path: '#c09860', path2: '#a88048', fence: '#a07848', wall: '#d0a068', roof: '#b0583a', cwall: '#d8aa70', croof: '#a85030', flower: '#e85a8a', sun: '#fff0a0' },
+  { id: 'night',  name: 'Starry Night',  cost: 120, icon: '🌙', fx: 'stars',  sky: ['#10183a', '#2a3a6a'], g1: '#2f5a3a', g2: '#274c32', path: '#6a5a48', path2: '#54463a', fence: '#6a5a48', wall: '#6a5238', roof: '#4a2a3a', cwall: '#74583c', croof: '#503038', flower: '#a0c0ff', sun: '#f0f0d8' },
+  { id: 'candy',  name: 'Candy Land',    cost: 150, icon: '🍭', fx: 'petals', sky: ['#ffb0e0', '#c8f0ff'], g1: '#a8e8c0', g2: '#98d8b0', path: '#ffd0e8', path2: '#f0b8d8', fence: '#ffffff', wall: '#ffd8f0', roof: '#ff6aa8', cwall: '#fff0b8', croof: '#7ad0f0', flower: '#ff6aa8', sun: '#fff8a0' },
+];
+const ITEMS = { feather: FEATHERS, comb: COMBS, hat: HATS, costume: COSTUMES, acc: ACCS, theme: THEMES };
+const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id);
+const DEFAULT_LOOK = { feather: 'classic', comb: 'single', hat: 'none', costume: 'none', acc: 'none', theme: 'meadow' };
+const isFree = (slotId, id) => { const it = itemOf(slotId, id); return !!it && it.cost === 0; };
+
+// ---- Golden eggs: a flat 1% chance each time you collect eggs by tapping a coop ----
+const GOLDEN_CHANCE = 0.01;
+const goldenValue = (farms) => 1 + farms;
+
+// ---- Daily challenges ----
+const DAILY_TEMPLATES = [
+  { id: 'eggs',    text: (n) => `Collect ${n} eggs`,                 target: (c, f) => Math.round(60 * Math.pow(2.2, c) * (1 + f)) },
+  { id: 'taps',    text: (n) => `Tap coops to collect ${n} times`,   target: () => 40 },
+  { id: 'hatch',   text: (n) => `Hatch ${n} chickens`,               target: (c) => 20 + 10 * c },
+  { id: 'buy',     text: (n) => `Buy ${n} upgrades`,                 target: () => 5 },
+  { id: 'golden',  text: (n) => `Find ${n} golden eggs`,             target: () => 1 },
+  { id: 'crow',    text: (n) => `Tap the farmhouse ${n} times`,      target: () => 30 },
+];
+
+// ---- Farm backgrounds: decor placement is seeded so each theme looks the same every run ----
+const themeDef = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
+const hslColor = hsl;
+
+return {GAME,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,farmCost,FARM_BONUS,farmCoins,farmStartCash,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,ITEMS,itemOf,DEFAULT_LOOK,isFree,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,hslColor};
+})();
+const M_state = (() => {
+// Game state and all rules. No DOM access here so it can be tested in Node.
+const { MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, } = M_data;
+
+const { rng, dayKey } = M_util;
+
+
+const SAVE_KEY = 'eggstillion_save_v1';
+const OFFLINE_CAP_SEC = 8 * 3600;
+
+const blankCoop = (own = false) => ({ own, chickens: 0, eggs: 0, acc: 0, cap: 0, speed: 0 });
+const freshCoops = () => Array.from({ length: MAX_COOPS }, (_, i) => blankCoop(i === 0));
+
+function newState() {
+  return {
+    v: 1,
+    seed: Math.floor(Math.random() * 1e9),
+    name: 'Rooster',
+    created: Date.now(),
+    lastSeen: Date.now(),
+    cash: 0, coins: 0,
+    total: 0,                 // lifetime eggs collected (leaderboard score)
+    farms: 0,                 // new farms bought (prestige level)
+    hatched: 0, taps: 0, crows: 0, goldens: 0,
+    sel: 0,                   // coop that new chickens walk to
+    coops: freshCoops(),
+    hu: {},                   // farmhouse upgrade levels
+    look: { ...DEFAULT_LOOK },
+    owned: {},                // purchased cosmetics: { 'hat:crown': 1 }
+    daily: { day: '', tasks: [], streak: 0, streakCounted: false },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8 },
+    seenIntro: false,
+  };
+}
+
+const G = {
+  s: newState(),
+  st: {},            // derived stats
+  hatchCd: 0,        // seconds until the farmhouse can hatch again
+  collectT: 0,
+  alerted: -1,       // coop index we already warned about being full
+  listeners: [],
+};
+const on = (fn) => G.listeners.push(fn);
+const emit = (type, data = {}) => { for (const fn of G.listeners) fn(type, data); };
+const lvl = (o, id) => o[id] || 0;
+
+// ---------- derived stats ----------
+function recalc() {
+  const s = G.s, st = G.st, hu = (id) => lvl(s.hu, id);
+  st.batch = 1 + hu('batch');
+  st.hatchTime = Math.max(0.3, HATCH_BASE * Math.pow(0.9, hu('hatch')));
+  st.autoHatch = hu('autohatch') > 0;
+  st.autoCollect = hu('autocollect') > 0;
+  st.collectEvery = Math.max(1, COLLECT_BASE * Math.pow(0.85, hu('collector')));
+  st.valueMult = (1 + 0.25 * hu('market')) * (1 + FARM_BONUS * s.farms);
+  st.coop = s.coops.map((c, i) => {
+    const interval = intervalAt(c.speed), value = eggValue(i) * st.valueMult;
+    const eggRate = c.own ? c.chickens / interval : 0;
+    return { cap: capAt(c.cap), eggCap: eggCapAt(c.cap), interval, value, eggRate, cashRate: eggRate * value };
+  });
+  st.cashRate = st.coop.reduce((a, c) => a + c.cashRate, 0);
+}
+const ownedCount = () => G.s.coops.filter((c) => c.own).length;
+const coopFull = (i) => G.s.coops[i].chickens >= G.st.coop[i].cap;
+const nextOpenCoop = (from = G.s.sel) => {
+  for (let k = 1; k <= MAX_COOPS; k++) {
+    const i = (from + k) % MAX_COOPS;
+    if (G.s.coops[i].own && !coopFull(i)) return i;
+  }
+  return -1;
+};
+const totalChickens = () => G.s.coops.reduce((a, c) => a + (c.own ? c.chickens : 0), 0);
+
+// ---------- hatching ----------
+function hatch(manual) {
+  const s = G.s, i = s.sel, c = s.coops[i];
+  if (G.hatchCd > 0) return { r: 'cooling' };
+  if (!c || !c.own) return { r: 'nocoop' };
+  const room = G.st.coop[i].cap - c.chickens;
+  if (room <= 0) return { r: 'full', coop: i };
+  const n = Math.min(G.st.batch, room);
+  c.chickens += n;
+  s.hatched += n;
+  G.hatchCd = G.st.hatchTime;
+  dailyAdd('hatch', n);
+  if (manual) { s.crows++; dailyAdd('crow', 1); }
+  recalc();
+  emit('hatch', { coop: i, n });
+  if (coopFull(i)) { G.alerted = i; emit('coopfull', { coop: i }); }
+  return { r: 'ok', n, coop: i };
+}
+const tapHouse = () => hatch(true);
+
+function selectCoop(i) {
+  const c = G.s.coops[i];
+  if (!c || !c.own) return false;
+  G.s.sel = i;
+  G.alerted = coopFull(i) ? i : -1;
+  emit('select', { coop: i });
+  return true;
+}
+
+// ---------- eggs ----------
+function collect(i) {
+  const c = G.s.coops[i];
+  const n = Math.floor(c.eggs + 1e-9);
+  if (n < 1) return null;
+  const cash = n * G.st.coop[i].value;
+  c.eggs -= n;
+  G.s.cash += cash;
+  G.s.total += n;
+  dailyAdd('eggs', n);
+  return { n, cash };
+}
+function tapCoop(i) {
+  const c = G.s.coops[i];
+  if (!c || !c.own) return { r: 'locked' };
+  const got = collect(i);
+  if (!got) return { r: 'empty' };
+  G.s.taps++;
+  dailyAdd('taps', 1);
+  let golden = 0;
+  if (Math.random() < GOLDEN_CHANCE) {
+    golden = goldenValue(G.s.farms);
+    G.s.coins += golden;
+    G.s.goldens++;
+    dailyAdd('golden', 1);
+  }
+  emit('collect', { coop: i, ...got, golden });
+  return { r: 'ok', ...got, golden };
+}
+function collectAll() {
+  let n = 0, cash = 0;
+  G.s.coops.forEach((c, i) => { if (c.own) { const g = collect(i); if (g) { n += g.n; cash += g.cash; emit('collect', { coop: i, ...g, golden: 0, auto: true }); } } });
+  return { n, cash };
+}
+
+function tick(dt) {
+  const s = G.s;
+  if (G.hatchCd > 0) G.hatchCd = Math.max(0, G.hatchCd - dt);
+  s.coops.forEach((c, i) => {
+    if (!c.own || c.chickens <= 0) return;
+    const max = G.st.coop[i].eggCap;
+    if (c.eggs >= max) { c.eggs = max; c.acc = 0; return; }
+    c.acc += dt * G.st.coop[i].eggRate;
+    if (c.acc >= 1) { const n = Math.floor(c.acc); c.acc -= n; c.eggs = Math.min(max, c.eggs + n); }
+  });
+  if (G.st.autoCollect) {
+    G.collectT += dt;
+    if (G.collectT >= G.st.collectEvery) { G.collectT = 0; collectAll(); }
+  }
+  if (G.st.autoHatch && G.hatchCd <= 0) hatch(false);
+  // Warn once when the selected coop is full, so the player can send chickens to the next one.
+  if (coopFull(s.sel) && G.alerted !== s.sel) { G.alerted = s.sel; emit('coopfull', { coop: s.sel }); }
+  s.lastSeen = Date.now();
+}
+
+// ---------- purchases ----------
+const BUY_MODES = [1, 10, 'max'];
+
+// Total cost and count for buying up to `qty` (or as many as the budget allows) of something with an indexed cost.
+function bulkCost(costAt, owned, max, budget, qty) {
+  let total = 0, n = 0;
+  const limit = qty === 'max' ? 1000 : qty;
+  while (n < limit && owned + n < max) {
+    const c = costAt(owned + n);
+    if (qty === 'max' && total + c > budget) break;
+    total += c; n++;
+  }
+  if (qty === 'max' && n === 0 && owned < max) return { n: 1, total: costAt(owned) };
+  return { n, total };
+}
+
+const nextCoopCost = () => (ownedCount() >= MAX_COOPS ? Infinity : coopCost(ownedCount()));
+function buyCoop() {
+  const s = G.s, n = ownedCount();
+  if (n >= MAX_COOPS || s.cash < coopCost(n)) return false;
+  s.cash -= coopCost(n);
+  s.coops[n].own = true;
+  dailyAdd('buy', 1);
+  recalc();
+  emit('newcoop', { coop: n });
+  return true;
+}
+function buyCoopUpgrade(i, id, qty = 1) {
+  const s = G.s, c = s.coops[i], u = COOP_UPG.find((x) => x.id === id);
+  if (!c || !c.own) return false;
+  const owned = c[id];
+  const b = bulkCost((l) => coopUpgCost(id, i, l), owned, u.max, s.cash, qty);
+  if (b.n < 1 || b.total > s.cash) return false;
+  s.cash -= b.total;
+  c[id] = owned + b.n;
+  dailyAdd('buy', b.n);
+  recalc();
+  if (id === 'cap' && !coopFull(i) && G.alerted === i) G.alerted = -1;
+  return true;
+}
+function buyHouseUpgrade(id, qty = 1) {
+  const s = G.s, u = HOUSE_UPG.find((x) => x.id === id);
+  const owned = lvl(s.hu, id);
+  const b = bulkCost((l) => houseUpgCost(u, l), owned, u.max, s.cash, qty);
+  if (b.n < 1 || b.total > s.cash) return false;
+  s.cash -= b.total;
+  s.hu[id] = owned + b.n;
+  dailyAdd('buy', b.n);
+  recalc();
+  return true;
+}
+
+// ---------- prestige: buy a new farm ----------
+const nextFarmCost = () => farmCost(G.s.farms);
+const canBuyFarm = () => G.s.cash >= nextFarmCost();
+function buyFarm() {
+  const s = G.s;
+  if (!canBuyFarm()) return false;
+  const gain = farmCoins(s.farms);
+  s.farms++;
+  s.coins += gain;
+  s.cash = farmStartCash(s.farms);
+  s.coops = freshCoops();
+  s.hu = {};
+  s.sel = 0;
+  G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
+  recalc();
+  emit('newfarm', { farms: s.farms, coins: gain });
+  return true;
+}
+
+// ---------- cosmetics (bought with coins in the Store) ----------
+const owns = (slot, id) => isFree(slot, id) || !!G.s.owned[`${slot}:${id}`];
+function buyItem(slot, id) {
+  const it = itemOf(slot, id);
+  if (!it || owns(slot, id) || G.s.coins < it.cost) return false;
+  G.s.coins -= it.cost;
+  G.s.owned[`${slot}:${id}`] = 1;
+  return true;
+}
+function equip(slot, id) {
+  if (!itemOf(slot, id) || !owns(slot, id)) return false;
+  G.s.look[slot] = id;
+  return true;
+}
+function sanitizeLook() {
+  const look = G.s.look;
+  for (const slot of Object.keys(DEFAULT_LOOK)) {
+    if (!itemOf(slot, look[slot]) || !owns(slot, look[slot])) look[slot] = DEFAULT_LOOK[slot];
+  }
+}
+
+// ---------- daily challenges ----------
+function prevDay(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  return dayKey(new Date(y, m - 1, d - 1));
+}
+function ensureDaily() {
+  const s = G.s, key = dayKey();
+  if (s.daily.day === key) return false;
+  const old = s.daily;
+  const streak = old.day === prevDay(key) && old.tasks.some((t) => t.claimed) ? old.streak : 0;
+  const r = rng(`daily-${key}-${s.seed}`);
+  const pool = DAILY_TEMPLATES.slice();
+  const tasks = [];
+  const owned = ownedCount();
+  while (tasks.length < 3 && pool.length) {
+    const t = pool.splice(Math.floor(r() * pool.length), 1)[0];
+    const target = t.target(owned - 1, s.farms);
+    tasks.push({ id: t.id, text: t.text(target), target, prog: 0, claimed: false, base: 3 + owned });
+  }
+  s.daily = { day: key, tasks, streak, streakCounted: false };
+  emit('daily');
+  return true;
+}
+function dailyAdd(id, n) {
+  for (const t of G.s.daily.tasks) if (t.id === id && t.prog < t.target) t.prog = Math.min(t.target, t.prog + n);
+}
+const dailyReward = (t) => t.base + Math.min(G.s.daily.streak, 7);
+function claimDaily(i) {
+  const t = G.s.daily.tasks[i];
+  if (!t || t.claimed || t.prog < t.target) return 0;
+  if (!G.s.daily.streakCounted) { G.s.daily.streak++; G.s.daily.streakCounted = true; }
+  t.claimed = true;
+  const r = dailyReward(t);
+  G.s.coins += r;
+  return r;
+}
+
+// ---------- offline progress ----------
+// Hens keep laying while you are away. With the Egg Collector the cash comes in at half rate; without it,
+// eggs wait in the nests until they are full.
+function applyOffline(now = Date.now()) {
+  const s = G.s;
+  const elapsed = Math.min((now - s.lastSeen) / 1000, OFFLINE_CAP_SEC);
+  if (elapsed < 60 || G.st.cashRate <= 0) return null;
+  let eggs = 0, cash = 0;
+  s.coops.forEach((c, i) => {
+    const q = G.st.coop[i];
+    if (!c.own || q.eggRate <= 0) return;
+    const made = q.eggRate * elapsed * 0.5;
+    if (G.st.autoCollect) { eggs += made; cash += made * q.value; s.total += made; }
+    else { const add = Math.min(q.eggCap - c.eggs, made); if (add > 0) { c.eggs += add; eggs += add; } }
+  });
+  s.cash += cash;
+  if (eggs < 1) return null;
+  return { elapsed, eggs, cash, collected: G.st.autoCollect };
+}
+
+// ---------- save / load ----------
+function save() {
+  try { G.s.lastSeen = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(G.s)); } catch (e) { /* storage full or blocked */ }
+}
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  const base = newState();
+  if (raw) {
+    try {
+      const p = JSON.parse(raw);
+      G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
+      G.s.coops = base.coops.map((b, i) => ({ ...b, ...(p.coops && p.coops[i]) }));
+      if (!G.s.coops[0].own) G.s.coops[0].own = true;
+      if (!(G.s.sel >= 0 && G.s.sel < MAX_COOPS && G.s.coops[G.s.sel].own)) G.s.sel = 0;
+    } catch (e) { G.s = base; }
+  } else G.s = base;
+  sanitizeLook();
+  recalc();
+  G.alerted = coopFull(G.s.sel) ? G.s.sel : -1;
+  return !!raw;
+}
+function resetSave() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc();
+}
+
+return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,recalc,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,nextFarmCost,canBuyFarm,buyFarm,owns,buyItem,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,load,resetSave};
+})();
+const M_sprites = (() => {
+// Pixel art drawn with rectangles: the rooster, hens, coops, farmhouse and farm backgrounds.
+const { W, H, HOUSE_BOX, DOOR, LANE1, LANE2, GAPS, slot, FEATHERS, themeDef } = M_data;
+
+const { rng } = M_util;
+
+
+const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v) => Math.max(0, Math.min(255, v + amt));
+  return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, '0')).join('');
+}
+
+// ---------- the rooster ----------
+// Local box 24 wide x 30 tall, facing right. o: { t (time), walk, crow (0..1), facing (1|-1), carry }
+const ROOSTER_BOX = { w: 24, h: 30 };
+
+function drawRooster(c, look, px, py, o = {}) {
+  const f = FEATHERS.find((x) => x.id === look.feather) || FEATHERS[0];
+  const main = f.c, dark = shade(main, -38), light = shade(main, 28), tail = shade(main, -55), acc = f.acc;
+  const t = o.t || 0;
+  const step = o.walk ? Math.floor(t * 8) % 2 : 0;
+  const bob = o.walk ? step : 0;
+  const crow = o.crow > 0 ? 1 : 0;
+  const hy = crow ? -1 : 0;            // head lifts when crowing
+  c.save();
+  c.translate(Math.round(px), Math.round(py));
+  if (o.facing === -1) { c.translate(ROOSTER_BOX.w, 0); c.scale(-1, 1); }
+
+  // legs
+  const leg = '#e8a020';
+  R(c, 9, 24 + bob, 1, 5 - bob, leg); R(c, 8, 28, 3, 1, leg);
+  R(c, 13, 24 + (o.walk ? 1 - step : 0), 1, 5 - (o.walk ? 1 - step : 0), leg); R(c, 12, 28, 3, 1, leg);
+
+  // cape sits behind the body
+  if (look.costume === 'cape') { R(c, 2, 13 + bob, 7, 13, '#c0392b'); R(c, 1, 22 + bob, 3, 4, '#c0392b'); R(c, 3, 14 + bob, 2, 10, '#a02a20'); }
+
+  // tail
+  R(c, 3, 6 + bob, 2, 3, acc); R(c, 1, 8 + bob, 3, 3, acc); R(c, 0, 11 + bob, 3, 5, tail); R(c, 2, 15 + bob, 3, 4, tail); R(c, 4, 17 + bob, 2, 2, dark);
+  R(c, 2, 9 + bob, 1, 2, tail);
+
+  // body
+  R(c, 7, 14 + bob, 8, 1, main); R(c, 5, 15 + bob, 12, 1, main); R(c, 4, 16 + bob, 14, 6, main);
+  R(c, 5, 22 + bob, 12, 1, main); R(c, 7, 23 + bob, 8, 1, dark);
+  R(c, 8, 20 + bob, 9, 2, light);
+  // wing
+  R(c, 6, 17 + bob, 7, 4, dark); R(c, 7, 17 + bob, 5, 1, main); R(c, 7, 19 + bob, 5, 1, main);
+
+  drawCostume(c, look.costume, bob);
+
+  // neck + head
+  R(c, 13, 11 + bob + hy, 5, 5, main);
+  R(c, 14, 4 + bob + hy, 7, 8, main);
+  R(c, 14, 4 + bob + hy, 7, 1, light);
+  // beak, wattle, eye
+  const by = 7 + bob + hy;
+  if (crow) { R(c, 21, by - 1, 3, 1, '#f0a020'); R(c, 21, by + 2, 3, 1, '#e08a10'); R(c, 21, by, 2, 2, '#7a1f1f'); }
+  else { R(c, 21, by, 3, 2, '#f0a020'); R(c, 21, by + 2, 2, 1, '#e08a10'); }
+  R(c, 19, 11 + bob + hy, 2, 3, '#d0301f');
+  R(c, 17, 6 + bob + hy, 3, 3, '#ffffff'); R(c, 18, 7 + bob + hy, 2, 2, '#111');
+
+  drawComb(c, look.comb, bob + hy);
+  drawAcc(c, look.acc, bob + hy);
+  drawHat(c, look.hat, bob + hy);
+
+  c.restore();
+}
+
+function drawComb(c, kind, y) {
+  const red = '#d0301f', dk = '#a02218';
+  if (kind === 'rose') { R(c, 14, 2 + y, 7, 3, red); R(c, 15, 1 + y, 5, 1, red); R(c, 16, 3 + y, 1, 1, dk); R(c, 18, 2 + y, 1, 1, dk); }
+  else if (kind === 'spiky') { [[14, 1], [16, 0], [18, 1], [20, 2]].forEach(([x, t]) => R(c, x, t + y, 1, 4 - t, red)); R(c, 14, 3 + y, 7, 2, red); R(c, 15, 4 + y, 5, 1, dk); }
+  else { R(c, 14, 3 + y, 7, 2, red); R(c, 14, 1 + y, 2, 3, red); R(c, 16, 0 + y, 2, 4, red); R(c, 18, 1 + y, 2, 3, red); R(c, 14, 4 + y, 7, 1, dk); }
+}
+
+function drawCostume(c, kind, b) {
+  switch (kind) {
+    case 'overalls': R(c, 10, 17 + b, 8, 6, '#3b6fb5'); R(c, 13, 13 + b, 2, 5, '#3b6fb5'); R(c, 15, 19 + b, 1, 1, '#ffd84a'); R(c, 6, 22 + b, 11, 1, '#2a4f85'); R(c, 11, 20 + b, 3, 2, '#2a4f85'); break;
+    case 'sweater': R(c, 5, 16 + b, 12, 7, '#2e8b57'); R(c, 5, 19 + b, 12, 1, '#7fd0a0'); R(c, 5, 21 + b, 12, 1, '#7fd0a0'); R(c, 13, 14 + b, 5, 3, '#2e8b57'); R(c, 14, 15 + b, 4, 1, '#7fd0a0'); break;
+    case 'hoodie': R(c, 4, 15 + b, 14, 8, '#4a6fa5'); R(c, 12, 12 + b, 6, 4, '#3a5a8a'); R(c, 8, 20 + b, 7, 2, '#3a5a8a'); R(c, 15, 16 + b, 1, 3, '#fff'); break;
+    case 'labcoat': R(c, 5, 15 + b, 12, 9, '#f2f2f2'); R(c, 13, 13 + b, 5, 3, '#f2f2f2'); R(c, 8, 20 + b, 3, 2, '#d8d8d8'); R(c, 9, 19 + b, 1, 1, '#3a8ad0'); R(c, 15, 16 + b, 1, 7, '#d8d8d8'); break;
+    case 'tuxedo': R(c, 5, 15 + b, 12, 8, '#222'); R(c, 12, 15 + b, 5, 8, '#fff'); R(c, 11, 15 + b, 1, 8, '#111'); R(c, 13, 13 + b, 5, 2, '#222'); R(c, 14, 12 + b, 3, 2, '#d0301f'); R(c, 15, 12 + b, 1, 2, '#8a1a10'); break;
+    case 'cape': R(c, 11, 13 + b, 5, 2, '#ffd84a'); break;
+    case 'pirate': R(c, 5, 15 + b, 12, 8, '#7a1f1f'); R(c, 5, 21 + b, 12, 1, '#222'); R(c, 14, 16 + b, 1, 1, '#ffd84a'); R(c, 14, 18 + b, 1, 1, '#ffd84a'); R(c, 12, 15 + b, 5, 1, '#e8d8a8'); break;
+    case 'armor': R(c, 5, 15 + b, 12, 8, '#9aa4b0'); R(c, 5, 18 + b, 12, 1, '#6c7480'); R(c, 5, 21 + b, 12, 1, '#6c7480'); R(c, 13, 13 + b, 5, 3, '#9aa4b0'); R(c, 7, 16 + b, 3, 1, '#d8e0e8'); R(c, 12, 15 + b, 1, 8, '#6c7480'); break;
+    default: break;
+  }
+}
+
+function drawAcc(c, kind, y) {
+  switch (kind) {
+    case 'glasses': R(c, 16, 5 + y, 5, 1, '#222'); R(c, 16, 9 + y, 5, 1, '#222'); R(c, 16, 5 + y, 1, 5, '#222'); R(c, 20, 5 + y, 1, 5, '#222'); R(c, 14, 6 + y, 2, 1, '#222'); break;
+    case 'shades': R(c, 16, 6 + y, 5, 3, '#111'); R(c, 14, 6 + y, 2, 1, '#111'); R(c, 17, 6 + y, 1, 1, '#556'); break;
+    case 'monocle': R(c, 16, 5 + y, 5, 1, '#e0b030'); R(c, 16, 9 + y, 5, 1, '#e0b030'); R(c, 16, 5 + y, 1, 5, '#e0b030'); R(c, 20, 5 + y, 1, 5, '#e0b030'); R(c, 20, 10 + y, 1, 5, '#e0b030'); break;
+    case 'scarf': R(c, 12, 12 + y, 7, 2, '#c0392b'); R(c, 12, 13 + y, 7, 1, '#fff'); R(c, 11, 14 + y, 3, 6, '#c0392b'); R(c, 11, 16 + y, 3, 1, '#fff'); R(c, 11, 18 + y, 3, 1, '#fff'); break;
+    case 'bandana': R(c, 12, 12 + y, 7, 2, '#d0301f'); R(c, 13, 14 + y, 5, 1, '#d0301f'); R(c, 14, 15 + y, 3, 1, '#d0301f'); R(c, 14, 12 + y, 1, 1, '#fff'); R(c, 17, 13 + y, 1, 1, '#fff'); break;
+    case 'phones': R(c, 14, 3 + y, 7, 1, '#333'); R(c, 13, 5 + y, 2, 5, '#333'); R(c, 13, 6 + y, 1, 3, '#d0301f'); R(c, 20, 3 + y, 1, 2, '#333'); break;
+    case 'medal': R(c, 14, 14 + y, 2, 3, '#3a6ea5'); R(c, 13, 17 + y, 4, 4, '#ffd84a'); R(c, 14, 18 + y, 2, 2, '#e8a020'); break;
+    default: break;
+  }
+}
+
+function drawHat(c, kind, y) {
+  switch (kind) {
+    case 'straw': R(c, 11, 3 + y, 13, 2, '#e0c070'); R(c, 14, 0 + y, 7, 3, '#e0c070'); R(c, 14, 2 + y, 7, 1, '#c0392b'); R(c, 12, 4 + y, 11, 1, '#b8984a'); break;
+    case 'cap': R(c, 14, 1 + y, 7, 4, '#3b6fb5'); R(c, 20, 4 + y, 5, 1, '#2a4f85'); R(c, 17, 0 + y, 3, 1, '#3b6fb5'); R(c, 17, 2 + y, 1, 1, '#ffd84a'); break;
+    case 'beanie': R(c, 14, 1 + y, 7, 4, '#c0392b'); R(c, 14, 4 + y, 7, 1, '#fff'); R(c, 16, 0 + y, 3, 1, '#ffd84a'); R(c, 15, 2 + y, 5, 1, '#e8604a'); break;
+    case 'cowboy': R(c, 10, 3 + y, 15, 2, '#8a5a34'); R(c, 10, 2 + y, 2, 1, '#8a5a34'); R(c, 23, 2 + y, 2, 1, '#8a5a34'); R(c, 14, 0 + y, 7, 3, '#8a5a34'); R(c, 14, 2 + y, 7, 1, '#222'); R(c, 17, 0 + y, 1, 1, '#6a4020'); break;
+    case 'chef': R(c, 14, 3 + y, 7, 2, '#fff'); R(c, 13, 0 + y, 9, 3, '#fff'); R(c, 15, 0 + y, 1, 1, '#e0e0e0'); R(c, 19, 0 + y, 1, 1, '#e0e0e0'); R(c, 14, 4 + y, 7, 1, '#d8d8d8'); break;
+    case 'pirate': R(c, 11, 2 + y, 13, 3, '#222'); R(c, 14, 0 + y, 7, 2, '#222'); R(c, 16, 2 + y, 3, 1, '#fff'); R(c, 17, 3 + y, 1, 1, '#fff'); R(c, 11, 4 + y, 2, 1, '#444'); break;
+    case 'party': R(c, 17, 0 + y, 2, 1, '#ffd84a'); R(c, 16, 1 + y, 4, 1, '#ff6aa8'); R(c, 15, 2 + y, 6, 1, '#3aa0e0'); R(c, 14, 3 + y, 8, 2, '#ff6aa8'); R(c, 16, 3 + y, 1, 1, '#ffd84a'); R(c, 19, 3 + y, 1, 1, '#ffd84a'); break;
+    case 'tophat': R(c, 14, 0 + y, 7, 4, '#222'); R(c, 12, 4 + y, 11, 1, '#222'); R(c, 14, 3 + y, 7, 1, '#c0392b'); R(c, 15, 1 + y, 1, 2, '#444'); break;
+    case 'wizard': R(c, 17, 0 + y, 2, 1, '#7b4fb0'); R(c, 16, 1 + y, 4, 1, '#7b4fb0'); R(c, 15, 2 + y, 6, 1, '#7b4fb0'); R(c, 12, 3 + y, 11, 2, '#5a3a90'); R(c, 17, 1 + y, 1, 1, '#ffd84a'); R(c, 15, 3 + y, 1, 1, '#ffd84a'); R(c, 20, 3 + y, 1, 1, '#ffd84a'); break;
+    case 'viking': R(c, 14, 1 + y, 7, 4, '#9aa4b0'); R(c, 14, 3 + y, 7, 1, '#6c7480'); R(c, 12, 1 + y, 2, 2, '#f2e8c8'); R(c, 11, 0 + y, 1, 2, '#f2e8c8'); R(c, 21, 1 + y, 2, 2, '#f2e8c8'); R(c, 23, 0 + y, 1, 2, '#f2e8c8'); break;
+    case 'crown': R(c, 14, 2 + y, 7, 3, '#ffd84a'); R(c, 14, 0 + y, 1, 2, '#ffd84a'); R(c, 17, 0 + y, 1, 2, '#ffd84a'); R(c, 20, 0 + y, 1, 2, '#ffd84a'); R(c, 16, 3 + y, 1, 1, '#d0301f'); R(c, 18, 3 + y, 1, 1, '#3aa0e0'); R(c, 14, 4 + y, 7, 1, '#e0a010'); break;
+    default: break;
+  }
+}
+
+// ---------- hens, eggs, coins ----------
+const HEN_COLORS = [
+  { b: '#f4f0e6', w: '#d8d0c0' }, { b: '#b0703a', w: '#8a5228' }, { b: '#f0c850', w: '#d0a030' }, { b: '#6a6a74', w: '#4a4a54' },
+];
+function drawHen(c, x, y, o = {}) {
+  const col = HEN_COLORS[(o.kind || 0) % HEN_COLORS.length];
+  const step = o.walk ? Math.floor((o.t || 0) * 10) % 2 : 0;
+  const peck = o.peck ? 1 : 0;
+  c.save();
+  c.translate(Math.round(x), Math.round(y));
+  if (o.facing === -1) { c.translate(10, 0); c.scale(-1, 1); }
+  R(c, 3, 8 + (step ? 0 : 0), 1, 2 - step, '#e8a020'); R(c, 6, 8, 1, 1 + step, '#e8a020');
+  R(c, 0, 3, 2, 3, col.w);
+  R(c, 1, 3, 7, 5, col.b); R(c, 2, 4, 4, 3, col.w); R(c, 3, 4, 2, 1, col.b);
+  R(c, 6, 1 + peck * 2, 3, 4, col.b);
+  R(c, 9, 3 + peck * 2, 1, 1, '#f0a020');
+  R(c, 7, 0 + peck * 2, 2, 1, '#d0301f'); R(c, 7, 5 + peck * 2, 1, 1, '#d0301f');
+  R(c, 8, 2 + peck * 2, 1, 1, '#111');
+  c.restore();
+}
+function drawEgg(c, x, y, gold) {
+  R(c, x + 1, y, 2, 1, gold ? '#ffe070' : '#fff8ec');
+  R(c, x, y + 1, 4, 2, gold ? '#ffd030' : '#fff3dc');
+  R(c, x + 1, y + 3, 2, 1, gold ? '#e8a810' : '#e8dcc0');
+}
+function drawCoin(c, x, y) {
+  R(c, x - 3, y - 2, 6, 5, '#b8860b'); R(c, x - 2, y - 3, 4, 7, '#b8860b');
+  R(c, x - 2, y - 2, 4, 5, '#ffd84a'); R(c, x - 1, y - 1, 1, 3, '#fff3a0');
+}
+
+// ---------- coop ----------
+// 48 x 40 box. tier 0..3 changes the look: plain wood, painted, lamp, gold roof.
+function drawCoop(c, x, y, tier, theme, o = {}) {
+  const wall = theme.cwall;
+  let roof = theme.croof;
+  if (tier >= 3) roof = '#d8a820';
+  const wd = shade(wall, -30), rd = shade(roof, -30), rl = shade(roof, 20);
+  // roof (stepped trapezoid)
+  for (let i = 0; i < 9; i++) R(c, x + 4 + i * 2 - 0, y + 3 + i, 40 - i * 4 + 0, 1, i % 2 ? rd : roof);
+  for (let i = 0; i < 9; i++) { R(c, x + 4 + i * 2, y + 3 + i, 2, 1, rl); }
+  R(c, x + 2, y + 12, 44, 2, rd);
+  // walls
+  R(c, x + 5, y + 14, 38, 22, wall);
+  for (let k = 0; k < 6; k++) R(c, x + 5 + k * 7, y + 14, 1, 22, wd);
+  R(c, x + 5, y + 36, 38, 2, wd);
+  // door hole + ramp
+  R(c, x + 19, y + 22, 10, 14, '#3a2418'); R(c, x + 20, y + 23, 8, 13, '#5a3a24');
+  R(c, x + 17, y + 36, 14, 3, shade(wall, -45));
+  for (let k = 0; k < 3; k++) R(c, x + 18 + k * 5, y + 37, 1, 2, shade(wall, -70));
+  // nest window with eggs
+  R(c, x + 8, y + 22, 8, 8, '#3a2418'); R(c, x + 9, y + 23, 6, 6, '#7a5a38');
+  const n = Math.min(3, o.eggs || 0);
+  for (let k = 0; k < n; k++) drawEgg(c, x + 9 + k * 2, y + 25 + (k % 2), false);
+  // window / lamp
+  R(c, x + 32, y + 22, 8, 7, '#3a2418'); R(c, x + 33, y + 23, 6, 5, tier >= 2 ? '#ffe9a0' : '#9ac8e8');
+  R(c, x + 35, y + 23, 1, 5, '#3a2418');
+  if (tier >= 2) { R(c, x + 23, y + 14, 2, 3, '#555'); R(c, x + 22, y + 17, 4, 2, '#ffe070'); }
+  if (tier >= 1) { R(c, x + 5, y + 14, 38, 1, shade(wall, 40)); R(c, x + 5, y + 35, 38, 1, shade(wall, 40)); }
+  // chimney on high tiers
+  if (tier >= 3) { R(c, x + 34, y + 2, 5, 6, '#8a4a3a'); R(c, x + 33, y + 1, 7, 2, '#6a3a2a'); }
+}
+
+// ---------- farmhouse ----------
+function drawHouse(c, theme, tier, t, ready, prog) {
+  const { x, y, w } = HOUSE_BOX;
+  const wall = theme.wall, roof = tier >= 3 ? '#d8a820' : theme.roof, rd = shade(roof, -28), wd = shade(wall, -28);
+  // roof
+  for (let i = 0; i < 12; i++) R(c, x + 6 + i * 2, y + 4 + i, w - 12 - i * 4 + 4, 1, i % 2 ? rd : roof);
+  R(c, x + 2, y + 16, w - 4, 2, rd);
+  // chimney with smoke
+  R(c, x + 50, y + 2, 6, 10, '#8a5a4a'); R(c, x + 49, y + 1, 8, 2, '#6a4034');
+  for (let k = 0; k < 3; k++) { const a = ((t * 0.5 + k / 3) % 1); R(c, x + 52 + Math.sin(a * 6 + k) * 3, y - a * 14, 3, 3, `rgba(240,240,240,${0.7 - a * 0.7})`); }
+  // walls
+  R(c, x + 4, y + 18, w - 8, 36, wall);
+  for (let k = 0; k < 8; k++) R(c, x + 4 + k * 8, y + 18, 1, 36, wd);
+  R(c, x + 4, y + 52, w - 8, 3, wd);
+  // door
+  R(c, x + 26, y + 32, 14, 22, '#4a2a18'); R(c, x + 27, y + 33, 12, 21, '#7a4a2a'); R(c, x + 38, y + 44, 1, 2, '#ffd84a');
+  R(c, x + 25, y + 29, 16, 3, wd);
+  // windows
+  const win = (wx) => { R(c, wx, y + 26, 12, 11, '#4a2a18'); R(c, wx + 1, y + 27, 10, 9, '#a8d8f0'); R(c, wx + 5, y + 27, 1, 9, '#4a2a18'); R(c, wx + 1, y + 31, 10, 1, '#4a2a18'); };
+  win(x + 9); if (tier >= 1) win(x + 47);
+  if (tier >= 2) { R(c, x + 8, y + 37, 14, 2, '#6a3a22'); [0, 3, 6, 9].forEach((k, j) => R(c, x + 9 + k, y + 36, 2, 1, j % 2 ? theme.flower : '#ff7a9a')); }
+  // hatch sign above the door with an egg
+  R(c, x + 24, y + 19, 18, 8, '#e8d8a8'); R(c, x + 24, y + 19, 18, 1, '#8a6a30'); R(c, x + 24, y + 26, 18, 1, '#8a6a30');
+  drawEgg(c, x + 31, y + 20, ready);
+  // incubator glow lamp
+  R(c, x + 44, y + 28, 2, 2, ready ? '#7fe070' : '#c0a050');
+  // hatch progress bar under the house
+  R(c, x + 4, y + 57, w - 8, 4, 'rgba(0,0,0,.45)');
+  R(c, x + 5, y + 58, Math.round((w - 10) * prog), 2, ready ? '#7fe070' : '#ffd84a');
+  // ready bounce arrow
+  if (ready) { const b = Math.round(Math.sin(t * 6) * 2); R(c, x + 31, y + 8 + b - 8, 4, 2, '#fff'); R(c, x + 32, y + 10 + b - 8, 2, 2, '#fff'); }
+  void DOOR;
+}
+
+// ---------- background ----------
+function renderBg(themeId) {
+  const th = themeDef(themeId);
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  const r = rng('egg-bg-' + th.id);
+  // sky
+  R(c, 0, 0, W, 10, th.sky[0]); R(c, 0, 10, W, 8, th.sky[1]);
+  if (th.fx === 'stars') for (let i = 0; i < 24; i++) R(c, Math.floor(r() * W), Math.floor(r() * 16), 1, 1, '#fff');
+  else for (let i = 0; i < 3; i++) { const cx = 20 + i * 70 + Math.floor(r() * 20), cy = 2 + Math.floor(r() * 6); R(c, cx, cy + 2, 18, 4, 'rgba(255,255,255,.8)'); R(c, cx + 4, cy, 10, 3, 'rgba(255,255,255,.8)'); }
+  R(c, 160, 3, 8, 8, th.sun); R(c, 159, 4, 10, 6, th.sun); R(c, 161, 2, 6, 10, th.sun);
+  // grass
+  R(c, 0, 18, W, H - 18, th.g1);
+  for (let i = 0; i < 520; i++) { const x = Math.floor(r() * W), y = 18 + Math.floor(r() * (H - 18)); R(c, x, y, 2, 1, th.g2); }
+  // paths
+  const P = (x, y, w, h) => { R(c, x, y, w, h, th.path); for (let i = 0; i < w * h / 10; i++) R(c, x + Math.floor(r() * w), y + Math.floor(r() * h), 1, 1, th.path2); };
+  P(DOOR.x - 5, DOOR.y, 10, LANE1 - DOOR.y + 5);
+  P(DOOR.x - 5, LANE1 - 5, GAPS[1] - DOOR.x + 10, 10);
+  GAPS.forEach((g) => P(g - 4, LANE1 - 5, 8, LANE2 - LANE1 + 100));
+  P(GAPS[0] - 4, LANE2 - 4, GAPS[1] - GAPS[0] + 80, 8);
+  // fence along the bottom and sides
+  for (let x = 4; x < W - 4; x += 8) { R(c, x, 282, 2, 10, th.fence); }
+  R(c, 2, 285, W - 4, 2, th.fence); R(c, 2, 289, W - 4, 2, shade(th.fence, -20));
+  // flowers and tufts
+  for (let i = 0; i < 26; i++) {
+    const x = Math.floor(r() * (W - 6)) + 2, y = 20 + Math.floor(r() * 258);
+    if (inPath(x, y)) continue;
+    R(c, x, y + 1, 1, 2, th.g2); R(c, x - 1, y, 3, 1, i % 3 ? th.flower : '#ffffff'); R(c, x, y - 1, 1, 3, i % 3 ? th.flower : '#ffffff');
+  }
+  return cv;
+}
+function inPath(x, y) {
+  if (x > DOOR.x - 8 && x < DOOR.x + 8 && y < LANE1 + 6) return true;
+  if (y > LANE1 - 8 && y < LANE1 + 8) return true;
+  if (y > LANE2 - 8 && y < LANE2 + 8) return true;
+  return GAPS.some((g) => Math.abs(x - g) < 7);
+}
+const slotInfo = slot;
+
+return {shade,ROOSTER_BOX,drawRooster,HEN_COLORS,drawHen,drawEgg,drawCoin,drawCoop,drawHouse,renderBg,slotInfo};
+})();
+const M_leaderboard = (() => {
+// Top-100 "total eggs collected" scoreboard.
+//
+// Without a server there is no shared board, so by default the other 99 farmers
+// are simulated rivals: names and scores are generated from a fixed seed and
+// grow with real time. They are the same for every player on a given day.
+//
+// To use a real shared board, set LEADERBOARD.apiUrl to an endpoint that supports:
+//   GET  {apiUrl}?limit=100            -> [{ name, total }, ...] sorted descending
+//   POST {apiUrl}  { id, name, total } -> 204
+// When the request fails the game falls back to the simulated board.
+const { rng } = M_util;
+
+
+const LEADERBOARD = { apiUrl: null };
+
+const FIRST = ['Henrietta', 'Cluck', 'Sunny', 'Foghorn', 'Lucky', 'Old', 'Big', 'Tiny', 'Scrambled', 'Golden', 'Feathery', 'Early', 'Captain', 'Granny', 'Sir'];
+const SECOND = ['Cockburn', 'Pecker', 'Yolk', 'Roost', 'Eggbert', 'Hatch', 'Rooster', 'Nest', 'Bantam', 'Drumstick', 'Clutch', 'Plume', 'Coop', 'Benedict', 'Wishbone'];
+const EPOCH = Date.UTC(2025, 0, 1);
+
+function simulatedRivals(now = Date.now()) {
+  const days = Math.max(0, (now - EPOCH) / 864e5);
+  const r = rng('eggstillion-rivals-v1');
+  const out = [];
+  for (let i = 0; i < 99; i++) {
+    const name = `${FIRST[Math.floor(r() * FIRST.length)]} ${SECOND[Math.floor(r() * SECOND.length)]}${r() < 0.4 ? Math.floor(r() * 99) : ''}`;
+    const base = Math.pow(10, 3 + 6 * Math.pow(r(), 0.8));
+    const slope = 0.02 + r() * 0.06;
+    out.push({ name, total: Math.floor(base * (1 + days * slope)), rival: true });
+  }
+  return out;
+}
+
+async function loadBoard(player, now = Date.now()) {
+  let rows = null, real = false;
+  if (LEADERBOARD.apiUrl) {
+    try {
+      const res = await fetch(`${LEADERBOARD.apiUrl}?limit=100`);
+      if (res.ok) { rows = (await res.json()).map((r) => ({ name: String(r.name).slice(0, 20), total: Number(r.total) || 0 })); real = true; }
+    } catch (e) { rows = null; }
+  }
+  if (!rows) rows = simulatedRivals(now);
+  const all = [...rows, { name: player.name, total: Math.floor(player.total), me: true }].sort((a, b) => b.total - a.total);
+  const rank = all.findIndex((r) => r.me) + 1;
+  return { top: all.slice(0, 100).map((r, i) => ({ ...r, rank: i + 1 })), rank, me: all[rank - 1], simulated: !real };
+}
+
+async function submitScore(id, name, total) {
+  if (!LEADERBOARD.apiUrl) return;
+  try {
+    await fetch(LEADERBOARD.apiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, name, total: Math.floor(total) }) });
+  } catch (e) { /* offline, try again later */ }
+}
+
+return {LEADERBOARD,simulatedRivals,loadBoard,submitScore};
+})();
+const M_audio = (() => {
+// All sound is synthesised with WebAudio. Nothing is loaded from disk.
+//
+// Music: an original, procedurally composed easy-listening loop. It plays common
+// diatonic chord progressions (I-V-vi-IV and similar, which are building blocks
+// of music, not anyone's song) with a soft pad, a bass line and a gentle
+// pentatonic melody chosen at random, so it never repeats exactly.
+const { G } = M_state;
+
+
+let ctx = null, master = null, musicBus = null, sfxBus = null, melodyBus = null;
+
+function unlockAudio() {
+  try {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.connect(ctx.destination);
+      musicBus = ctx.createGain(); musicBus.connect(master);
+      sfxBus = ctx.createGain(); sfxBus.connect(master);
+      // a soft echo on the melody for warmth
+      melodyBus = ctx.createGain(); melodyBus.connect(musicBus);
+      const delay = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain();
+      delay.delayTime.value = 0.375; fb.gain.value = 0.28; wet.gain.value = 0.25;
+      melodyBus.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(musicBus);
+      applyVolumes();
+      startMusic();
+    }
+    if (ctx.state === 'suspended' && !document.hidden) ctx.resume();
+  } catch (e) { ctx = null; }
+}
+
+function applyVolumes() {
+  if (!ctx) return;
+  const s = G.s.settings, t = ctx.currentTime;
+  master.gain.setTargetAtTime(s.muted ? 0 : s.master, t, 0.05);
+  musicBus.gain.setTargetAtTime(s.music * 0.5, t, 0.05);
+  sfxBus.gain.setTargetAtTime(s.sfx, t, 0.05);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!ctx) return;
+  if (document.hidden) ctx.suspend(); else ctx.resume();
+});
+
+// ---------- sound effects ----------
+function beep(f0, f1, dur, type = 'square', vol = 0.05, delay = 0) {
+  if (!ctx) return;
+  const t = ctx.currentTime + delay;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(sfxBus);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+const sfx = {
+  cluck: () => { beep(520 + Math.random() * 80, 300, 0.07, 'square', 0.04); beep(420, 260, 0.06, 'square', 0.03, 0.08); },
+  collect: () => { beep(660, 660, 0.06, 'triangle', 0.06); beep(880, 880, 0.1, 'triangle', 0.06, 0.07); },
+  crow: () => { beep(500, 900, 0.12, 'sawtooth', 0.04); beep(900, 600, 0.1, 'sawtooth', 0.04, 0.12); beep(700, 1100, 0.25, 'sawtooth', 0.04, 0.24); },
+  full: () => beep(140, 100, 0.15, 'sawtooth', 0.04),
+  golden: () => [988, 1319, 1568].forEach((f, i) => beep(f, f, i === 2 ? 0.3 : 0.08, 'square', 0.05, i * 0.08)),
+  buy: () => beep(400, 700, 0.1, 'square', 0.04),
+  unlock: () => [392, 523, 659, 784].forEach((f, i) => beep(f, f, 0.2, 'triangle', 0.07, i * 0.12)),
+};
+
+// ---------- music ----------
+const BPM = 76, BEAT = 60 / BPM, EIGHTH = BEAT / 2;
+const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+const PENTA = [0, 2, 4, 7, 9];
+const PROGRESSIONS = [[1, 5, 6, 4], [1, 4, 6, 5], [6, 4, 1, 5], [1, 6, 4, 5], [4, 1, 5, 6], [1, 4, 1, 5]];
+const KEYS = [53, 55, 57, 60]; // F, G, A, C (MIDI root of the pad octave)
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+let nextTime = 0, step = 0, prog = PROGRESSIONS[0], key = KEYS[0], melIdx = 7, timer = 0;
+
+function chordNotes(degree) {
+  const i = degree - 1;
+  return [0, 2, 4].map((k) => key + MAJOR[(i + k) % 7] + 12 * Math.floor((i + k) / 7));
+}
+function voice(type, freq, t, dur, vol, attack, bus) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(bus);
+  o.start(t); o.stop(t + dur + 0.05);
+  return o;
+}
+function pad(notes, t, dur) {
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(musicBus);
+  for (const n of notes) { voice('triangle', hz(n), t, dur, 0.045, 0.5, lp); voice('sine', hz(n + 12), t, dur, 0.015, 0.7, lp); }
+}
+function melodyNote(t, chord) {
+  // walk a two-octave pentatonic scale in small steps, landing on chord tones at bar starts
+  const scale = [];
+  for (let o = 0; o < 3; o++) for (const p of PENTA) scale.push(key + 12 + o * 12 + p);
+  const moves = [-2, -1, -1, 0, 1, 1, 2];
+  melIdx = Math.max(2, Math.min(scale.length - 3, melIdx + moves[Math.floor(Math.random() * moves.length)]));
+  let n = scale[melIdx];
+  if (step % 8 === 0) {
+    const tones = chord.map((c) => c + 12);
+    n = tones.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a));
+  }
+  voice('sine', hz(n), t, 0.9, 0.06, 0.01, melodyBus);
+  voice('triangle', hz(n), t, 0.35, 0.025, 0.005, melodyBus);
+}
+
+function schedule() {
+  if (!ctx || ctx.state !== 'running') return;
+  const s = G.s.settings;
+  if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05;
+  while (nextTime < ctx.currentTime + 0.4) {
+    const bar = Math.floor(step / 8), pos = step % 8;
+    if (step % 64 === 0) {
+      // every 8 bars, maybe move to a new progression or key
+      if (Math.random() < 0.6) prog = PROGRESSIONS[Math.floor(Math.random() * PROGRESSIONS.length)];
+      if (Math.random() < 0.25) key = KEYS[Math.floor(Math.random() * KEYS.length)];
+    }
+    const chord = chordNotes(prog[bar % 4]);
+    const audible = !s.muted && s.music > 0;
+    if (audible) {
+      if (pos === 0) pad(chord, nextTime, BEAT * 4.2);
+      if (pos === 0 || pos === 4) voice('sine', hz(chord[0] - 24), nextTime, BEAT * 1.8, 0.11, 0.02, musicBus);
+      if (pos === 6 && Math.random() < 0.4) voice('sine', hz(chord[2] - 24), nextTime, BEAT * 0.9, 0.07, 0.02, musicBus);
+      // phrases of 4 bars: busier in the 1st and 3rd, sparse in the 2nd and 4th
+      const busy = bar % 2 === 0 ? 0.5 : 0.22;
+      if (Math.random() < (pos % 2 === 0 ? busy + 0.15 : busy * 0.5)) melodyNote(nextTime, chord);
+    }
+    nextTime += EIGHTH;
+    step++;
+  }
+}
+function startMusic() {
+  if (timer) return;
+  prog = PROGRESSIONS[Math.floor(Math.random() * PROGRESSIONS.length)];
+  key = KEYS[Math.floor(Math.random() * KEYS.length)];
+  timer = setInterval(schedule, 100);
+}
+
+return {unlockAudio,applyVolumes,sfx};
+})();
+const M_ui = (() => {
+// DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
+const { MAX_COOPS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, GOLDEN_CHANCE, FARM_BONUS, coopUpgCost, houseUpgCost, farmName, farmCoins, farmStartCash, goldenValue, themeDef, eggValue, } = M_data;
+
+const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, buyItem, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, } = M_state;
+
+const { fmt, fmtTime } = M_util;
+
+const { drawRooster } = M_sprites;
+
+const { loadBoard } = M_leaderboard;
+
+const { sfx, applyVolumes, unlockAudio } = M_audio;
+
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+let buyMode = 1;
+let current = null;   // { tab, panel }
+let tickHandle = 0;
+
+// ---------- toasts / modal ----------
+function toast(msg) {
+  const t = el('div', 'toast');
+  t.textContent = msg;
+  $('toasts').appendChild(t);
+  while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
+  setTimeout(() => t.remove(), 2600);
+}
+function modal(html, buttonText = 'OK', onClose) {
+  const card = $('modalcard');
+  card.innerHTML = html;
+  const b = el('button', 'big', buttonText);
+  b.onclick = () => { $('modal').hidden = true; if (onClose) onClose(); };
+  card.appendChild(b);
+  $('modal').hidden = false;
+}
+function confirmBox(html, okText, onOk) {
+  const card = $('modalcard');
+  card.innerHTML = html;
+  const ok = el('button', 'big', okText);
+  ok.onclick = () => { $('modal').hidden = true; onOk(); };
+  const no = el('button', 'chip', 'Cancel');
+  no.onclick = () => { $('modal').hidden = true; };
+  card.append(ok, no);
+  $('modal').hidden = false;
+}
+
+// ---------- coops: ask before building ----------
+function askBuyCoop() {
+  const n = ownedCount();
+  if (n >= MAX_COOPS) { toast('All six coops are built!'); return; }
+  const cost = nextCoopCost();
+  confirmBox(`<h3>🛖 Build Coop ${n + 1}?</h3><p>Costs <b>💵 ${fmt(cost)}</b>. Eggs from this coop are worth ${eggValue(n)}x the first coop's.</p>`,
+    G.s.cash >= cost ? 'Build it' : `Need 💵 ${fmt(cost)}`, () => {
+      if (buyCoop()) sfx.buy(); else toast('Not enough cash yet');
+    });
+}
+
+// ---------- rooster preview ----------
+function roosterCanvas(look, scale, bgColor, w = 24, h = 30, o = {}) {
+  const cv = el('canvas');
+  cv.width = w * scale; cv.height = h * scale;
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  if (bgColor) { c.fillStyle = bgColor; c.fillRect(0, 0, cv.width, cv.height); }
+  c.scale(scale, scale);
+  drawRooster(c, look, (w - 24) / 2 + (o.dx || 0), (h - 30) / 2 + (o.dy || 0), { t: 0, facing: 1 });
+  return cv;
+}
+
+// ---------- HUD, coop selector and alert ----------
+let lastHud = '', lastBar = '';
+function updateHud() {
+  const s = G.s, st = G.st;
+  const cost = nextFarmCost();
+  const pct = Math.min(100, (s.cash / cost) * 100);
+  const key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.farms, pct.toFixed(1)].join('|');
+  if (key !== lastHud) {
+    lastHud = key;
+    $('cash').textContent = fmt(s.cash);
+    $('coins').textContent = fmt(s.coins);
+    $('total').textContent = fmt(Math.floor(s.total));
+    $('farmname').textContent = farmName(s.farms) + (s.farms ? ` ★${s.farms}` : '');
+    $('farmfill').style.width = pct + '%';
+    $('farmpct').textContent = `Next farm 💵 ${fmt(cost)}`;
+  }
+  // coop chips and the alert banner
+  const n = ownedCount();
+  const nests = s.coops.map((c, i) => (c.own ? `${c.chickens}/${st.coop[i].cap}/${Math.floor(c.eggs) >= st.coop[i].eggCap ? 1 : 0}` : '')).join(',');
+  const bk = [s.sel, n, nests, s.cash >= nextCoopCost() ? 1 : 0, st.autoCollect ? 1 : 0].join('|');
+  if (bk === lastBar) return;
+  lastBar = bk;
+  const bar = $('coopbar');
+  bar.innerHTML = '';
+  s.coops.forEach((c, i) => {
+    const b = el('button', '');
+    if (c.own) {
+      const full = coopFull(i);
+      b.className = (s.sel === i ? 'sel ' : '') + (full ? 'full' : '');
+      b.innerHTML = `${i + 1}<small>${full ? 'FULL' : `${c.chickens}/${st.coop[i].cap}`}</small>`;
+      b.onclick = () => { unlockAudio(); selectCoop(i); sfx.cluck(); lastBar = ''; };
+    } else if (i === n) {
+      b.className = 'next';
+      b.innerHTML = `＋<small>💵${fmt(nextCoopCost())}</small>`;
+      b.onclick = () => { unlockAudio(); askBuyCoop(); };
+    } else {
+      b.className = 'locked';
+      b.innerHTML = `🔒<small>&nbsp;</small>`;
+      b.onclick = () => toast(`Build Coop ${n + 1} first.`);
+    }
+    b.setAttribute('aria-label', c.own ? `Send chickens to coop ${i + 1}` : `Coop ${i + 1}`);
+    bar.appendChild(b);
+  });
+  const a = $('alert'), txt = $('alerttext');
+  a.querySelectorAll('button').forEach((x) => x.remove());
+  const sel = s.sel;
+  if (coopFull(sel)) {
+    const nx = nextOpenCoop(sel);
+    a.className = 'warn';
+    if (nx >= 0) {
+      txt.textContent = `Coop ${sel + 1} is full! Send chickens to Coop ${nx + 1}?`;
+      const b = el('button', '', `Send to ${nx + 1}`);
+      b.onclick = () => { unlockAudio(); selectCoop(nx); sfx.cluck(); lastBar = ''; };
+      a.appendChild(b);
+    } else {
+      txt.textContent = `All your coops are full! Upgrade space${n < MAX_COOPS ? ' or build the next coop' : ''}.`;
+      const b = el('button', '', n < MAX_COOPS ? 'Build' : 'Upgrade');
+      b.onclick = () => { if (n < MAX_COOPS) askBuyCoop(); else openTab('coops'); };
+      a.appendChild(b);
+    }
+  } else {
+    const full = s.coops.findIndex((c, i) => c.own && Math.floor(c.eggs) >= st.coop[i].eggCap);
+    if (full >= 0 && !st.autoCollect) { a.className = 'warn'; txt.textContent = `Nests in Coop ${full + 1} are full. Tap it to collect eggs!`; }
+    else { a.className = ''; txt.textContent = `Tap the house to hatch chickens → Coop ${sel + 1}. Tap a coop to collect eggs.`; }
+  }
+}
+
+// ---------- panels ----------
+const TITLES = { coops: 'Coops', house: 'Farmhouse', farms: 'New Farm', store: 'Store', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster' };
+
+function initTabs() {
+  document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
+  $('sheetclose').onclick = closeSheet;
+}
+function closeSheet() {
+  $('sheet').hidden = true;
+  current = null;
+  clearInterval(tickHandle);
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
+}
+function openTab(tab) {
+  if (current && current.tab === tab) { closeSheet(); return; }
+  const builders = { coops: panelCoops, house: panelHouse, farms: panelFarms, store: panelStore, daily: panelDaily, ranks: panelRanks, me: panelMe };
+  const panel = builders[tab]();
+  current = { tab, panel };
+  $('sheettitle').textContent = TITLES[tab];
+  const body = $('sheetbody');
+  body.innerHTML = '';
+  body.appendChild(panel.el);
+  body.scrollTop = 0;
+  $('sheet').hidden = false;
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  clearInterval(tickHandle);
+  if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
+}
+
+function buyModeBar(onChange) {
+  const bar = el('div', 'seg');
+  const btns = BUY_MODES.map((m) => {
+    const b = el('button', m === buyMode ? 'on' : '', m === 'max' ? 'Max' : 'x' + m);
+    b.onclick = () => { buyMode = m; btns.forEach((x, i) => x.classList.toggle('on', BUY_MODES[i] === m)); onChange(); };
+    bar.appendChild(b);
+    return b;
+  });
+  return bar;
+}
+
+function panelCoops() {
+  const root = el('div');
+  const rows = [];
+  root.appendChild(buyModeBar(() => update()));
+  root.appendChild(el('div', 'note', 'Each coop you build costs more than the last, and so do its upgrades. Later coops lay more valuable eggs. Pick where new chickens walk with the numbers under the farm.'));
+  for (let i = 0; i < MAX_COOPS; i++) {
+    const row = el('div', 'row coop');
+    row.innerHTML = `<div class="ic">🛖</div><div class="info"><b class="t"></b><small class="a"></small><small class="b"></small></div>`;
+    const sendBtn = el('button', 'buy alt', '');
+    const btns = el('div', 'btns');
+    const bs = COOP_UPG.map((u) => {
+      const b = el('button', 'buy', '');
+      b.onclick = () => { if (buyCoopUpgrade(i, u.id, buyMode)) { sfx.buy(); update(); } };
+      btns.appendChild(b);
+      return b;
+    });
+    const buyNew = el('button', 'buy', '');
+    buyNew.onclick = () => { if (i === ownedCount()) askBuyCoop(); };
+    row.append(sendBtn, btns, buyNew);
+    sendBtn.onclick = () => { if (selectCoop(i)) { sfx.cluck(); toast(`New chickens go to Coop ${i + 1}`); update(); } };
+    rows.push(() => {
+      const c = G.s.coops[i], q = G.st.coop[i], n = ownedCount();
+      row.classList.toggle('locked', !c.own && i !== n);
+      row.querySelector('.t').textContent = `Coop ${i + 1}`;
+      sendBtn.hidden = !c.own; btns.hidden = !c.own; buyNew.hidden = c.own || i !== n;
+      if (!c.own) {
+        row.querySelector('.a').textContent = i === n ? `Eggs worth ${eggValue(i)}x the first coop's.` : 'Build the coop before it first.';
+        row.querySelector('.b').textContent = '';
+        buyNew.innerHTML = `Build<small>💵 ${fmt(nextCoopCost())}</small>`;
+        buyNew.classList.toggle('no', G.s.cash < nextCoopCost());
+        return;
+      }
+      row.querySelector('.a').textContent = `🐔 ${c.chickens}/${q.cap} chickens · 🥚 ${Math.floor(c.eggs)}/${q.eggCap} in nests`;
+      row.querySelector('.b').textContent = `${q.eggRate.toFixed(2)} eggs/s · 💵 ${fmt(q.value)} each · ${fmt(q.cashRate)}/s`;
+      sendBtn.textContent = G.s.sel === i ? '✔ Chickens go here' : 'Send chickens here';
+      sendBtn.classList.toggle('no', G.s.sel === i);
+      COOP_UPG.forEach((u, k) => {
+        const owned = c[u.id];
+        const b = bulkCost((l) => coopUpgCost(u.id, i, l), owned, u.max, G.s.cash, buyMode);
+        const maxed = owned >= u.max;
+        bs[k].innerHTML = maxed ? `${u.name}<small>MAX</small>` : `${u.name} Lv${owned}${b.n > 1 ? ' x' + b.n : ''}<small>${u.desc} · 💵 ${fmt(b.total)}</small>`;
+        bs[k].classList.toggle('no', maxed || b.total > G.s.cash);
+      });
+    });
+    root.appendChild(row);
+  }
+  const update = () => rows.forEach((f) => f());
+  return { el: root, update };
+}
+
+function panelHouse() {
+  const root = el('div');
+  const rows = [];
+  const effect = (id) => {
+    const st = G.st, s = G.s;
+    switch (id) {
+      case 'batch': return `${st.batch} chicken${st.batch > 1 ? 's' : ''} per hatch`;
+      case 'hatch': return `One hatch every ${st.hatchTime.toFixed(2)}s`;
+      case 'market': return `x${st.valueMult.toFixed(2)} cash per egg`;
+      case 'autohatch': return s.hu.autohatch ? 'Active' : 'Not built';
+      case 'autocollect': return s.hu.autocollect ? 'Active' : 'Not built';
+      case 'collector': return s.hu.autocollect ? `Collects every ${st.collectEvery.toFixed(1)}s` : 'Needs the Egg Collector';
+      default: return '';
+    }
+  };
+  const icons = { batch: '🐣', hatch: '🔥', market: '📈', autohatch: '🤖', autocollect: '🧺', collector: '⏱' };
+  root.appendChild(buyModeBar(() => update()));
+  const mk = (u) => {
+    const row = el('div', 'row');
+    row.innerHTML = `<div class="ic">${icons[u.id]}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
+    const btn = el('button', 'buy', '');
+    row.appendChild(btn);
+    btn.onclick = () => { if (buyHouseUpgrade(u.id, buyMode)) { sfx.buy(); update(); } };
+    rows.push(() => {
+      const owned = G.s.hu[u.id] || 0, maxed = owned >= u.max;
+      row.querySelector('.lvl').textContent = u.max === 1 ? '' : ` Lv ${owned}`;
+      row.querySelector('.eff').textContent = effect(u.id);
+      const b = bulkCost((l) => houseUpgCost(u, l), owned, u.max, G.s.cash, buyMode);
+      btn.innerHTML = maxed ? (u.max === 1 ? 'Built ✔' : 'MAX') : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>💵 ${fmt(b.total)}</small>`;
+      btn.classList.toggle('no', maxed || b.total > G.s.cash);
+    });
+    return row;
+  };
+  root.appendChild(el('div', 'branch', 'Hatching'));
+  HOUSE_UPG.filter((u) => u.kind === 'hatch').forEach((u) => root.appendChild(mk(u)));
+  root.appendChild(el('div', 'branch', 'Selling'));
+  HOUSE_UPG.filter((u) => u.kind === 'market').forEach((u) => root.appendChild(mk(u)));
+  root.appendChild(el('div', 'branch', 'Automation'));
+  HOUSE_UPG.filter((u) => u.kind === 'auto').forEach((u) => root.appendChild(mk(u)));
+  const update = () => rows.forEach((f) => f());
+  return { el: root, update };
+}
+
+function panelFarms() {
+  const root = el('div');
+  const card = el('div', 'farmcard');
+  const info = el('div', 'note');
+  const buy = el('button', 'big', '');
+  buy.style.width = '100%';
+  card.append(el('h3'), el('div', 'cur'), el('div', 'bar', '<i></i><em></em>'), el('div', 'nxt'));
+  root.append(card, buy, info);
+  buy.onclick = () => {
+    if (!canBuyFarm()) { toast('You need more cash for a new farm.'); return; }
+    const n = G.s.farms;
+    confirmBox(`<h3>🌾 Buy ${farmName(n + 1)}?</h3><p>You start over on a fresh farm with one coop. Your coins, cosmetics and daily streak stay.</p>` +
+      `<p>Eggs will pay <b>+${Math.round(FARM_BONUS * 100)}%</b> more for each farm you have, and you get <b>${farmCoins(n)} 🪙</b>.</p>`, `Buy for 💵 ${fmt(nextFarmCost())}`, () => { buyFarm(); closeSheet(); });
+  };
+  const update = () => {
+    const s = G.s, cost = nextFarmCost();
+    card.querySelector('h3').textContent = farmName(s.farms);
+    card.querySelector('.cur').textContent = s.farms ? `Farm #${s.farms + 1}. Eggs pay +${Math.round(FARM_BONUS * 100 * s.farms)}%.` : 'Your first farm. Buy a new one to start again with a bonus.';
+    card.querySelector('.bar i').style.width = Math.min(100, (s.cash / cost) * 100) + '%';
+    card.querySelector('.bar em').textContent = `💵 ${fmt(s.cash)} / ${fmt(cost)}`;
+    card.querySelector('.nxt').textContent = `Next: ${farmName(s.farms + 1)}`;
+    buy.textContent = `Buy new farm 💵 ${fmt(cost)}`;
+    buy.style.opacity = canBuyFarm() ? 1 : 0.5;
+    info.innerHTML = `A new farm resets cash, coops and farmhouse upgrades. In return: <b>+${Math.round(FARM_BONUS * 100)}%</b> egg cash for every farm owned, <b>${farmCoins(s.farms)} 🪙</b> coins now, and 💵 ${fmt(farmStartCash(s.farms + 1))} to start with.`;
+  };
+  return { el: root, update };
+}
+
+// ---------- store ----------
+let storeSlot = 'hat';
+function itemRow(slotId, it, refresh) {
+  const row = el('div', 'row');
+  if (slotId === 'theme') {
+    const sw = el('div', 'swatch');
+    sw.style.background = `linear-gradient(${it.sky[0]} 0 28%, ${it.g1} 28% 70%, ${it.path} 70%)`;
+    row.appendChild(sw);
+  } else {
+    row.appendChild(roosterCanvas({ ...G.s.look, [slotId]: it.id }, 2, null, 24, 30, { dy: 0 }));
+    row.lastChild.className = 'pv';
+  }
+  const info = el('div', 'info', `<b>${it.icon} ${it.name}</b><small class="st"></small>`);
+  row.appendChild(info);
+  const btn = el('button', 'buy', '');
+  row.appendChild(btn);
+  btn.onclick = () => {
+    if (owns(slotId, it.id)) { equip(slotId, it.id); sfx.cluck(); save(); refresh(); return; }
+    if (buyItem(slotId, it.id)) { equip(slotId, it.id); sfx.unlock(); toast(`${it.name} bought and equipped!`); save(); refresh(); }
+    else toast(`Not enough coins. Golden eggs and daily challenges pay coins.`);
+  };
+  return { row, btn, st: info.querySelector('.st') };
+}
+function panelStore() {
+  const root = el('div');
+  const coins = el('div', 'note');
+  root.appendChild(coins);
+  const tabs = el('div', 'opts');
+  root.appendChild(tabs);
+  const list = el('div');
+  root.appendChild(list);
+  let rows = [];
+  const draw = () => {
+    list.innerHTML = '';
+    rows = [];
+    tabs.innerHTML = '';
+    SLOTS.forEach((sl) => {
+      const b = el('button', 'chip' + (sl.id === storeSlot ? ' on' : ''), `<span class="ico">${sl.icon}</span>${sl.label}`);
+      b.onclick = () => { storeSlot = sl.id; draw(); };
+      tabs.appendChild(b);
+    });
+    ITEMS[storeSlot].forEach((it) => {
+      const r = itemRow(storeSlot, it, () => { draw(); update(); });
+      rows.push({ it, ...r });
+      list.appendChild(r.row);
+    });
+    update();
+  };
+  const update = () => {
+    coins.textContent = `You have ${fmt(G.s.coins)} 🪙. Find golden eggs (${GOLDEN_CHANCE * 100}% of taps on a coop, worth ${goldenValue(G.s.farms)} 🪙), complete daily challenges, and buy new farms to earn more.`;
+    rows.forEach(({ it, row, btn, st }) => {
+      const own = owns(storeSlot, it.id), on = G.s.look[storeSlot] === it.id;
+      row.classList.toggle('equipped', on);
+      st.textContent = own ? (on ? 'Equipped' : 'Owned') : `Costs ${it.cost} coins`;
+      btn.className = 'buy' + (on ? ' on' : own ? ' owned' : ' coin') + (!own && G.s.coins < it.cost ? ' no' : '');
+      btn.innerHTML = on ? 'Wearing' : own ? 'Equip' : `Buy<small>🪙 ${it.cost}</small>`;
+    });
+  };
+  draw();
+  return { el: root, update };
+}
+
+// ---------- daily / ranks ----------
+function panelDaily() {
+  const root = el('div');
+  const head = el('div', 'note');
+  root.appendChild(head);
+  const rows = G.s.daily.tasks.map((t, i) => {
+    const row = el('div', 'row task');
+    row.innerHTML = `<div class="ic">📋</div><div class="info"><b></b><div class="bar"><i></i><em></em></div></div>`;
+    const btn = el('button', 'buy coin', '');
+    row.appendChild(btn);
+    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.golden(); toast(`+${r} coins`); save(); update(); } };
+    root.appendChild(row);
+    return () => {
+      const tk = G.s.daily.tasks[i];
+      row.querySelector('b').textContent = tk.text;
+      row.querySelector('i').style.width = (tk.prog / tk.target) * 100 + '%';
+      row.querySelector('em').textContent = `${fmt(Math.floor(tk.prog))} / ${fmt(tk.target)}`;
+      const done = tk.prog >= tk.target;
+      btn.innerHTML = tk.claimed ? 'Done ✔' : `Claim<small>🪙 ${dailyReward(tk)}</small>`;
+      btn.classList.toggle('no', tk.claimed || !done);
+    };
+  });
+  const update = () => {
+    const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    head.textContent = `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus coins on every claim).`;
+    rows.forEach((f) => f());
+  };
+  return { el: root, update };
+}
+
+function panelRanks() {
+  const root = el('div', '', '<div class="note">Loading…</div>');
+  loadBoard(G.s, Date.now()).then((b) => {
+    root.innerHTML = '';
+    root.appendChild(el('div', 'note', `You are ranked #${b.rank} with ${fmt(Math.floor(G.s.total))} eggs collected.` +
+      (b.simulated ? ' This board uses simulated rivals until an online server is configured.' : '')));
+    const mkRow = (r) => el('div', 'rank' + (r.me ? ' me' : ''), `<span class="n">#${r.rank}</span><span class="nm"></span><b>${fmt(r.total)}</b>`);
+    b.top.forEach((r) => { const row = mkRow(r); row.querySelector('.nm').textContent = r.name; root.appendChild(row); });
+    if (b.rank > 100) { const row = mkRow({ ...b.me, rank: b.rank }); row.querySelector('.nm').textContent = b.me.name; root.appendChild(row); }
+  });
+  return { el: root };
+}
+
+// ---------- rooster customiser (Me tab) ----------
+function buildCustomiser({ first = false, onDone, doneText } = {}) {
+  const root = el('div', 'creator');
+  const prevWrap = el('div');
+  prevWrap.style.alignSelf = 'center';
+  root.appendChild(prevWrap);
+  const redraw = () => {
+    prevWrap.innerHTML = '';
+    const th = themeDef(G.s.look.theme);
+    const cv = roosterCanvas(G.s.look, 6, th.g1, 24, 27, { dy: -1 });
+    cv.className = 'preview';
+    prevWrap.appendChild(cv);
+  };
+  root.appendChild(el('label', '', 'Name'));
+  const name = el('input');
+  name.type = 'text'; name.maxLength = 16; name.value = G.s.name;
+  name.oninput = () => { G.s.name = name.value.trim().slice(0, 16) || 'Rooster'; };
+  root.appendChild(name);
+  const slots = first ? SLOTS.filter((s) => s.id === 'feather') : SLOTS;
+  slots.forEach((sl) => {
+    const have = ITEMS[sl.id].filter((it) => owns(sl.id, it.id));
+    root.appendChild(el('label', '', `${sl.icon} ${sl.label} (${have.length} of ${ITEMS[sl.id].length} owned)`));
+    const wrap = el('div', 'opts');
+    const btns = have.map((it) => {
+      const b = el('button', 'chip', `<span class="ico">${it.icon}</span>${it.name}`);
+      b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
+      b.classList.toggle('on', G.s.look[sl.id] === it.id);
+      wrap.appendChild(b);
+      return { b, it };
+    });
+    root.appendChild(wrap);
+  });
+  if (first) root.appendChild(el('div', 'note', 'Earn coins from golden eggs and daily challenges, then spend them in the Store on hats, costumes and farm themes.'));
+  else {
+    const go = el('button', 'chip', '🛍 Shop for more in the Store');
+    go.onclick = () => openTab('store');
+    root.appendChild(go);
+  }
+  if (onDone) {
+    const d = el('button', 'big', doneText || 'Done');
+    d.style.marginTop = '12px';
+    d.onclick = () => { save(); onDone(); };
+    root.appendChild(d);
+  }
+  redraw();
+  return root;
+}
+
+function buildIntro(onDone) {
+  const scr = el('div', 'fullscreen');
+  scr.appendChild(el('h2', '', 'Meet your rooster'));
+  scr.appendChild(buildCustomiser({ first: true, doneText: 'Start farming!', onDone: () => { scr.remove(); onDone(); } }));
+  $('app').appendChild(scr);
+}
+
+// ---------- settings ----------
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fullscreenSupported = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+function toggleFullscreen() {
+  const d = document, e = d.documentElement;
+  if (!fullscreenSupported()) {
+    toast('This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.');
+    return;
+  }
+  try {
+    const r = fsEl() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (e.requestFullscreen || e.webkitRequestFullscreen).call(e, { navigationUI: 'hide' });
+    if (r && r.catch) r.catch(() => toast('Fullscreen was blocked by the browser.'));
+  } catch (err) { toast('Fullscreen was blocked by the browser.'); }
+}
+function updateMuteButton() {
+  const b = $('mute');
+  if (b) b.textContent = G.s.settings.muted ? '🔇' : '🔊';
+}
+function toggleMute() {
+  unlockAudio();
+  G.s.settings.muted = !G.s.settings.muted;
+  applyVolumes(); updateMuteButton(); save();
+}
+function openSettings() {
+  const card = $('modalcard');
+  card.innerHTML = '<h3>⚙ Settings</h3>';
+  const st = G.s.settings;
+  const slider = (label, key) => {
+    const row = el('div', 'setting', `<span>${label}</span>`);
+    const inp = el('input');
+    inp.type = 'range'; inp.min = 0; inp.max = 100; inp.value = Math.round(st[key] * 100);
+    const out = el('output', '', inp.value + '%');
+    inp.oninput = () => { unlockAudio(); st[key] = inp.value / 100; out.textContent = inp.value + '%'; applyVolumes(); };
+    inp.onchange = save;
+    row.append(inp, out);
+    card.appendChild(row);
+  };
+  slider('Master', 'master'); slider('Music', 'music'); slider('Effects', 'sfx');
+  const mute = el('button', 'chip', '');
+  const label = () => { mute.textContent = st.muted ? '🔇 Sound is muted (tap to unmute)' : '🔊 Mute all sound'; };
+  mute.onclick = () => { toggleMute(); label(); };
+  label();
+  const fs = el('button', 'chip', fsEl() ? '⤡ Exit fullscreen' : '⤢ Fullscreen mode');
+  fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? '⤡ Exit fullscreen' : '⤢ Fullscreen mode'; }, 300); };
+  card.append(mute, fs);
+  if (!fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  const close = el('button', 'big', 'Close');
+  close.onclick = () => { $('modal').hidden = true; save(); };
+  card.appendChild(close);
+  $('modal').hidden = false;
+}
+
+function panelMe() {
+  const root = el('div');
+  root.appendChild(buildCustomiser());
+  const s = G.s;
+  root.appendChild(el('div', 'stats',
+    `Eggs collected: ${fmt(Math.floor(s.total))} · Chickens hatched: ${fmt(s.hatched)} · Chickens now: ${fmt(totalChickens())}<br>` +
+    `Coop taps: ${fmt(s.taps)} · Golden eggs: ${fmt(s.goldens)} · Farms bought: ${s.farms}<br>Playing on ${farmName(s.farms)}`));
+  const set = el('button', 'chip', '⚙ Sound & fullscreen settings');
+  set.onclick = openSettings;
+  root.appendChild(set);
+  const danger = el('div', 'danger');
+  danger.style.marginTop = '12px';
+  danger.innerHTML = '<b>Reset game</b><div class="note">Deletes your save on this device, including coins and cosmetics.</div>';
+  const rb = el('button', 'chip', 'Delete my save');
+  rb.onclick = () => confirmBox('<h3>Delete everything?</h3><p>This cannot be undone.</p>', 'Yes, delete', () => { resetSave(); location.reload(); });
+  danger.appendChild(rb);
+  root.appendChild(danger);
+  return { el: root };
+}
+
+return {toast,modal,confirmBox,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTab,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
+})();
+const M_main = (() => {
+// Boot, game loop, canvas rendering and input.
+const { W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, coopTier, houseTier, farmName } = M_data;
+
+const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, nextCoopCost, ensureDaily, applyOffline, } = M_state;
+
+const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse } = M_sprites;
+
+const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, toggleMute, updateMuteButton, buildIntro } = M_ui;
+
+const { sfx, unlockAudio } = M_audio;
+
+const { submitScore } = M_leaderboard;
+
+const { fmt, fmtTime, clamp } = M_util;
+
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('game');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+// ---------- visual state (not saved) ----------
+const walkers = [];           // chickens walking from the farmhouse to a coop
+const floaters = [];
+const pops = [];              // little eggs and coins that jump
+const fx = Array.from({ length: 34 }, (_, i) => ({ x: (i * 37) % W, y: (i * 53) % H, s: 0.4 + ((i * 7) % 10) / 10, p: i }));
+let bg = null, bgTheme = '';
+let time = 0, crowT = 0;
+
+const walkersTo = (i) => walkers.reduce((a, w) => a + (w.coop === i ? 1 : 0), 0);
+
+function floater(x, y, text, color = '#fff', life = 0.9) { floaters.push({ x, y, text, color, life, max: life }); }
+function popEggs(x, y, n, gold) {
+  for (let i = 0; i < n; i++) pops.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 40, life: 0.7, kind: gold ? 'gold' : 'egg' });
+}
+
+// ---------- events from the rules layer ----------
+on((type, d) => {
+  if (type === 'hatch') {
+    crowT = 0.5;
+    sfx.crow();
+    for (let k = 0; k < d.n; k++) {
+      const jx = (Math.random() - 0.5) * 14, jy = (Math.random() - 0.5) * 8;
+      walkers.push({ coop: d.coop, pts: route(d.coop, jx, jy), seg: 0, x: DOOR.x, y: DOOR.y, delay: k * 0.25, kind: Math.floor(Math.random() * 4), facing: 1 });
+    }
+    floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.3);
+  } else if (type === 'coopfull') {
+    sfx.full();
+    const nxt = nextOpenCoop(d.coop);
+    toast(`⚠ Coop ${d.coop + 1} is full! ${nxt >= 0 ? `Send chickens to Coop ${nxt + 1}.` : 'Upgrade its space or buy another coop.'}`);
+  } else if (type === 'collect') {
+    const s = slot(d.coop);
+    floater(s.x + 24, s.y + 14, `+$${fmt(d.cash)}`, '#8fe070', 1.2);
+    popEggs(s.x + 24, s.y + 24, Math.min(5, d.n), false);
+    if (!d.auto) sfx.collect();
+    if (d.golden) {
+      popEggs(s.x + 24, s.y + 20, 1, true);
+      floater(s.x + 24, s.y - 2, `+${d.golden} 🪙`, '#ffd84a', 1.6);
+      toast(`🥚✨ Golden egg! +${d.golden} coins for the Store`);
+      sfx.golden(); save();
+    }
+  } else if (type === 'newcoop') {
+    sfx.unlock(); save();
+    toast(`🛖 Coop ${d.coop + 1} built! Select it below to send chickens there.`);
+  } else if (type === 'newfarm') {
+    walkers.length = 0;
+    sfx.unlock(); save();
+    modal(`<h3>🌾 Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
+      `<p>Every egg pays <b>+${d.farms * 15}%</b> now, and you earned <b>+${d.coins} 🪙</b>.</p>`, 'Cluck yeah!');
+  } else if (type === 'daily') {
+    toast('New daily challenges are ready!');
+  }
+});
+
+// ---------- rendering ----------
+function render() {
+  const s = G.s, th = themeDef(s.look.theme);
+  if (bgTheme !== th.id) { bg = renderBg(th.id); bgTheme = th.id; }
+  ctx.drawImage(bg, 0, 0);
+
+  // farmhouse
+  const ready = G.hatchCd <= 0 && !coopFull(s.sel);
+  const prog = G.hatchCd > 0 ? 1 - G.hatchCd / G.st.hatchTime : 1;
+  drawHouse(ctx, th, houseTier(G.s.hu.batch || 0, G.s.hu.hatch || 0, s.farms), time, ready, prog);
+
+  // coops
+  const next = ownedCount() < MAX_COOPS ? ownedCount() : -1;
+  for (let i = 0; i < MAX_COOPS; i++) drawSlot(i, i === next, th);
+
+  // rooster
+  const bob = Math.round(Math.sin(time * 3) * 0.6);
+  drawRooster(ctx, s.look, HOME.x, HOME.y + bob - 8, { t: time, crow: crowT, facing: -1 });
+
+  // chickens walking to their coop
+  for (const w of walkers) {
+    if (w.delay > 0) continue;
+    drawHen(ctx, w.x - 5, w.y - 9, { kind: w.kind, walk: true, t: time + w.kind, facing: w.facing });
+  }
+
+  // weather and sky effects
+  drawFx(th);
+
+  // effects
+  for (const p of pops) p.kind === 'gold' ? drawCoin(ctx, p.x, p.y) : drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
+  ctx.font = 'bold 8px monospace';
+  ctx.textAlign = 'center';
+  for (const f of floaters) {
+    ctx.globalAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
+    ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.strokeText(f.text, f.x, f.y);
+    ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function label(text, x, y, color = '#fff', align = 'left') {
+  ctx.font = 'bold 7px monospace';
+  ctx.textAlign = align;
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(text, x, y);
+  ctx.fillStyle = color; ctx.fillText(text, x, y);
+}
+
+function drawSlot(i, isNext, th) {
+  const s = G.s, sl = slot(i), c = s.coops[i], x = sl.x, y = sl.y;
+  if (!c.own) {
+    // empty plot with a for-sale sign
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x, y + 12, 48, 58);
+    ctx.fillStyle = th.fence;
+    for (let k = 0; k < 7; k++) ctx.fillRect(x + k * 8, y + 66, 2, 6);
+    ctx.fillRect(x, y + 68, 48, 2);
+    ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x + 22, y + 24, 3, 28);
+    ctx.fillStyle = isNext ? '#e8d8a8' : '#9a9080'; ctx.fillRect(x + 6, y + 18, 36, 18);
+    ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x + 6, y + 18, 36, 1); ctx.fillRect(x + 6, y + 35, 36, 1);
+    if (isNext) {
+      label('FOR SALE', x + 24, y + 26, '#7a3a14', 'center');
+      label(`$${fmt(nextCoopCost())}`, x + 24, y + 33, G.s.cash >= nextCoopCost() ? '#2a7a1a' : '#8a2a1a', 'center');
+      label(`Coop ${i + 1}`, x + 24, y + 80, '#fff', 'center');
+    } else {
+      label('🔒', x + 24, y + 31, '#fff', 'center');
+    }
+    return;
+  }
+  const q = G.st.coop[i], full = coopFull(i);
+  const eggs = Math.floor(c.eggs);
+  const sel = s.sel === i;
+  drawCoop(ctx, x, y, coopTier(c), th, { eggs });
+  // pen
+  ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(sl.pen.x, sl.pen.y, sl.pen.w, sl.pen.h);
+  ctx.fillStyle = th.fence;
+  ctx.fillRect(sl.pen.x, sl.pen.y + sl.pen.h, sl.pen.w, 1);
+  const shown = Math.min(14, Math.max(0, c.chickens - walkersTo(i)));
+  for (let k = 0; k < shown; k++) {
+    const a = time * 0.35 + k * 1.9 + i, b = time * 0.27 + k * 2.7;
+    const hx = sl.pen.x + 2 + (sl.pen.w - 14) * (0.5 + 0.5 * Math.sin(a));
+    const hy = sl.pen.y + 2 + (sl.pen.h - 12) * (0.5 + 0.5 * Math.sin(b));
+    drawHen(ctx, hx, hy, { kind: (k + i) % 4, walk: Math.cos(a) !== 0 && (k + Math.floor(time)) % 3 !== 0, t: time + k, facing: Math.cos(a) >= 0 ? 1 : -1, peck: Math.sin(time * 2 + k * 3) > 0.85 });
+  }
+  // eggs sitting in the nests (more than the three shown on the coop)
+  const nestFull = eggs >= q.eggCap;
+  // number badge
+  ctx.fillStyle = sel ? '#ffd84a' : 'rgba(0,0,0,.6)'; ctx.fillRect(x, y + 2, 9, 9);
+  label(String(i + 1), x + 4.5, y + 9.5, sel ? '#3b2a1a' : '#fff', 'center');
+  if (sel) {
+    const b = Math.round(Math.sin(time * 6) * 1.5);
+    ctx.fillStyle = '#ffd84a';
+    ctx.fillRect(x + 22, y - 6 + b, 4, 2); ctx.fillRect(x + 23, y - 4 + b, 2, 2);
+    ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 1; ctx.strokeRect(sl.pen.x + 0.5, sl.pen.y + 0.5, sl.pen.w - 1, sl.pen.h - 1);
+  }
+  if (full) {
+    ctx.fillStyle = 'rgba(160,30,20,.85)'; ctx.fillRect(x + 12, y + 48, 24, 9);
+    label('FULL', x + 24, y + 55, '#fff', 'center');
+  }
+  if (eggs >= 1) {
+    ctx.fillStyle = nestFull ? '#d0301f' : '#3a8a2a'; ctx.fillRect(x + 36, y + 2, 12, 9);
+    label(fmt(eggs), x + 42, y + 9.5, '#fff', 'center');
+    if (nestFull) label('!', x + 33, y + 10, '#ff5a4a', 'center');
+  }
+  // status line: hens and eggs
+  drawHen(ctx, x, y + 70, { kind: 0 });
+  label(`${c.chickens}/${q.cap}`, x + 11, y + 78, full ? '#ff9a8a' : '#fff');
+  drawEgg(ctx, x + 36, y + 72, false);
+  label(fmt(eggs), x + 41, y + 78, nestFull ? '#ff9a8a' : '#fff');
+}
+
+function drawFx(th) {
+  if (th.fx === 'none') return;
+  for (const p of fx) {
+    if (th.fx === 'snow') { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); }
+    else if (th.fx === 'petals') { ctx.fillStyle = p.p % 2 ? '#ffb0d0' : '#ffffff'; ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); }
+    else if (th.fx === 'leaves') { ctx.fillStyle = p.p % 2 ? '#e8802a' : '#c04a1a'; ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); }
+    else if (th.fx === 'stars') {
+      const a = 0.4 + 0.6 * Math.abs(Math.sin(time * 1.5 + p.p));
+      ctx.fillStyle = `rgba(255,240,150,${a})`; ctx.fillRect(Math.round(p.x), 40 + Math.round((p.y * 0.8) % 230), 1, 1);
+    }
+  }
+}
+
+// ---------- update ----------
+function update(dt) {
+  time += dt;
+  crowT = Math.max(0, crowT - dt);
+  tick(dt);
+
+  // walkers follow their route, then join the pen
+  for (let i = walkers.length - 1; i >= 0; i--) {
+    const w = walkers[i];
+    if (w.delay > 0) { w.delay -= dt; continue; }
+    let left = 58 * dt;
+    while (left > 0 && w.seg < w.pts.length - 1) {
+      const a = w.pts[w.seg + 1], dx = a.x - w.x, dy = a.y - w.y, d = Math.hypot(dx, dy);
+      if (dx) w.facing = dx > 0 ? 1 : -1;
+      if (d <= left) { w.x = a.x; w.y = a.y; w.seg++; left -= d; } else { w.x += (dx / d) * left; w.y += (dy / d) * left; left = 0; }
+    }
+    if (w.seg >= w.pts.length - 1) walkers.splice(i, 1);
+  }
+  for (const p of fx) {
+    const th = themeDef(G.s.look.theme).fx;
+    if (th === 'snow') { p.y += 14 * p.s * dt; p.x += Math.sin(time + p.p) * 6 * dt; }
+    else if (th === 'petals' || th === 'leaves') { p.y += 10 * p.s * dt; p.x += (6 + Math.sin(time * 1.3 + p.p) * 8) * dt; }
+    else if (th === 'stars') { p.x += Math.sin(time * 0.5 + p.p) * 4 * dt; p.y += Math.cos(time * 0.4 + p.p) * 4 * dt; }
+    if (p.y > H) { p.y = 14; p.x = (p.x * 7) % W; }
+    if (p.x > W) p.x = 0;
+    if (p.x < 0) p.x = W;
+  }
+  for (const f of floaters) { f.life -= dt; f.y -= 14 * dt; }
+  for (let i = floaters.length - 1; i >= 0; i--) if (floaters[i].life <= 0) floaters.splice(i, 1);
+  for (const p of pops) { p.life -= dt; p.vy += 160 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  for (let i = pops.length - 1; i >= 0; i--) if (pops[i].life <= 0) pops.splice(i, 1);
+}
+
+// ---------- input ----------
+function toGame(e) {
+  const r = canvas.getBoundingClientRect();
+  const sc = Math.min(r.width / W, r.height / H);
+  const ox = (r.width - W * sc) / 2, oy = (r.height - H * sc) / 2;
+  return { x: (e.clientX - r.left - ox) / sc, y: (e.clientY - r.top - oy) / sc };
+}
+const inBox = (p, b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  unlockAudio();
+  const p = toGame(e);
+  if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) return;
+  // rooster: just for fun
+  if (inBox(p, { x: HOME.x - 4, y: HOME.y - 12, w: 32, h: 40 })) { crowT = 0.5; sfx.crow(); floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.1); return; }
+  // farmhouse: hatch chickens
+  if (inBox(p, { x: HOUSE_BOX.x, y: HOUSE_BOX.y - 6, w: HOUSE_BOX.w, h: HOUSE_BOX.h + 14 })) {
+    const r = tapHouse();
+    if (r.r === 'cooling') { sfx.cluck(); }
+    else if (r.r === 'full') { sfx.full(); shakeAlert(); toast(`Coop ${r.coop + 1} is full! Pick another coop below.`); }
+    else if (r.r === 'ok') { floater(HOUSE_BOX.x + 34, HOUSE_BOX.y + 26, `+${r.n} 🐔`, '#fff'); }
+    return;
+  }
+  for (let i = 0; i < MAX_COOPS; i++) {
+    if (!inBox(p, slot(i))) continue;
+    const c = G.s.coops[i];
+    if (!c.own) {
+      if (i === ownedCount()) askBuyCoop(); else toast(`Build Coop ${ownedCount() + 1} first.`);
+      return;
+    }
+    const r = tapCoop(i);
+    if (r.r === 'empty') { sfx.cluck(); floater(slot(i).x + 24, slot(i).y + 20, c.chickens ? 'No eggs yet' : 'No hens here', '#fff', 0.8); }
+    return;
+  }
+});
+function shakeAlert() { const a = $('alert'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); }
+
+// ---------- boot ----------
+let last = 0;
+function frame(ts) {
+  const dt = Math.min(0.25, (ts - last) / 1000 || 0);
+  last = ts;
+  update(dt);
+  render();
+  updateHud();
+  requestAnimationFrame(frame);
+}
+
+function startGame() {
+  $('title').classList.add('hide');
+  if (G.s.taps === 0 && G.s.hatched === 0) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
+}
+
+function boot() {
+  const had = load();
+  const off = had ? applyOffline() : null;
+  ensureDaily();
+  initTabs();
+  save();
+  requestAnimationFrame(frame);
+
+  // title screen rooster
+  const tf = $('titlerooster').getContext('2d');
+  tf.imageSmoothingEnabled = false;
+  const drawTitle = () => { tf.clearRect(0, 0, 144, 160); tf.save(); tf.scale(6, 6); drawRooster(tf, G.s.look, 0, -1, { t: 0, crow: 0 }); tf.restore(); };
+  drawTitle();
+  $('mute').onclick = toggleMute;
+  $('settings').onclick = () => { unlockAudio(); openSettings(); };
+  updateMuteButton();
+  $('play').onclick = () => {
+    unlockAudio();
+    if (!G.s.seenIntro) {
+      buildIntro(() => { G.s.seenIntro = true; save(); startGame(); });
+      $('title').classList.add('hide');
+    } else {
+      startGame();
+      if (off) {
+        modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your hens laid <b>${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b>💵 ${fmt(off.cash)}</b>` : ' (they are waiting in the nests, tap a coop to collect)'}.</p>`, 'Great');
+      }
+    }
+  };
+}
+
+// ---------- persistence ----------
+setInterval(save, 10000);
+setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
+setInterval(ensureDaily, 30000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+window.addEventListener('pagehide', save);
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
+}
+
+boot();
+
+return {};
+})();
+</script>
+</body>
+</html>
