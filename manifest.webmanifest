@@ -1,7 +1,7 @@
 {
   "name": "Eggstillion",
   "short_name": "Eggstillion",
-  "description": "From humble egg to egg empire",
+  "description": "No thoughts. Just eggs.",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "portrait",

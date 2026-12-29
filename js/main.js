@@ -8,6 +8,8 @@ import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse,
 import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro } from './ui.js';
 import { sfx, unlockAudio } from './audio.js';
 import { submitScore } from './leaderboard.js';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js';
+import { startTitle, stopTitle } from './title.js';
 import { fmt, fmtTime, clamp } from './util.js';
 
 const $ = (id) => document.getElementById(id);
@@ -312,6 +314,31 @@ function resize() {
 window.addEventListener('resize', resize);
 if (window.ResizeObserver) new ResizeObserver(resize).observe($('canvaswrap'));
 
+// ---------- title graphics ----------
+const titleArt = {};
+function drawTitleArt() {
+  const set = (id, cv) => { $(id).src = cv.toDataURL(); titleArt[id] = cv; };
+  set('logo-img', logoCanvas('Eggstillion'));
+  set('tag-img', signCanvas(['No thoughts.', 'Just eggs.']));
+  set('play-img', buttonCanvas('Play'));
+  set('legal-img', creditCanvas(['\u00a9 2026 Busted Plugger Studios', 'All rights reserved']));
+  const press = buttonCanvas('Play', true).toDataURL(), rest = $('play-img').src;
+  $('play').addEventListener('pointerdown', () => { $('play-img').src = press; });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('play').addEventListener(ev, () => { $('play-img').src = rest; });
+  sizeTitleArt();
+}
+// One shared pixel size for all title art: the logo fills ~88% of the width (up to 4x).
+function sizeTitleArt() {
+  const logo = titleArt['logo-img'];
+  if (!logo) return;
+  const k = Math.min(4, (Math.min(window.innerWidth, 520) * 0.9) / logo.width);
+  for (const [id, cv] of Object.entries(titleArt)) {
+    const kk = id === 'legal-img' ? Math.min(k * 0.75, (Math.min(window.innerWidth, 520) * 0.9) / cv.width) : k;
+    $(id).style.width = Math.round(cv.width * kk) + 'px';
+    $(id).style.height = Math.round(cv.height * kk) + 'px';
+  }
+}
+
 // ---------- boot ----------
 let last = 0;
 function frame(ts) {
@@ -325,6 +352,7 @@ function frame(ts) {
 
 function startGame() {
   $('title').classList.add('hide');
+  stopTitle();
   if (G.s.taps === 0 && G.s.hatched === 0) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
 }
 
@@ -337,11 +365,9 @@ function boot() {
   resize();
   requestAnimationFrame(frame);
 
-  // title screen rooster
-  const tf = $('titlerooster').getContext('2d');
-  tf.imageSmoothingEnabled = false;
-  const drawTitle = () => { tf.clearRect(0, 0, 144, 160); tf.save(); tf.scale(6, 6); drawRooster(tf, G.s.look, 0, -1, { t: 0, crow: 0 }); tf.restore(); };
-  drawTitle();
+  drawTitleArt();
+  startTitle($('titlescene'));
+  window.addEventListener('resize', sizeTitleArt);
   $('mute').onclick = toggleMute;
   $('store').onclick = () => { unlockAudio(); openStore(); };
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
@@ -351,6 +377,7 @@ function boot() {
     if (!G.s.seenIntro) {
       buildIntro(() => { G.s.seenIntro = true; save(); startGame(); });
       $('title').classList.add('hide');
+      stopTitle();
     } else {
       startGame();
       if (off) {
