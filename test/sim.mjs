@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as D from '../js/data.js';
 import {
   G, newState, recalc, tick, tapHouse, tapCoop, selectCoop, nextOpenCoop, coopFull, ownedCount, buyCoop, buyCoopUpgrade,
-  buyHouseUpgrade, buyFarm, nextFarmCost, buyItem, equip, owns, claimDaily, ensureDaily, applyOffline,
+  buyHouseUpgrade, buyFarm, load, nextFarmCost, buyItem, equip, owns, claimDaily, ensureDaily, applyOffline,
 } from '../js/state.js';
 
 const fresh = () => { G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc(); };
@@ -97,6 +97,19 @@ const off = applyOffline(); assert.ok(off && off.eggs > 0 && off.eggs <= 12);
 // daily
 fresh(); ensureDaily(); assert.equal(G.s.daily.tasks.length, 3);
 G.s.daily.tasks[0].prog = G.s.daily.tasks[0].target; assert.ok(claimDaily(0) > 0);
+// a damaged save is repaired instead of poisoning the game
+{
+  const bad = { ...newState(), cash: NaN, coins: -5, farms: 2.7, name: 12345, hu: { batch: 999 }, owned: null };
+  bad.coops = bad.coops.map((c, i) => ({ ...c, own: i === 3, chickens: 999, eggs: -3, cap: 99 }));
+  globalThis.localStorage = { getItem: () => JSON.stringify(bad), setItem() {}, removeItem() {} };
+  load();
+  assert.equal(G.s.cash, 0); assert.equal(G.s.coins, 0); assert.equal(G.s.farms, 2);
+  assert.equal(G.s.name, 'Rooster'); assert.equal(G.s.hu.batch, 20);
+  assert.ok(G.s.coops[0].own && !G.s.coops[3].own, 'coops must be owned in order');
+  assert.ok(G.s.coops[0].chickens <= G.st.coop[0].cap, 'chickens clamped to capacity');
+  assert.ok(G.s.coops.every((c) => c.eggs >= 0));
+  delete globalThis.localStorage;
+}
 console.log('rules OK');
 
 // ---- economy bot ----

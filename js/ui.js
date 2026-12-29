@@ -102,7 +102,7 @@ export function updateHud() {
       b.onclick = () => { unlockAudio(); selectCoop(i); sfx.cluck(); lastBar = ''; };
     } else if (i === n) {
       b.className = 'next';
-      b.innerHTML = `＋<small>${ico('cash')}${fmt(nextCoopCost())}</small>`;
+      b.innerHTML = `+<small>${ico('cash')}${fmt(nextCoopCost())}</small>`;
       b.onclick = () => { unlockAudio(); askBuyCoop(); };
     } else {
       b.className = 'locked';

@@ -1,5 +1,5 @@
 // Static game data: layout, economy formulas, cosmetics, farms and daily challenge templates.
-import { rng, hsl } from './util.js';
+import { rng } from './util.js';
 
 export const GAME = {
   name: 'Eggstillion',
@@ -176,4 +176,3 @@ export const DAILY_TEMPLATES = [
 
 // ---- Farm backgrounds: decor placement is seeded so each theme looks the same every run ----
 export const themeDef = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
-export const hslColor = hsl;

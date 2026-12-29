@@ -1,5 +1,5 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, coopTier, houseTier, farmName } from './data.js';
+import { GAME, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, coopTier, houseTier, farmName } from './data.js';
 import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
   ensureDaily, applyOffline,
@@ -321,7 +321,7 @@ function drawTitleArt() {
   set('logo-img', logoCanvas('Eggstillion'));
   set('tag-img', signCanvas(['No thoughts.', 'Just eggs.']));
   set('play-img', buttonCanvas('Play'));
-  set('legal-img', creditCanvas(['\u00a9 2026 Busted Plugger Studios', 'All rights reserved']));
+  set('legal-img', creditCanvas([`\u00a9 ${GAME.year} Busted Plugger Studios`, 'All rights reserved']));
   const press = buttonCanvas('Play', true).toDataURL(), rest = $('play-img').src;
   $('play').addEventListener('pointerdown', () => { $('play-img').src = press; });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('play').addEventListener(ev, () => { $('play-img').src = rest; });
