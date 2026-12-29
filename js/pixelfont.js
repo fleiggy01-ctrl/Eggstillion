@@ -138,10 +138,29 @@ function canvas(w, h) {
 const OUT = '#2a1a10';
 
 // ---- logo: chunky gold letters with a highlight, an orange 3D edge, a dark outline and a little egg on top ----
+function bubbleLetters(text) {
+  const parts = [...text.toUpperCase()].map((ch, i) => {
+    const b = lineMask(ch, 2, 0), w = b.w + 1;
+    const m = b.m.map((row) => { const r = new Uint8Array(w); for (let x = 0; x < b.w; x++) if (row[x]) { r[x] = 1; r[x + 1] = 1; } return r; });
+    const g = m.map((r) => r.slice());
+    for (let y = 0; y < m.length; y++) for (let x = 0; x < w; x++) {
+      if (!m[y][x]) continue;
+      const up = y > 0 && m[y - 1][x], dn = y < m.length - 1 && m[y + 1][x], lf = x > 0 && m[y][x - 1], rt = x < w - 1 && m[y][x + 1];
+      if ((!up && !lf) || (!up && !rt) || (!dn && !lf) || (!dn && !rt)) g[y][x] = 0;
+    }
+    return { m: g, w, hop: i % 2 ? 2 : 0 };
+  });
+  const GAP = 2, HOP = 2, h = 14 + HOP;
+  const w = parts.reduce((s, q) => s + q.w + GAP, -GAP);
+  const letters = grid(w, h);
+  let x = 0;
+  for (const q of parts) { stamp(letters, q.m, x, HOP - q.hop); x += q.w + GAP; }
+  return { letters, w, h };
+}
+
 export function logoCanvas(text = 'Eggstillion') {
-  // 2x letters made bold: every stroke is thickened one pixel to the right
-  const base = lineMask(text, 2, 2), w = base.w + 1, h = base.h;
-  const letters = base.m.map((row) => { const r = new Uint8Array(w); for (let x = 0; x < base.w; x++) if (row[x]) { r[x] = 1; r[x + 1] = 1; } return r; });
+  // Bubble letters: 2x size, bold, corners rounded off like an egg, and every other letter hops up a little.
+  const { letters, w, h } = bubbleLetters(text);
   const PAD = 6, DEPTH = 3, W = w + PAD * 2, H = h + PAD * 2 + DEPTH + 8;
   const top = PAD + 8; // room for the egg
   const face = grid(W, H); stamp(face, letters, PAD, top);
@@ -161,12 +180,12 @@ export function logoCanvas(text = 'Eggstillion') {
   paint(c, shadow, () => 'rgba(42,26,16,0.35)');
   paint(c, sproutOutline, () => OUT);
   paint(c, outline, () => OUT);
-  paint(c, body, () => '#b4561c');
+  paint(c, body, () => '#c8761a');
   const rows = (y) => (y - top) / (h - 1);
   paint(c, face, (x, y) => {
     const t = rows(y);
-    if (y > 0 && !face[y - 1][x]) return '#fffbe0';            // highlight on top edges
-    return t < 0.35 ? '#ffe680' : t < 0.7 ? '#ffd23a' : '#f5a623';
+    if (y > 0 && !face[y - 1][x]) return '#ffffff';            // shell highlight on top edges
+    return t < 0.35 ? '#fff4d0' : t < 0.7 ? '#ffd860' : '#ffb02e';  // cream shell fading to yolk
   });
   paint(c, sproutMask, (x, y) => SPROUT_COL[sprout[y - sy][x - sx]]);
   return cv;
@@ -185,17 +204,17 @@ export function signCanvas(lines, { ropes = false } = {}) {
   }
   // board with outline, plank lines, highlight, nails
   R(OUT, 1, top, W - 2, H); R(OUT, 0, top + 1, W, H - 2);
-  R('#c47a3a', 2, top + 1, W - 4, H - 2); R('#c47a3a', 1, top + 2, W - 2, H - 4);
-  R('#e8a858', 2, top + 1, W - 4, 1);
-  for (let y = top + 1 + LH; y < top + H - 2; y += LH) R('#8a4a1e', 1, y, W - 2, 1);
-  R('#8a4a1e', 2, top + H - 3, W - 4, 1);
-  for (const x of [4, W - 6]) { R('#5a2e10', x, top + 3, 2, 2); R('#f0e0c0', x, top + 3, 1, 1); }
+  R('#3f9ac4', 2, top + 1, W - 4, H - 2); R('#3f9ac4', 1, top + 2, W - 2, H - 4);
+  R('#8fd4ee', 2, top + 1, W - 4, 1);
+  for (let y = top + 1 + LH; y < top + H - 2; y += LH) R('#2a6f96', 1, y, W - 2, 1);
+  R('#2a6f96', 2, top + H - 3, W - 4, 1);
+  for (const x of [4, W - 6]) { R('#143c55', x, top + 3, 2, 2); R('#f0e0c0', x, top + 3, 1, 1); }
   // text with a dark drop shadow
   masks.forEach((mk, i) => {
     const ox = Math.floor((W - mk.w) / 2), oy = top + 4 + i * LH;
     const g = grid(W, H + top); stamp(g, mk.m, ox, oy);
     const sh = grid(W, H + top); stamp(sh, mk.m, ox + 1, oy + 1);
-    paint(c, sh, () => '#5a2e10');
+    paint(c, sh, () => '#143c55');
     paint(c, g, () => '#fff3dc');
   });
   return cv;
@@ -209,10 +228,10 @@ export function buttonCanvas(label = 'Play', pressed = false) {
   const R = (col, x, y, ww, hh) => { c.fillStyle = col; c.fillRect(x, y, ww, hh); };
   const off = pressed ? 2 : 0;
   R(OUT, 2, 0, W - 4, H); R(OUT, 0, 2, W, H - 4); R(OUT, 1, 1, W - 2, H - 2);
-  R('#2e7a2a', 2, 2, W - 4, H - 4);                       // dark lip
-  R('#5cb83c', 2, 2 + off, W - 4, H - 8);                 // face
-  R('#9ae070', 3, 2 + off, W - 6, 2);                     // top highlight
-  R('#9ae070', 2, 3 + off, 1, 3);
+  R('#c8741a', 2, 2, W - 4, H - 4);                       // dark lip
+  R('#ffbe2e', 2, 2 + off, W - 4, H - 8);                 // face
+  R('#ffe58a', 3, 2 + off, W - 6, 2);                     // top highlight
+  R('#ffe58a', 2, 3 + off, 1, 3);
   const ox = Math.floor((W - w) / 2), oy = 4 + off;
   const g = grid(W, H); stamp(g, m, ox, oy);
   const sh = grid(W, H); stamp(sh, m, ox + 1, oy + 1);
