@@ -323,10 +323,30 @@ export function load() {
       if (!(G.s.sel >= 0 && G.s.sel < MAX_COOPS && G.s.coops[G.s.sel].own)) G.s.sel = 0;
     } catch (e) { G.s = base; }
   } else G.s = base;
+  sanitizeNumbers();
   sanitizeLook();
   recalc();
   G.alerted = coopFull(G.s.sel) ? G.s.sel : -1;
   return !!raw;
+}
+// A damaged or hand-edited save must never leave NaN or negative numbers in the game.
+function sanitizeNumbers() {
+  const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens']) s[k] = fix(s[k]);
+  s.farms = Math.floor(s.farms);
+  s.coops.forEach((c, i) => {
+    c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
+    c.cap = Math.floor(fix(c.cap, 0, 30)); c.speed = Math.floor(fix(c.speed, 0, 30));
+    c.own = !!c.own && (i === 0 || s.coops[i - 1].own);
+    if (!c.own) { c.chickens = 0; c.eggs = 0; }
+    c.chickens = Math.min(c.chickens, capAt(c.cap));
+    c.eggs = Math.min(c.eggs, eggCapAt(c.cap));
+  });
+  if (!s.hu || typeof s.hu !== 'object') s.hu = {};
+  for (const u of HOUSE_UPG) s.hu[u.id] = Math.floor(fix(s.hu[u.id], 0, u.max));
+  if (typeof s.name !== 'string') s.name = 'Rooster';
+  s.name = s.name.slice(0, 16) || 'Rooster';
+  if (!s.owned || typeof s.owned !== 'object') s.owned = {};
 }
 export function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }

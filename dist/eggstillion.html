@@ -281,7 +281,7 @@ return {hashStr,rng,fmt,fmtTime,hsl,clamp,dayKey};
 })();
 const M_data = (() => {
 // Static game data: layout, economy formulas, cosmetics, farms and daily challenge templates.
-const { rng, hsl } = M_util;
+const { rng } = M_util;
 
 
 const GAME = {
@@ -459,9 +459,8 @@ const DAILY_TEMPLATES = [
 
 // ---- Farm backgrounds: decor placement is seeded so each theme looks the same every run ----
 const themeDef = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
-const hslColor = hsl;
 
-return {GAME,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,farmCost,FARM_BONUS,farmCoins,farmStartCash,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,ITEMS,itemOf,DEFAULT_LOOK,isFree,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,hslColor};
+return {GAME,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,farmCost,FARM_BONUS,farmCoins,farmStartCash,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,ITEMS,itemOf,DEFAULT_LOOK,isFree,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
@@ -787,10 +786,30 @@ function load() {
       if (!(G.s.sel >= 0 && G.s.sel < MAX_COOPS && G.s.coops[G.s.sel].own)) G.s.sel = 0;
     } catch (e) { G.s = base; }
   } else G.s = base;
+  sanitizeNumbers();
   sanitizeLook();
   recalc();
   G.alerted = coopFull(G.s.sel) ? G.s.sel : -1;
   return !!raw;
+}
+// A damaged or hand-edited save must never leave NaN or negative numbers in the game.
+function sanitizeNumbers() {
+  const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens']) s[k] = fix(s[k]);
+  s.farms = Math.floor(s.farms);
+  s.coops.forEach((c, i) => {
+    c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
+    c.cap = Math.floor(fix(c.cap, 0, 30)); c.speed = Math.floor(fix(c.speed, 0, 30));
+    c.own = !!c.own && (i === 0 || s.coops[i - 1].own);
+    if (!c.own) { c.chickens = 0; c.eggs = 0; }
+    c.chickens = Math.min(c.chickens, capAt(c.cap));
+    c.eggs = Math.min(c.eggs, eggCapAt(c.cap));
+  });
+  if (!s.hu || typeof s.hu !== 'object') s.hu = {};
+  for (const u of HOUSE_UPG) s.hu[u.id] = Math.floor(fix(s.hu[u.id], 0, u.max));
+  if (typeof s.name !== 'string') s.name = 'Rooster';
+  s.name = s.name.slice(0, 16) || 'Rooster';
+  if (!s.owned || typeof s.owned !== 'object') s.owned = {};
 }
 function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
@@ -801,7 +820,7 @@ return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,recalc,ownedCount,coopFull,nextOp
 })();
 const M_sprites = (() => {
 // Pixel art drawn with rectangles: the rooster, hens, coops, farmhouse and farm backgrounds.
-const { W, H, HOUSE_BOX, DOOR, LANE1, LANE2, GAPS, slot, FEATHERS, themeDef } = M_data;
+const { W, H, HOUSE_BOX, DOOR, LANE1, LANE2, GAPS, FEATHERS, themeDef } = M_data;
 
 const { rng } = M_util;
 
@@ -1078,7 +1097,6 @@ function inPath(x, y) {
   if (y > LANE2 - 8 && y < LANE2 + 8) return true;
   return GAPS.some((g) => Math.abs(x - g) < 7);
 }
-const slotInfo = slot;
 
 function bush(c, x, y, leaf, leafD, leafL) {
   R(c, x + 1, y + 6, 12, 2, 'rgba(0,0,0,.18)');
@@ -1136,7 +1154,7 @@ function iconURL(id) {
 }
 const ico = (id) => `<img class="pi" src="${iconURL(id)}" alt="">`;
 
-return {shade,ROOSTER_BOX,drawRooster,HEN_COLORS,drawHen,drawEgg,drawCoin,drawCoop,drawHouse,renderBg,slotInfo,drawSheep,iconURL,ico};
+return {shade,ROOSTER_BOX,drawRooster,HEN_COLORS,drawHen,drawEgg,drawCoin,drawCoop,drawHouse,renderBg,drawSheep,iconURL,ico};
 })();
 const M_pixelfont = (() => {
 // A 5x7 pixel font and the title-screen graphics built from it: the logo, the
@@ -1193,39 +1211,6 @@ const G = {
   '/': ['....#', '...#.', '...#.', '..#..', '.#...', '.#...', '#....'],
   '%': ['##..#', '##.#.', '...#.', '..#..', '.#...', '.#.##', '#..##'],
 };
-
-// Small text drawn straight onto a canvas in the pixel font (floating numbers on the farm).
-// Lowercase is drawn as uppercase. (x, y) is the centre of the baseline; returns the width.
-const pixCache = new Map();
-function drawPixelText(c, text, x, y, color = '#fff', outline = '#2a1a10') {
-  const key = text + color + outline;
-  let cv = pixCache.get(key);
-  if (!cv) {
-    const chars = [...String(text).toUpperCase()].map((ch) => G[ch] || G[' ']);
-    const w = chars.reduce((a, g) => a + g[0].length + 1, 0) + 1, h = 9;
-    cv = document.createElement('canvas'); cv.width = w + 1; cv.height = h;
-    const cc = cv.getContext('2d');
-    let px = 1;
-    for (const g of chars) {
-      g.forEach((row, j) => [...row].forEach((b, i) => { if (b === '#') { cc.fillStyle = color; cc.fillRect(px + i, 1 + j, 1, 1); } }));
-      px += g[0].length + 1;
-    }
-    // 1px outline so it reads on grass, soil and sky
-    const img = cc.getImageData(0, 0, cv.width, h), d = img.data, solid = new Uint8Array(cv.width * h);
-    for (let i = 0; i < solid.length; i++) solid[i] = d[i * 4 + 3] ? 1 : 0;
-    const [r, gg, b] = [1, 3, 5].map((k) => parseInt(outline.slice(k, k + 2), 16));
-    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < cv.width; xx++) {
-      const i = yy * cv.width + xx;
-      if (solid[i]) continue;
-      if ((xx && solid[i - 1]) || (xx < cv.width - 1 && solid[i + 1]) || (yy && solid[i - cv.width]) || (yy < h - 1 && solid[i + cv.width])) { d[i * 4] = r; d[i * 4 + 1] = gg; d[i * 4 + 2] = b; d[i * 4 + 3] = 255; }
-    }
-    cc.putImageData(img, 0, 0);
-    if (pixCache.size > 300) pixCache.clear();
-    pixCache.set(key, cv);
-  }
-  c.drawImage(cv, Math.round(x - cv.width / 2), Math.round(y - 8));
-  return cv.width;
-}
 
 // A pixel mask (rows of 0/1) for one line of text.
 function lineMask(text, scale = 1, gap = 1) {
@@ -1396,7 +1381,7 @@ function creditCanvas(lines) {
   return cv;
 }
 
-return {drawPixelText,logoCanvas,signCanvas,buttonCanvas,creditCanvas};
+return {logoCanvas,signCanvas,buttonCanvas,creditCanvas};
 })();
 const M_leaderboard = (() => {
 // Top-100 "total eggs collected" scoreboard.
@@ -1876,7 +1861,7 @@ function updateHud() {
       b.onclick = () => { unlockAudio(); selectCoop(i); sfx.cluck(); lastBar = ''; };
     } else if (i === n) {
       b.className = 'next';
-      b.innerHTML = `＋<small>${ico('cash')}${fmt(nextCoopCost())}</small>`;
+      b.innerHTML = `+<small>${ico('cash')}${fmt(nextCoopCost())}</small>`;
       b.onclick = () => { unlockAudio(); askBuyCoop(); };
     } else {
       b.className = 'locked';
@@ -2358,7 +2343,7 @@ return {toast,modal,confirmBox,askBuyCoop,roosterCanvas,updateHud,initTabs,close
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
-const { W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, coopTier, houseTier, farmName } = M_data;
+const { GAME, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, coopTier, houseTier, farmName } = M_data;
 
 const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, ensureDaily, applyOffline, } = M_state;
 
@@ -2686,7 +2671,7 @@ function drawTitleArt() {
   set('logo-img', logoCanvas('Eggstillion'));
   set('tag-img', signCanvas(['No thoughts.', 'Just eggs.']));
   set('play-img', buttonCanvas('Play'));
-  set('legal-img', creditCanvas(['\u00a9 2026 Busted Plugger Studios', 'All rights reserved']));
+  set('legal-img', creditCanvas([`\u00a9 ${GAME.year} Busted Plugger Studios`, 'All rights reserved']));
   const press = buttonCanvas('Play', true).toDataURL(), rest = $('play-img').src;
   $('play').addEventListener('pointerdown', () => { $('play-img').src = press; });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('play').addEventListener(ev, () => { $('play-img').src = rest; });

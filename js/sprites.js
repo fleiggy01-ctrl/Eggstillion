@@ -1,5 +1,5 @@
 // Pixel art drawn with rectangles: the rooster, hens, coops, farmhouse and farm backgrounds.
-import { W, H, HOUSE_BOX, DOOR, LANE1, LANE2, GAPS, slot, FEATHERS, themeDef } from './data.js';
+import { W, H, HOUSE_BOX, DOOR, LANE1, LANE2, GAPS, FEATHERS, themeDef } from './data.js';
 import { rng } from './util.js';
 
 const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -274,7 +274,6 @@ function inPath(x, y) {
   if (y > LANE2 - 8 && y < LANE2 + 8) return true;
   return GAPS.some((g) => Math.abs(x - g) < 7);
 }
-export const slotInfo = slot;
 
 function bush(c, x, y, leaf, leafD, leafL) {
   R(c, x + 1, y + 6, 12, 2, 'rgba(0,0,0,.18)');
