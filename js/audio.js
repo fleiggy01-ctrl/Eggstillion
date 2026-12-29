@@ -56,6 +56,7 @@ function beep(f0, f1, dur, type = 'square', vol = 0.05, delay = 0) {
 export const sfx = {
   cluck: () => { beep(520 + Math.random() * 80, 300, 0.07, 'square', 0.04); beep(420, 260, 0.06, 'square', 0.03, 0.08); },
   collect: () => { beep(660, 660, 0.06, 'triangle', 0.06); beep(880, 880, 0.1, 'triangle', 0.06, 0.07); },
+  baa: () => { beep(300, 260, 0.35, 'sawtooth', 0.04); beep(320, 240, 0.3, 'square', 0.02, 0.05); },
   crow: () => { beep(500, 900, 0.12, 'sawtooth', 0.04); beep(900, 600, 0.1, 'sawtooth', 0.04, 0.12); beep(700, 1100, 0.25, 'sawtooth', 0.04, 0.24); },
   full: () => beep(140, 100, 0.15, 'sawtooth', 0.04),
   golden: () => [988, 1319, 1568].forEach((f, i) => beep(f, f, i === 2 ? 0.3 : 0.08, 'square', 0.05, i * 0.08)),

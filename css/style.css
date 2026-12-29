@@ -140,3 +140,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 .row.coop { flex-wrap: wrap; }
 .row.coop .info { flex-basis: 60%; }
 [hidden] { display: none !important; }
+
+.pi { width: 1.15em; height: 1.15em; image-rendering: pixelated; vertical-align: -0.2em; }
+#tabs button span { height: 26px; display: grid; place-items: center; }
+#tabs button span .pi { width: 26px; height: 26px; vertical-align: baseline; }
+.stat span .pi { width: 20px; height: 20px; vertical-align: middle; }
+.row .ic .pi { width: 30px; height: 30px; }
+.buy small .pi { width: 12px; height: 12px; }
+#canvaswrap { transition: background .3s; }
