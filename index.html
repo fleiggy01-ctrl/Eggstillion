@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#3b2a1a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="description" content="Eggstillion: From humble egg to egg empire. An incremental chicken-coop game by Busted Plugger Studios.">
+  <meta name="description" content="Eggstillion: No thoughts. Just eggs. An incremental chicken-coop game by Busted Plugger Studios.">
   <title>Eggstillion</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -52,11 +52,11 @@
     <div id="modal" hidden><div class="card" id="modalcard"></div></div>
 
     <div id="title">
-      <div class="logo">Eggstillion</div>
-      <div class="tag">From humble egg to egg empire</div>
-      <canvas id="titlerooster" width="144" height="160"></canvas>
-      <button id="play" class="big" type="button">Play</button>
-      <div class="legal">&copy; 2025 Busted Plugger Studios. All rights reserved.</div>
+      <canvas id="titlescene" width="120" height="260" aria-hidden="true"></canvas>
+      <h1 class="title-logo"><img id="logo-img" class="pxart" alt="Eggstillion"></h1>
+      <div class="title-tag"><img id="tag-img" class="pxart" alt="No thoughts. Just eggs."></div>
+      <button id="play" class="title-play" type="button" aria-label="Play"><img id="play-img" class="pxart" alt=""></button>
+      <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
   <script type="module" src="js/main.js"></script>

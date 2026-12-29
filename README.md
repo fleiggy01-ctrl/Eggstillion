@@ -1,5 +1,5 @@
 # Eggstillion
-*From humble egg to egg empire.*
+*No thoughts. Just eggs.*
 
 A mobile-first incremental game about chickens and eggs, in the style of Spudillion. Pure HTML5 canvas and ES modules, no build step, no dependencies.
 

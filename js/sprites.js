@@ -189,7 +189,7 @@ export function drawCoop(c, x, y, tier, theme, o = {}) {
 }
 
 // ---------- farmhouse ----------
-export function drawHouse(c, theme, tier, t, ready, prog) {
+export function drawHouse(c, theme, tier, t, ready, prog, noBar = false) {
   const { x, y, w } = HOUSE_BOX;
   const wall = theme.wall, roof = tier >= 3 ? '#d8a820' : theme.roof, rd = shade(roof, -28), wd = shade(wall, -28);
   // roof: narrow at the ridge, wide at the eaves
@@ -215,8 +215,10 @@ export function drawHouse(c, theme, tier, t, ready, prog) {
   // incubator glow lamp
   R(c, x + 44, y + 28, 2, 2, ready ? '#7fe070' : '#c0a050');
   // hatch progress bar under the house
-  R(c, x + 4, y + 57, w - 8, 4, 'rgba(0,0,0,.45)');
-  R(c, x + 5, y + 58, Math.round((w - 10) * prog), 2, ready ? '#7fe070' : '#ffd84a');
+  if (!noBar) {
+    R(c, x + 4, y + 57, w - 8, 4, 'rgba(0,0,0,.45)');
+    R(c, x + 5, y + 58, Math.round((w - 10) * prog), 2, ready ? '#7fe070' : '#ffd84a');
+  }
   // ready bounce arrow
   if (ready) { const b = Math.round(Math.sin(t * 6) * 2); R(c, x + 31, y + 8 + b - 8, 4, 2, '#fff'); R(c, x + 32, y + 10 + b - 8, 2, 2, '#fff'); }
   void DOOR;

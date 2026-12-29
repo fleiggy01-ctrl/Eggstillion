@@ -3,9 +3,9 @@ import { rng, hsl } from './util.js';
 
 export const GAME = {
   name: 'Eggstillion',
-  tagline: 'From humble egg to egg empire',
+  tagline: 'No thoughts. Just eggs.',
   studio: 'Busted Plugger Studios',
-  year: 2025,
+  year: 2026,
 };
 
 // ---- Canvas layout (pixel-art resolution, scaled up with CSS) ----
