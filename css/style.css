@@ -165,3 +165,21 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 .title-play { position: absolute !important; bottom: calc(11% + env(safe-area-inset-bottom)); border: 0; padding: 0; background: none; }
 .title-play:active { transform: translateY(2px); }
 .legal { position: absolute !important; bottom: calc(10px + env(safe-area-inset-bottom)); }
+
+/* Landscape phones and tablets: the farm on the left, coop buttons and alerts on the right. */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 620px) {
+  #app { max-width: none; }
+  #stage { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto minmax(0, 1fr) auto; }
+  #farmbar { grid-column: 1 / -1; grid-row: 1; }
+  #canvaswrap { grid-column: 1; grid-row: 2 / 4; }
+  #coopbar { grid-column: 2; grid-row: 2; display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; gap: 6px; margin: 6px 8px 0 4px; }
+  #alert { grid-column: 2; grid-row: 3; margin: 6px 8px 6px 4px; flex-direction: column; align-items: stretch; }
+  #alert button { align-self: flex-end; }
+  #sheet { left: auto; right: 0; width: min(560px, 62%); height: calc(100% - 52px); border-radius: 14px 0 0 0; }
+  #tabs button { padding: 3px 0; }
+}
+@media (max-height: 520px) {
+  #title { padding-top: 6vh; gap: 8px; }
+  .title-play { bottom: 22px; }
+  .legal { bottom: 2px; }
+}

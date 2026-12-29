@@ -60,7 +60,7 @@ export const HOUSE_UPG = [
   { id: 'batch',   kind: 'hatch',  name: 'Bigger Clutch',   desc: '+1 chicken per hatch',            base: 80,   growth: 1.9, max: 20 },
   { id: 'hatch',   kind: 'hatch',  name: 'Warm Incubator',  desc: '-10% hatch time',                 base: 60,   growth: 1.7, max: 20 },
   { id: 'market',  kind: 'market', name: 'Egg Market',      desc: '+25% cash per egg',               base: 150,  growth: 2.1, max: Infinity },
-  { id: 'autohatch', kind: 'auto', name: 'Auto Hatchery',   desc: 'Hatches chickens by itself (pauses when the selected coop is full)', base: 1200, growth: 1, max: 1 },
+  { id: 'autohatch', kind: 'auto', name: 'Auto Hatchery',   desc: 'Hatches chickens by itself and moves on to the next coop when one fills up', base: 1200, growth: 1, max: 1 },
   { id: 'autocollect', kind: 'auto', name: 'Egg Collector', desc: 'Collects eggs from every coop automatically', base: 900, growth: 1, max: 1 },
   { id: 'collector', kind: 'auto', name: 'Faster Collector', desc: '-15% time between collections', base: 800, growth: 2.2, max: 10 },
 ];
