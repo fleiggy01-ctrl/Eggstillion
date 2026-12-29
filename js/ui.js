@@ -132,7 +132,7 @@ export function updateHud() {
   } else {
     const full = s.coops.findIndex((c, i) => c.own && Math.floor(c.eggs) >= st.coop[i].eggCap);
     if (full >= 0 && !st.autoCollect) { a.className = 'warn'; txt.textContent = `Nests in Coop ${full + 1} are full. Tap it to collect eggs!`; }
-    else { a.className = ''; txt.textContent = `Tap the house to hatch chickens for Coop ${sel + 1}. Tap a coop to collect eggs.`; }
+    else { a.className = ''; txt.textContent = `Tap the house to hatch chickens. Tap a coop to collect eggs.`; }
   }
 }
 

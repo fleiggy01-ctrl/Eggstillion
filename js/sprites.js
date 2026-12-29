@@ -153,6 +153,7 @@ export function drawCoop(c, x, y, tier, theme, o = {}) {
   const wall = theme.cwall;
   const roof = tier >= 3 ? '#d8a820' : theme.croof;
   const wd = shade(wall, -32), rd = shade(roof, -30), rl = shade(roof, 22), post = shade(wall, -55);
+  R(c, x + 4, y + 38, 42, 3, 'rgba(0,0,0,.16)');
   // stilts
   R(c, x + 9, y + 31, 3, 9, post); R(c, x + 33, y + 31, 3, 9, post);
   R(c, x + 8, y + 39, 5, 1, shade(post, -20)); R(c, x + 32, y + 39, 5, 1, shade(post, -20));
@@ -222,40 +223,45 @@ export function drawHouse(c, theme, tier, t, ready, prog) {
 }
 
 // ---------- background ----------
-export function renderBg(themeId) {
+// Draws the whole backdrop. w is the full canvas width; the game area (192 wide) sits in the middle, ox from the left.
+export function renderBg(themeId, w = W, ox = 0) {
   const th = themeDef(themeId);
   const cv = document.createElement('canvas');
-  cv.width = W; cv.height = H;
+  cv.width = w; cv.height = H;
   const c = cv.getContext('2d');
   c.imageSmoothingEnabled = false;
   const r = rng('egg-bg-' + th.id);
   // sky
-  R(c, 0, 0, W, 10, th.sky[0]); R(c, 0, 10, W, 8, th.sky[1]);
-  if (th.fx === 'stars') for (let i = 0; i < 24; i++) R(c, Math.floor(r() * W), Math.floor(r() * 16), 1, 1, '#fff');
-  else for (let i = 0; i < 3; i++) { const cx = 20 + i * 70 + Math.floor(r() * 20), cy = 2 + Math.floor(r() * 6); R(c, cx, cy + 2, 18, 4, 'rgba(255,255,255,.8)'); R(c, cx + 4, cy, 10, 3, 'rgba(255,255,255,.8)'); }
-  R(c, 160, 3, 8, 8, th.sun); R(c, 159, 4, 10, 6, th.sun); R(c, 161, 2, 6, 10, th.sun);
+  R(c, 0, 0, w, 10, th.sky[0]); R(c, 0, 10, w, 8, th.sky[1]);
+  if (th.fx === 'stars') for (let i = 0; i < 24; i++) R(c, Math.floor(r() * w), Math.floor(r() * 16), 1, 1, '#fff');
+  else for (let i = 0; i < Math.ceil(w / 64); i++) { const cx = 14 + i * 64 + Math.floor(r() * 20), cy = 2 + Math.floor(r() * 6); R(c, cx, cy + 2, 18, 4, 'rgba(255,255,255,.8)'); R(c, cx + 4, cy, 10, 3, 'rgba(255,255,255,.8)'); }
+  R(c, w - 36, 3, 8, 8, th.sun); R(c, w - 37, 4, 10, 6, th.sun); R(c, w - 35, 2, 6, 10, th.sun);
   // grass
-  R(c, 0, 18, W, H - 18, th.g1);
-  for (let i = 0; i < 520; i++) { const x = Math.floor(r() * W), y = 18 + Math.floor(r() * (H - 18)); R(c, x, y, 2, 1, th.g2); }
-  // paths
-  const P = (x, y, w, h) => { R(c, x, y, w, h, th.path); for (let i = 0; i < w * h / 10; i++) R(c, x + Math.floor(r() * w), y + Math.floor(r() * h), 1, 1, th.path2); };
+  R(c, 0, 18, w, H - 18, th.g1);
+  for (let i = 0; i < w * 2.7; i++) { const x = Math.floor(r() * w), y = 18 + Math.floor(r() * (H - 18)); R(c, x, y, 2, 1, th.g2); }
+  // paths (game coordinates)
+  c.save(); c.translate(ox, 0);
+  const P = (x, y, pw, ph) => { R(c, x, y, pw, ph, th.path); for (let i = 0; i < pw * ph / 10; i++) R(c, x + Math.floor(r() * pw), y + Math.floor(r() * ph), 1, 1, th.path2); };
   P(DOOR.x - 5, DOOR.y, 10, LANE1 - DOOR.y + 5);
   P(DOOR.x - 5, LANE1 - 5, GAPS[1] - DOOR.x + 10, 10);
   GAPS.forEach((g) => P(g - 4, LANE1 - 5, 8, LANE2 - LANE1 + 100));
   P(GAPS[0] - 4, LANE2 - 4, GAPS[1] - GAPS[0] + 80, 8);
-  // greenery: hedges down both sides and along the bottom, trees and bushes in the corners
+  c.restore();
+  // greenery hugging the edges of the screen: hedges down both sides and along the bottom, trees up top
   const leaf = th.tree, leafD = shade(th.tree, -35), leafL = shade(th.tree, 30);
-  const hedge = (x, y, w, h) => { R(c, x, y, w, h, leafD); for (let i = 0; i < w * h / 6; i++) R(c, x + Math.floor(r() * w), y + Math.floor(r() * h), 2, 2, i % 3 ? leaf : leafL); };
-  hedge(0, 98, 6, 186); hedge(W - 6, 98, 6, 186);
-  hedge(0, 296, W, 4);
-  [[2, 96], [W - 14, 96], [0, 276], [W - 20, 276]].forEach(([x, y]) => bush(c, x, y, leaf, leafD, leafL));
-  tree(c, 150, 16, th); tree(c, 176, 24, th); tree(c, 118, 10, th);
-  tree(c, 2, 20, th);
-  bush(c, 84, 84, leaf, leafD, leafL); bush(c, 100, 86, leaf, leafD, leafL);
+  const hedge = (x, y, hw, hh) => { R(c, x, y, hw, hh, leafD); for (let i = 0; i < hw * hh / 6; i++) R(c, x + Math.floor(r() * hw), y + Math.floor(r() * hh), 2, 2, i % 3 ? leaf : leafL); R(c, x, y, hw, 1, leafL); };
+  hedge(0, 56, 5, H - 56); hedge(w - 5, 56, 5, H - 56);
+  hedge(0, H - 4, w, 4);
+  tree(c, w - 22, 22, th); tree(c, w - 44, 8, th);
+  if (ox >= 16) tree(c, 0, 26, th);
+  if (w > 230) tree(c, w - 66, 28, th);
+  tree(c, ox + 118, 10, th);
+  [[8, 276], [w - 24, 276], [8, 98], [w - 24, 98]].forEach(([x, y]) => bush(c, x, y, leaf, leafD, leafL));
+  bush(c, ox + 84, 84, leaf, leafD, leafL); bush(c, ox + 100, 86, leaf, leafD, leafL);
   // flowers and tufts
-  for (let i = 0; i < 40; i++) {
-    const x = Math.floor(r() * (W - 20)) + 8, y = 20 + Math.floor(r() * 270);
-    if (inPath(x, y)) continue;
+  for (let i = 0; i < w / 4.5; i++) {
+    const x = Math.floor(r() * (w - 24)) + 12, y = 22 + Math.floor(r() * 268);
+    if (inPath(x - ox, y)) continue;
     R(c, x, y + 1, 1, 2, th.g2); R(c, x - 1, y, 3, 1, i % 3 ? th.flower : '#ffffff'); R(c, x, y - 1, 1, 3, i % 3 ? th.flower : '#ffffff');
   }
   return cv;
