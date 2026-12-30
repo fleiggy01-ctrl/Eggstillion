@@ -230,6 +230,69 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, #tabs button, .sta
 #sheetclose .pi { width: 20px; height: 20px; }
 .stat { border: 2px solid #2a1a10; background: rgba(0,0,0,.3); border-radius: 6px; }
 #farmbar { background: rgba(0,0,0,.18); }
+
+/* ---------- engine (from Spudillion): popups, messages, celebrations ---------- */
+/* popups: a fixed header (title + X), only the inside scrolls */
+.card { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+#modalhead { position: relative; flex: none; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 48px 6px; }
+#modalhead h3 { margin: 0; }
+#modalinner { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 16px 16px; -webkit-overflow-scrolling: touch; }
+.modalx { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; padding: 0; display: grid; place-items: center;
+  border: 2px solid var(--line); background: var(--panel2); border-radius: 6px; }
+.modalx .pi { width: 14px; height: 14px; }
+.big.wide { display: block; width: 100%; margin-top: 8px; }
+.big.alt { border-color: var(--line); background: var(--panel2); }
+.big.danger { border-color: #7a1a10; background: var(--bad); }
+/* messages: an X on each, read time set by the code, tips with a gold edge */
+.toast { display: flex; align-items: center; gap: 8px; padding: 5px 5px 5px 10px; text-align: left; pointer-events: auto; cursor: pointer; }
+.toast.tip { border-width: 2px; }
+.toast > .pi { flex: none; width: 18px; height: 18px; }
+.toast .msg { flex: 1; }
+.toast .tclose { flex: none; width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); background: var(--panel2); border-radius: 5px; }
+.toast .tclose .pi { width: 10px; height: 10px; }
+.toast.gone { opacity: 0; transition: opacity .15s; }
+/* skill coins fly to the counter, the counter bumps */
+.flycoin { position: absolute; z-index: 60; pointer-events: none; }
+.flycoin .pi { width: 18px; height: 18px; display: block; filter: drop-shadow(1px 1px 0 #000); }
+.stat.bump { animation: bump .35s ease-out; }
+@keyframes bump { 40% { transform: scale(1.12); } }
+/* confetti and a banner for a new coop or farm */
+.confetti { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; image-rendering: pixelated; }
+.milestone { position: absolute; left: 50%; top: 34%; z-index: 61; pointer-events: none; display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 10px 18px 12px; background: #f0b828; color: #fff3dc; font-family: var(--pixel); font-size: 24px; border: 3px solid #2a1a10; border-radius: 6px;
+  text-shadow: 2px 2px 0 #2a1a10; transform: translate(-50%, -50%); animation: milestone 1.9s ease-out forwards; }
+.milestone.small { font-size: 18px; top: 40%; animation-duration: 1.3s; }
+.milestone .pi { width: 20px; height: 20px; }
+@keyframes milestone { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+  25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { transform: translate(-50%, -60%) scale(1); opacity: 0; } }
+/* achievement trophy: slides down from the top; tap it to see the achievements */
+.trophy { position: absolute; left: 50%; top: 32px; z-index: 62; display: flex; align-items: center; gap: 10px; min-width: 62%; max-width: 92%;
+  padding: 8px 14px 10px 10px; border: 3px solid #2a1a10; border-radius: 6px; background: #f0b828; color: #fff3dc; text-align: left; font: inherit; cursor: pointer;
+  transform: translate(-50%, 0); animation: trophyin .35s cubic-bezier(.2,1.4,.5,1); }
+.trophy.out { animation: trophyout .26s ease-in forwards; }
+.trophy .cup { flex: none; width: 34px; height: 34px; display: grid; place-items: center; background: #5a2e10; border-radius: 4px; }
+.trophy .cup .pi { width: 24px; height: 24px; }
+.trophy .tx { display: flex; flex-direction: column; min-width: 0; text-shadow: 1px 1px 0 #2a1a10; }
+.trophy small { font-size: 11px; color: #ffe07a; }
+.trophy b { font-family: var(--pixel); font-size: 18px; line-height: 1.1; }
+.trophy em { font-style: normal; font-size: 12px; }
+@keyframes trophyin { from { transform: translate(-50%, -120%); opacity: 0; } }
+@keyframes trophyout { to { transform: translate(-50%, -120%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .trophy, .trophy.out, .milestone, .stat.bump { animation: none; } }
+/* Settings: small headings, save backup */
+.setgroup { margin: 14px 2px 0; padding-bottom: 3px; text-align: left; font-family: var(--pixel); font-size: 17px; color: var(--accent); border-bottom: 2px solid var(--line); }
+.setgroup:first-of-type { margin-top: 2px; }
+textarea.savecode { display: block; width: 100%; margin: 6px 0; padding: 8px; resize: none; border: 2px solid var(--line); border-radius: 6px; font: 12px/1.3 ui-monospace, monospace;
+  color: var(--ink); background: var(--bg); word-break: break-all; user-select: text; -webkit-user-select: text; }
+.card label { display: block; margin-top: 12px; text-align: left; font-size: 12px; color: var(--dim); }
+.chip.autosave { display: flex; align-items: center; gap: 6px; text-align: left; }
+.chip.autosave small { margin-left: auto; display: inline; }
+.chip.autosave .pi { width: 12px; height: 12px; vertical-align: -2px; }
+.card .danger { margin-top: 14px; }
+.note.about { text-align: center; }
+/* "something went wrong" */
+#crash { position: absolute; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(20, 12, 6, .85); }
+#crash .card { max-width: 340px; padding: 16px; }
 </style>
 </head>
 <body>
@@ -1171,22 +1234,80 @@ function applyOffline(now = Date.now()) {
 }
 
 // ---------- save / load ----------
+let saving = true; // false once another tab took over, or a save is being replaced
 function save() {
-  try { G.s.lastSeen = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(G.s)); } catch (e) { /* storage full or blocked */ }
+  if (!saving) return;
+  try {
+    G.s.lastSeen = Date.now();
+    const json = JSON.stringify(G.s);
+    localStorage.setItem(SAVE_KEY, json);
+    keepAutosave(json);
+  } catch (e) { /* storage full or blocked */ }
 }
+function stopSaving() { saving = false; }
+
+// ---------- autosaves and save codes ----------
+// Besides the save itself, the phone keeps a copy every 10 minutes (the last 3). If the save is
+// ever damaged, the game starts from the newest copy that still reads. Settings > Save backup
+// can also go back to one of them, or move the farm with a save code.
+const AUTO_KEY = SAVE_KEY + '_auto', AUTO_EVERY = 10 * 60e3, AUTO_KEEP = 3;
+const asSave = (json) => { try { const p = JSON.parse(json); return p && typeof p === 'object' && !Array.isArray(p) && Array.isArray(p.coops) ? p : null; } catch (e) { return null; } };
+function autosaves() {
+  try {
+    const l = JSON.parse(localStorage.getItem(AUTO_KEY) || '[]');
+    return Array.isArray(l) ? l.filter((a) => a && typeof a.t === 'number' && typeof a.s === 'string') : [];
+  } catch (e) { return []; }
+}
+function keepAutosave(json, force = false) {
+  const list = autosaves(), last = list[list.length - 1];
+  if (!force && last && Date.now() - last.t < AUTO_EVERY) return;
+  list.push({ t: Date.now(), s: json });
+  try { localStorage.setItem(AUTO_KEY, JSON.stringify(list.slice(-AUTO_KEEP))); } catch (e) { /* no room: the save itself matters more */ }
+}
+const num0 = (v) => (typeof v === 'number' && isFinite(v) ? Math.max(0, v) : 0);
+// What an autosave or save code holds, for the "are you sure" question
+const saveSummary = (p) => ({ total: num0(p.total), farm: Math.floor(num0(p.farms)) + 1, name: typeof p.name === 'string' ? p.name.slice(0, 16) : '' });
+// A save code: "EGG1:" and the save as base64 (UTF-8, so any name survives the trip).
+function exportCode() {
+  const json = JSON.stringify({ ...G.s, lastSeen: Date.now() });
+  return 'EGG1:' + btoa(unescape(encodeURIComponent(json)));
+}
+function readCode(code) {
+  const c = String(code || '').replace(/\s+/g, '');
+  if (!c.startsWith('EGG1:')) return null;
+  try { return asSave(decodeURIComponent(escape(atob(c.slice(5))))); } catch (e) { return null; }
+}
+// Replace this phone's save (from a code or an autosave). The current farm goes into the autosaves
+// first, so it can be undone. The page reloads afterwards.
+function replaceSave(p) {
+  try {
+    keepAutosave(JSON.stringify(G.s), true);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+  } catch (e) { return false; }
+  saving = false; // nothing may overwrite it before the reload
+  return true;
+}
+
 function load() {
   let raw = null;
   try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
   const base = newState();
+  G.s = base;
   if (raw) {
-    try {
-      const p = JSON.parse(raw);
+    let p = asSave(raw);
+    if (!p) {
+      // damaged: keep it as _bak, and start from the newest autosave that still reads
+      try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
+      const list = autosaves();
+      for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
+    }
+    if (p) {
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
       G.s.coops = base.coops.map((b, i) => ({ ...b, ...(p.coops && p.coops[i]) }));
       if (!G.s.coops[0].own) G.s.coops[0].own = true;
       if (!(G.s.sel >= 0 && G.s.sel < MAX_COOPS && G.s.coops[G.s.sel].own)) G.s.sel = 0;
-    } catch (e) { G.s = base; }
-  } else G.s = base;
+    }
+  }
   sanitizeNumbers();
   grantFarmRewards();
   sanitizeLook();
@@ -1222,12 +1343,25 @@ function sanitizeNumbers() {
   for (const k of SKILLS) s.skills[k.id] = Math.floor(fix(s.skills[k.id], 0, k.max));
   s.maxCoops = Math.max(1, Math.floor(s.maxCoops), s.coops.filter((c) => c.own).length);
 }
+// Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
+// with real money (and the records that stop a coin pack being paid twice), achievements and their
+// rewards, the name and settings. Looks unlocked by buying farms go back to locked.
+const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created'];
 function resetSave() {
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
-  G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc();
+  const old = G.s;
+  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
+  G.s = newState();
+  for (const k of RESET_KEEPS) if (old && old[k] !== undefined) G.s[k] = old[k];
+  // owned looks: keep the bought ones and the achievement rewards
+  const keep = new Set([...PRODUCTS.filter((p) => G.s.purchases[p.id]).map((p) => `${p.slot}:${p.item}`),
+    ...ACHIEVEMENTS.filter((a) => G.s.ach[a.id] && a.reward.slot).map((a) => `${a.reward.slot}:${a.reward.id}`)]);
+  for (const k of Object.keys((old && old.owned) || {})) if (keep.has(k)) G.s.owned[k] = 1;
+  G.s.look = { ...(old ? old.look : G.s.look) };
+  G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
+  sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,load,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -1648,6 +1782,7 @@ const ICONS = {
   lock: ['..eeee..', '.e....e.', '.e....e.', 'yyyyyyyy', 'yyyBByyy', 'yyyBByyy', 'yyyyyyyy'],
   store: ['rwrwrwrwrw', 'rwrwrwrwrw', 'RRRRRRRRRR', '.l......l.', '.l.nnnn.l.', '.l.nnnn.l.', '.llllkkll.', '.llllkkll.', '.llllkkll.', 'bbbbbbbbbb'],
   egg: ['...ww...', '..wwww..', '.wwwwww.', '.wwwwww.', 'wwwwwwww', 'wwwwwwww', 'wwwwwwws', '.wwwwwss', '.swwwss.', '..ssss..'],
+  star: ['....y....', '....y....', '...yyy...', 'yyyyyyyyy', '.yyyyyyy.', '..yyyyy..', '.yyy.yyy.', '.yy...yy.'],
   coin: ['..YYYY..', '.YyyyyY.', 'YyywyyyY', 'Yywyyyy Y'.replace(' ', 'y'), 'YyyyyyyY', 'YyyyyyyY', 'YyyyyyYY', '.YyyyyY.', '..YYYY..'],
   cash: ['GGGGGGGGGG', 'GggggggggG', 'GggyyyyggG', 'GgyyggyygG', 'GggyyyyggG', 'GgyyggyygG', 'GggyyyyggG', 'GggggggggG', 'GGGGGGGGGG'],
   coop: ['..rrrrrrrr', '.rrrrrrrrr', 'rrrrrrrrrC', '.llllllll.', '.llkkllll.', '.llkkllll.', '.llkkllll.', '.llBBllll.', 'B.lllllll.', 'B..bbb..B.'],
@@ -1682,6 +1817,176 @@ function iconURL(id) {
 const ico = (id) => `<img class="pi" src="${iconURL(id)}" alt="">`;
 
 return {shade,ROOSTER_BOX,drawRooster,HEN_COLORS,drawHen,drawEgg,drawCoin,drawCoop,drawHouse,renderBg,drawSheep,iconURL,ico};
+})();
+const M_fx = (() => {
+// Little moments of feedback (from Spudillion): skill coins flying to the top bar, confetti for milestones, numbers
+// that count up. Pure DOM and canvas over the game; nothing here changes the game state.
+const { ico: px } = M_sprites;
+
+const { buzz } = M_native;
+
+const t = (x) => x; // translations arrive with the i18n step
+
+const $ = (id) => document.getElementById(id);
+const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Where the player last touched the screen (a dug-up coin, a Claim button), to fly coins from.
+let lastPointer = { x: 0, y: 0, t: 0 };
+document.addEventListener('pointerdown', (e) => { lastPointer = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+const sourcePoint = () => {
+  if (performance.now() - lastPointer.t < 1500) return lastPointer;
+  const r = $('app').getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+};
+
+// ---------- Skill Coins fly to the coin counter ----------
+// The counter waits for the coins to land, then rolls up to the new total.
+let shown = null, holdUntil = 0, rollFrom = 0, rollStart = 0, rollTo = 0, onLand = null, refresh = null, ticking = false;
+const FLY_MS = 650, ROLL_MS = 600;
+function setCoinLanding(fn) { onLand = fn; }
+// fn() redraws the coin counter; it is called every frame while coins are flying or rolling
+function setCoinRefresh(fn) { refresh = fn; }
+function tick() {
+  if (!refresh) return;
+  refresh();
+  if (performance.now() < rollStart + ROLL_MS) requestAnimationFrame(tick); else ticking = false;
+}
+// The number the HUD should show for Skill Coins right now (called with the real total).
+function coinDisplay(actual) {
+  const now = performance.now();
+  if (shown === null) { shown = actual; rollTo = actual; return actual; }
+  if (actual < rollTo || actual < shown) { shown = actual; rollTo = actual; holdUntil = 0; return actual; } // spent: show at once
+  if (actual > rollTo) {
+    // new coins: fly them in, hold the old number until they land, then roll up
+    flyCoins(sourcePoint(), actual - rollTo);
+    rollFrom = shown; rollTo = actual; holdUntil = now + FLY_MS; rollStart = holdUntil;
+    if (!ticking) { ticking = true; requestAnimationFrame(tick); }
+  }
+  if (now < holdUntil) return Math.round(shown);
+  const k = Math.min(1, (now - rollStart) / ROLL_MS);
+  shown = rollFrom + (rollTo - rollFrom) * (1 - Math.pow(1 - k, 3));
+  if (k >= 1) shown = rollTo;
+  return Math.round(shown);
+}
+function flyCoins(from, n) {
+  const target = document.querySelector('#hud .stat:nth-child(2) .pi') || $('coins');
+  if (!target || reduced()) { if (onLand) onLand(); return; }
+  const app = $('app').getBoundingClientRect(), to = target.getBoundingClientRect();
+  const count = Math.max(1, Math.min(8, Math.ceil(Math.log2(n + 1)) + 1));
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('span');
+    c.className = 'flycoin';
+    c.innerHTML = px('coin');
+    const sx = from.x - app.left + (Math.random() - 0.5) * 30, sy = from.y - app.top + (Math.random() - 0.5) * 20;
+    c.style.left = `${sx}px`; c.style.top = `${sy}px`;
+    $('app').appendChild(c);
+    const dx = to.left + to.width / 2 - app.left - sx, dy = to.top + to.height / 2 - app.top - sy;
+    const delay = i * 45;
+    c.animate([
+      { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx * 0.35}px), calc(-50% + ${dy * 0.35 - 30}px)) scale(1.15)`, opacity: 1, offset: 0.4 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.7)`, opacity: 0.9 },
+    ], { duration: FLY_MS - 120, delay, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).onfinish = () => {
+      c.remove();
+      if (i === count - 1) { bump(target.closest('.stat')); if (onLand) onLand(); }
+    };
+  }
+}
+function bump(el) {
+  if (!el) return;
+  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+}
+
+// ---------- confetti and a banner for milestones ----------
+// kind: 'big' (new farm), 'small' (new tool, Replant reward). title: banner text (English; translated here).
+function celebrate(kind = 'small', title = '') {
+  buzz('milestone');
+  if (reduced()) return;
+  const app = $('app'), r = app.getBoundingClientRect();
+  const cv = document.createElement('canvas');
+  cv.className = 'confetti';
+  const W = Math.round(r.width / 3), H = Math.round(r.height / 3); // chunky pixels
+  cv.width = W; cv.height = H;
+  app.appendChild(cv);
+  const c = cv.getContext('2d');
+  const colors = ['#ffd84a', '#ff7aa0', '#6ab8f0', '#8fe070', '#ffffff', '#f0b828', '#c88aff'];
+  const n = kind === 'big' ? 90 : 36;
+  const bits = Array.from({ length: n }, () => ({
+    x: W / 2 + (Math.random() - 0.5) * W * (kind === 'big' ? 0.9 : 0.4), y: kind === 'big' ? -Math.random() * H * 0.4 : H * 0.42,
+    vx: (Math.random() - 0.5) * (kind === 'big' ? 30 : 70), vy: kind === 'big' ? 20 + Math.random() * 30 : -40 - Math.random() * 50,
+    s: 1 + Math.floor(Math.random() * 2), col: colors[Math.floor(Math.random() * colors.length)], spin: Math.random() * 6,
+  }));
+  let last = performance.now(), age = 0;
+  const life = kind === 'big' ? 2.2 : 1.3;
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; age += dt;
+    c.clearRect(0, 0, W, H);
+    c.globalAlpha = Math.max(0, Math.min(1, (life - age) / 0.5));
+    for (const b of bits) {
+      b.vy += 60 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.spin += dt * 8;
+      c.fillStyle = b.col;
+      c.fillRect(Math.round(b.x), Math.round(b.y), b.s + (Math.sin(b.spin) > 0 ? 1 : 0), b.s);
+    }
+    if (age < life) requestAnimationFrame(frame); else cv.remove();
+  };
+  requestAnimationFrame(frame);
+  if (title) {
+    const ban = document.createElement('div');
+    ban.className = `milestone ${kind}`;
+    ban.innerHTML = `${px('star')}<span></span>${px('star')}`;
+    ban.querySelector('span').textContent = t(title);
+    app.appendChild(ban);
+    setTimeout(() => ban.remove(), kind === 'big' ? 1900 : 1300);
+  }
+}
+
+// ---------- numbers that count up (welcome back) ----------
+// el's text is replaced by fmt(value) while counting from 0 to `to`.
+function countUp(el, to, fmt, prefix = '', ms = 900) {
+  if (!el || !(to > 0) || reduced()) return;
+  const start = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - start) / ms);
+    el.textContent = prefix + fmt(to * (1 - Math.pow(1 - k, 3)));
+    if (k < 1 && el.isConnected) requestAnimationFrame(step); else if (el.isConnected) el.textContent = prefix + fmt(to);
+  };
+  requestAnimationFrame(step);
+}
+
+// ---------- achievement trophy ----------
+// A gold card slides down from the top when an achievement is earned. One at a time; tap it to
+// go and claim the reward. name and sub are English (translated here).
+// It waits while a panel or popup is open or a message is showing, so it never covers them.
+const trophies = [];
+let trophyUp = false, trophyWait = 0, trophyGate = () => true;
+function setTrophyGate(fn) { trophyGate = fn; }
+function trophy(name, sub, onTap) { trophies.push({ name, sub, onTap }); nextTrophy(); }
+function nextTrophy() {
+  if (trophyUp || !trophies.length) return;
+  if (!trophyGate()) { if (!trophyWait) trophyWait = setTimeout(() => { trophyWait = 0; nextTrophy(); }, 700); return; }
+  const { name, sub, onTap } = trophies.shift();
+  trophyUp = true;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'trophy';
+  b.innerHTML = `<span class="cup">${px('ranks')}</span><span class="tx"><small></small><b></b><em></em></span>`;
+  b.querySelector('small').textContent = t('Achievement unlocked!');
+  b.querySelector('b').textContent = t(name);
+  b.querySelector('em').textContent = t(sub);
+  $('app').appendChild(b);
+  buzz('milestone');
+  let gone = false;
+  const done = () => {
+    if (gone) return;
+    gone = true;
+    b.classList.add('out');
+    setTimeout(() => { b.remove(); trophyUp = false; nextTrophy(); }, 260);
+  };
+  b.onclick = () => { done(); if (onTap) onTap(); };
+  setTimeout(done, 3600);
+}
+
+return {setCoinLanding,setCoinRefresh,coinDisplay,celebrate,countUp,setTrophyGate,trophy};
 })();
 const M_pixelfont = (() => {
 // A 5x7 pixel font and the title-screen graphics built from it: the logo, the
@@ -1993,7 +2298,7 @@ function unlockAudio() {
       applyVolumes();
       startMusic();
     }
-    if (ctx.state === 'suspended' && !document.hidden) ctx.resume();
+    if (ctx.state !== 'running' && !document.hidden) resumeAudio();
   } catch (e) { ctx = null; }
 }
 
@@ -2005,10 +2310,38 @@ function applyVolumes() {
   sfxBus.gain.setTargetAtTime(s.sfx, t, 0.05);
 }
 
+// Going to the background / coming back: the sound fades out over a quarter of a second, then
+// stops; coming back it fades in over most of a second.
+let fadeTimer = 0, faded = false;
+function suspendAudio() {
+  if (!ctx || faded) return;
+  faded = true;
+  clearTimeout(fadeTimer);
+  const t = ctx.currentTime;
+  master.gain.cancelScheduledValues(t);
+  master.gain.setValueAtTime(master.gain.value, t);
+  master.gain.linearRampToValueAtTime(0, t + 0.25);
+  fadeTimer = setTimeout(() => { if (faded) ctx.suspend().catch(() => {}); }, 300);
+}
+function resumeAudio() {
+  if (!ctx || document.hidden) return;
+  clearTimeout(fadeTimer);
+  const wasFaded = faded;
+  faded = false;
+  ctx.resume().then(() => {
+    if (!wasFaded) return;
+    const t = ctx.currentTime, st = G.s.settings;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(0, t);
+    master.gain.linearRampToValueAtTime(st.muted ? 0 : st.master, t + 0.8);
+  }).catch(() => { faded = wasFaded; });
+}
 document.addEventListener('visibilitychange', () => {
   if (!ctx) return;
-  if (document.hidden) ctx.suspend(); else ctx.resume();
+  if (document.hidden) suspendAudio(); else resumeAudio();
 });
+// Any tap retries a resume, for browsers that refuse to resume without a gesture.
+document.addEventListener('pointerdown', () => { if (ctx && (ctx.state !== 'running' || faded)) resumeAudio(); }, true);
 
 // ---------- sound effects ----------
 function beep(f0, f1, dur, type = 'square', vol = 0.05, delay = 0) {
@@ -2110,7 +2443,7 @@ function startMusic() {
   timer = setInterval(schedule, 100);
 }
 
-return {unlockAudio,applyVolumes,sfx};
+return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx};
 })();
 const M_title = (() => {
 // Animated title screen: sky, sun, drifting clouds, hills, the farmhouse, a chicken coop, the player's
@@ -2476,9 +2809,9 @@ return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,pur
 })();
 const M_ui = (() => {
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
-const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText, } = M_data;
+const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText, GAME, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, } = M_state;
+const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, } = M_state;
 
 const { fmt, fmtTime } = M_util;
 
@@ -2490,42 +2823,158 @@ const { sfx, applyVolumes, unlockAudio } = M_audio;
 
 const { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy: buyProduct, restorePurchases } = M_shop;
 
-const { buzz } = M_native;
+const { buzz, isNative, applySystemBars } = M_native;
+
+const { coinDisplay, setCoinRefresh, setTrophyGate } = M_fx;
 
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
+// the achievement trophy waits until no panel, popup or message is showing
+setTrophyGate(() => !current && !modalOpen && !$('toasts').children.length);
+// Skill coins fly to the counter, which then rolls up (fx.js)
+setCoinRefresh(() => { const e = $('coins'); if (e) e.textContent = fmt(coinDisplay(G.s.coins)); });
 let buyMode = 1;
 let current = null;   // { tab, panel }
 let tickHandle = 0;
 
 // ---------- toasts / modal ----------
-function toast(msg) {
-  const t = el('div', 'toast');
-  t.textContent = msg;
+// Messages at the top of the farm. Every one can be closed with its X (or a tap), and each stays up
+// just long enough to read: 1.5 s plus 45 ms per character, between 2 and 5.5 s.
+const readTime = (msg) => Math.min(5500, Math.max(2000, 1500 + 45 * String(msg).length));
+// A message already on screen is never shown twice, so repeated taps don't stack copies.
+const shownToasts = new Set();
+// While a panel is open, messages the player didn't just cause (a coop filling up, a golden egg from
+// the collector, new challenges) wait until it closes, so they never cover the panel or its close
+// button. Answers to a tap still show at once. Waiting messages older than a minute are dropped.
+let lastInput = 0;
+document.addEventListener('pointerdown', () => { lastInput = performance.now(); }, true);
+document.addEventListener('keydown', () => { lastInput = performance.now(); }, true);
+const heldToasts = [];
+function releaseToasts() {
+  const now = Date.now(), list = heldToasts.splice(0).filter((h) => now - h.at < 60e3);
+  list.forEach((h, i) => setTimeout(() => toast(h.msg, h.icon, h.opts), 300 + i * 200));
+}
+function toast(msg, icon, opts = {}) {
+  if (current && performance.now() - lastInput > 800) {
+    if (!heldToasts.some((h) => h.msg === msg)) heldToasts.push({ msg, icon, opts, at: Date.now() });
+    if (heldToasts.length > 3) heldToasts.shift();
+    return;
+  }
+  if (shownToasts.has(msg)) return;
+  shownToasts.add(msg);
+  const t = el('div', 'toast' + (opts.tip ? ' tip' : ''));
+  t._msg = msg;
+  if (icon) t.innerHTML = ico(icon);
+  t.appendChild(el('span', 'msg')).textContent = msg;
+  const x = el('button', 'tclose', ico('close'));
+  x.type = 'button';
+  x.setAttribute('aria-label', 'Close message');
+  t.appendChild(x);
+  const close = () => { shownToasts.delete(msg); t.classList.add('gone'); setTimeout(() => t.remove(), 150); };
+  t.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); close(); });
   $('toasts').appendChild(t);
-  while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
-  setTimeout(() => t.remove(), 2600);
+  while ($('toasts').children.length > 3) { const old = $('toasts').firstChild; if (old._msg) shownToasts.delete(old._msg); old.remove(); }
+  const life = readTime(msg);
+  t.style.animationDuration = life + 'ms';
+  setTimeout(close, life);
+}
+
+// Popups are queued: one shows at a time, and none show before the player presses Play.
+// Every popup has a fixed header with its title and an X; only the inside scrolls.
+const modalQueue = [];
+let modalOpen = false, modalsHeld = true, modalOpenedAt = 0;
+let modalBack = null; // what the Android back button does for the open popup
+let modalX = null;    // what the popup's X does
+// A popup can open on the finger-down of a tap; the click that follows must not press its button.
+document.addEventListener('click', (e) => {
+  if (modalOpen && performance.now() - modalOpenedAt < 400 && e.target.closest && e.target.closest('#modal')) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+function modalFrame() {
+  const frame = $('modalcard');
+  let inner = $('modalinner');
+  if (!inner) {
+    frame.innerHTML = '';
+    const x = el('button', 'modalx', ico('close'));
+    x.id = 'modalx'; x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    x.onclick = () => { if (modalOpen && performance.now() - modalOpenedAt > 300) (modalX || closeModal)(); };
+    const head = el('div', '');
+    head.id = 'modalhead';
+    head.appendChild(x);
+    inner = el('div', '');
+    inner.id = 'modalinner';
+    frame.append(head, inner);
+  }
+  return inner;
+}
+function liftTitle(inner) {
+  const head = $('modalhead');
+  head.querySelectorAll('h3').forEach((h) => h.remove());
+  const h = inner.firstElementChild;
+  if (h && h.tagName === 'H3') head.insertBefore(h, head.firstChild);
+}
+function showNextModal() {
+  if (modalOpen || modalsHeld || !modalQueue.length) return;
+  modalOpen = true;
+  modalOpenedAt = performance.now();
+  const card = modalFrame();
+  card.innerHTML = '';
+  card.scrollTop = 0;
+  modalBack = null; modalX = null;
+  $('modalx').hidden = false;
+  modalQueue.shift()(card, closeModal);
+  liftTitle(card);
+  // default back and X: a popup with one main button presses it (OK, Great); otherwise it just closes
+  const one = () => { const bs = card.querySelectorAll('.big'); if (bs.length === 1) bs[0].click(); else closeModal(); };
+  if (!modalBack) modalBack = one;
+  if (!modalX) modalX = one;
+  $('modal').hidden = false;
+}
+function closeModal() {
+  $('modal').hidden = true;
+  modalOpen = false;
+  modalBack = null;
+  showNextModal();
+}
+const popupOpen = () => modalOpen;
+function releaseModals() { modalsHeld = false; showNextModal(); }
+// Android back button: close the top-most popup or panel. Returns true if something closed.
+function backPressed() {
+  if (modalOpen) { if (performance.now() - modalOpenedAt > 300 && modalBack) modalBack(); return true; }
+  if (current) { closeSheet(); return true; }
+  return false;
 }
 function modal(html, buttonText = 'OK', onClose) {
-  const card = $('modalcard');
-  card.innerHTML = html;
-  const b = el('button', 'big', buttonText);
-  b.onclick = () => { $('modal').hidden = true; if (onClose) onClose(); };
-  card.appendChild(b);
-  $('modal').hidden = false;
+  modalQueue.push((card, close) => {
+    card.innerHTML = html;
+    const b = el('button', 'big', buttonText);
+    b.onclick = () => { close(); if (onClose) onClose(); };
+    card.appendChild(b);
+  });
+  showNextModal();
 }
-function confirmBox(html, okText, onOk) {
-  const card = $('modalcard');
-  card.innerHTML = html;
-  const ok = el('button', 'big', okText);
-  ok.onclick = () => { $('modal').hidden = true; onOk(); };
-  const no = el('button', 'chip', 'Cancel');
-  no.onclick = () => { $('modal').hidden = true; };
-  card.append(ok, no);
-  $('modal').hidden = false;
+// A popup with several answers. buttons: [{ text, onClick, alt, danger, cancel }]. The X presses the
+// cancel button (or just closes); the back button does the same.
+function choice(html, buttons, opts = {}) {
+  modalQueue.push((card, close) => {
+    card.innerHTML = html;
+    if (opts.noX) $('modalx').hidden = true;
+    for (const bt of buttons) {
+      const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
+      b.onclick = () => { close(); bt.onClick(); };
+      card.appendChild(b);
+      if (bt.cancel) modalX = () => b.click();
+    }
+    if (!modalX) modalX = close;
+    modalBack = modalX;
+  });
+  showNextModal();
 }
+// The older yes/cancel popup, kept for its callers.
+const confirmBox = (html, okText, onOk) => choice(html, [{ text: okText, onClick: onOk }, { text: 'Cancel', alt: true, cancel: true, onClick: () => {} }]);
+// A popup built by code (Settings, Save backup): build(card, close) fills it in.
+function customModal(build) { modalQueue.push(build); showNextModal(); }
 
 // ---------- coops: ask before building ----------
 function askBuyCoop() {
@@ -2560,7 +3009,7 @@ function updateHud() {
   if (key !== lastHud) {
     lastHud = key;
     $('cash').textContent = fmt(s.cash);
-    $('coins').textContent = fmt(s.coins);
+    $('coins').textContent = fmt(coinDisplay(s.coins));
     $('total').textContent = fmt(Math.floor(s.total));
     $('farmname').textContent = farmName(s.farms) + (s.farms ? ` (${s.farms + 1}/${MAX_FARMS})` : '');
     $('farmfill').style.width = pct + '%';
@@ -2631,11 +3080,12 @@ function closeSheet() {
   current = null;
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
+  releaseToasts();
 }
-function openTab(tab) {
-  if (current && current.tab === tab) { closeSheet(); return; }
+function openTab(tab, opts = {}) {
+  if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   const builders = { coops: panelCoops, house: panelHouse, skills: panelSkills, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
-  const panel = builders[tab]();
+  const panel = builders[tab](opts);
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
   const body = $('sheetbody');
@@ -3132,14 +3582,23 @@ function toggleMute() {
   G.s.settings.muted = !G.s.settings.muted;
   applyVolumes(); updateMuteButton(); save();
 }
+let settingsQueued = false;
 function openSettings() {
-  const card = $('modalcard');
+  if (settingsQueued) return;
+  settingsQueued = true;
+  customModal((card, close) => buildSettings(card, () => { settingsQueued = false; save(); close(); }));
+}
+function buildSettings(card, done) {
   card.innerHTML = '<h3>Settings</h3>';
   const st = G.s.settings;
+  // grouped under small headings: Sound, Display, Your data
+  const head = (label) => card.appendChild(el('div', 'setgroup', label));
+  head('Sound');
   const slider = (label, key) => {
     const row = el('div', 'setting', `<span>${label}</span>`);
     const inp = el('input');
     inp.type = 'range'; inp.min = 0; inp.max = 100; inp.value = Math.round(st[key] * 100);
+    inp.setAttribute('aria-label', label);
     const out = el('output', '', inp.value + '%');
     inp.oninput = () => { unlockAudio(); st[key] = inp.value / 100; out.textContent = inp.value + '%'; applyVolumes(); };
     inp.onchange = save;
@@ -3148,22 +3607,100 @@ function openSettings() {
   };
   slider('Master', 'master'); slider('Music', 'music'); slider('Effects', 'sfx');
   const mute = el('button', 'chip', '');
-  const label = () => { mute.textContent = st.muted ? 'Sound is muted (tap to unmute)' : 'Mute all sound'; };
+  const label = () => { mute.innerHTML = `${ico(st.muted ? 'muted' : 'sound')} ${st.muted ? 'Sound is muted (tap to unmute)' : 'Mute all sound'}`; };
   mute.onclick = () => { toggleMute(); label(); };
   label();
-  const fs = el('button', 'chip', fsEl() ? 'Exit fullscreen' : 'Fullscreen mode');
-  fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? 'Exit fullscreen' : 'Fullscreen mode'; }, 300); };
-  // vibration: only in the Android app (phones' browsers mostly ignore it)
   const vib = el('button', 'chip', '');
   const vibLabel = () => { vib.textContent = `Vibration: ${st.haptics ? 'on' : 'off'}`; };
   vib.onclick = () => { st.haptics = !st.haptics; vibLabel(); buzz('medium'); save(); };
   vibLabel();
-  card.append(mute, vib, fs);
-  if (!fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  card.append(mute, vib);
+  head('Display');
+  let fs;
+  if (isNative) {
+    // in the app, "fullscreen" hides Android's status and navigation bars
+    fs = el('button', 'chip', '');
+    const lbl = () => { fs.textContent = `Fullscreen: ${st.immersive ? 'on' : 'off'}`; };
+    fs.onclick = () => { st.immersive = !st.immersive; applySystemBars(); lbl(); save(); };
+    lbl();
+  } else {
+    fs = el('button', 'chip', fsEl() ? 'Exit fullscreen' : 'Fullscreen mode');
+    fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? 'Exit fullscreen' : 'Fullscreen mode'; }, 300); };
+  }
+  card.appendChild(fs);
+  if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  head('Your data');
+  const backup = el('button', 'chip', `${ico('check')} Save backup`);
+  backup.onclick = () => { done(); saveBackup(); };
+  card.appendChild(backup);
+  card.appendChild(el('div', 'note about', `${GAME.name} · &copy; ${GAME.year} ${GAME.studio}`));
+  // reset: only here in Settings, so it can't be tapped by accident
+  const danger = el('div', 'danger');
+  const rb = el('button', 'chip', 'Reset all progress');
+  rb.onclick = () => {
+    done();
+    choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
+      + '<p><b>You keep:</b> things bought in the Store, achievements and their rewards, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>',
+    [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
+  };
+  danger.append(el('div', 'note', 'Danger zone'), rb);
+  card.appendChild(danger);
   const close = el('button', 'big', 'Close');
-  close.onclick = () => { $('modal').hidden = true; save(); };
+  close.onclick = done;
   card.appendChild(close);
-  $('modal').hidden = false;
+}
+
+// Settings > Save backup: a save code to copy somewhere safe, loading one, and the autosaves.
+function saveBackup() {
+  customModal((card, close) => {
+    const back = () => { close(); openSettings(); };
+    card.innerHTML = '<h3>Save backup</h3><p class="note">Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.</p>';
+    const out = el('textarea', 'savecode');
+    out.readOnly = true; out.rows = 3; out.value = exportCode(); out.setAttribute('aria-label', 'Your save code');
+    out.onfocus = () => out.select();
+    const copy = el('button', 'big wide', 'Copy code');
+    copy.onclick = async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(out.value); ok = true; } catch (e) { out.select(); try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
+      toast(ok ? 'Save code copied.' : 'Select the code and copy it.', ok ? 'check' : null);
+    };
+    card.append(out, copy);
+    card.appendChild(el('label', '', 'Load a save code'));
+    const inp = el('textarea', 'savecode');
+    inp.rows = 3; inp.placeholder = 'Paste a save code here'; inp.setAttribute('aria-label', 'Paste a save code here');
+    const load = el('button', 'big wide alt', 'Load this code');
+    load.onclick = () => {
+      const p = readCode(inp.value);
+      if (!p) { toast('That is not an Eggstillion save code. Check it was copied in full.'); return; }
+      close(); confirmReplace(p);
+    };
+    card.append(inp, load);
+    const list = autosaves();
+    if (list.length) {
+      card.appendChild(el('label', '', 'Autosaves on this phone'));
+      card.appendChild(el('div', 'note', 'The game keeps a copy of your farm every 10 minutes. Go back to one if something went wrong.'));
+      for (const a of list.slice().reverse()) {
+        let p = null;
+        try { p = JSON.parse(a.s); } catch (e) { p = null; }
+        if (!p) continue;
+        const sum = saveSummary(p);
+        const b = el('button', 'chip autosave', `<span>Autosave</span><small>${new Date(a.t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ${ico('egg')}${fmt(sum.total)} · farm ${sum.farm}</small>`);
+        b.onclick = () => { close(); confirmReplace(p); };
+        card.appendChild(b);
+      }
+    }
+    const cl = el('button', 'big', 'Close');
+    cl.onclick = back;
+    card.appendChild(cl);
+    // the X and the back button also go back to Settings
+    modalX = back; modalBack = back;
+  });
+}
+function confirmReplace(p) {
+  const sum = saveSummary(p);
+  choice(`<h3>Load this farm?</h3><p>It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.</p><p>${ico('egg')} <b>${fmt(sum.total)}</b> eggs collected · farm <b>${sum.farm}</b></p>`,
+    [{ text: 'Load it', onClick: () => { if (replaceSave(p)) location.reload(); else toast('Could not load that save. The phone may be out of storage.'); } },
+      { text: 'Keep my farm', alt: true, cancel: true, onClick: () => saveBackup() }]);
 }
 
 const achText = (a) => STAT_TEXT[a.stat].replace('{n}', fmt(a.goal)).replace('{s}', a.goal === 1 ? '' : 's');
@@ -3198,7 +3735,8 @@ function panelAchievements() {
   return { el: root, update };
 }
 let meView = 'wear';
-function panelMe() {
+function panelMe(opts = {}) {
+  if (opts.view) meView = opts.view;
   const root = el('div');
   const seg = el('div', 'seg');
   const body = el('div');
@@ -3227,20 +3765,13 @@ function panelWardrobe() {
   root.appendChild(el('div', 'stats',
     `Eggs collected: ${fmt(Math.floor(s.total))} · Chickens hatched: ${fmt(s.hatched)} · Chickens now: ${fmt(totalChickens())}<br>` +
     `Coop taps: ${fmt(s.taps)} · Golden eggs: ${fmt(s.goldens)} · Farms bought: ${s.farms}<br>Playing on ${farmName(s.farms)}`));
-  const set = el('button', 'chip', 'Sound & fullscreen settings');
+  const set = el('button', 'chip', 'Settings: sound, vibration, save backup');
   set.onclick = openSettings;
   root.appendChild(set);
-  const danger = el('div', 'danger');
-  danger.style.marginTop = '12px';
-  danger.innerHTML = '<b>Reset game</b><div class="note">Deletes your save on this device, including coins and cosmetics.</div>';
-  const rb = el('button', 'chip', 'Delete my save');
-  rb.onclick = () => confirmBox('<h3>Delete everything?</h3><p>This cannot be undone.</p>', 'Yes, delete', () => { resetSave(); location.reload(); });
-  danger.appendChild(rb);
-  root.appendChild(danger);
   return { el: root };
 }
 
-return {toast,modal,confirmBox,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTab,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings,achText};
+return {readTime,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTab,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings,achText};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
@@ -3250,9 +3781,11 @@ const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, owne
 
 const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep } = M_sprites;
 
-const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet } = M_ui;
+const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab } = M_ui;
 
-const { sfx, unlockAudio } = M_audio;
+const { celebrate, trophy, countUp } = M_fx;
+
+const { sfx, unlockAudio, suspendAudio, resumeAudio } = M_audio;
 
 const { submitScore } = M_leaderboard;
 
@@ -3360,18 +3893,22 @@ on((type, d) => {
     }
   } else if (type === 'newcoop') {
     sfx.unlock(); save();
+    celebrate('small', 'New coop!');
     toast(`Coop ${d.coop + 1} built! Select it below to send chickens there.`);
   } else if (type === 'newfarm') {
     walkers.length = 0;
     flocks.forEach((f) => { f.length = 0; });
     sfx.unlock(); save();
-    modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
+    // confetti and a banner first, then the details
+    celebrate('big', 'New farm!');
+    setTimeout(() => modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
       `<p>Every egg pays <b>x${G.st.farmMult.toFixed(2)}</b> now, and you earned <b>+${d.coins} coins</b>.</p>` +
-      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : ''), 'Cluck yeah!');
+      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : ''), 'Cluck yeah!'), 1300);
   } else if (type === 'achievement') {
     sfx.unlock(); save();
+    // a gold trophy card slides down from the top; tap it to see the achievements
     const r = d.a.reward;
-    toast(`Achievement: ${d.a.name}! ${r.coins ? `+${r.coins} coins` : `Unlocked ${itemOf(r.slot, r.id).name} in the Me tab`}`);
+    trophy(d.a.name, r.coins ? `+${r.coins} coins` : `New look: ${itemOf(r.slot, r.id).name}`, () => openTab('me', { view: 'ach' }));
   } else if (type === 'daily') {
     toast('New daily challenges are ready!');
   }
@@ -3629,6 +4166,8 @@ function frame(ts) {
 function startGame() {
   $('title').classList.add('hide');
   stopTitle();
+  releaseModals();
+  if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note">${new Date(G.restoredFrom).toLocaleString()}</p>`, 'OK');
   if (G.s.taps === 0 && G.s.hatched === 0) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
 }
 
@@ -3659,7 +4198,7 @@ function boot() {
     } else {
       startGame();
       if (off) {
-        modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your hens laid <b>${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b>💵 ${fmt(off.cash)}</b>` : ' (they are waiting in the nests, tap a coop to collect)'}.</p>`, 'Great');
+        welcomeBack(off);
       }
     }
   };
@@ -3669,16 +4208,63 @@ function boot() {
 setInterval(save, 10000);
 setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
 setInterval(ensureDaily, 30000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { save(); return; }
+  // back from the background without a reload: pay out the time away
+  const back = applyOffline();
+  if (back) welcomeBack(back);
+});
 // Android app: the back button closes the open popup, then the open panel, then leaves the game
 // (it stays in the background); the game saves when the app goes to the background.
 initNative({
   onBack: () => {
-    if (!$('modal').hidden) { $('modal').hidden = true; return true; }
-    if (!$('sheet').hidden) { closeSheet(); return true; }
-    return false;
+    if (document.querySelector('.fullscreen')) return true; // first-run rooster screen: stay put
+    return backPressed();
   },
-  onPause: () => save(),
+  onPause: () => { save(); suspendAudio(); },
+  onResume: () => {
+    resumeAudio();
+    const back = applyOffline();
+    if (back) welcomeBack(back);
+  },
+});
+
+// Back after a while away: what the hens did, with the numbers counting up.
+function welcomeBack(off) {
+  modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p>`
+    + `<p>Your hens laid <b class="wb-eggs">${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b class="wb-cash">${fmt(off.cash)}</b> cash` : '. They are waiting in the nests: tap a coop to collect'}.</p>`, 'Great');
+  setTimeout(() => {
+    countUp(document.querySelector('#modalinner .wb-eggs'), Math.floor(off.eggs), (v) => fmt(Math.floor(v)));
+    if (off.collected) countUp(document.querySelector('#modalinner .wb-cash'), off.cash, fmt);
+  }, 60);
+}
+
+// ---------- safety net ----------
+// If something in the code goes wrong, the farm is saved straight away. Only if the game can't carry
+// on (an error while starting, or errors over and over) does it show a calm message with a Restart
+// button. Errors from other scripts (browser extensions) are ignored.
+let booted = false, crashShown = false;
+const recentErrors = [];
+function onError(err, file) {
+  if (file && !/eggstillion|\/js\/|^file:|capacitor|localhost/i.test(file)) return;
+  try { save(); } catch (e) { /* keep going */ }
+  const now = Date.now();
+  recentErrors.push(now);
+  while (recentErrors.length && now - recentErrors[0] > 10e3) recentErrors.shift();
+  if (crashShown || (booted && recentErrors.length < 5)) return;
+  crashShown = true;
+  const box = document.createElement('div');
+  box.id = 'crash';
+  box.innerHTML = '<div class="card"><h3>Something went wrong</h3><p>Your farm is saved. Restart the game to carry on. If this keeps happening, please email support@bustedpluggerstudios.com.</p><button class="big" type="button">Restart</button></div>';
+  box.querySelector('button').onclick = () => location.reload();
+  (document.getElementById('app') || document.body).appendChild(box);
+  console.error(err);
+}
+window.addEventListener('error', (e) => onError(e.error || e.message, e.filename));
+window.addEventListener('unhandledrejection', (e) => {
+  const r = e.reason;
+  if (r && /ads|admob|purchase|billing|revenuecat|games|cloud|network|fetch/i.test(String(r.message || r))) return;
+  onError(r, '');
 });
 window.addEventListener('pagehide', save);
 
@@ -3687,6 +4273,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 boot();
+booted = true;
 
 return {};
 })();

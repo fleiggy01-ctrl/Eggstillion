@@ -1,53 +1,169 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
   MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
-  farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText,
+  farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText, GAME,
 } from './data.js';
 import {
   G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount,
   buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens,
   coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday,
+  autosaves, exportCode, readCode, replaceSave, saveSummary,
 } from './state.js';
 import { fmt, fmtTime } from './util.js';
 import { drawRooster, ico } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
 import { sfx, applyVolumes, unlockAudio } from './audio.js';
 import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases } from './shop.js';
-import { buzz } from './native.js';
+import { buzz, isNative, applySystemBars } from './native.js';
+import { coinDisplay, setCoinRefresh, setTrophyGate } from './fx.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
+// the achievement trophy waits until no panel, popup or message is showing
+setTrophyGate(() => !current && !modalOpen && !$('toasts').children.length);
+// Skill coins fly to the counter, which then rolls up (fx.js)
+setCoinRefresh(() => { const e = $('coins'); if (e) e.textContent = fmt(coinDisplay(G.s.coins)); });
 let buyMode = 1;
 let current = null;   // { tab, panel }
 let tickHandle = 0;
 
 // ---------- toasts / modal ----------
-export function toast(msg) {
-  const t = el('div', 'toast');
-  t.textContent = msg;
+// Messages at the top of the farm. Every one can be closed with its X (or a tap), and each stays up
+// just long enough to read: 1.5 s plus 45 ms per character, between 2 and 5.5 s.
+export const readTime = (msg) => Math.min(5500, Math.max(2000, 1500 + 45 * String(msg).length));
+// A message already on screen is never shown twice, so repeated taps don't stack copies.
+const shownToasts = new Set();
+// While a panel is open, messages the player didn't just cause (a coop filling up, a golden egg from
+// the collector, new challenges) wait until it closes, so they never cover the panel or its close
+// button. Answers to a tap still show at once. Waiting messages older than a minute are dropped.
+let lastInput = 0;
+document.addEventListener('pointerdown', () => { lastInput = performance.now(); }, true);
+document.addEventListener('keydown', () => { lastInput = performance.now(); }, true);
+const heldToasts = [];
+function releaseToasts() {
+  const now = Date.now(), list = heldToasts.splice(0).filter((h) => now - h.at < 60e3);
+  list.forEach((h, i) => setTimeout(() => toast(h.msg, h.icon, h.opts), 300 + i * 200));
+}
+export function toast(msg, icon, opts = {}) {
+  if (current && performance.now() - lastInput > 800) {
+    if (!heldToasts.some((h) => h.msg === msg)) heldToasts.push({ msg, icon, opts, at: Date.now() });
+    if (heldToasts.length > 3) heldToasts.shift();
+    return;
+  }
+  if (shownToasts.has(msg)) return;
+  shownToasts.add(msg);
+  const t = el('div', 'toast' + (opts.tip ? ' tip' : ''));
+  t._msg = msg;
+  if (icon) t.innerHTML = ico(icon);
+  t.appendChild(el('span', 'msg')).textContent = msg;
+  const x = el('button', 'tclose', ico('close'));
+  x.type = 'button';
+  x.setAttribute('aria-label', 'Close message');
+  t.appendChild(x);
+  const close = () => { shownToasts.delete(msg); t.classList.add('gone'); setTimeout(() => t.remove(), 150); };
+  t.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); close(); });
   $('toasts').appendChild(t);
-  while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
-  setTimeout(() => t.remove(), 2600);
+  while ($('toasts').children.length > 3) { const old = $('toasts').firstChild; if (old._msg) shownToasts.delete(old._msg); old.remove(); }
+  const life = readTime(msg);
+  t.style.animationDuration = life + 'ms';
+  setTimeout(close, life);
+}
+
+// Popups are queued: one shows at a time, and none show before the player presses Play.
+// Every popup has a fixed header with its title and an X; only the inside scrolls.
+const modalQueue = [];
+let modalOpen = false, modalsHeld = true, modalOpenedAt = 0;
+let modalBack = null; // what the Android back button does for the open popup
+let modalX = null;    // what the popup's X does
+// A popup can open on the finger-down of a tap; the click that follows must not press its button.
+document.addEventListener('click', (e) => {
+  if (modalOpen && performance.now() - modalOpenedAt < 400 && e.target.closest && e.target.closest('#modal')) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+function modalFrame() {
+  const frame = $('modalcard');
+  let inner = $('modalinner');
+  if (!inner) {
+    frame.innerHTML = '';
+    const x = el('button', 'modalx', ico('close'));
+    x.id = 'modalx'; x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    x.onclick = () => { if (modalOpen && performance.now() - modalOpenedAt > 300) (modalX || closeModal)(); };
+    const head = el('div', '');
+    head.id = 'modalhead';
+    head.appendChild(x);
+    inner = el('div', '');
+    inner.id = 'modalinner';
+    frame.append(head, inner);
+  }
+  return inner;
+}
+function liftTitle(inner) {
+  const head = $('modalhead');
+  head.querySelectorAll('h3').forEach((h) => h.remove());
+  const h = inner.firstElementChild;
+  if (h && h.tagName === 'H3') head.insertBefore(h, head.firstChild);
+}
+function showNextModal() {
+  if (modalOpen || modalsHeld || !modalQueue.length) return;
+  modalOpen = true;
+  modalOpenedAt = performance.now();
+  const card = modalFrame();
+  card.innerHTML = '';
+  card.scrollTop = 0;
+  modalBack = null; modalX = null;
+  $('modalx').hidden = false;
+  modalQueue.shift()(card, closeModal);
+  liftTitle(card);
+  // default back and X: a popup with one main button presses it (OK, Great); otherwise it just closes
+  const one = () => { const bs = card.querySelectorAll('.big'); if (bs.length === 1) bs[0].click(); else closeModal(); };
+  if (!modalBack) modalBack = one;
+  if (!modalX) modalX = one;
+  $('modal').hidden = false;
+}
+function closeModal() {
+  $('modal').hidden = true;
+  modalOpen = false;
+  modalBack = null;
+  showNextModal();
+}
+export const popupOpen = () => modalOpen;
+export function releaseModals() { modalsHeld = false; showNextModal(); }
+// Android back button: close the top-most popup or panel. Returns true if something closed.
+export function backPressed() {
+  if (modalOpen) { if (performance.now() - modalOpenedAt > 300 && modalBack) modalBack(); return true; }
+  if (current) { closeSheet(); return true; }
+  return false;
 }
 export function modal(html, buttonText = 'OK', onClose) {
-  const card = $('modalcard');
-  card.innerHTML = html;
-  const b = el('button', 'big', buttonText);
-  b.onclick = () => { $('modal').hidden = true; if (onClose) onClose(); };
-  card.appendChild(b);
-  $('modal').hidden = false;
+  modalQueue.push((card, close) => {
+    card.innerHTML = html;
+    const b = el('button', 'big', buttonText);
+    b.onclick = () => { close(); if (onClose) onClose(); };
+    card.appendChild(b);
+  });
+  showNextModal();
 }
-export function confirmBox(html, okText, onOk) {
-  const card = $('modalcard');
-  card.innerHTML = html;
-  const ok = el('button', 'big', okText);
-  ok.onclick = () => { $('modal').hidden = true; onOk(); };
-  const no = el('button', 'chip', 'Cancel');
-  no.onclick = () => { $('modal').hidden = true; };
-  card.append(ok, no);
-  $('modal').hidden = false;
+// A popup with several answers. buttons: [{ text, onClick, alt, danger, cancel }]. The X presses the
+// cancel button (or just closes); the back button does the same.
+export function choice(html, buttons, opts = {}) {
+  modalQueue.push((card, close) => {
+    card.innerHTML = html;
+    if (opts.noX) $('modalx').hidden = true;
+    for (const bt of buttons) {
+      const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
+      b.onclick = () => { close(); bt.onClick(); };
+      card.appendChild(b);
+      if (bt.cancel) modalX = () => b.click();
+    }
+    if (!modalX) modalX = close;
+    modalBack = modalX;
+  });
+  showNextModal();
 }
+// The older yes/cancel popup, kept for its callers.
+export const confirmBox = (html, okText, onOk) => choice(html, [{ text: okText, onClick: onOk }, { text: 'Cancel', alt: true, cancel: true, onClick: () => {} }]);
+// A popup built by code (Settings, Save backup): build(card, close) fills it in.
+export function customModal(build) { modalQueue.push(build); showNextModal(); }
 
 // ---------- coops: ask before building ----------
 export function askBuyCoop() {
@@ -82,7 +198,7 @@ export function updateHud() {
   if (key !== lastHud) {
     lastHud = key;
     $('cash').textContent = fmt(s.cash);
-    $('coins').textContent = fmt(s.coins);
+    $('coins').textContent = fmt(coinDisplay(s.coins));
     $('total').textContent = fmt(Math.floor(s.total));
     $('farmname').textContent = farmName(s.farms) + (s.farms ? ` (${s.farms + 1}/${MAX_FARMS})` : '');
     $('farmfill').style.width = pct + '%';
@@ -153,11 +269,12 @@ export function closeSheet() {
   current = null;
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
+  releaseToasts();
 }
-export function openTab(tab) {
-  if (current && current.tab === tab) { closeSheet(); return; }
+export function openTab(tab, opts = {}) {
+  if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   const builders = { coops: panelCoops, house: panelHouse, skills: panelSkills, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
-  const panel = builders[tab]();
+  const panel = builders[tab](opts);
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
   const body = $('sheetbody');
@@ -654,14 +771,23 @@ export function toggleMute() {
   G.s.settings.muted = !G.s.settings.muted;
   applyVolumes(); updateMuteButton(); save();
 }
+let settingsQueued = false;
 export function openSettings() {
-  const card = $('modalcard');
+  if (settingsQueued) return;
+  settingsQueued = true;
+  customModal((card, close) => buildSettings(card, () => { settingsQueued = false; save(); close(); }));
+}
+function buildSettings(card, done) {
   card.innerHTML = '<h3>Settings</h3>';
   const st = G.s.settings;
+  // grouped under small headings: Sound, Display, Your data
+  const head = (label) => card.appendChild(el('div', 'setgroup', label));
+  head('Sound');
   const slider = (label, key) => {
     const row = el('div', 'setting', `<span>${label}</span>`);
     const inp = el('input');
     inp.type = 'range'; inp.min = 0; inp.max = 100; inp.value = Math.round(st[key] * 100);
+    inp.setAttribute('aria-label', label);
     const out = el('output', '', inp.value + '%');
     inp.oninput = () => { unlockAudio(); st[key] = inp.value / 100; out.textContent = inp.value + '%'; applyVolumes(); };
     inp.onchange = save;
@@ -670,22 +796,100 @@ export function openSettings() {
   };
   slider('Master', 'master'); slider('Music', 'music'); slider('Effects', 'sfx');
   const mute = el('button', 'chip', '');
-  const label = () => { mute.textContent = st.muted ? 'Sound is muted (tap to unmute)' : 'Mute all sound'; };
+  const label = () => { mute.innerHTML = `${ico(st.muted ? 'muted' : 'sound')} ${st.muted ? 'Sound is muted (tap to unmute)' : 'Mute all sound'}`; };
   mute.onclick = () => { toggleMute(); label(); };
   label();
-  const fs = el('button', 'chip', fsEl() ? 'Exit fullscreen' : 'Fullscreen mode');
-  fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? 'Exit fullscreen' : 'Fullscreen mode'; }, 300); };
-  // vibration: only in the Android app (phones' browsers mostly ignore it)
   const vib = el('button', 'chip', '');
   const vibLabel = () => { vib.textContent = `Vibration: ${st.haptics ? 'on' : 'off'}`; };
   vib.onclick = () => { st.haptics = !st.haptics; vibLabel(); buzz('medium'); save(); };
   vibLabel();
-  card.append(mute, vib, fs);
-  if (!fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  card.append(mute, vib);
+  head('Display');
+  let fs;
+  if (isNative) {
+    // in the app, "fullscreen" hides Android's status and navigation bars
+    fs = el('button', 'chip', '');
+    const lbl = () => { fs.textContent = `Fullscreen: ${st.immersive ? 'on' : 'off'}`; };
+    fs.onclick = () => { st.immersive = !st.immersive; applySystemBars(); lbl(); save(); };
+    lbl();
+  } else {
+    fs = el('button', 'chip', fsEl() ? 'Exit fullscreen' : 'Fullscreen mode');
+    fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? 'Exit fullscreen' : 'Fullscreen mode'; }, 300); };
+  }
+  card.appendChild(fs);
+  if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  head('Your data');
+  const backup = el('button', 'chip', `${ico('check')} Save backup`);
+  backup.onclick = () => { done(); saveBackup(); };
+  card.appendChild(backup);
+  card.appendChild(el('div', 'note about', `${GAME.name} · &copy; ${GAME.year} ${GAME.studio}`));
+  // reset: only here in Settings, so it can't be tapped by accident
+  const danger = el('div', 'danger');
+  const rb = el('button', 'chip', 'Reset all progress');
+  rb.onclick = () => {
+    done();
+    choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
+      + '<p><b>You keep:</b> things bought in the Store, achievements and their rewards, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>',
+    [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
+  };
+  danger.append(el('div', 'note', 'Danger zone'), rb);
+  card.appendChild(danger);
   const close = el('button', 'big', 'Close');
-  close.onclick = () => { $('modal').hidden = true; save(); };
+  close.onclick = done;
   card.appendChild(close);
-  $('modal').hidden = false;
+}
+
+// Settings > Save backup: a save code to copy somewhere safe, loading one, and the autosaves.
+function saveBackup() {
+  customModal((card, close) => {
+    const back = () => { close(); openSettings(); };
+    card.innerHTML = '<h3>Save backup</h3><p class="note">Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.</p>';
+    const out = el('textarea', 'savecode');
+    out.readOnly = true; out.rows = 3; out.value = exportCode(); out.setAttribute('aria-label', 'Your save code');
+    out.onfocus = () => out.select();
+    const copy = el('button', 'big wide', 'Copy code');
+    copy.onclick = async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(out.value); ok = true; } catch (e) { out.select(); try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
+      toast(ok ? 'Save code copied.' : 'Select the code and copy it.', ok ? 'check' : null);
+    };
+    card.append(out, copy);
+    card.appendChild(el('label', '', 'Load a save code'));
+    const inp = el('textarea', 'savecode');
+    inp.rows = 3; inp.placeholder = 'Paste a save code here'; inp.setAttribute('aria-label', 'Paste a save code here');
+    const load = el('button', 'big wide alt', 'Load this code');
+    load.onclick = () => {
+      const p = readCode(inp.value);
+      if (!p) { toast('That is not an Eggstillion save code. Check it was copied in full.'); return; }
+      close(); confirmReplace(p);
+    };
+    card.append(inp, load);
+    const list = autosaves();
+    if (list.length) {
+      card.appendChild(el('label', '', 'Autosaves on this phone'));
+      card.appendChild(el('div', 'note', 'The game keeps a copy of your farm every 10 minutes. Go back to one if something went wrong.'));
+      for (const a of list.slice().reverse()) {
+        let p = null;
+        try { p = JSON.parse(a.s); } catch (e) { p = null; }
+        if (!p) continue;
+        const sum = saveSummary(p);
+        const b = el('button', 'chip autosave', `<span>Autosave</span><small>${new Date(a.t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ${ico('egg')}${fmt(sum.total)} · farm ${sum.farm}</small>`);
+        b.onclick = () => { close(); confirmReplace(p); };
+        card.appendChild(b);
+      }
+    }
+    const cl = el('button', 'big', 'Close');
+    cl.onclick = back;
+    card.appendChild(cl);
+    // the X and the back button also go back to Settings
+    modalX = back; modalBack = back;
+  });
+}
+function confirmReplace(p) {
+  const sum = saveSummary(p);
+  choice(`<h3>Load this farm?</h3><p>It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.</p><p>${ico('egg')} <b>${fmt(sum.total)}</b> eggs collected · farm <b>${sum.farm}</b></p>`,
+    [{ text: 'Load it', onClick: () => { if (replaceSave(p)) location.reload(); else toast('Could not load that save. The phone may be out of storage.'); } },
+      { text: 'Keep my farm', alt: true, cancel: true, onClick: () => saveBackup() }]);
 }
 
 export const achText = (a) => STAT_TEXT[a.stat].replace('{n}', fmt(a.goal)).replace('{s}', a.goal === 1 ? '' : 's');
@@ -720,7 +924,8 @@ function panelAchievements() {
   return { el: root, update };
 }
 let meView = 'wear';
-function panelMe() {
+function panelMe(opts = {}) {
+  if (opts.view) meView = opts.view;
   const root = el('div');
   const seg = el('div', 'seg');
   const body = el('div');
@@ -749,15 +954,8 @@ function panelWardrobe() {
   root.appendChild(el('div', 'stats',
     `Eggs collected: ${fmt(Math.floor(s.total))} · Chickens hatched: ${fmt(s.hatched)} · Chickens now: ${fmt(totalChickens())}<br>` +
     `Coop taps: ${fmt(s.taps)} · Golden eggs: ${fmt(s.goldens)} · Farms bought: ${s.farms}<br>Playing on ${farmName(s.farms)}`));
-  const set = el('button', 'chip', 'Sound & fullscreen settings');
+  const set = el('button', 'chip', 'Settings: sound, vibration, save backup');
   set.onclick = openSettings;
   root.appendChild(set);
-  const danger = el('div', 'danger');
-  danger.style.marginTop = '12px';
-  danger.innerHTML = '<b>Reset game</b><div class="note">Deletes your save on this device, including coins and cosmetics.</div>';
-  const rb = el('button', 'chip', 'Delete my save');
-  rb.onclick = () => confirmBox('<h3>Delete everything?</h3><p>This cannot be undone.</p>', 'Yes, delete', () => { resetSave(); location.reload(); });
-  danger.appendChild(rb);
-  root.appendChild(danger);
   return { el: root };
 }

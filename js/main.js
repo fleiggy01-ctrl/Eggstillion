@@ -5,8 +5,9 @@ import {
   ensureDaily, applyOffline,
 } from './state.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep } from './sprites.js';
-import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet } from './ui.js';
-import { sfx, unlockAudio } from './audio.js';
+import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab } from './ui.js';
+import { celebrate, trophy, countUp } from './fx.js';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js';
 import { submitScore } from './leaderboard.js';
 import { initShop, initAds } from './shop.js';
 import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js';
@@ -107,18 +108,22 @@ on((type, d) => {
     }
   } else if (type === 'newcoop') {
     sfx.unlock(); save();
+    celebrate('small', 'New coop!');
     toast(`Coop ${d.coop + 1} built! Select it below to send chickens there.`);
   } else if (type === 'newfarm') {
     walkers.length = 0;
     flocks.forEach((f) => { f.length = 0; });
     sfx.unlock(); save();
-    modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
+    // confetti and a banner first, then the details
+    celebrate('big', 'New farm!');
+    setTimeout(() => modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
       `<p>Every egg pays <b>x${G.st.farmMult.toFixed(2)}</b> now, and you earned <b>+${d.coins} coins</b>.</p>` +
-      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : ''), 'Cluck yeah!');
+      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : ''), 'Cluck yeah!'), 1300);
   } else if (type === 'achievement') {
     sfx.unlock(); save();
+    // a gold trophy card slides down from the top; tap it to see the achievements
     const r = d.a.reward;
-    toast(`Achievement: ${d.a.name}! ${r.coins ? `+${r.coins} coins` : `Unlocked ${itemOf(r.slot, r.id).name} in the Me tab`}`);
+    trophy(d.a.name, r.coins ? `+${r.coins} coins` : `New look: ${itemOf(r.slot, r.id).name}`, () => openTab('me', { view: 'ach' }));
   } else if (type === 'daily') {
     toast('New daily challenges are ready!');
   }
@@ -376,6 +381,8 @@ function frame(ts) {
 function startGame() {
   $('title').classList.add('hide');
   stopTitle();
+  releaseModals();
+  if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note">${new Date(G.restoredFrom).toLocaleString()}</p>`, 'OK');
   if (G.s.taps === 0 && G.s.hatched === 0) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
 }
 
@@ -406,7 +413,7 @@ function boot() {
     } else {
       startGame();
       if (off) {
-        modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your hens laid <b>${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b>💵 ${fmt(off.cash)}</b>` : ' (they are waiting in the nests, tap a coop to collect)'}.</p>`, 'Great');
+        welcomeBack(off);
       }
     }
   };
@@ -416,16 +423,63 @@ function boot() {
 setInterval(save, 10000);
 setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
 setInterval(ensureDaily, 30000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { save(); return; }
+  // back from the background without a reload: pay out the time away
+  const back = applyOffline();
+  if (back) welcomeBack(back);
+});
 // Android app: the back button closes the open popup, then the open panel, then leaves the game
 // (it stays in the background); the game saves when the app goes to the background.
 initNative({
   onBack: () => {
-    if (!$('modal').hidden) { $('modal').hidden = true; return true; }
-    if (!$('sheet').hidden) { closeSheet(); return true; }
-    return false;
+    if (document.querySelector('.fullscreen')) return true; // first-run rooster screen: stay put
+    return backPressed();
   },
-  onPause: () => save(),
+  onPause: () => { save(); suspendAudio(); },
+  onResume: () => {
+    resumeAudio();
+    const back = applyOffline();
+    if (back) welcomeBack(back);
+  },
+});
+
+// Back after a while away: what the hens did, with the numbers counting up.
+function welcomeBack(off) {
+  modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p>`
+    + `<p>Your hens laid <b class="wb-eggs">${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b class="wb-cash">${fmt(off.cash)}</b> cash` : '. They are waiting in the nests: tap a coop to collect'}.</p>`, 'Great');
+  setTimeout(() => {
+    countUp(document.querySelector('#modalinner .wb-eggs'), Math.floor(off.eggs), (v) => fmt(Math.floor(v)));
+    if (off.collected) countUp(document.querySelector('#modalinner .wb-cash'), off.cash, fmt);
+  }, 60);
+}
+
+// ---------- safety net ----------
+// If something in the code goes wrong, the farm is saved straight away. Only if the game can't carry
+// on (an error while starting, or errors over and over) does it show a calm message with a Restart
+// button. Errors from other scripts (browser extensions) are ignored.
+let booted = false, crashShown = false;
+const recentErrors = [];
+function onError(err, file) {
+  if (file && !/eggstillion|\/js\/|^file:|capacitor|localhost/i.test(file)) return;
+  try { save(); } catch (e) { /* keep going */ }
+  const now = Date.now();
+  recentErrors.push(now);
+  while (recentErrors.length && now - recentErrors[0] > 10e3) recentErrors.shift();
+  if (crashShown || (booted && recentErrors.length < 5)) return;
+  crashShown = true;
+  const box = document.createElement('div');
+  box.id = 'crash';
+  box.innerHTML = '<div class="card"><h3>Something went wrong</h3><p>Your farm is saved. Restart the game to carry on. If this keeps happening, please email support@bustedpluggerstudios.com.</p><button class="big" type="button">Restart</button></div>';
+  box.querySelector('button').onclick = () => location.reload();
+  (document.getElementById('app') || document.body).appendChild(box);
+  console.error(err);
+}
+window.addEventListener('error', (e) => onError(e.error || e.message, e.filename));
+window.addEventListener('unhandledrejection', (e) => {
+  const r = e.reason;
+  if (r && /ads|admob|purchase|billing|revenuecat|games|cloud|network|fetch/i.test(String(r.message || r))) return;
+  onError(r, '');
 });
 window.addEventListener('pagehide', save);
 
@@ -434,3 +488,4 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 boot();
+booted = true;
