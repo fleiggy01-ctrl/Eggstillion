@@ -79,8 +79,8 @@ export const farmCost = (n) => Math.round(1.5e6 * Math.pow(1.5, n));      // pri
 export const FARM_BONUS = 0.25;                 // every farm owned multiplies egg cash by 1.25 (compounding)
 export const farmCoins = (n) => 5 + 3 * n;      // skill coins for starting farm number n + 2
 export const farmStartCash = (n) => Math.round(50 * n * n * Math.pow(1.12, n));
-const FARM_ADJ = ['Sunny', 'Cozy', 'Lucky', 'Happy', 'Golden', 'Misty', 'Merry', 'Breezy', 'Clover', 'Maple', 'Windy', 'Plucky'];
-const FARM_NOUN = ['Meadow', 'Acres', 'Roost', 'Hollow', 'Barnyard', 'Hills', 'Pastures', 'Glen', 'Corner', 'Ridge', 'Valley', 'Grove'];
+export const FARM_ADJ = ['Sunny', 'Cozy', 'Lucky', 'Happy', 'Golden', 'Misty', 'Merry', 'Breezy', 'Clover', 'Maple', 'Windy', 'Plucky'];
+export const FARM_NOUN = ['Meadow', 'Acres', 'Roost', 'Hollow', 'Barnyard', 'Hills', 'Pastures', 'Glen', 'Corner', 'Ridge', 'Valley', 'Grove'];
 // Every name is different for the first 144 farms: the adjective cycles, the noun steps along as it wraps.
 export function farmName(n) {
   if (n === 0) return 'Humble Henhouse Farm';

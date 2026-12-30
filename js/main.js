@@ -1,5 +1,7 @@
 // Boot, game loop, canvas rendering and input.
-import { GAME, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName } from './data.js';
+import { GAME, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } from './data.js';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js';
+import { gameNames } from './names.js';
 import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
   ensureDaily, applyOffline,
@@ -69,7 +71,10 @@ function flockKind(i, k) {
 
 const walkersTo = (i) => walkers.reduce((a, w) => a + (w.coop === i ? 1 : 0), 0);
 
-function floater(x, y, text, color = '#fff', life = 0.9) { floaters.push({ x, y, text, color, life, max: life }); }
+// Text drawn on the farm goes through the translator too (cached: labels are redrawn every frame).
+const tcache = new Map();
+const tt = (s) => { let v = tcache.get(s); if (v === undefined) { if (tcache.size > 400) tcache.clear(); v = t(s); tcache.set(s, v); } return v; };
+function floater(x, y, text, color = '#fff', life = 0.9) { floaters.push({ x, y, text: tt(text), color, life, max: life }); }
 function popEggs(x, y, n, gold) {
   for (let i = 0; i < n; i++) pops.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 40, life: 0.7, kind: gold ? 'gold' : 'egg' });
 }
@@ -177,6 +182,7 @@ function render() {
 function label(text, x, y, color = '#fff', align = 'left') {
   ctx.font = 'bold 7px monospace';
   ctx.textAlign = align;
+  text = tt(text);
   ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(text, x, y);
   ctx.fillStyle = color; ctx.fillText(text, x, y);
 }
@@ -347,10 +353,10 @@ const titleArt = {};
 function drawTitleArt() {
   const set = (id, cv) => { $(id).src = cv.toDataURL(); titleArt[id] = cv; };
   set('logo-img', logoCanvas('Eggstillion'));
-  set('tag-img', signCanvas(['No thoughts.', 'Just eggs.']));
-  set('play-img', buttonCanvas('Play'));
-  set('legal-img', creditCanvas([`\u00a9 ${GAME.year} Busted Plugger Studios`, 'All rights reserved']));
-  const press = buttonCanvas('Play', true).toDataURL(), rest = $('play-img').src;
+  set('tag-img', signCanvas([t('No thoughts.'), t('Just eggs.')]));
+  set('play-img', buttonCanvas(t('Play')));
+  set('legal-img', creditCanvas([`\u00a9 ${GAME.year} Busted Plugger Studios`, t('All rights reserved')]));
+  const press = buttonCanvas(t('Play'), true).toDataURL(), rest = $('play-img').src;
   $('play').addEventListener('pointerdown', () => { $('play-img').src = press; });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('play').addEventListener(ev, () => { $('play-img').src = rest; });
   sizeTitleArt();
@@ -382,12 +388,19 @@ function startGame() {
   $('title').classList.add('hide');
   stopTitle();
   releaseModals();
-  if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note">${new Date(G.restoredFrom).toLocaleString()}</p>`, 'OK');
+  if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
   if (G.s.taps === 0 && G.s.hatched === 0) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
 }
 
 function boot() {
   const had = load();
+  // language: Settings > Language, or the phone's language
+  pickLang(G.s.settings.lang);
+  setNames(gameNames());
+  setMapWords(FARM_ADJ, FARM_NOUN);
+  // building translation tables: '#collect' on a local file records every English phrase shown
+  if (location.protocol === 'file:' && location.hash === '#collect') window.__keys = collectKeys();
+  startTranslating();
   const off = had ? applyOffline() : null;
   ensureDaily();
   initTabs();

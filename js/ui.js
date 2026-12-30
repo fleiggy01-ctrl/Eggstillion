@@ -16,6 +16,7 @@ import { sfx, applyVolumes, unlockAudio } from './audio.js';
 import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases } from './shop.js';
 import { buzz, isNative, applySystemBars } from './native.js';
 import { coinDisplay, setCoinRefresh, setTrophyGate } from './fx.js';
+import { LANGS, t, currentLang } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -23,7 +24,7 @@ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 // the achievement trophy waits until no panel, popup or message is showing
 setTrophyGate(() => !current && !modalOpen && !$('toasts').children.length);
 // Skill coins fly to the counter, which then rolls up (fx.js)
-setCoinRefresh(() => { const e = $('coins'); if (e) e.textContent = fmt(coinDisplay(G.s.coins)); });
+setCoinRefresh(() => { const e = $('coins'); if (e) statText(e, fmt(coinDisplay(G.s.coins))); });
 let buyMode = 1;
 let current = null;   // { tab, panel }
 let tickHandle = 0;
@@ -170,7 +171,7 @@ export function askBuyCoop() {
   const n = ownedCount();
   if (n >= MAX_COOPS) { toast('All six coops are built!'); return; }
   const cost = nextCoopCost();
-  confirmBox(`<h3>${ico('coop')} Build Coop ${n + 1}?</h3><p>Costs <b>${ico('cash')} ${fmt(cost)}</b>. Eggs from this coop are worth ${eggValue(n)}x the first coop's.</p>`,
+  confirmBox(`<h3>${ico('coop')} Build Coop ${n + 1}?</h3><p>Costs ${ico('cash')} <b>${fmt(cost)}</b>. Its eggs pay x${eggValue(n)} as much as Coop 1's.</p>`,
     G.s.cash >= cost ? 'Build it' : `Need ${ico('cash')} ${fmt(cost)}`, () => {
       if (buyCoop()) sfx.buy(); else toast('Not enough cash yet');
     });
@@ -189,6 +190,13 @@ export function roosterCanvas(look, scale, bgColor, w = 24, h = 30, o = {}) {
 }
 
 // ---------- HUD, coop selector and alert ----------
+// Late-game numbers like "10.00Qa" don't fit the top bar at full size on narrow phones: shrink them a little.
+function statText(e, txt) {
+  if (e._txt === txt) return;
+  e._txt = txt; e.textContent = txt;
+  e.classList.toggle('long', txt.length === 5 || txt.length === 6);
+  e.classList.toggle('xlong', txt.length >= 7);
+}
 let lastHud = '', lastBar = '';
 export function updateHud() {
   const s = G.s, st = G.st;
@@ -197,9 +205,9 @@ export function updateHud() {
   const key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.farms, pct.toFixed(1)].join('|');
   if (key !== lastHud) {
     lastHud = key;
-    $('cash').textContent = fmt(s.cash);
-    $('coins').textContent = fmt(coinDisplay(s.coins));
-    $('total').textContent = fmt(Math.floor(s.total));
+    statText($('cash'), fmt(s.cash));
+    statText($('coins'), fmt(coinDisplay(s.coins)));
+    statText($('total'), fmt(Math.floor(s.total)));
     $('farmname').textContent = farmName(s.farms) + (s.farms ? ` (${s.farms + 1}/${MAX_FARMS})` : '');
     $('farmfill').style.width = pct + '%';
     $('farmpct').innerHTML = allFarmsOwned() ? 'All 100 farms owned!' : `Next farm ${ico('cash')} ${fmt(cost)}`;
@@ -325,7 +333,7 @@ function panelCoops() {
       row.querySelector('.t').textContent = `Coop ${i + 1}`;
       sendBtn.hidden = !c.own; btns.hidden = !c.own; buyNew.hidden = c.own || i !== n;
       if (!c.own) {
-        row.querySelector('.a').textContent = i === n ? `Eggs worth ${eggValue(i)}x the first coop's.` : 'Build the coop before it first.';
+        row.querySelector('.a').textContent = i === n ? `Its eggs pay x${eggValue(i)} as much as Coop 1's.` : 'Build the coop before this one first.';
         row.querySelector('.b').textContent = '';
         buyNew.innerHTML = `Build<small>${ico('cash')} ${fmt(nextCoopCost())}</small>`;
         buyNew.classList.toggle('no', G.s.cash < nextCoopCost());
@@ -339,7 +347,7 @@ function panelCoops() {
         const owned = c[u.id];
         const b = bulkCost((l) => coopUpgradeCost(u.id, i, l), owned, u.max, G.s.cash, buyMode);
         const maxed = owned >= u.max;
-        bs[k].innerHTML = maxed ? `${u.name}<small>MAX</small>` : `${u.name} Lv${owned}${b.n > 1 ? ' x' + b.n : ''}<small>${u.desc} · ${ico('cash')} ${fmt(b.total)}</small>`;
+        bs[k].innerHTML = maxed ? `${u.name}<small>MAX</small>` : `${u.name} Lv ${owned}${b.n > 1 ? ' x' + b.n : ''}<small>${u.desc} · ${ico('cash')} ${fmt(b.total)}</small>`;
         bs[k].classList.toggle('no', maxed || b.total > G.s.cash);
       });
     });
@@ -418,10 +426,10 @@ function panelFarms() {
   let built = -1;
   const ask = (j) => {
     const n = G.s.farms + j;
-    if (j > 0) { toast('Buy the farm before it first.'); return; }
+    if (j > 0) { toast('Buy the farm before this one first.'); return; }
     if (!canBuyFarm()) { toast('You need more cash for a new farm.'); return; }
     confirmBox(`<h3>Buy ${farmName(n + 1)}?</h3><p>You start over on a fresh farm with one coop. Your skills, coins, cosmetics and daily streak stay.</p>` +
-      `<p>Eggs will pay <b>x${(1 + FARM_BONUS).toFixed(2)}</b> more for each farm you own, you get <b>${farmCoinsAt(n)} ${ico('coin')}</b>, and you unlock <b>${itemOf(FARM_REWARDS[n].slot, FARM_REWARDS[n].id).name}</b>.</p>`,
+      `<p>Eggs will pay <b>x${(1 + FARM_BONUS).toFixed(2)}</b> more for each farm you own, you get ${ico('coin')} <b>${farmCoinsAt(n)}</b>, and you unlock <b>${itemOf(FARM_REWARDS[n].slot, FARM_REWARDS[n].id).name}</b>.</p>`,
       `Buy for ${ico('cash')} ${fmt(farmCostAt(n))}`, () => { buyFarm(); closeSheet(); });
   };
   const rebuild = () => {
@@ -674,7 +682,7 @@ function panelRanks() {
     root.innerHTML = '';
     root.appendChild(el('div', 'note', `You are ranked #${b.rank} with ${fmt(Math.floor(G.s.total))} eggs collected.` +
       (b.simulated ? ' This board uses simulated rivals until an online server is configured.' : '')));
-    const mkRow = (r) => el('div', 'rank' + (r.me ? ' me' : ''), `<span class="n">#${r.rank}</span><span class="nm"></span><b>${fmt(r.total)}</b>`);
+    const mkRow = (r) => el('div', 'rank' + (r.me ? ' me' : ''), `<span class="n">#${r.rank}</span><span class="nm" data-noi18n></span><b>${fmt(r.total)}</b>`);
     b.top.forEach((r) => { const row = mkRow(r); row.querySelector('.nm').textContent = r.name; root.appendChild(row); });
     if (b.rank > 100) { const row = mkRow({ ...b.me, rank: b.rank }); row.querySelector('.nm').textContent = b.me.name; root.appendChild(row); }
   });
@@ -818,14 +826,27 @@ function buildSettings(card, done) {
   }
   card.appendChild(fs);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  head('Game');
+  // language: Automatic follows the phone; changing it restarts the game in that language
+  const lrow = el('div', 'setting langrow', '<span>Language</span>');
+  const sel = el('select', 'langsel');
+  sel.setAttribute('data-noi18n', '');
+  sel.setAttribute('aria-label', t('Language'));
+  for (const [code, name] of [['auto', t('Automatic')], ...LANGS]) { const o = el('option', '', name); o.value = code; sel.appendChild(o); }
+  sel.value = st.lang || 'auto';
+  sel.onchange = () => { st.lang = sel.value; save(); location.reload(); };
+  lrow.appendChild(sel);
+  card.appendChild(lrow);
   head('Your data');
   const backup = el('button', 'chip', `${ico('check')} Save backup`);
+  backup.id = 'savebackup';
   backup.onclick = () => { done(); saveBackup(); };
   card.appendChild(backup);
   card.appendChild(el('div', 'note about', `${GAME.name} · &copy; ${GAME.year} ${GAME.studio}`));
   // reset: only here in Settings, so it can't be tapped by accident
   const danger = el('div', 'danger');
   const rb = el('button', 'chip', 'Reset all progress');
+  rb.id = 'resetall';
   rb.onclick = () => {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
@@ -858,6 +879,7 @@ function saveBackup() {
     const inp = el('textarea', 'savecode');
     inp.rows = 3; inp.placeholder = 'Paste a save code here'; inp.setAttribute('aria-label', 'Paste a save code here');
     const load = el('button', 'big wide alt', 'Load this code');
+    load.id = 'loadcode';
     load.onclick = () => {
       const p = readCode(inp.value);
       if (!p) { toast('That is not an Eggstillion save code. Check it was copied in full.'); return; }
@@ -873,7 +895,7 @@ function saveBackup() {
         try { p = JSON.parse(a.s); } catch (e) { p = null; }
         if (!p) continue;
         const sum = saveSummary(p);
-        const b = el('button', 'chip autosave', `<span>Autosave</span><small>${new Date(a.t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ${ico('egg')}${fmt(sum.total)} · farm ${sum.farm}</small>`);
+        const b = el('button', 'chip autosave', `<span>Autosave</span><small data-noi18n>${new Date(a.t).toLocaleString(currentLang(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ${ico('egg')}${fmt(sum.total)} · ${ico('farm')}${sum.farm}</small>`);
         b.onclick = () => { close(); confirmReplace(p); };
         card.appendChild(b);
       }

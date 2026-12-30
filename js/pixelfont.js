@@ -54,7 +54,23 @@ const G = {
 };
 
 // A pixel mask (rows of 0/1) for one line of text.
+// Text the pixel font can't draw (other alphabets, accents): drawn with the phone's font at the
+// same height, then snapped to pixels so it still looks like pixel art.
+const hasGlyphs = (text) => [...text.toUpperCase()].every((ch) => G[ch]);
+function fontMask(text, h) {
+  const cv = document.createElement('canvas'), c = cv.getContext('2d');
+  const font = `bold ${h}px system-ui, "Noto Sans", sans-serif`;
+  c.font = font;
+  const w = Math.max(1, Math.ceil(c.measureText(text).width));
+  cv.width = w; cv.height = h + Math.ceil(h * 0.3);
+  c.font = font; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
+  c.fillText(text, 0, h);
+  const d = c.getImageData(0, 0, cv.width, cv.height).data;
+  const m = Array.from({ length: cv.height }, (_, y) => Uint8Array.from({ length: w }, (_, x) => (d[(y * w + x) * 4 + 3] > 110 ? 1 : 0)));
+  return { m, w, h: cv.height };
+}
 function lineMask(text, scale = 1, gap = 1) {
+  if (!hasGlyphs(text)) return fontMask(text, Math.max(11, 7 * scale));
   const glyphs = [...text.toUpperCase()].map((ch) => G[ch] || G[' ']);
   const w = glyphs.reduce((s, g) => s + g[0].length * scale + gap * scale, -gap * scale);
   const h = 7 * scale;
