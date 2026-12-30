@@ -591,5 +591,20 @@
  "Not enough skill coins yet",
  "Fully upgraded.",
  "Fully learned.",
- "Built."
+ "Built.",
+ "Tap the farmhouse to hatch chickens!",
+ "Your hens lay eggs in the coop. Tap the coop to collect them!",
+ "Close this panel to see your farm.",
+ "Your hens are laying. Hatch more chickens while you wait.",
+ "You earned cash! Open Coops.",
+ "Buy {0} so Coop {1} holds more chickens.",
+ "Now open House.",
+ "Buy {0} to hatch more chickens with every tap.",
+ "You have enough! Open Coops and buy {0}.",
+ "Hatch chickens and collect eggs until you have {0} cash, then buy {1}.",
+ "You have enough! Open House and buy {0}.",
+ "Skip",
+ "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.",
+ "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.",
+ "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster."
 ]

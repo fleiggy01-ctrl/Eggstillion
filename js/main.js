@@ -4,10 +4,11 @@ import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, curr
 import { gameNames } from './names.js';
 import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
-  ensureDaily, applyOffline,
+  ensureDaily, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned,
 } from './state.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } from './sprites.js';
-import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast } from './ui.js';
+import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, openTabName } from './ui.js';
+import { tickTutorial, onTutorialDone, tutorialActive, setFarmPoint } from './tutorial.js';
 import { celebrate, trophy, countUp } from './fx.js';
 import { sfx, ambient, unlockAudio, suspendAudio, resumeAudio } from './audio.js';
 import { submitScore } from './leaderboard.js';
@@ -59,6 +60,25 @@ function drawCritters() {
   }
 }
 let time = 0, crowT = 0, ambientT = 5;
+
+// Saving up with nothing to buy for 3 minutes: say how long the next farm will take, once per farm.
+// The playtest bots (test/playtest.mjs) show these waits on later farms.
+const stuck = { farm: -1, idle: 0, check: 0, told: false };
+function stuckCheck(dt) {
+  const s = G.s;
+  if (tutorialActive() || allFarmsOwned()) return;
+  if (stuck.farm !== s.farms) { stuck.farm = s.farms; stuck.idle = 0; stuck.told = false; }
+  stuck.check -= dt;
+  if (stuck.check > 0 || stuck.told) return;
+  stuck.check = 1;
+  stuck.idle = canBuyAnything() ? 0 : stuck.idle + 1;
+  if (stuck.idle < 180 || !(G.st.cashRate > 0)) return;
+  stuck.told = true;
+  const eta = Math.max(60, (nextFarmCost() - s.cash) / G.st.cashRate);
+  toast(eta > 3600
+    ? `Saving up? The next farm is about ${fmtTime(eta)} away. Your hens keep laying while you're away, so it's a good time for a break.`
+    : `Saving up? The next farm is about ${fmtTime(eta)} away. Tap your coops for golden eggs: their skill coins make every farm faster.`, 'farm', { tip: true });
+}
 
 // Each hen keeps its colour for life: the one that walks out of the farmhouse is the one that joins the pen.
 // flocks[i][k] is the colour (0..3) of the k-th hen in coop i. Hens already there from a saved game get a fixed colour.
@@ -133,7 +153,7 @@ on((type, d) => {
     const r = d.a.reward;
     trophy(d.a.name, r.coins ? `+${r.coins} coins` : `New look: ${itemOf(r.slot, r.id).name}`, () => openTab('me', { view: 'ach' }));
   } else if (type === 'daily') {
-    toast('New daily challenges are ready!');
+    if (!tutorialActive() && G.s.hatched > 0) toast('New daily challenges are ready!'); // not on a brand-new farm
   }
 });
 
@@ -285,6 +305,7 @@ function update(dt) {
   updateCritters(dt);
   const playing = titleEl.classList.contains('hide') && !document.hidden;
   if (playing) G.s.playTime = (G.s.playTime || 0) + dt;   // Me > My stats
+  if (playing) stuckCheck(dt);
   // background life: birds by day, crickets at night
   ambientT -= dt;
   if (playing && ambientT <= 0) {
@@ -437,7 +458,7 @@ function startGame() {
   releaseModals();
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
   whatsNew();
-  if (G.s.taps === 0 && G.s.hatched === 0) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
+  if (G.s.taps === 0 && G.s.hatched === 0 && !tutorialActive()) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
 }
 
 // After an update: a short list of what's new (once). New players don't see it.
@@ -470,6 +491,10 @@ function boot() {
   save();
   resize();
   requestAnimationFrame(frame);
+  // guided start: points at the farm through the canvas scale
+  setFarmPoint((gx, gy) => { const r = canvas.getBoundingClientRect(), k = r.width / view.w; return { x: r.left + (gx + view.ox) * k, y: r.top + (gy + view.oy) * k }; });
+  setInterval(() => tickTutorial(openTabName()), 200);
+  onTutorialDone(() => toast("You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.", 'star', { tip: true }));
 
   drawTitleArt();
   startTitle($('titlescene'));

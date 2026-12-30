@@ -38,6 +38,7 @@ export function newState() {
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
     settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
     seenIntro: false,
+    tut: 0,                   // guided start step (99 = done)
     playTime: 0,              // seconds played with the game open (Me > My stats)
     seenBuild: 0,             // newest build whose "What's new" the player has seen
   };
@@ -278,6 +279,15 @@ export function grantFarmRewards() {
   return fresh;
 }
 export const nextFarmCost = () => (allFarmsOwned() ? Infinity : Math.ceil(farmCost(G.s.farms) * (1 - G.st.farmDisc)));
+// Is there anything the player could buy or claim right now? (for the "saving up" hint)
+export function canBuyAnything() {
+  const s = G.s;
+  if (canBuyFarm() || s.cash >= nextCoopCost()) return true;
+  if (HOUSE_UPG.some((u) => (s.hu[u.id] || 0) < u.max && (u.id !== 'collector' || s.hu.autocollect) && s.cash >= houseUpgradeCost(u, s.hu[u.id] || 0))) return true;
+  if (s.coops.some((c, i) => c.own && COOP_UPG.some((u) => c[u.id] < u.max && s.cash >= coopUpgradeCost(u.id, i, c[u.id])))) return true;
+  if (SKILLS.some((k) => { const st = skillState(k.id); return st.unlocked && !st.maxed && s.coins >= st.cost; })) return true;
+  return s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target);
+}
 export const canBuyFarm = () => !allFarmsOwned() && G.s.cash >= nextFarmCost();
 export const farmCostAt = (n) => Math.ceil(farmCost(n) * (1 - G.st.farmDisc));
 export const farmCoinsAt = (n) => farmCoins(n) + (G.st.fx.add.farmcoins || 0);
@@ -506,6 +516,7 @@ export function load() {
       for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
     }
     if (p) {
+      if (p.tut === undefined && Number(p.hatched) > 0) p.tut = 99; // existing players skip the guided start
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
       G.s.coops = base.coops.map((b, i) => ({ ...b, ...(p.coops && p.coops[i]) }));
       if (!G.s.coops[0].own) G.s.coops[0].own = true;
@@ -524,7 +535,7 @@ export function load() {
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
-  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild']) s[k] = fix(s[k]);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut']) s[k] = fix(s[k]);
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
   s.coops.forEach((c, i) => {
     c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
@@ -552,7 +563,7 @@ function sanitizeNumbers() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip'];
+export const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut'];
 export function resetSave() {
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }

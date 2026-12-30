@@ -4,7 +4,7 @@ import * as D from '../js/data.js';
 import {
   G, newState, recalc, tick, tapHouse, tapCoop, selectCoop, nextOpenCoop, coopFull, ownedCount, buyCoop, buyCoopUpgrade,
   buyHouseUpgrade, buyFarm, load, nextFarmCost, canBuyFarm, equip, owns, claimDaily, ensureDaily, applyOffline,
-  buySkill, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, skillState, checkAchievements, grantProduct, skillLevels,
+  buySkill, canBuyAnything, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, skillState, checkAchievements, grantProduct, skillLevels,
 } from '../js/state.js';
 
 const fresh = () => { G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc(); };
@@ -172,6 +172,16 @@ G.s.daily.tasks[0].prog = G.s.daily.tasks[0].target; assert.ok(claimDaily(0) > 0
   assert.ok(G.s.coops[0].own && !G.s.coops[3].own, 'coops must be owned in order');
   assert.ok(G.s.coops[0].chickens <= G.st.coop[0].cap, 'chickens clamped to capacity');
   assert.ok(G.s.coops.every((c) => c.eggs >= 0));
+  delete globalThis.localStorage;
+}
+// the "Saving up?" hint: nothing to buy with no cash; something once there is
+fresh(); G.s.daily.tasks = []; assert.equal(canBuyAnything(), false); G.s.cash = 1e4; assert.equal(canBuyAnything(), true);
+// guided start: new players start it, existing players skip it
+fresh(); assert.equal(G.s.tut, 0);
+{
+  const old = { ...newState(), hatched: 40 }; delete old.tut;
+  globalThis.localStorage = { getItem: () => JSON.stringify(old), setItem() {}, removeItem() {} };
+  load(); assert.equal(G.s.tut, 99, 'existing players skip the guided start');
   delete globalThis.localStorage;
 }
 console.log('rules OK');

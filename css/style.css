@@ -359,3 +359,18 @@ html.hc .chip.on, html.hc .seg button.on, html.hc #tabs button.on { outline: 3px
   #hud, #tabs, #farmbar, #coopbar, #toasts { zoom: 1.15; }
   #modalcard { zoom: 1.1; }
 }
+
+/* ---------- Guided start (js/tutorial.js) ---------- */
+#tut { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
+#tut[hidden] { display: none; }
+#tut .tutarrow { position: absolute; width: 24px; height: 24px; background: var(--accent); filter: drop-shadow(0 0 0 #000) drop-shadow(0 2px 0 #2a1a10);
+  clip-path: polygon(30% 0, 70% 0, 70% 50%, 100% 50%, 50% 100%, 0 50%, 30% 50%); animation: tutbob .6s ease-in-out infinite alternate; }
+#tut .tutarrow.up { transform: rotate(180deg); animation-name: tutbobup; }
+@keyframes tutbob { to { translate: 0 6px; } }
+@keyframes tutbobup { to { translate: 0 -6px; } }
+#tut .tutbubble { position: absolute; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; padding: 9px 10px; background: #fff3dc; color: #2a1a10;
+  border: 3px solid var(--accent); border-radius: 5px; box-shadow: 0 3px 0 rgba(0,0,0,.4); font-size: 14px; font-weight: 700; }
+#tut .tutbubble span { flex: 1; }
+#tut .tutskip { pointer-events: auto; flex: none; border: 0; border-radius: 5px; background: #e0cca4; color: #5a4028; font-size: 11px; padding: 5px 9px; }
+html.hc #tut .tutbubble { border-color: #000; }
+@media (prefers-reduced-motion: reduce) { #tut .tutarrow { animation: none; } }
