@@ -17,9 +17,9 @@ Eggstillion. Decided 30 Dec 2026:
 - Real work lives on `main`. Branch from `main` for every PR.
 
 ## PR plan
-1. **Android foundation** (this PR): Capacitor Android project, CI debug APK, launcher and themed icons from
+1. **Android foundation** (PR #12, merged): Capacitor Android project, CI debug APK, launcher and themed icons from
    the rooster, back button, vibration, save on pause.
-2. **Engine:** Spudillion's UI shell and systems (popups with X, toast rules, panels, alerts, save system with
+2. **Engine** (PR #13): Spudillion's UI shell and systems (popups with X, toast rules, panels, alerts, save system with
    autosaves and save codes, safety net, pausing, fx) with Eggstillion's rules and art on top.
 3. **Translations:** the i18n system and all 10 languages.
 4. **Feel:** hold to buy, long-press details, fill-up Buy buttons, trophies, celebrations, What's new,

@@ -436,22 +436,80 @@ export function applyOffline(now = Date.now()) {
 }
 
 // ---------- save / load ----------
+let saving = true; // false once another tab took over, or a save is being replaced
 export function save() {
-  try { G.s.lastSeen = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(G.s)); } catch (e) { /* storage full or blocked */ }
+  if (!saving) return;
+  try {
+    G.s.lastSeen = Date.now();
+    const json = JSON.stringify(G.s);
+    localStorage.setItem(SAVE_KEY, json);
+    keepAutosave(json);
+  } catch (e) { /* storage full or blocked */ }
 }
+export function stopSaving() { saving = false; }
+
+// ---------- autosaves and save codes ----------
+// Besides the save itself, the phone keeps a copy every 10 minutes (the last 3). If the save is
+// ever damaged, the game starts from the newest copy that still reads. Settings > Save backup
+// can also go back to one of them, or move the farm with a save code.
+const AUTO_KEY = SAVE_KEY + '_auto', AUTO_EVERY = 10 * 60e3, AUTO_KEEP = 3;
+const asSave = (json) => { try { const p = JSON.parse(json); return p && typeof p === 'object' && !Array.isArray(p) && Array.isArray(p.coops) ? p : null; } catch (e) { return null; } };
+export function autosaves() {
+  try {
+    const l = JSON.parse(localStorage.getItem(AUTO_KEY) || '[]');
+    return Array.isArray(l) ? l.filter((a) => a && typeof a.t === 'number' && typeof a.s === 'string') : [];
+  } catch (e) { return []; }
+}
+function keepAutosave(json, force = false) {
+  const list = autosaves(), last = list[list.length - 1];
+  if (!force && last && Date.now() - last.t < AUTO_EVERY) return;
+  list.push({ t: Date.now(), s: json });
+  try { localStorage.setItem(AUTO_KEY, JSON.stringify(list.slice(-AUTO_KEEP))); } catch (e) { /* no room: the save itself matters more */ }
+}
+const num0 = (v) => (typeof v === 'number' && isFinite(v) ? Math.max(0, v) : 0);
+// What an autosave or save code holds, for the "are you sure" question
+export const saveSummary = (p) => ({ total: num0(p.total), farm: Math.floor(num0(p.farms)) + 1, name: typeof p.name === 'string' ? p.name.slice(0, 16) : '' });
+// A save code: "EGG1:" and the save as base64 (UTF-8, so any name survives the trip).
+export function exportCode() {
+  const json = JSON.stringify({ ...G.s, lastSeen: Date.now() });
+  return 'EGG1:' + btoa(unescape(encodeURIComponent(json)));
+}
+export function readCode(code) {
+  const c = String(code || '').replace(/\s+/g, '');
+  if (!c.startsWith('EGG1:')) return null;
+  try { return asSave(decodeURIComponent(escape(atob(c.slice(5))))); } catch (e) { return null; }
+}
+// Replace this phone's save (from a code or an autosave). The current farm goes into the autosaves
+// first, so it can be undone. The page reloads afterwards.
+export function replaceSave(p) {
+  try {
+    keepAutosave(JSON.stringify(G.s), true);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+  } catch (e) { return false; }
+  saving = false; // nothing may overwrite it before the reload
+  return true;
+}
+
 export function load() {
   let raw = null;
   try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
   const base = newState();
+  G.s = base;
   if (raw) {
-    try {
-      const p = JSON.parse(raw);
+    let p = asSave(raw);
+    if (!p) {
+      // damaged: keep it as _bak, and start from the newest autosave that still reads
+      try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
+      const list = autosaves();
+      for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
+    }
+    if (p) {
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
       G.s.coops = base.coops.map((b, i) => ({ ...b, ...(p.coops && p.coops[i]) }));
       if (!G.s.coops[0].own) G.s.coops[0].own = true;
       if (!(G.s.sel >= 0 && G.s.sel < MAX_COOPS && G.s.coops[G.s.sel].own)) G.s.sel = 0;
-    } catch (e) { G.s = base; }
-  } else G.s = base;
+    }
+  }
   sanitizeNumbers();
   grantFarmRewards();
   sanitizeLook();
@@ -487,7 +545,20 @@ function sanitizeNumbers() {
   for (const k of SKILLS) s.skills[k.id] = Math.floor(fix(s.skills[k.id], 0, k.max));
   s.maxCoops = Math.max(1, Math.floor(s.maxCoops), s.coops.filter((c) => c.own).length);
 }
+// Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
+// with real money (and the records that stop a coin pack being paid twice), achievements and their
+// rewards, the name and settings. Looks unlocked by buying farms go back to locked.
+export const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created'];
 export function resetSave() {
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
-  G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc();
+  const old = G.s;
+  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
+  G.s = newState();
+  for (const k of RESET_KEEPS) if (old && old[k] !== undefined) G.s[k] = old[k];
+  // owned looks: keep the bought ones and the achievement rewards
+  const keep = new Set([...PRODUCTS.filter((p) => G.s.purchases[p.id]).map((p) => `${p.slot}:${p.item}`),
+    ...ACHIEVEMENTS.filter((a) => G.s.ach[a.id] && a.reward.slot).map((a) => `${a.reward.slot}:${a.reward.id}`)]);
+  for (const k of Object.keys((old && old.owned) || {})) if (keep.has(k)) G.s.owned[k] = 1;
+  G.s.look = { ...(old ? old.look : G.s.look) };
+  G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
+  sanitizeLook(); recalc();
 }
