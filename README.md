@@ -27,6 +27,15 @@ The `android/` folder is a Capacitor project (package `com.bustedpluggerstudios.
 - **Locally:** `npm ci`, then `npm run android:debug` (needs Node 24+, JDK 21+ and the Android SDK).
 - App icons (launcher, round, adaptive and themed) are generated from `icons/icon.svg` by `node tools/make-icons.mjs`.
 
+## Languages
+English plus Spanish, Brazilian Portuguese, German, Indonesian, Russian, Hindi, Japanese, Korean and Simplified Chinese
+(Settings > Language; Automatic follows the phone). The game is written in English and `js/i18n.js` translates what is on
+screen: every phrase becomes a key (numbers and names become `{0}`…), looked up in `js/lang_<code>.js`.
+- **Check a language:** `node tools/check-lang.mjs de` (every key in `tools/i18n-keys.json` present, placeholders kept, farm names build).
+- **New text:** add its key to `tools/i18n-keys.json` (open the game with `#collect` on a local file and read `window.__keys`
+  to see the exact key form) and translate it in all nine files. `tools/TRANSLATION-BRIEF.md` is the brief used for the first drafts.
+- The translations were machine-drafted: have a native speaker check each language before launch.
+
 ## Test
     node test/sim.mjs 180    # rules checks, then a bot plays 180 minutes (try 6000 to watch it work through all 100 farms)
 

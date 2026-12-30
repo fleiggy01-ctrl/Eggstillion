@@ -36,7 +36,7 @@ export function newState() {
     look: { ...DEFAULT_LOOK },
     owned: {},                // purchased cosmetics: { 'hat:crown': 1 }
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, lang: 'auto' },
     seenIntro: false,
   };
 }

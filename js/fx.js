@@ -2,7 +2,7 @@
 // that count up. Pure DOM and canvas over the game; nothing here changes the game state.
 import { ico as px } from './sprites.js';
 import { buzz } from './native.js';
-const t = (x) => x; // translations arrive with the i18n step
+import { t } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
