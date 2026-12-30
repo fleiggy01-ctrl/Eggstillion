@@ -1,21 +1,22 @@
 // Boot, game loop, canvas rendering and input.
-import { GAME, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } from './data.js';
+import { GAME, BUILD, WHATS_NEW, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } from './data.js';
 import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js';
 import { gameNames } from './names.js';
 import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
   ensureDaily, applyOffline,
 } from './state.js';
-import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep } from './sprites.js';
-import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab } from './ui.js';
+import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } from './sprites.js';
+import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast } from './ui.js';
 import { celebrate, trophy, countUp } from './fx.js';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js';
+import { sfx, ambient, unlockAudio, suspendAudio, resumeAudio } from './audio.js';
 import { submitScore } from './leaderboard.js';
 import { initShop, initAds } from './shop.js';
 import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js';
 import { startTitle, stopTitle } from './title.js';
 import { isNative, initNative, buzz } from './native.js';
 import { fmt, fmtTime, clamp } from './util.js';
+import { dayPhase, houseLights, drawDayNight } from './daynight.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -57,7 +58,7 @@ function drawCritters() {
     else drawHen(ctx, c.x, c.y, { kind: c.kind, t: time + c.id, walk: moving, facing: c.facing, peck: c.graze && Math.sin(time * 4 + c.id) > 0.3 });
   }
 }
-let time = 0, crowT = 0;
+let time = 0, crowT = 0, ambientT = 5;
 
 // Each hen keeps its colour for life: the one that walks out of the farmhouse is the one that joins the pen.
 // flocks[i][k] is the colour (0..3) of the k-th hen in coop i. Hens already there from a saved game get a fixed colour.
@@ -106,6 +107,8 @@ on((type, d) => {
     popEggs(s.sx + 24, s.y + 24, Math.min(5, d.n), false);
     if (!d.auto) sfx.collect();
     if (d.golden) {
+      shakeT = 0.22;
+      for (let k = 0; k < 8; k++) pops.push({ x: s.sx + 24 + (Math.random() - 0.5) * 20, y: s.y + 14 + (Math.random() - 0.5) * 14, vx: (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.6, kind: 'spark' });
       popEggs(s.sx + 24, s.y + 20, 1, true);
       floater(s.sx + 24, s.y - 2, `+${d.golden} coins`, '#ffd84a', 1.6);
       toast(`Golden egg! +${d.golden} coins for the Skill Tree`);
@@ -138,8 +141,10 @@ on((type, d) => {
 function render() {
   const s = G.s, th = themeDef(s.look.theme);
   if (bgTheme !== th.id) { bg = renderBg(th.id, view.w, view.h, view.ox, view.oy); bgTheme = th.id; $('canvaswrap').style.background = th.g1; }
-  ctx.drawImage(bg, 0, 0);
-  ctx.save(); ctx.translate(view.ox, view.oy);
+  // a golden egg gives the farm a short shake
+  const sh = shakeT > 0 && !reducedMotion() ? Math.round((Math.random() - 0.5) * 4) : 0;
+  ctx.drawImage(bg, sh, 0);
+  ctx.save(); ctx.translate(view.ox + sh, view.oy);
 
   // farmhouse
   const ready = G.hatchCd <= 0 && !coopFull(s.sel);
@@ -161,13 +166,23 @@ function render() {
     if (w.delay > 0) continue;
     drawHen(ctx, w.x - 5, w.y - 9, { kind: w.kind, walk: true, t: time + w.kind, facing: w.facing });
   }
+  // time of day by the phone's clock (Settings > Day and night)
+  if (s.settings.daynight !== false) {
+    const tier = houseTier(G.s.hu.batch || 0, G.s.hu.hatch || 0, s.farms);
+    if (lightsTier !== tier) { lightsTier = tier; lights = houseLights(tier); }
+    drawDayNight(ctx, time, dayPhase(), lights, { x0: -view.ox, x1: view.w - view.ox, y0: -view.oy, y1: view.h - view.oy }, th.fx === 'stars');
+  }
 
   ctx.restore();
   drawFx(th);
   ctx.save(); ctx.translate(view.ox, view.oy);
 
   // effects
-  for (const p of pops) p.kind === 'gold' ? drawCoin(ctx, p.x, p.y) : drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
+  for (const p of pops) {
+    if (p.kind === 'spark') { ctx.fillStyle = Math.floor(p.life * 20) % 2 ? '#ffe46a' : '#ffffff'; const x = Math.round(p.x), y = Math.round(p.y); ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
+    else if (p.kind === 'gold') drawCoin(ctx, p.x, p.y);
+    else drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
+  }
   ctx.font = 'bold 8px monospace';
   ctx.textAlign = 'center';
   for (const f of floaters) {
@@ -177,7 +192,17 @@ function render() {
   }
   ctx.globalAlpha = 1;
   ctx.restore();
+  // a new farm fades in from dark
+  if (s.farms !== fadeFarm) { if (fadeFarm >= 0) fadeT = FADE; fadeFarm = s.farms; }
+  if (fadeT > 0) {
+    fadeT = Math.max(0, fadeT - dtLast);
+    ctx.fillStyle = `rgba(24,16,10,${(fadeT / FADE).toFixed(3)})`;
+    ctx.fillRect(0, 0, view.w, view.h);
+  }
 }
+let fadeFarm = -1, fadeT = 0, shakeT = 0, dtLast = 0.016;
+let lightsTier = -1, lights = [];
+const FADE = 0.45;
 
 function label(text, x, y, color = '#fff', align = 'left') {
   ctx.font = 'bold 7px monospace';
@@ -252,10 +277,21 @@ function drawFx(th) {
 
 // ---------- update ----------
 function update(dt) {
+  dtLast = dt;
+  shakeT = Math.max(0, shakeT - dt);
   time += dt;
   crowT = Math.max(0, crowT - dt);
   tick(dt);
   updateCritters(dt);
+  const playing = titleEl.classList.contains('hide') && !document.hidden;
+  if (playing) G.s.playTime = (G.s.playTime || 0) + dt;   // Me > My stats
+  // background life: birds by day, crickets at night
+  ambientT -= dt;
+  if (playing && ambientT <= 0) {
+    const night = G.s.settings.daynight !== false && dayPhase().night > 0.5;
+    ambientT = night ? 2.5 + Math.random() * 4 : 7 + Math.random() * 10;
+    if (night) ambient.cricket(); else ambient.bird();
+  }
 
   // walkers follow their route, then join the pen
   for (let i = walkers.length - 1; i >= 0; i--) {
@@ -375,25 +411,49 @@ function sizeTitleArt() {
 
 // ---------- boot ----------
 let last = 0;
+let lastHud = 0;
+const titleEl = $('title');
 function frame(ts) {
+  requestAnimationFrame(frame);
+  // Battery saver: draw at most 30 times a second (animations are time-based, so they keep their speed)
+  if (G.s.settings.battery && last && ts - last < 1000 / 30 - 3) return;
   const dt = Math.min(0.25, (ts - last) / 1000 || 0);
   last = ts;
   update(dt);
+  if (!titleEl.classList.contains('hide') && !titleEl.classList.contains('fadeout')) return; // the title covers the farm
   render();
-  updateHud();
-  requestAnimationFrame(frame);
+  // the top bar is text and bars: 15 updates a second is plenty
+  if (ts - lastHud > 66) { lastHud = ts; updateHud(); }
 }
 
+const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function startGame() {
-  $('title').classList.add('hide');
-  stopTitle();
+  const tt = $('title');
+  // the title screen fades away over the farm (the farm starts drawing underneath straight away)
+  if (!tt.classList.contains('hide') && !reducedMotion()) {
+    tt.classList.add('fadeout');
+    setTimeout(() => { tt.classList.add('hide'); tt.classList.remove('fadeout'); stopTitle(); }, 380);
+  } else { tt.classList.add('hide'); stopTitle(); }
   releaseModals();
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
+  whatsNew();
   if (G.s.taps === 0 && G.s.hatched === 0) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
+}
+
+// After an update: a short list of what's new (once). New players don't see it.
+let hadFarm = false;
+function whatsNew() {
+  const s = G.s;
+  const fresh = hadFarm ? WHATS_NEW.filter((w) => w.build > (s.seenBuild || 0) && w.build <= BUILD) : [];
+  if (s.seenBuild !== BUILD) { s.seenBuild = BUILD; save(); }
+  if (!fresh.length) return;
+  const items = fresh.flatMap((w) => w.items).map(([icon, text]) => `<div class="newrow">${ico(icon)}<span>${text}</span></div>`).join('');
+  modal(`<h3>${ico('star')} What's new</h3><div class="newlist">${items}</div>`, 'Got it');
 }
 
 function boot() {
   const had = load();
+  hadFarm = had && G.s.hatched > 0 && !(G.s.seenBuild >= BUILD);
   // language: Settings > Language, or the phone's language
   pickLang(G.s.settings.lang);
   setNames(gameNames());
@@ -401,6 +461,7 @@ function boot() {
   // building translation tables: '#collect' on a local file records every English phrase shown
   if (location.protocol === 'file:' && location.hash === '#collect') window.__keys = collectKeys();
   startTranslating();
+  applyContrast();
   const off = had ? applyOffline() : null;
   ensureDaily();
   initTabs();

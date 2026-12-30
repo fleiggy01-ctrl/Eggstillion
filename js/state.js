@@ -4,7 +4,7 @@ import {
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf,
 } from './data.js';
-import { rng, dayKey } from './util.js';
+import { rng, dayKey, setNumberStyle } from './util.js';
 
 export const SAVE_KEY = 'eggstillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -36,8 +36,10 @@ export function newState() {
     look: { ...DEFAULT_LOOK },
     owned: {},                // purchased cosmetics: { 'hat:crown': 1 }
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, lang: 'auto' },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
     seenIntro: false,
+    playTime: 0,              // seconds played with the game open (Me > My stats)
+    seenBuild: 0,             // newest build whose "What's new" the player has seen
   };
 }
 
@@ -511,6 +513,8 @@ export function load() {
     }
   }
   sanitizeNumbers();
+  G.s.settings.daynight = G.s.settings.daynight !== false; G.s.settings.contrast = !!G.s.settings.contrast;
+  setNumberStyle(G.s.settings.numbers);
   grantFarmRewards();
   sanitizeLook();
   recalc();
@@ -520,7 +524,7 @@ export function load() {
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
-  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades']) s[k] = fix(s[k]);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild']) s[k] = fix(s[k]);
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
   s.coops.forEach((c, i) => {
     c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
@@ -548,7 +552,7 @@ function sanitizeNumbers() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created'];
+export const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip'];
 export function resetSave() {
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }

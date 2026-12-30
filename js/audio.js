@@ -92,6 +92,18 @@ export const sfx = {
   unlock: () => [392, 523, 659, 784].forEach((f, i) => beep(f, f, 0.2, 'triangle', 0.07, i * 0.12)),
 };
 
+// Very quiet background life: birds by day, crickets at night. They play on the effects volume.
+export const ambient = {
+  bird: () => {
+    const f = 2200 + Math.random() * 900, n = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) beep(f, f * (1.15 + Math.random() * 0.2), 0.07, 'sine', 0.012, i * (0.09 + Math.random() * 0.04));
+  },
+  cricket: () => {
+    const f = 4200 + Math.random() * 500;
+    for (let i = 0; i < 3; i++) beep(f, f, 0.025, 'sine', 0.006, i * 0.06);
+  },
+};
+
 // ---------- music ----------
 const BPM = 76, BEAT = 60 / BPM, EIGHTH = BEAT / 2;
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];

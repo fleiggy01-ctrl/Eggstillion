@@ -7,9 +7,9 @@ import {
   G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount,
   buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens,
   coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday,
-  autosaves, exportCode, readCode, replaceSave, saveSummary,
+  autosaves, exportCode, readCode, replaceSave, saveSummary, recalc,
 } from './state.js';
-import { fmt, fmtTime } from './util.js';
+import { fmt, fmtTime, setNumberStyle } from './util.js';
 import { drawRooster, ico } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
 import { sfx, applyVolumes, unlockAudio } from './audio.js';
@@ -166,6 +166,105 @@ export const confirmBox = (html, okText, onOk) => choice(html, [{ text: okText, 
 // A popup built by code (Settings, Save backup): build(card, close) fills it in.
 export function customModal(build) { modalQueue.push(build); showNextModal(); }
 
+// ---------- buying feel (from Spudillion) ----------
+// A Buy button the player can't afford yet fills up as the money comes in, and gives a little pop
+// when it turns green. blocked: maxed or locked (greyed, no fill).
+function afford(btn, have, cost, blocked = false) {
+  const no = blocked || !(have >= cost);
+  btn.classList.toggle('no', no);
+  const fill = no && !blocked && cost > 0 && isFinite(cost) ? (Math.floor(Math.min(1, Math.max(0, have / cost)) * 40) / 40).toFixed(3) : '';
+  if (btn._fill !== fill) { btn._fill = fill; btn.classList.toggle('filling', !!fill); btn.style.setProperty('--fill', fill || '0'); }
+  if (btn._wasShort && !no) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+  btn._wasShort = no && !blocked;
+}
+document.addEventListener('animationend', (e) => { if (e.animationName === 'pop') e.target.classList.remove('pop'); });
+// Feedback when a purchase can't happen, so a tap never looks ignored.
+let lastDenied = 0;
+function denied(btn, msg = 'Not enough cash yet') {
+  btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope');
+  sfx.cluck(); buzz('denied');
+  if (msg && Date.now() - lastDenied > 1200) { lastDenied = Date.now(); toast(msg); }
+}
+// Hold a Buy or Learn button to keep buying, faster the longer it's held. act(repeat) buys once and
+// returns true; on a repeat a failed buy just stops (no message).
+let lastBuyFx = 0;
+function bought() {
+  const now = performance.now();
+  if (now - lastBuyFx < 90) return; // fast repeats: not every purchase needs a sound
+  lastBuyFx = now; sfx.buy(); buzz('medium');
+}
+function holdToBuy(btn, act) {
+  let timer = 0, n = 0, x0 = 0, y0 = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  const step = () => {
+    if (!btn.isConnected || !act(true)) { stop(); return; }
+    n++;
+    timer = setTimeout(step, Math.max(45, 220 * Math.pow(0.85, n)));
+  };
+  btn.addEventListener('pointerdown', (e) => {
+    n = 0; x0 = e.clientX; y0 = e.clientY; stop();
+    try { btn.setPointerCapture(e.pointerId); } catch (err) { /* not supported */ }
+    timer = setTimeout(step, 420);
+  });
+  btn.addEventListener('pointermove', (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(ev, stop);
+  btn.onclick = () => { if (n > 0) { n = 0; return; } act(false); };
+}
+// Hold an upgrade or skill (not its button) to see exactly what the next purchase changes.
+function longPress(target, fn) {
+  let timer = 0, x0 = 0, y0 = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  target.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    x0 = e.clientX; y0 = e.clientY; stop();
+    timer = setTimeout(() => { timer = 0; buzz('tick'); fn(); }, 450);
+  });
+  target.addEventListener('pointermove', (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) stop(); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) target.addEventListener(ev, stop);
+  target.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+// What changing the save (change() returns an undo) does to the numbers, as "before → after" rows.
+// coop: also show that coop's own numbers.
+function whatIf(change, coop = -1) {
+  const snap = () => {
+    const st = G.st, o = { batch: st.batch, hatchTime: st.hatchTime, valueMult: st.valueMult, collectEvery: st.collectEvery, gold: st.goldenChance, tap: st.tapBonus, cashRate: st.cashRate, autoHatch: st.autoHatch, autoCollect: st.autoCollect };
+    if (coop >= 0) { const q = st.coop[coop]; Object.assign(o, { cap: q.cap, eggCap: q.eggCap, interval: q.interval, value: q.value }); }
+    return o;
+  };
+  const before = snap();
+  const undo = change();
+  recalc();
+  const after = snap();
+  undo();
+  recalc();
+  const LINES = [
+    ['cap', 'Chicken space', (v) => fmt(v)], ['eggCap', 'Eggs the nests hold', (v) => fmt(v)], ['interval', 'Seconds per egg, per hen', (v) => v.toFixed(2)],
+    ['value', 'Cash per egg here', (v) => fmt(v)], ['batch', 'Chickens per hatch', (v) => fmt(v)], ['hatchTime', 'Seconds between hatches', (v) => v.toFixed(2)],
+    ['valueMult', 'Egg cash multiplier', (v) => `x${v.toFixed(2)}`], ['collectEvery', 'Seconds between collections', (v) => v.toFixed(1)],
+    ['gold', 'Golden egg chance', (v) => `${(v * 100).toFixed(1)}%`], ['tap', 'Cash when you tap a coop', (v) => `x${v.toFixed(2)}`], ['cashRate', 'Cash per second', (v) => fmt(v)],
+  ];
+  const rows = [];
+  for (const [k, label, f] of LINES) {
+    if (before[k] === undefined) continue;
+    const a = f(before[k]), b = f(after[k]);
+    if (a !== b) rows.push(`<div class="whatif"><span>${label}</span><b>${a}<i aria-label="to"></i>${b}</b></div>`);
+  }
+  for (const [k, label] of [['autoHatch', 'Auto Hatchery'], ['autoCollect', 'Egg Collector']]) if (!before[k] && after[k]) rows.push(`<div class="whatif"><span>${label}</span><b><span>Off</span><i aria-label="to"></i><span>On</span></b></div>`);
+  return rows.join('');
+}
+// change one level map (a coop, G.s.hu, G.s.skills) by n for a what-if, and put it back after
+const plusLevels = (obj, id, n) => () => { const old = obj[id]; obj[id] = (old || 0) + n; return () => { if (old === undefined) delete obj[id]; else obj[id] = old; }; };
+function details(title, desc, rowsHtml, costLine) {
+  modal(`<h3>${title}</h3><p class="note">${desc}</p>${rowsHtml ? `<div class="whatifs"><small>Next purchase</small>${rowsHtml}</div>` : '<p class="note">This changes how things work rather than a number.</p>'}${costLine ? `<p class="note">${costLine}</p>` : ''}`, 'Close');
+}
+// How holding works: a note at the top of Coops, House and Skills, the first 3 times they open
+function holdTip(root) {
+  const n = Number(G.s.holdTip) || 0;
+  if (n >= 3 || !(G.s.hatched > 0)) return;
+  G.s.holdTip = n + 1; save();
+  root.appendChild(el('div', 'note tipnote', 'Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.'));
+}
+
 // ---------- coops: ask before building ----------
 export function askBuyCoop() {
   const n = ownedCount();
@@ -273,14 +372,21 @@ export function initTabs() {
   $('sheetclose').onclick = closeSheet;
 }
 export function closeSheet() {
+  rememberScroll();
   $('sheet').hidden = true;
   current = null;
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
   releaseToasts();
 }
+// Panels reopen where the player left them (until the game closes), unless opened to show something.
+const scrollMemo = {};
+const memoKey = (tab) => `${tab}:${tab === 'me' ? meView : tab === 'store' ? storeSlot : ''}`;
+function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
 export function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
+  buzz('tick');
+  rememberScroll();
   const builders = { coops: panelCoops, house: panelHouse, skills: panelSkills, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
   const panel = builders[tab](opts);
   current = { tab, panel };
@@ -291,16 +397,20 @@ export function openTab(tab, opts = {}) {
   body.scrollTop = 0;
   $('sheet').hidden = false;
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-  if (tab === 'store') focusStoreItem();
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
+  if (!opts.view && !storeFocus) body.scrollTop = scrollMemo[memoKey(tab)] || 0;
+  if (tab === 'store') focusStoreItem();
 }
+// a new sub-page (Me's Wardrobe/Achievements, a Store page) fades in
+export function fadeIn(node) { if (node && !reducedMotion()) node.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' }); }
+const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function buyModeBar(onChange) {
   const bar = el('div', 'seg');
   const btns = BUY_MODES.map((m) => {
     const b = el('button', m === buyMode ? 'on' : '', m === 'max' ? 'Max' : 'x' + m);
-    b.onclick = () => { buyMode = m; btns.forEach((x, i) => x.classList.toggle('on', BUY_MODES[i] === m)); onChange(); };
+    b.onclick = () => { if (buyMode !== m) buzz('tick'); buyMode = m; btns.forEach((x, i) => x.classList.toggle('on', BUY_MODES[i] === m)); onChange(); };
     bar.appendChild(b);
     return b;
   });
@@ -311,6 +421,7 @@ function panelCoops() {
   const root = el('div');
   const rows = [];
   root.appendChild(buyModeBar(() => update()));
+  holdTip(root);
   root.appendChild(el('div', 'note', 'Each coop you build costs more than the last, and so do its upgrades. Later coops lay more valuable eggs. Pick where new chickens walk with the numbers under the farm.'));
   for (let i = 0; i < MAX_COOPS; i++) {
     const row = el('div', 'row coop');
@@ -319,13 +430,23 @@ function panelCoops() {
     const btns = el('div', 'btns');
     const bs = COOP_UPG.map((u) => {
       const b = el('button', 'buy', '');
-      b.onclick = () => { if (buyCoopUpgrade(i, u.id, buyMode)) { sfx.buy(); update(); } };
+      holdToBuy(b, (repeat) => {
+        if (buyCoopUpgrade(i, u.id, buyMode)) { bought(); update(); return true; }
+        if (!repeat && G.s.coops[i][u.id] < u.max) denied(b);
+        return false;
+      });
       btns.appendChild(b);
       return b;
     });
     const buyNew = el('button', 'buy', '');
     buyNew.onclick = () => { if (i === ownedCount()) askBuyCoop(); };
     row.append(sendBtn, btns, buyNew);
+    longPress(row.querySelector('.info'), () => {
+      const c = G.s.coops[i];
+      if (!c.own) return;
+      const html = COOP_UPG.map((u) => (c[u.id] >= u.max ? '' : `<small>${u.name}: ${ico('cash')} ${fmt(bulkCost((l) => coopUpgradeCost(u.id, i, l), c[u.id], u.max, G.s.cash, buyMode).total)}</small>` + whatIf(plusLevels(c, u.id, Math.max(1, bulkCost((l) => coopUpgradeCost(u.id, i, l), c[u.id], u.max, G.s.cash, buyMode).n)), i))).join('');
+      details(`Coop ${i + 1}`, i ? `Its eggs pay x${eggValue(i)} as much as Coop 1's.` : 'Your first coop. Later coops lay more valuable eggs.', html, `You have ${ico('cash')} ${fmt(G.s.cash)}.`);
+    });
     sendBtn.onclick = () => { if (selectCoop(i)) { sfx.cluck(); toast(`New chickens go to Coop ${i + 1}`); update(); } };
     rows.push(() => {
       const c = G.s.coops[i], q = G.st.coop[i], n = ownedCount();
@@ -336,7 +457,7 @@ function panelCoops() {
         row.querySelector('.a').textContent = i === n ? `Its eggs pay x${eggValue(i)} as much as Coop 1's.` : 'Build the coop before this one first.';
         row.querySelector('.b').textContent = '';
         buyNew.innerHTML = `Build<small>${ico('cash')} ${fmt(nextCoopCost())}</small>`;
-        buyNew.classList.toggle('no', G.s.cash < nextCoopCost());
+        afford(buyNew, G.s.cash, nextCoopCost());
         return;
       }
       row.querySelector('.a').innerHTML = `${ico('hen')} ${c.chickens}/${q.cap} chickens · ${ico('egg')} ${Math.floor(c.eggs)}/${q.eggCap} in nests`;
@@ -348,7 +469,7 @@ function panelCoops() {
         const b = bulkCost((l) => coopUpgradeCost(u.id, i, l), owned, u.max, G.s.cash, buyMode);
         const maxed = owned >= u.max;
         bs[k].innerHTML = maxed ? `${u.name}<small>MAX</small>` : `${u.name} Lv ${owned}${b.n > 1 ? ' x' + b.n : ''}<small>${u.desc} · ${ico('cash')} ${fmt(b.total)}</small>`;
-        bs[k].classList.toggle('no', maxed || b.total > G.s.cash);
+        afford(bs[k], G.s.cash, b.total, maxed);
       });
     });
     root.appendChild(row);
@@ -374,19 +495,30 @@ function panelHouse() {
   };
   const icons = { batch: ico('hen'), hatch: ico('egg'), market: ico('cash'), autohatch: ico('coop'), autocollect: ico('egg'), collector: ico('daily') };
   root.appendChild(buyModeBar(() => update()));
+  holdTip(root);
   const mk = (u) => {
     const row = el('div', 'row');
     row.innerHTML = `<div class="ic">${icons[u.id]}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
-    btn.onclick = () => { if (buyHouseUpgrade(u.id, buyMode)) { sfx.buy(); update(); } };
+    holdToBuy(btn, (repeat) => {
+      if (buyHouseUpgrade(u.id, buyMode)) { bought(); update(); return true; }
+      if (!repeat && (G.s.hu[u.id] || 0) < u.max) denied(btn);
+      return false;
+    });
+    longPress(row, () => {
+      const owned = G.s.hu[u.id] || 0;
+      if (owned >= u.max) { details(u.name, u.desc, '', u.max === 1 ? 'Built.' : 'Fully upgraded.'); return; }
+      const b = bulkCost((l) => houseUpgradeCost(u, l), owned, u.max, G.s.cash, buyMode);
+      details(u.name, u.desc, whatIf(plusLevels(G.s.hu, u.id, Math.max(1, b.n))), `Buy${b.n > 1 ? ' x' + b.n : ''}: ${ico('cash')} ${fmt(b.total)}. You have ${ico('cash')} ${fmt(G.s.cash)}.`);
+    });
     rows.push(() => {
       const owned = G.s.hu[u.id] || 0, maxed = owned >= u.max;
       row.querySelector('.lvl').textContent = u.max === 1 ? '' : ` Lv ${owned}`;
       row.querySelector('.eff').textContent = effect(u.id);
       const b = bulkCost((l) => houseUpgradeCost(u, l), owned, u.max, G.s.cash, buyMode);
       btn.innerHTML = maxed ? (u.max === 1 ? `${ico('check')} Built` : 'MAX') : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${ico('cash')} ${fmt(b.total)}</small>`;
-      btn.classList.toggle('no', maxed || b.total > G.s.cash);
+      afford(btn, G.s.cash, b.total, maxed);
     });
     return row;
   };
@@ -459,7 +591,7 @@ function panelFarms() {
     card.querySelector('.bar i').style.width = (allFarmsOwned() ? 100 : Math.min(100, (s.cash / cost) * 100)) + '%';
     card.querySelector('.bar em').innerHTML = allFarmsOwned() ? 'Complete' : `${ico('cash')} ${fmt(s.cash)} / ${fmt(cost)}`;
     const first = list.querySelector('button[data-j="0"]');
-    if (first) first.classList.toggle('no', !canBuyFarm());
+    if (first) afford(first, G.s.cash, nextFarmCost(), allFarmsOwned());
     list.querySelectorAll('button:not([data-j="0"])').forEach((b) => b.classList.add('no'));
     info.textContent = 'Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.';
   };
@@ -492,7 +624,17 @@ function panelSkills() {
       row.innerHTML = `<div class="info"><b class="nm"></b><small class="ds"></small><small class="ef"></small><small class="rq"></small></div>`;
       const btn = el('button', 'buy coin', '');
       row.appendChild(btn);
-      btn.onclick = () => { if (buySkill(k.id)) { sfx.buy(); save(); update(); } };
+      holdToBuy(btn, (repeat) => {
+        if (buySkill(k.id)) { bought(); save(); update(); return true; }
+        if (repeat) return false;
+        const st = skillState(k.id);
+        denied(btn, !st.unlocked ? `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}` : st.maxed ? null : 'Not enough skill coins yet');
+        return false;
+      });
+      longPress(row, () => {
+        const st = skillState(k.id);
+        details(k.name, k.desc, st.maxed ? '' : whatIf(plusLevels(G.s.skills, k.id, 1)), st.maxed ? 'Fully learned.' : `Learn: ${ico('coin')} ${fmt(st.cost)}. You have ${ico('coin')} ${fmt(G.s.coins)}.`);
+      });
       rows.push(() => {
         const st = skillState(k.id);
         row.classList.toggle('locked', !st.unlocked);
@@ -502,7 +644,7 @@ function panelSkills() {
         row.querySelector('.ef').textContent = st.l ? effectText(k, st.l) : '';
         row.querySelector('.rq').textContent = st.unlocked ? '' : `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}`;
         btn.innerHTML = st.maxed ? 'MAX' : `Learn<small>${ico('coin')} ${fmt(st.cost)}</small>`;
-        btn.classList.toggle('no', st.maxed || !st.unlocked || G.s.coins < st.cost);
+        afford(btn, G.s.coins, st.cost, st.maxed || !st.unlocked);
       });
       root.appendChild(row);
     });
@@ -604,7 +746,7 @@ function panelStore() {
     list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; adUpdate = null;
     [{ id: 'coins', label: 'Coins' }, ...SLOTS].forEach((sl) => {
       const b = el('button', 'chip' + (sl.id === storeSlot ? ' on' : ''), sl.label);
-      b.onclick = () => { storeSlot = sl.id; draw(); };
+      b.onclick = () => { if (storeSlot !== sl.id) buzz('tick'); storeSlot = sl.id; draw(); fadeIn(list); };
       tabs.appendChild(b);
     });
     if (storeSlot === 'coins') {
@@ -780,6 +922,30 @@ export function toggleMute() {
   applyVolumes(); updateMuteButton(); save();
 }
 let settingsQueued = false;
+// Me > My stats
+function myStats() {
+  const s = G.s;
+  const days = Math.max(1, Math.ceil((Date.now() - (s.created || Date.now())) / 864e5));
+  const rows = [
+    ['hen', 'Time played', fmtTime(s.playTime || 0)],
+    ['daily', 'Days farming', fmt(days)],
+    ['egg', 'Eggs collected', fmt(Math.floor(s.total))],
+    ['hen', 'Chickens hatched', fmt(s.hatched)],
+    ['coop', 'Chickens now', fmt(totalChickens())],
+    ['coop', 'Coop taps', fmt(s.taps)],
+    ['house', 'Farmhouse taps', fmt(s.crows)],
+    ['star', 'Golden eggs', fmt(s.goldens)],
+    ['farm', 'Farms bought', `${fmt(s.farms)}/${fmt(BUYABLE_FARMS)}`],
+    ['skills', 'Skill levels', fmt(skillLevels())],
+    ['daily', 'Daily challenges claimed', fmt(s.claims)],
+    ['ranks', 'Achievements earned', `${Object.keys(s.ach).length}/${ACHIEVEMENTS.length}`],
+  ];
+  modal(`<h3>${ico('ranks')} My stats</h3><p class="note">Playing on ${farmName(s.farms)}</p><div class="statgrid">${rows.map(([ic, label, v]) => `<div class="statrow">${ico(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`, 'Close');
+}
+
+// High contrast (Settings): stronger outlines and solid backgrounds
+export function applyContrast() { document.documentElement.classList.toggle('hc', !!G.s.settings.contrast); }
+
 export function openSettings() {
   if (settingsQueued) return;
   settingsQueued = true;
@@ -825,6 +991,25 @@ function buildSettings(card, done) {
     fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? 'Exit fullscreen' : 'Fullscreen mode'; }, 300); };
   }
   card.appendChild(fs);
+  // battery saver: draws the farm at 30 frames a second instead of the screen's full rate
+  const bat = el('button', 'chip', '');
+  const batLabel = () => { bat.textContent = st.battery ? 'Battery saver: on (30 fps)' : 'Battery saver: off'; };
+  bat.onclick = () => { st.battery = !st.battery; batLabel(); buzz('tick'); save(); };
+  batLabel();
+  card.appendChild(bat);
+  const dn = el('button', 'chip', '');
+  const dnLabel = () => { dn.textContent = st.daynight !== false ? 'Day and night: on' : 'Day and night: off'; };
+  dn.onclick = () => { st.daynight = st.daynight === false; dnLabel(); buzz('tick'); save(); };
+  dnLabel();
+  const hc = el('button', 'chip', '');
+  const hcLabel = () => { hc.textContent = st.contrast ? 'High contrast: on' : 'High contrast: off'; };
+  hc.onclick = () => { st.contrast = !st.contrast; applyContrast(); hcLabel(); buzz('tick'); save(); };
+  hcLabel();
+  const nums = el('button', 'chip', '');
+  const numsLabel = () => { nums.innerHTML = st.numbers === 'sci' ? 'Numbers: scientific<small data-noi18n>1.50e15</small>' : 'Numbers: letters<small data-noi18n>1.50Qa</small>'; };
+  nums.onclick = () => { st.numbers = st.numbers === 'sci' ? 'letters' : 'sci'; setNumberStyle(st.numbers); numsLabel(); buzz('tick'); save(); updateHud(); };
+  numsLabel();
+  card.append(dn, hc, nums);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   head('Game');
   // language: Automatic follows the phone; changing it restarts the game in that language
@@ -964,6 +1149,7 @@ function panelMe(opts = {}) {
     body.innerHTML = '';
     sub = v === 'ach' ? panelAchievements() : panelWardrobe();
     body.appendChild(sub.el);
+    fadeIn(sub.el);
     if (sub.update) sub.update();
   };
   show(meView);
@@ -972,10 +1158,9 @@ function panelMe(opts = {}) {
 function panelWardrobe() {
   const root = el('div');
   root.appendChild(buildCustomiser());
-  const s = G.s;
-  root.appendChild(el('div', 'stats',
-    `Eggs collected: ${fmt(Math.floor(s.total))} · Chickens hatched: ${fmt(s.hatched)} · Chickens now: ${fmt(totalChickens())}<br>` +
-    `Coop taps: ${fmt(s.taps)} · Golden eggs: ${fmt(s.goldens)} · Farms bought: ${s.farms}<br>Playing on ${farmName(s.farms)}`));
+  const stats = el('button', 'chip', `${ico('ranks')} My stats`);
+  stats.onclick = myStats;
+  root.appendChild(stats);
   const set = el('button', 'chip', 'Settings: sound, vibration, save backup');
   set.onclick = openSettings;
   root.appendChild(set);

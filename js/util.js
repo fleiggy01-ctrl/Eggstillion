@@ -23,10 +23,14 @@ export function rng(seed) {
 
 const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 
+// Number style (Settings): 'letters' (3.20Qa) or 'sci' (scientific, 3.20e15, from a million up).
+let sci = false;
+export function setNumberStyle(style) { sci = style === 'sci'; }
 export function fmt(n) {
   if (!isFinite(n)) return '∞';
   if (n < 0) return '-' + fmt(-n);
   if (n < 1000) return n < 10 && n % 1 ? (Math.floor(n * 10) / 10).toString() : Math.floor(n).toString();
+  if (sci && n >= 1e6) return n.toExponential(2).replace('+', '');
   let e = Math.floor(Math.log10(n) / 3);
   if (e >= SUF.length) return n.toExponential(2).replace('+', '');
   let v = n / Math.pow(10, e * 3);

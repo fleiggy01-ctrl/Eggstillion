@@ -17,6 +17,13 @@
   --bg: #2d2014; --panel: #4a3522; --panel2: #5e4530; --line: #7a5a3a; --ink: #fff3dc; --dim: #cbb592;
   --accent: #f1c40f; --good: #5fbf4a; --bad: #c0392b;
 }
+/* Consistency rules (keep to these when adding UI):
+   - Corners: buttons, rows, chips and toasts use 5px corners (see the rule after the HUD fonts); popups 14px.
+   - Icons (.pi) are pixel art drawn with a dark outline. Sizes: 12-14 (inside small text and stat rows),
+     20-21 (HUD, headings, What's new), 26 (tabs).
+   - Text: 10-12 small print, 13-14 body, 16 headings in panels, 17-18 pixel-font numbers.
+     Smaller sizes appear only where narrow phones need them to fit.
+   - Colours: --accent (gold) marks what's selected or new, --good what you gain, --bad what's full or lost. */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overscroll-behavior: none;
   font: 14px/1.3 ui-rounded, "Trebuchet MS", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
@@ -313,6 +320,56 @@ html[lang=hi] body { line-height: 1.45; }
 /* the coin counter shares its box with the Store's +, so it gets a little more room at every width */
 #hud .stat:nth-child(2) { flex: 1.3; }
 @media (max-width: 379px) { #hud .stat:nth-child(2) { flex: 1.6; } }
+
+/* Step 4 feel: buttons fill up as you save towards them, pop when bought, shake when you can't afford */
+.buy.no.filling { filter: none; background: linear-gradient(90deg, #4a9a38 calc(var(--fill) * 100%), #6b5a48 0); border-color: #4a4034; }
+.buy.coin.no.filling { background: linear-gradient(90deg, #c49a14 calc(var(--fill) * 100%), #6b5a48 0); }
+.buy.pop { animation: pop .32s ease-out; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.12); filter: brightness(1.25); } 100% { transform: scale(1); } }
+.nope { animation: nope .25s; }
+@keyframes nope { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+/* long-press details: what the next purchase changes */
+.whatifs { margin: 8px 0; text-align: left; }
+.whatifs > small { display: block; margin: 6px 0 2px; color: var(--dim); font-size: 12px; }
+.whatif { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 8px; margin-bottom: 3px; background: rgba(0,0,0,.25); border-radius: 5px; font-size: 13px; }
+.whatif b { font-family: var(--pixel); font-weight: 400; font-size: 17px; color: var(--good); white-space: nowrap; }
+.whatif b i { display: inline-block; width: 10px; height: 8px; margin: 0 6px; background: var(--dim); vertical-align: 1px;
+  clip-path: polygon(0 3px, 5px 3px, 5px 0, 10px 4px, 5px 8px, 5px 5px, 0 5px); } /* a pixel arrow: before -> after */
+.note.tipnote { padding: 6px 8px; background: rgba(0,0,0,.25); border-radius: 5px; box-shadow: inset 0 0 0 2px var(--accent); color: var(--ink); }
+/* the title screen fades away over the farm */
+#title.fadeout { animation: titleout .38s ease-in forwards; pointer-events: none; }
+@keyframes titleout { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .buy.pop, .nope, #title.fadeout { animation: none; } }
+/* What's new and My stats */
+.newlist, .statgrid { margin: 8px 0; text-align: left; }
+.newrow { display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin-bottom: 4px; background: rgba(0,0,0,.25); border-radius: 5px; font-size: 13px; }
+.newrow .pi { flex: none; width: 21px; height: 21px; }
+.statrow { display: flex; align-items: center; gap: 8px; padding: 4px 8px; margin-bottom: 3px; background: rgba(0,0,0,.25); border-radius: 5px; font-size: 13px; }
+.statrow .pi { flex: none; width: 14px; height: 14px; }
+.statrow span { flex: 1; }
+.statrow b { font-family: var(--pixel); font-weight: 400; font-size: 17px; color: var(--accent); white-space: nowrap; }
+
+/* ---------- High contrast (Settings) ----------
+   Brighter text, solid dark backgrounds, white frames, and states told apart by pattern and outline as well as colour:
+   a Buy button you can't afford yet is striped; one you can afford has a bright frame. */
+html.hc { --dim: #fff3dc; --line: #fff3dc; --panel: #1e140a; --panel2: #2a1c10; }
+html.hc .note, html.hc small, html.hc .stats { color: var(--ink); }
+html.hc .row, html.hc .statrow, html.hc .whatif, html.hc .newrow { box-shadow: inset 0 0 0 2px #fff3dc; }
+html.hc .row.locked { opacity: 1; filter: grayscale(1); }
+html.hc .buy:not(.no):not([disabled]) { box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px #fff; }
+html.hc .buy.no, html.hc .buy[disabled] { filter: none; color: #fff; border-color: #fff3dc; background: repeating-linear-gradient(135deg, #5a4a38 0 4px, #3e3226 4px 8px); }
+html.hc .buy.no.filling { background: linear-gradient(90deg, rgba(60,140,40,.9) calc(var(--fill) * 100%), transparent 0), repeating-linear-gradient(135deg, #5a4a38 0 4px, #3e3226 4px 8px); }
+html.hc .bar em, html.hc .stat b { text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 1px 0 0 #000; }
+html.hc .toast { background: #000; box-shadow: inset 0 0 0 2px #fff3dc; }
+html.hc .chip.on, html.hc .seg button.on, html.hc #tabs button.on { outline: 3px solid #fff; outline-offset: -5px; }
+
+/* ---------- Foldables and small tablets ----------
+   Between a phone and a tablet (an unfolded phone): a little wider and a little bigger. */
+@media (min-width: 560px) and (max-width: 699px) and (min-height: 640px) {
+  #app { max-width: 680px; }
+  #hud, #tabs, #farmbar, #coopbar, #toasts { zoom: 1.15; }
+  #modalcard { zoom: 1.1; }
+}
 </style>
 </head>
 <body>
@@ -330,7 +387,7 @@ html[lang=hi] body { line-height: 1.45; }
         <span id="farmname">Humble Henhouse Farm</span>
         <div class="bar"><i id="farmfill"></i><em id="farmpct"></em></div>
       </div>
-      <div id="canvaswrap"><canvas id="game" width="192" height="300"></canvas></div>
+      <div id="canvaswrap"><canvas id="game" width="192" height="300" role="img" aria-label="Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs."></canvas></div>
       <div id="coopbar" aria-label="Choose which coop new chickens walk to"></div>
       <div id="alert"><span id="alerttext"></span></div>
       <div id="toasts" aria-live="polite"></div>
@@ -388,10 +445,14 @@ function rng(seed) {
 
 const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 
+// Number style (Settings): 'letters' (3.20Qa) or 'sci' (scientific, 3.20e15, from a million up).
+let sci = false;
+function setNumberStyle(style) { sci = style === 'sci'; }
 function fmt(n) {
   if (!isFinite(n)) return '∞';
   if (n < 0) return '-' + fmt(-n);
   if (n < 1000) return n < 10 && n % 1 ? (Math.floor(n * 10) / 10).toString() : Math.floor(n).toString();
+  if (sci && n >= 1e6) return n.toExponential(2).replace('+', '');
   let e = Math.floor(Math.log10(n) / 3);
   if (e >= SUF.length) return n.toExponential(2).replace('+', '');
   let v = n / Math.pow(10, e * 3);
@@ -414,7 +475,7 @@ function dayKey(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-return {hashStr,rng,fmt,fmtTime,hsl,clamp,dayKey};
+return {hashStr,rng,setNumberStyle,fmt,fmtTime,hsl,clamp,dayKey};
 })();
 const M_lang_es = (() => {
 // Spanish translations for Eggstillion. Keys are the English text; see js/i18n.js.
@@ -956,6 +1017,62 @@ const LANG_ES = {
   "· Cheaper coops, upgrades and farms": "· Corrales, mejoras y granjas más baratos",
   "· Golden eggs and coins": "· Huevos dorados y monedas",
   "· More chickens, sooner": "· Más pollos, más pronto",
+  "What's new": "Novedades",
+  "Eggstillion now speaks {0} languages (Settings > Language).": "Eggstillion ya habla {0} idiomas (Ajustes > Idioma).",
+  "Hold a Buy button to keep buying. Buttons fill up as your cash grows.": "Mantén pulsado un botón Comprar para seguir comprando. Los botones se llenan a medida que crece tu dinero.",
+  "Hold an upgrade or skill to see exactly what the next one changes.": "Mantén pulsada una mejora o un talento para ver qué cambia el siguiente.",
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "El día y la noche siguen tu reloj, con ventanas encendidas y luciérnagas al anochecer.",
+  "Save backups, autosaves, and Reset now keeps what you bought in the Store.": "Las copias de seguridad, los autoguardados y Reiniciar ahora conservan lo que compraste en la Tienda.",
+  "My stats: see your farming life in the Me tab.": "Mis estadísticas: mira tu vida de granjero en la pestaña Yo.",
+  "Got it": "Entendido",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Consejo: mantén pulsado un botón Comprar para seguir comprando. Mantén pulsado un nombre para ver qué cambia el siguiente.",
+  "Your first coop. Later coops lay more valuable eggs.": "Tu primer corral. Los siguientes ponen huevos más valiosos.",
+  "Next purchase": "Próxima compra",
+  "Chicken space": "Espacio para pollos",
+  "to": "a",
+  "Eggs the nests hold": "Huevos que caben en los nidos",
+  "Seconds per egg, per hen": "Segundos por huevo, por gallina",
+  "You have [i0] {0}.": "Tienes [i0] {0}.",
+  "Chickens per hatch": "Pollos por incubación",
+  "Buy: [i0] {0}. You have [i1] {1}.": "Comprar: [i0] {0}. Tienes [i1] {1}.",
+  "This changes how things work rather than a number.": "Esto cambia cómo funcionan las cosas, no un número.",
+  "Learn: [i0] {0}. You have [i1] {1}.": "Aprender: [i0] {0}. Tienes [i1] {1}.",
+  "My stats": "Mis estadísticas",
+  "Playing on {0}": "Jugando en {0}",
+  "Time played": "Tiempo de juego",
+  "Days farming": "Días de granja",
+  "Eggs collected": "Huevos recogidos",
+  "Chickens hatched": "Pollos incubados",
+  "Chickens now": "Pollos ahora",
+  "Coop taps": "Toques en corrales",
+  "Farmhouse taps": "Toques en la casa de campo",
+  "Golden eggs": "Huevos dorados",
+  "Farms bought": "Granjas compradas",
+  "Skill levels": "Niveles de talento",
+  "Daily challenges claimed": "Retos diarios reclamados",
+  "Achievements earned": "Logros conseguidos",
+  "Battery saver: off": "Ahorro de batería: no",
+  "Battery saver: on ({0} fps)": "Ahorro de batería: sí ({0} fps)",
+  "Day and night: on": "Día y noche: sí",
+  "Day and night: off": "Día y noche: no",
+  "High contrast: off": "Alto contraste: no",
+  "High contrast: on": "Alto contraste: sí",
+  "Numbers: letters": "Números: letras",
+  "Numbers: scientific": "Números: científicos",
+  "Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs.": "Tu granja. Toca la casa de campo para incubar pollos y toca un corral para recoger sus huevos.",
+  "Cash per egg here": "Dinero por huevo aquí",
+  "Seconds between hatches": "Segundos entre incubaciones",
+  "Egg cash multiplier": "Multiplicador de dinero de huevos",
+  "Seconds between collections": "Segundos entre recogidas",
+  "Golden egg chance": "Probabilidad de huevo dorado",
+  "Cash when you tap a coop": "Dinero al tocar un corral",
+  "Cash per second": "Dinero por segundo",
+  "Off": "No",
+  "On": "Sí",
+  "Not enough skill coins yet": "Aún no tienes suficientes monedas de talento",
+  "Fully upgraded.": "Mejora completa.",
+  "Fully learned.": "Aprendido por completo.",
+  "Built.": "Construido.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -1521,6 +1638,62 @@ const LANG_PT = {
   "· Cheaper coops, upgrades and farms": "· Galinheiros, melhorias e fazendas mais baratos",
   "· Golden eggs and coins": "· Ovos dourados e moedas",
   "· More chickens, sooner": "· Mais galinhas, mais cedo",
+  "What's new": "Novidades",
+  "Eggstillion now speaks {0} languages (Settings > Language).": "O Eggstillion agora fala {0} idiomas (Ajustes > Idioma).",
+  "Hold a Buy button to keep buying. Buttons fill up as your cash grows.": "Segure um botão Comprar para continuar comprando. Os botões se enchem conforme seu dinheiro cresce.",
+  "Hold an upgrade or skill to see exactly what the next one changes.": "Segure uma melhoria ou habilidade para ver o que a próxima muda.",
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "Dia e noite seguem o seu relógio, com janelas acesas e vaga-lumes depois de escurecer.",
+  "Save backups, autosaves, and Reset now keeps what you bought in the Store.": "Backups, salvamentos automáticos e Redefinir agora mantêm o que você comprou na Loja.",
+  "My stats: see your farming life in the Me tab.": "Minhas estatísticas: veja sua vida na fazenda na aba Eu.",
+  "Got it": "Entendi",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Dica: segure um botão Comprar para continuar comprando. Segure um nome para ver o que o próximo muda.",
+  "Your first coop. Later coops lay more valuable eggs.": "Seu primeiro galinheiro. Os próximos botam ovos mais valiosos.",
+  "Next purchase": "Próxima compra",
+  "Chicken space": "Espaço para galinhas",
+  "to": "para",
+  "Eggs the nests hold": "Ovos que os ninhos guardam",
+  "Seconds per egg, per hen": "Segundos por ovo, por galinha",
+  "You have [i0] {0}.": "Você tem [i0] {0}.",
+  "Chickens per hatch": "Galinhas por choca",
+  "Buy: [i0] {0}. You have [i1] {1}.": "Comprar: [i0] {0}. Você tem [i1] {1}.",
+  "This changes how things work rather than a number.": "Isto muda como as coisas funcionam, não um número.",
+  "Learn: [i0] {0}. You have [i1] {1}.": "Aprender: [i0] {0}. Você tem [i1] {1}.",
+  "My stats": "Minhas estatísticas",
+  "Playing on {0}": "Jogando em {0}",
+  "Time played": "Tempo de jogo",
+  "Days farming": "Dias de fazenda",
+  "Eggs collected": "Ovos coletados",
+  "Chickens hatched": "Galinhas chocadas",
+  "Chickens now": "Galinhas agora",
+  "Coop taps": "Toques nos galinheiros",
+  "Farmhouse taps": "Toques na casa da fazenda",
+  "Golden eggs": "Ovos dourados",
+  "Farms bought": "Fazendas compradas",
+  "Skill levels": "Níveis de habilidade",
+  "Daily challenges claimed": "Desafios diários resgatados",
+  "Achievements earned": "Conquistas obtidas",
+  "Battery saver: off": "Economia de bateria: desligada",
+  "Battery saver: on ({0} fps)": "Economia de bateria: ligada ({0} fps)",
+  "Day and night: on": "Dia e noite: ligado",
+  "Day and night: off": "Dia e noite: desligado",
+  "High contrast: off": "Alto contraste: desligado",
+  "High contrast: on": "Alto contraste: ligado",
+  "Numbers: letters": "Números: letras",
+  "Numbers: scientific": "Números: científicos",
+  "Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs.": "Sua fazenda. Toque na casa da fazenda para chocar galinhas e toque em um galinheiro para coletar os ovos.",
+  "Cash per egg here": "Dinheiro por ovo aqui",
+  "Seconds between hatches": "Segundos entre chocas",
+  "Egg cash multiplier": "Multiplicador de dinheiro dos ovos",
+  "Seconds between collections": "Segundos entre coletas",
+  "Golden egg chance": "Chance de ovo dourado",
+  "Cash when you tap a coop": "Dinheiro ao tocar em um galinheiro",
+  "Cash per second": "Dinheiro por segundo",
+  "Off": "Desligado",
+  "On": "Ligado",
+  "Not enough skill coins yet": "Ainda faltam Moedas de Habilidade",
+  "Fully upgraded.": "Totalmente melhorado.",
+  "Fully learned.": "Totalmente aprendido.",
+  "Built.": "Construído.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -2087,6 +2260,62 @@ const LANG_DE = {
   "[i0] Sound is muted (tap to unmute)": "[i0] Ton ist aus (tippen für an)",
   "{0} bonus": "{0} Bonus",
   "© {0} Busted Plugger Studios. All rights reserved.": "© {0} Busted Plugger Studios. Alle Rechte vorbehalten.",
+  "What's new": "Neuigkeiten",
+  "Eggstillion now speaks {0} languages (Settings > Language).": "Eggstillion spricht jetzt {0} Sprachen (Einstellungen > Sprache).",
+  "Hold a Buy button to keep buying. Buttons fill up as your cash grows.": "Halte einen Kaufen-Button gedrückt, um weiterzukaufen. Die Buttons füllen sich, wenn dein Geld wächst.",
+  "Hold an upgrade or skill to see exactly what the next one changes.": "Halte ein Upgrade oder einen Skill gedrückt, um zu sehen, was der nächste ändert.",
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "Tag und Nacht folgen deiner Uhr, mit beleuchteten Fenstern und Glühwürmchen nach Einbruch der Dunkelheit.",
+  "Save backups, autosaves, and Reset now keeps what you bought in the Store.": "Backups, Autospeichern und Zurücksetzen behalten jetzt, was du im Shop gekauft hast.",
+  "My stats: see your farming life in the Me tab.": "Meine Statistik: Sieh dein Farmleben im Tab Ich.",
+  "Got it": "Verstanden",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Tipp: Halte einen Kaufen-Button gedrückt, um weiterzukaufen. Halte einen Namen gedrückt, um zu sehen, was der nächste ändert.",
+  "Your first coop. Later coops lay more valuable eggs.": "Dein erster Stall. Spätere Ställe legen wertvollere Eier.",
+  "Next purchase": "Nächster Kauf",
+  "Chicken space": "Hühnerplatz",
+  "to": "auf",
+  "Eggs the nests hold": "Eier, die die Nester fassen",
+  "Seconds per egg, per hen": "Sekunden pro Ei, pro Henne",
+  "You have [i0] {0}.": "Du hast [i0] {0}.",
+  "Chickens per hatch": "Hühner pro Brut",
+  "Buy: [i0] {0}. You have [i1] {1}.": "Kaufen: [i0] {0}. Du hast [i1] {1}.",
+  "This changes how things work rather than a number.": "Das ändert, wie etwas funktioniert, nicht nur eine Zahl.",
+  "Learn: [i0] {0}. You have [i1] {1}.": "Lernen: [i0] {0}. Du hast [i1] {1}.",
+  "My stats": "Meine Statistik",
+  "Playing on {0}": "Du spielst auf {0}",
+  "Time played": "Spielzeit",
+  "Days farming": "Tage auf dem Hof",
+  "Eggs collected": "Gesammelte Eier",
+  "Chickens hatched": "Geschlüpfte Hühner",
+  "Chickens now": "Hühner jetzt",
+  "Coop taps": "Stall angetippt",
+  "Farmhouse taps": "Bauernhaus angetippt",
+  "Golden eggs": "Goldene Eier",
+  "Farms bought": "Gekaufte Höfe",
+  "Skill levels": "Skill-Stufen",
+  "Daily challenges claimed": "Eingelöste Tagesaufgaben",
+  "Achievements earned": "Verdiente Erfolge",
+  "Battery saver: off": "Akkusparer: aus",
+  "Battery saver: on ({0} fps)": "Akkusparer: an ({0} fps)",
+  "Day and night: on": "Tag und Nacht: an",
+  "Day and night: off": "Tag und Nacht: aus",
+  "High contrast: off": "Hoher Kontrast: aus",
+  "High contrast: on": "Hoher Kontrast: an",
+  "Numbers: letters": "Zahlen: Buchstaben",
+  "Numbers: scientific": "Zahlen: wissenschaftlich",
+  "Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs.": "Dein Hof. Tipp aufs Bauernhaus, um Hühner auszubrüten, und tipp auf einen Stall, um seine Eier zu sammeln.",
+  "Cash per egg here": "Geld pro Ei hier",
+  "Seconds between hatches": "Sekunden zwischen Bruten",
+  "Egg cash multiplier": "Ei-Geld-Multiplikator",
+  "Seconds between collections": "Sekunden zwischen Sammlungen",
+  "Golden egg chance": "Chance auf goldenes Ei",
+  "Cash when you tap a coop": "Geld beim Tippen auf einen Stall",
+  "Cash per second": "Geld pro Sekunde",
+  "Off": "Aus",
+  "On": "An",
+  "Not enough skill coins yet": "Noch nicht genug Skill-Münzen",
+  "Fully upgraded.": "Voll ausgebaut.",
+  "Fully learned.": "Voll gelernt.",
+  "Built.": "Gebaut.",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -2637,6 +2866,62 @@ const LANG_ID = {
   "· Cheaper coops, upgrades and farms": "· Kandang, upgrade, dan ladang lebih murah",
   "· Golden eggs and coins": "· Telur emas dan koin",
   "· More chickens, sooner": "· Lebih banyak ayam, lebih cepat",
+  "What's new": "Yang baru",
+  "Eggstillion now speaks {0} languages (Settings > Language).": "Eggstillion sekarang punya {0} bahasa (Pengaturan > Bahasa).",
+  "Hold a Buy button to keep buying. Buttons fill up as your cash grows.": "Tahan tombol Beli untuk terus membeli. Tombol terisi seiring uangmu bertambah.",
+  "Hold an upgrade or skill to see exactly what the next one changes.": "Tahan upgrade atau skill untuk melihat apa yang berubah di level berikutnya.",
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "Siang dan malam mengikuti jam kamu, dengan jendela menyala dan kunang-kunang saat gelap.",
+  "Save backups, autosaves, and Reset now keeps what you bought in the Store.": "Cadangan simpanan, simpan otomatis, dan Reset kini menjaga yang kamu beli di Toko.",
+  "My stats: see your farming life in the Me tab.": "Statistikku: lihat kehidupan bertanimu di tab Aku.",
+  "Got it": "Oke",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Tips: tahan tombol Beli untuk terus membeli. Tahan nama untuk melihat apa yang berubah di level berikutnya.",
+  "Your first coop. Later coops lay more valuable eggs.": "Kandang pertamamu. Kandang berikutnya bertelur lebih berharga.",
+  "Next purchase": "Pembelian berikut",
+  "Chicken space": "Ruang ayam",
+  "to": "ke",
+  "Eggs the nests hold": "Telur yang muat di sarang",
+  "Seconds per egg, per hen": "Detik per telur, per induk",
+  "You have [i0] {0}.": "Kamu punya [i0] {0}.",
+  "Chickens per hatch": "Ayam per tetas",
+  "Buy: [i0] {0}. You have [i1] {1}.": "Beli: [i0] {0}. Kamu punya [i1] {1}.",
+  "This changes how things work rather than a number.": "Ini mengubah cara kerja, bukan sekadar angka.",
+  "Learn: [i0] {0}. You have [i1] {1}.": "Pelajari: [i0] {0}. Kamu punya [i1] {1}.",
+  "My stats": "Statistikku",
+  "Playing on {0}": "Main di {0}",
+  "Time played": "Waktu bermain",
+  "Days farming": "Hari bertani",
+  "Eggs collected": "Telur terkumpul",
+  "Chickens hatched": "Ayam menetas",
+  "Chickens now": "Ayam sekarang",
+  "Coop taps": "Ketukan kandang",
+  "Farmhouse taps": "Ketukan rumah tani",
+  "Golden eggs": "Telur emas",
+  "Farms bought": "Ladang dibeli",
+  "Skill levels": "Level skill",
+  "Daily challenges claimed": "Tantangan harian diklaim",
+  "Achievements earned": "Pencapaian diraih",
+  "Battery saver: off": "Hemat baterai: mati",
+  "Battery saver: on ({0} fps)": "Hemat baterai: nyala ({0} fps)",
+  "Day and night: on": "Siang dan malam: nyala",
+  "Day and night: off": "Siang dan malam: mati",
+  "High contrast: off": "Kontras tinggi: mati",
+  "High contrast: on": "Kontras tinggi: nyala",
+  "Numbers: letters": "Angka: huruf",
+  "Numbers: scientific": "Angka: ilmiah",
+  "Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs.": "Ladangmu. Ketuk rumah tani untuk menetaskan ayam, dan ketuk kandang untuk mengumpulkan telurnya.",
+  "Cash per egg here": "Uang per telur di sini",
+  "Seconds between hatches": "Detik antar tetas",
+  "Egg cash multiplier": "Pengali uang telur",
+  "Seconds between collections": "Detik antar pengumpulan",
+  "Golden egg chance": "Peluang telur emas",
+  "Cash when you tap a coop": "Uang saat mengetuk kandang",
+  "Cash per second": "Uang per detik",
+  "Off": "Mati",
+  "On": "Nyala",
+  "Not enough skill coins yet": "Koin Skill belum cukup",
+  "Fully upgraded.": "Sudah maksimal.",
+  "Fully learned.": "Sudah dipelajari.",
+  "Built.": "Terbangun.",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -3192,6 +3477,62 @@ const LANG_RU = {
   "· Cheaper coops, upgrades and farms": "· Курятники, улучшения и фермы дешевле",
   "· Golden eggs and coins": "· Золотые яйца и монеты",
   "· More chickens, sooner": "· Больше кур, и скорее",
+  "What's new": "Что нового",
+  "Eggstillion now speaks {0} languages (Settings > Language).": "Eggstillion теперь на {0} языках (Настройки > Язык).",
+  "Hold a Buy button to keep buying. Buttons fill up as your cash grows.": "Удерживай «Купить», чтобы покупать снова и снова. Кнопки заполняются по мере роста денег.",
+  "Hold an upgrade or skill to see exactly what the next one changes.": "Удерживай улучшение или навык, чтобы увидеть, что изменит следующий уровень.",
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "День и ночь идут по твоим часам: ночью светятся окна и летают светлячки.",
+  "Save backups, autosaves, and Reset now keeps what you bought in the Store.": "Резервные копии, автосохранения и Сброс теперь сохраняют покупки из Магазина.",
+  "My stats: see your farming life in the Me tab.": "Моя статистика: смотри свою фермерскую жизнь во вкладке «Я».",
+  "Got it": "Понятно",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Совет: удерживай «Купить», чтобы покупать снова и снова. Удерживай название, чтобы увидеть, что изменит следующий уровень.",
+  "Your first coop. Later coops lay more valuable eggs.": "Твой первый курятник. Следующие несут более ценные яйца.",
+  "Next purchase": "Следующая покупка",
+  "Chicken space": "Место для кур",
+  "to": "до",
+  "Eggs the nests hold": "Яиц в гнёздах",
+  "Seconds per egg, per hen": "Секунд на яйцо от курицы",
+  "You have [i0] {0}.": "У тебя [i0] {0}.",
+  "Chickens per hatch": "Кур за раз",
+  "Buy: [i0] {0}. You have [i1] {1}.": "Купить: [i0] {0}. У тебя [i1] {1}.",
+  "This changes how things work rather than a number.": "Это меняет принцип работы, а не число.",
+  "Learn: [i0] {0}. You have [i1] {1}.": "Учить: [i0] {0}. У тебя [i1] {1}.",
+  "My stats": "Моя статистика",
+  "Playing on {0}": "Играешь на: {0}",
+  "Time played": "Время в игре",
+  "Days farming": "Дней на ферме",
+  "Eggs collected": "Яиц собрано",
+  "Chickens hatched": "Кур выведено",
+  "Chickens now": "Кур сейчас",
+  "Coop taps": "Нажатий на курятники",
+  "Farmhouse taps": "Нажатий на дом",
+  "Golden eggs": "Золотые яйца",
+  "Farms bought": "Ферм куплено",
+  "Skill levels": "Уровни навыков",
+  "Daily challenges claimed": "Заданий дня получено",
+  "Achievements earned": "Достижений получено",
+  "Battery saver: off": "Экономия заряда: выкл.",
+  "Battery saver: on ({0} fps)": "Экономия заряда: вкл. ({0} к/с)",
+  "Day and night: on": "День и ночь: вкл.",
+  "Day and night: off": "День и ночь: выкл.",
+  "High contrast: off": "Высокий контраст: выкл.",
+  "High contrast: on": "Высокий контраст: вкл.",
+  "Numbers: letters": "Числа: буквы",
+  "Numbers: scientific": "Числа: научные",
+  "Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs.": "Твоя ферма. Тапни по дому, чтобы вывести кур, и по курятнику, чтобы собрать яйца.",
+  "Cash per egg here": "Деньги за яйцо здесь",
+  "Seconds between hatches": "Секунд между выводами",
+  "Egg cash multiplier": "Множитель денег за яйца",
+  "Seconds between collections": "Секунд между сборами",
+  "Golden egg chance": "Шанс золотого яйца",
+  "Cash when you tap a coop": "Деньги за тап по курятнику",
+  "Cash per second": "Деньги в секунду",
+  "Off": "Выкл.",
+  "On": "Вкл.",
+  "Not enough skill coins yet": "Монет навыков пока мало",
+  "Fully upgraded.": "Улучшено до максимума.",
+  "Fully learned.": "Выучено полностью.",
+  "Built.": "Построен.",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -3767,6 +4108,62 @@ const LANG_HI = {
   "· Cheaper coops, upgrades and farms": "· सस्ते दड़बे, अपग्रेड और फ़ार्म",
   "· Golden eggs and coins": "· सुनहरे अंडे और सिक्के",
   "· More chickens, sooner": "· ज़्यादा मुर्गियाँ, जल्दी",
+  "What's new": "नया क्या है",
+  "Eggstillion now speaks {0} languages (Settings > Language).": "Eggstillion अब {0} भाषाओं में है (सेटिंग > भाषा)।",
+  "Hold a Buy button to keep buying. Buttons fill up as your cash grows.": "खरीदते रहने के लिए खरीदें बटन को दबाए रखें। पैसे बढ़ने पर बटन भरते जाते हैं।",
+  "Hold an upgrade or skill to see exactly what the next one changes.": "अगला लेवल क्या बदलेगा, यह देखने के लिए अपग्रेड या हुनर को दबाए रखें।",
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "दिन और रात आपकी घड़ी के साथ चलते हैं। अँधेरे में खिड़कियाँ जगमगाती हैं और जुगनू उड़ते हैं।",
+  "Save backups, autosaves, and Reset now keeps what you bought in the Store.": "बैकअप, ऑटोसेव और रीसेट अब स्टोर से खरीदी चीज़ें बचाकर रखते हैं।",
+  "My stats: see your farming life in the Me tab.": "मेरे आँकड़े: मैं टैब में अपनी खेती का सफ़र देखें।",
+  "Got it": "समझ गया",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "टिप: खरीदते रहने के लिए खरीदें बटन दबाए रखें। अगला लेवल क्या बदलेगा, यह देखने के लिए नाम दबाए रखें।",
+  "Your first coop. Later coops lay more valuable eggs.": "आपका पहला दड़बा। आगे के दड़बे ज़्यादा कीमती अंडे देते हैं।",
+  "Next purchase": "अगली खरीद",
+  "Chicken space": "मुर्गी की जगह",
+  "to": "से",
+  "Eggs the nests hold": "घोंसलों में अंडे",
+  "Seconds per egg, per hen": "हर मुर्गी का सेकंड प्रति अंडा",
+  "You have [i0] {0}.": "आपके पास [i0] {0} हैं।",
+  "Chickens per hatch": "हर हैच में मुर्गियाँ",
+  "Buy: [i0] {0}. You have [i1] {1}.": "खरीदें: [i0] {0}। आपके पास [i1] {1} हैं।",
+  "This changes how things work rather than a number.": "इससे संख्या नहीं, काम करने का तरीका बदलता है।",
+  "Learn: [i0] {0}. You have [i1] {1}.": "सीखें: [i0] {0}। आपके पास [i1] {1} हैं।",
+  "My stats": "मेरे आँकड़े",
+  "Playing on {0}": "{0} पर खेल रहे हैं",
+  "Time played": "खेलने का समय",
+  "Days farming": "खेती के दिन",
+  "Eggs collected": "जमा किए अंडे",
+  "Chickens hatched": "हैच हुई मुर्गियाँ",
+  "Chickens now": "अभी मुर्गियाँ",
+  "Coop taps": "दड़बे पर टैप",
+  "Farmhouse taps": "फ़ार्महाउस पर टैप",
+  "Golden eggs": "सुनहरे अंडे",
+  "Farms bought": "खरीदे फ़ार्म",
+  "Skill levels": "हुनर लेवल",
+  "Daily challenges claimed": "रोज़ की चुनौतियाँ ली गईं",
+  "Achievements earned": "पाई उपलब्धियाँ",
+  "Battery saver: off": "बैटरी सेवर: बंद",
+  "Battery saver: on ({0} fps)": "बैटरी सेवर: चालू ({0} fps)",
+  "Day and night: on": "दिन और रात: चालू",
+  "Day and night: off": "दिन और रात: बंद",
+  "High contrast: off": "हाई कॉन्ट्रास्ट: बंद",
+  "High contrast: on": "हाई कॉन्ट्रास्ट: चालू",
+  "Numbers: letters": "संख्याएँ: अक्षर",
+  "Numbers: scientific": "संख्याएँ: वैज्ञानिक",
+  "Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs.": "आपका फ़ार्म। मुर्गियाँ हैच करने के लिए फ़ार्महाउस पर टैप करें और अंडे जमा करने के लिए दड़बे पर।",
+  "Cash per egg here": "यहाँ हर अंडे का कैश",
+  "Seconds between hatches": "हैच के बीच सेकंड",
+  "Egg cash multiplier": "अंडे के कैश का गुणक",
+  "Seconds between collections": "जमा करने के बीच सेकंड",
+  "Golden egg chance": "सुनहरे अंडे की संभावना",
+  "Cash when you tap a coop": "दड़बे पर टैप करने पर कैश",
+  "Cash per second": "कैश प्रति सेकंड",
+  "Off": "बंद",
+  "On": "चालू",
+  "Not enough skill coins yet": "हुनर सिक्के अभी कम हैं",
+  "Fully upgraded.": "पूरा अपग्रेड हो गया।",
+  "Fully learned.": "पूरा सीख लिया।",
+  "Built.": "बन गया।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -4341,6 +4738,62 @@ const LANG_JA = {
   "· Cheaper coops, upgrades and farms": "· 小屋、アップグレード、農場がお安く",
   "· Golden eggs and coins": "· 黄金のたまごとコイン",
   "· More chickens, sooner": "· ニワトリがもっと早くふえる",
+  "What's new": "新着情報",
+  "Eggstillion now speaks {0} languages (Settings > Language).": "Eggstillion が {0} 言語に対応しました（設定 > 言語）。",
+  "Hold a Buy button to keep buying. Buttons fill up as your cash grows.": "「買う」ボタンを長押しすると、続けて買えます。お金がたまると、ボタンがいっぱいになります。",
+  "Hold an upgrade or skill to see exactly what the next one changes.": "アップグレードやスキルを長押しすると、次の変化がくわしく見られます。",
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "昼と夜はスマホの時計に合わせて変わり、暗くなると窓に明かりがつき、ホタルが飛びます。",
+  "Save backups, autosaves, and Reset now keeps what you bought in the Store.": "セーブのバックアップ、オートセーブ、リセットで、ストアで買ったものが残るようになりました。",
+  "My stats: see your farming life in the Me tab.": "マイ記録: 「自分」タブで農場ライフを見られます。",
+  "Got it": "わかった",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "ヒント: 「買う」ボタンを長押しすると続けて買えます。名前を長押しすると、次の変化が見られます。",
+  "Your first coop. Later coops lay more valuable eggs.": "はじめての小屋です。あとの小屋ほど、価値の高いたまごを産みます。",
+  "Next purchase": "次に買うもの",
+  "Chicken space": "ニワトリの広さ",
+  "to": "から",
+  "Eggs the nests hold": "巣にためられるたまご",
+  "Seconds per egg, per hen": "ニワトリ1羽あたりのたまご間隔（秒）",
+  "You have [i0] {0}.": "[i0] {0} 持っています。",
+  "Chickens per hatch": "1回でふ化するニワトリ",
+  "Buy: [i0] {0}. You have [i1] {1}.": "買う: [i0] {0}。持っているのは [i1] {1}。",
+  "This changes how things work rather than a number.": "数字ではなく、しくみが変わります。",
+  "Learn: [i0] {0}. You have [i1] {1}.": "覚える: [i0] {0}。持っているのは [i1] {1}。",
+  "My stats": "マイ記録",
+  "Playing on {0}": "いまの農場: {0}",
+  "Time played": "プレイ時間",
+  "Days farming": "農場の日数",
+  "Eggs collected": "あつめたたまご",
+  "Chickens hatched": "ふ化したニワトリ",
+  "Chickens now": "いまのニワトリ",
+  "Coop taps": "小屋タップ",
+  "Farmhouse taps": "ハウスタップ",
+  "Golden eggs": "黄金のたまご",
+  "Farms bought": "買った農場",
+  "Skill levels": "スキルレベル",
+  "Daily challenges claimed": "受け取ったデイリーチャレンジ",
+  "Achievements earned": "獲得した実績",
+  "Battery saver: off": "バッテリーセーブ: オフ",
+  "Battery saver: on ({0} fps)": "バッテリーセーブ: オン（{0} fps）",
+  "Day and night: on": "昼と夜: オン",
+  "Day and night: off": "昼と夜: オフ",
+  "High contrast: off": "ハイコントラスト: オフ",
+  "High contrast: on": "ハイコントラスト: オン",
+  "Numbers: letters": "数字: 文字",
+  "Numbers: scientific": "数字: 指数",
+  "Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs.": "あなたの農場です。ハウスをタップしてニワトリをふ化させ、小屋をタップしてたまごをあつめましょう。",
+  "Cash per egg here": "ここのたまご1個の現金",
+  "Seconds between hatches": "ふ化の間隔（秒）",
+  "Egg cash multiplier": "たまごの現金倍率",
+  "Seconds between collections": "回収の間隔（秒）",
+  "Golden egg chance": "黄金のたまごの確率",
+  "Cash when you tap a coop": "小屋をタップしたときの現金",
+  "Cash per second": "毎秒の現金",
+  "Off": "オフ",
+  "On": "オン",
+  "Not enough skill coins yet": "スキルコインがまだ足りません",
+  "Fully upgraded.": "最大までアップグレード済み。",
+  "Fully learned.": "すべて習得済み。",
+  "Built.": "建築済み。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -4897,6 +5350,62 @@ const LANG_KO = {
   "· Cheaper coops, upgrades and farms": "· 더 싼 닭장, 업그레이드, 농장",
   "· Golden eggs and coins": "· 황금 알과 코인",
   "· More chickens, sooner": "· 더 많은 닭을, 더 빨리",
+  "What's new": "새 소식",
+  "Eggstillion now speaks {0} languages (Settings > Language).": "Eggstillion이 이제 {0}개 언어를 지원해요 (설정 > 언어).",
+  "Hold a Buy button to keep buying. Buttons fill up as your cash grows.": "구매 버튼을 꾹 누르면 계속 살 수 있어요. 돈이 모이면 버튼이 차올라요.",
+  "Hold an upgrade or skill to see exactly what the next one changes.": "업그레이드나 스킬을 꾹 누르면 다음 단계에서 달라지는 점을 자세히 볼 수 있어요.",
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "낮과 밤이 내 시계를 따라가요. 어두워지면 창문에 불이 켜지고 반딧불이가 날아요.",
+  "Save backups, autosaves, and Reset now keeps what you bought in the Store.": "백업 저장, 자동 저장, 초기화를 해도 이제 상점에서 산 것은 남아요.",
+  "My stats: see your farming life in the Me tab.": "내 기록: 나 탭에서 농장 생활을 확인해요.",
+  "Got it": "알겠어요",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "팁: 구매 버튼을 꾹 누르면 계속 살 수 있어요. 이름을 꾹 누르면 다음 단계에서 달라지는 점을 볼 수 있어요.",
+  "Your first coop. Later coops lay more valuable eggs.": "첫 번째 닭장이에요. 뒤쪽 닭장일수록 더 값진 알을 낳아요.",
+  "Next purchase": "다음 구매",
+  "Chicken space": "닭 공간",
+  "to": "에서",
+  "Eggs the nests hold": "둥지가 담는 알",
+  "Seconds per egg, per hen": "암탉당 알 낳는 시간(초)",
+  "You have [i0] {0}.": "[i0] {0} 보유 중이에요.",
+  "Chickens per hatch": "한 번에 부화하는 닭",
+  "Buy: [i0] {0}. You have [i1] {1}.": "구매: [i0] {0}. 보유: [i1] {1}.",
+  "This changes how things work rather than a number.": "숫자가 아니라 작동 방식이 바뀌어요.",
+  "Learn: [i0] {0}. You have [i1] {1}.": "배우기: [i0] {0}. 보유: [i1] {1}.",
+  "My stats": "내 기록",
+  "Playing on {0}": "{0}에서 플레이 중",
+  "Time played": "플레이 시간",
+  "Days farming": "농사 일수",
+  "Eggs collected": "모은 알",
+  "Chickens hatched": "부화한 닭",
+  "Chickens now": "지금 닭",
+  "Coop taps": "닭장 누르기",
+  "Farmhouse taps": "농가 누르기",
+  "Golden eggs": "황금 알",
+  "Farms bought": "산 농장",
+  "Skill levels": "스킬 레벨",
+  "Daily challenges claimed": "받은 일일 도전",
+  "Achievements earned": "얻은 업적",
+  "Battery saver: off": "절전 모드: 꺼짐",
+  "Battery saver: on ({0} fps)": "절전 모드: 켜짐 ({0} fps)",
+  "Day and night: on": "낮과 밤: 켜짐",
+  "Day and night: off": "낮과 밤: 꺼짐",
+  "High contrast: off": "고대비: 꺼짐",
+  "High contrast: on": "고대비: 켜짐",
+  "Numbers: letters": "숫자: 문자",
+  "Numbers: scientific": "숫자: 과학 표기",
+  "Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs.": "내 농장이에요. 농가를 눌러 닭을 부화하고, 닭장을 눌러 알을 모아요.",
+  "Cash per egg here": "이곳 알 하나당 현금",
+  "Seconds between hatches": "부화 간격(초)",
+  "Egg cash multiplier": "알 현금 배수",
+  "Seconds between collections": "수집 간격(초)",
+  "Golden egg chance": "황금 알 확률",
+  "Cash when you tap a coop": "닭장을 누를 때 현금",
+  "Cash per second": "초당 현금",
+  "Off": "꺼짐",
+  "On": "켜짐",
+  "Not enough skill coins yet": "스킬 코인이 아직 부족해요",
+  "Fully upgraded.": "최대로 업그레이드했어요.",
+  "Fully learned.": "모두 배웠어요.",
+  "Built.": "완성!",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -5445,6 +5954,62 @@ const LANG_ZH = {
   "· Cheaper coops, upgrades and farms": "· 更便宜的鸡舍、升级和农场",
   "· Golden eggs and coins": "· 金蛋和技能币",
   "· More chickens, sooner": "· 更多小鸡，来得更快",
+  "What's new": "新内容",
+  "Eggstillion now speaks {0} languages (Settings > Language).": "Eggstillion 现在支持 {0} 种语言（设置 > 语言）。",
+  "Hold a Buy button to keep buying. Buttons fill up as your cash grows.": "按住购买按钮可以连续购买。现金越多，按钮越满。",
+  "Hold an upgrade or skill to see exactly what the next one changes.": "按住升级或技能，可以看到下一级具体改变什么。",
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "昼夜跟随你的时钟变化，天黑后窗户亮灯，还有萤火虫。",
+  "Save backups, autosaves, and Reset now keeps what you bought in the Store.": "保存备份、自动存档和重置后，现在会保留你在商店买的东西。",
+  "My stats: see your farming life in the Me tab.": "我的数据：在“我”页查看你的农场生活。",
+  "Got it": "知道了",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "小提示：按住购买按钮可以连续购买。按住名称可以看到下一级改变什么。",
+  "Your first coop. Later coops lay more valuable eggs.": "你的第一个鸡舍。后面的鸡舍会下更值钱的蛋。",
+  "Next purchase": "下一次购买",
+  "Chicken space": "小鸡空间",
+  "to": "变为",
+  "Eggs the nests hold": "鸡窝能放的蛋",
+  "Seconds per egg, per hen": "每只母鸡下蛋的秒数",
+  "You have [i0] {0}.": "你有 [i0] {0}。",
+  "Chickens per hatch": "每次孵化的小鸡",
+  "Buy: [i0] {0}. You have [i1] {1}.": "购买：[i0] {0}。你有 [i1] {1}。",
+  "This changes how things work rather than a number.": "这会改变玩法，而不是某个数字。",
+  "Learn: [i0] {0}. You have [i1] {1}.": "学习：[i0] {0}。你有 [i1] {1}。",
+  "My stats": "我的数据",
+  "Playing on {0}": "游玩平台：{0}",
+  "Time played": "游玩时间",
+  "Days farming": "耕作天数",
+  "Eggs collected": "已收集的蛋",
+  "Chickens hatched": "已孵化的小鸡",
+  "Chickens now": "现有小鸡",
+  "Coop taps": "点击鸡舍",
+  "Farmhouse taps": "点击农舍",
+  "Golden eggs": "金蛋",
+  "Farms bought": "已买农场",
+  "Skill levels": "技能等级",
+  "Daily challenges claimed": "已领取的每日挑战",
+  "Achievements earned": "已获得的成就",
+  "Battery saver: off": "省电模式：关",
+  "Battery saver: on ({0} fps)": "省电模式：开（{0} fps）",
+  "Day and night: on": "昼夜：开",
+  "Day and night: off": "昼夜：关",
+  "High contrast: off": "高对比度：关",
+  "High contrast: on": "高对比度：开",
+  "Numbers: letters": "数字：字母",
+  "Numbers: scientific": "数字：科学计数",
+  "Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs.": "这是你的农场。点击农舍孵化小鸡，点击鸡舍收集蛋。",
+  "Cash per egg here": "这里每个蛋的现金",
+  "Seconds between hatches": "孵化间隔（秒）",
+  "Egg cash multiplier": "蛋现金倍数",
+  "Seconds between collections": "收集间隔（秒）",
+  "Golden egg chance": "金蛋几率",
+  "Cash when you tap a coop": "点击鸡舍得到的现金",
+  "Cash per second": "每秒现金",
+  "Off": "关",
+  "On": "开",
+  "Not enough skill coins yet": "技能币还不够",
+  "Fully upgraded.": "已完全升级。",
+  "Fully learned.": "已完全学会。",
+  "Built.": "已建好。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -5734,6 +6299,20 @@ const GAME = {
   studio: 'Busted Plugger Studios',
   year: 2026,
 };
+// Build number: bump it with versionCode in android/app/build.gradle for every Play upload.
+const BUILD = 1;
+// "What's new" after an update (shown once, to players who already had a farm). [icon, text]
+// Build 1 is the big rebuild, so players of the old web version see what changed.
+const WHATS_NEW = [
+  { build: 1, items: [
+    ['egg', 'Eggstillion now speaks 10 languages (Settings > Language).'],
+    ['plus', 'Hold a Buy button to keep buying. Buttons fill up as your cash grows.'],
+    ['ranks', 'Hold an upgrade or skill to see exactly what the next one changes.'],
+    ['star', 'Day and night follow your clock, with lit windows and fireflies after dark.'],
+    ['check', 'Save backups, autosaves, and Reset now keeps what you bought in the Store.'],
+    ['me', 'My stats: see your farming life in the Me tab.'],
+  ] },
+];
 
 // ---- Canvas layout (pixel-art resolution, scaled up with CSS) ----
 // The farm is W x H game pixels. The canvas itself grows to the shape of the screen, so the sky, grass and hedges
@@ -6122,7 +6701,7 @@ const firstId = (id) => `${id}_first`;
 // ---- Rewarded ads: opt-in only, in the Android app. A few free skill coins a day. ----
 const ADS = { coins: 2, perDay: 10 };
 
-return {GAME,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,FARM_REWARDS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS};
+return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,FARM_REWARDS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences (upgrades, skills, achievements, looks, farms), so the
@@ -6144,7 +6723,7 @@ const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
 const { MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, } = M_data;
 
-const { rng, dayKey } = M_util;
+const { rng, dayKey, setNumberStyle } = M_util;
 
 
 const SAVE_KEY = 'eggstillion_save_v1';
@@ -6177,8 +6756,10 @@ function newState() {
     look: { ...DEFAULT_LOOK },
     owned: {},                // purchased cosmetics: { 'hat:crown': 1 }
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, lang: 'auto' },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
     seenIntro: false,
+    playTime: 0,              // seconds played with the game open (Me > My stats)
+    seenBuild: 0,             // newest build whose "What's new" the player has seen
   };
 }
 
@@ -6652,6 +7233,8 @@ function load() {
     }
   }
   sanitizeNumbers();
+  G.s.settings.daynight = G.s.settings.daynight !== false; G.s.settings.contrast = !!G.s.settings.contrast;
+  setNumberStyle(G.s.settings.numbers);
   grantFarmRewards();
   sanitizeLook();
   recalc();
@@ -6661,7 +7244,7 @@ function load() {
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
-  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades']) s[k] = fix(s[k]);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild']) s[k] = fix(s[k]);
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
   s.coops.forEach((c, i) => {
     c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
@@ -6689,7 +7272,7 @@ function sanitizeNumbers() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created'];
+const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip'];
 function resetSave() {
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
@@ -7160,6 +7743,72 @@ function iconURL(id) {
 const ico = (id) => `<img class="pi" src="${iconURL(id)}" alt="">`;
 
 return {shade,ROOSTER_BOX,drawRooster,HEN_COLORS,drawHen,drawEgg,drawCoin,drawCoop,drawHouse,renderBg,drawSheep,iconURL,ico};
+})();
+const M_daynight = (() => {
+// Day and night by the phone's clock: a warm tint at dawn and dusk, a soft blue night with lit
+// farmhouse windows, a glowing incubator lamp and fireflies. Purely decorative (Settings can switch it off).
+// The night tint is kept light so the farm stays easy to read. Ported from Spudillion.
+const { HOUSE_BOX } = M_data;
+
+
+// For testing: window.__egg = { hour: 22 } forces a time of day.
+const clockHour = (now = new Date()) => (typeof window !== 'undefined' && window.__egg && typeof window.__egg.hour === 'number' ? window.__egg.hour : now.getHours() + now.getMinutes() / 60);
+const ramp = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+// night: 0 by day, 1 at night (dusk 19:00-20:30, dawn 5:00-6:30). warm: dawn and dusk glow.
+function dayPhase(h = clockHour()) {
+  const night = h >= 12 ? ramp(h, 19, 20.5) : 1 - ramp(h, 5, 6.5);
+  const warm = Math.max(0, 1 - Math.abs(h - 18.6) / 1.4) + Math.max(0, 1 - Math.abs(h - 6.2) / 1.2);
+  return { night, warm: Math.min(1, warm) };
+}
+
+// What lights up on the farmhouse (same spots as drawHouse in sprites.js): [x, y, w, h, kind]
+function houseLights(tier) {
+  const { x, y } = HOUSE_BOX;
+  const out = [[x + 9, y + 26, 12, 11, 'win']];
+  if (tier >= 1) out.push([x + 47, y + 26, 12, 11, 'win']);
+  out.push([x + 44, y + 28, 2, 2, 'lamp']);
+  return out;
+}
+
+const flies = Array.from({ length: 12 }, () => ({ x: Math.random(), y: Math.random(), p: Math.random() * 6, s: 0.5 + Math.random() }));
+
+// Draws over the farm (game units; ctx already translated). bounds: the visible area { x0, x1, y0, y1 }.
+// darkSky: the farm theme is already a night scene, so the blue tint is lighter there.
+function drawDayNight(c, t, phase, lights, bounds, darkSky = false) {
+  const { night, warm } = phase;
+  const w = bounds.x1 - bounds.x0, h = bounds.y1 - bounds.y0;
+  if (warm > 0.01) { c.fillStyle = `rgba(255,150,70,${(0.10 * warm).toFixed(3)})`; c.fillRect(bounds.x0, bounds.y0, w, h); }
+  if (night < 0.01) return;
+  c.fillStyle = `rgba(18,28,78,${((darkSky ? 0.1 : 0.3) * night).toFixed(3)})`;
+  c.fillRect(bounds.x0, bounds.y0, w, h);
+  // lit windows and the lamp, with a soft glow around them
+  for (const [x, y, lw, lh, kind] of lights) {
+    const flick = kind === 'lamp' ? 0.85 + 0.15 * Math.sin(t * 9 + x) : 1;
+    c.fillStyle = `rgba(255,210,110,${(0.16 * night * flick).toFixed(3)})`;
+    c.fillRect(x - 2, y - 2, lw + 4, lh + 4);
+    c.fillStyle = `rgba(255,220,120,${(0.10 * night * flick).toFixed(3)})`;
+    c.fillRect(x - 4, y - 1, lw + 8, lh + 2);
+    c.fillStyle = `rgba(255,214,110,${(0.9 * night * flick).toFixed(3)})`;
+    if (kind === 'win') {   // four panes, between the window bars
+      c.fillRect(x + 1, y + 1, 4, 4); c.fillRect(x + 6, y + 1, 5, 4); c.fillRect(x + 1, y + 6, 4, 4); c.fillRect(x + 6, y + 6, 5, 4);
+    } else c.fillRect(x, y, lw, lh);
+  }
+  // fireflies drifting over the grass, blinking slowly
+  if (night > 0.5) {
+    for (const f of flies) {
+      const x = bounds.x0 + ((f.x * w + Math.sin(t * 0.3 * f.s + f.p) * 18) % w + w) % w;
+      const y = bounds.y0 + ((f.y * h + Math.cos(t * 0.25 * f.s + f.p) * 12) % h + h) % h;
+      const a = Math.max(0, Math.sin(t * 1.3 * f.s + f.p)) * (night - 0.5) * 2;
+      if (a < 0.05) continue;
+      c.fillStyle = `rgba(220,255,120,${a.toFixed(3)})`;
+      c.fillRect(Math.round(x), Math.round(y), 1, 1);
+      c.fillStyle = `rgba(220,255,120,${(a * 0.3).toFixed(3)})`;
+      c.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); c.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
+    }
+  }
+}
+
+return {clockHour,dayPhase,houseLights,drawDayNight};
 })();
 const M_fx = (() => {
 // Little moments of feedback (from Spudillion): skill coins flying to the top bar, confetti for milestones, numbers
@@ -7727,6 +8376,18 @@ const sfx = {
   unlock: () => [392, 523, 659, 784].forEach((f, i) => beep(f, f, 0.2, 'triangle', 0.07, i * 0.12)),
 };
 
+// Very quiet background life: birds by day, crickets at night. They play on the effects volume.
+const ambient = {
+  bird: () => {
+    const f = 2200 + Math.random() * 900, n = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) beep(f, f * (1.15 + Math.random() * 0.2), 0.07, 'sine', 0.012, i * (0.09 + Math.random() * 0.04));
+  },
+  cricket: () => {
+    const f = 4200 + Math.random() * 500;
+    for (let i = 0; i < 3; i++) beep(f, f, 0.025, 'sine', 0.006, i * 0.06);
+  },
+};
+
 // ---------- music ----------
 const BPM = 76, BEAT = 60 / BPM, EIGHTH = BEAT / 2;
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
@@ -7803,7 +8464,7 @@ function startMusic() {
   timer = setInterval(schedule, 100);
 }
 
-return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx};
+return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx,ambient};
 })();
 const M_title = (() => {
 // Animated title screen: sky, sun, drifting clouds, hills, the farmhouse, a chicken coop, the player's
@@ -8171,9 +8832,9 @@ const M_ui = (() => {
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText, GAME, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, } = M_state;
+const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, } = M_state;
 
-const { fmt, fmtTime } = M_util;
+const { fmt, fmtTime, setNumberStyle } = M_util;
 
 const { drawRooster, ico } = M_sprites;
 
@@ -8338,6 +8999,105 @@ const confirmBox = (html, okText, onOk) => choice(html, [{ text: okText, onClick
 // A popup built by code (Settings, Save backup): build(card, close) fills it in.
 function customModal(build) { modalQueue.push(build); showNextModal(); }
 
+// ---------- buying feel (from Spudillion) ----------
+// A Buy button the player can't afford yet fills up as the money comes in, and gives a little pop
+// when it turns green. blocked: maxed or locked (greyed, no fill).
+function afford(btn, have, cost, blocked = false) {
+  const no = blocked || !(have >= cost);
+  btn.classList.toggle('no', no);
+  const fill = no && !blocked && cost > 0 && isFinite(cost) ? (Math.floor(Math.min(1, Math.max(0, have / cost)) * 40) / 40).toFixed(3) : '';
+  if (btn._fill !== fill) { btn._fill = fill; btn.classList.toggle('filling', !!fill); btn.style.setProperty('--fill', fill || '0'); }
+  if (btn._wasShort && !no) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+  btn._wasShort = no && !blocked;
+}
+document.addEventListener('animationend', (e) => { if (e.animationName === 'pop') e.target.classList.remove('pop'); });
+// Feedback when a purchase can't happen, so a tap never looks ignored.
+let lastDenied = 0;
+function denied(btn, msg = 'Not enough cash yet') {
+  btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope');
+  sfx.cluck(); buzz('denied');
+  if (msg && Date.now() - lastDenied > 1200) { lastDenied = Date.now(); toast(msg); }
+}
+// Hold a Buy or Learn button to keep buying, faster the longer it's held. act(repeat) buys once and
+// returns true; on a repeat a failed buy just stops (no message).
+let lastBuyFx = 0;
+function bought() {
+  const now = performance.now();
+  if (now - lastBuyFx < 90) return; // fast repeats: not every purchase needs a sound
+  lastBuyFx = now; sfx.buy(); buzz('medium');
+}
+function holdToBuy(btn, act) {
+  let timer = 0, n = 0, x0 = 0, y0 = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  const step = () => {
+    if (!btn.isConnected || !act(true)) { stop(); return; }
+    n++;
+    timer = setTimeout(step, Math.max(45, 220 * Math.pow(0.85, n)));
+  };
+  btn.addEventListener('pointerdown', (e) => {
+    n = 0; x0 = e.clientX; y0 = e.clientY; stop();
+    try { btn.setPointerCapture(e.pointerId); } catch (err) { /* not supported */ }
+    timer = setTimeout(step, 420);
+  });
+  btn.addEventListener('pointermove', (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(ev, stop);
+  btn.onclick = () => { if (n > 0) { n = 0; return; } act(false); };
+}
+// Hold an upgrade or skill (not its button) to see exactly what the next purchase changes.
+function longPress(target, fn) {
+  let timer = 0, x0 = 0, y0 = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  target.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    x0 = e.clientX; y0 = e.clientY; stop();
+    timer = setTimeout(() => { timer = 0; buzz('tick'); fn(); }, 450);
+  });
+  target.addEventListener('pointermove', (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) stop(); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) target.addEventListener(ev, stop);
+  target.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+// What changing the save (change() returns an undo) does to the numbers, as "before → after" rows.
+// coop: also show that coop's own numbers.
+function whatIf(change, coop = -1) {
+  const snap = () => {
+    const st = G.st, o = { batch: st.batch, hatchTime: st.hatchTime, valueMult: st.valueMult, collectEvery: st.collectEvery, gold: st.goldenChance, tap: st.tapBonus, cashRate: st.cashRate, autoHatch: st.autoHatch, autoCollect: st.autoCollect };
+    if (coop >= 0) { const q = st.coop[coop]; Object.assign(o, { cap: q.cap, eggCap: q.eggCap, interval: q.interval, value: q.value }); }
+    return o;
+  };
+  const before = snap();
+  const undo = change();
+  recalc();
+  const after = snap();
+  undo();
+  recalc();
+  const LINES = [
+    ['cap', 'Chicken space', (v) => fmt(v)], ['eggCap', 'Eggs the nests hold', (v) => fmt(v)], ['interval', 'Seconds per egg, per hen', (v) => v.toFixed(2)],
+    ['value', 'Cash per egg here', (v) => fmt(v)], ['batch', 'Chickens per hatch', (v) => fmt(v)], ['hatchTime', 'Seconds between hatches', (v) => v.toFixed(2)],
+    ['valueMult', 'Egg cash multiplier', (v) => `x${v.toFixed(2)}`], ['collectEvery', 'Seconds between collections', (v) => v.toFixed(1)],
+    ['gold', 'Golden egg chance', (v) => `${(v * 100).toFixed(1)}%`], ['tap', 'Cash when you tap a coop', (v) => `x${v.toFixed(2)}`], ['cashRate', 'Cash per second', (v) => fmt(v)],
+  ];
+  const rows = [];
+  for (const [k, label, f] of LINES) {
+    if (before[k] === undefined) continue;
+    const a = f(before[k]), b = f(after[k]);
+    if (a !== b) rows.push(`<div class="whatif"><span>${label}</span><b>${a}<i aria-label="to"></i>${b}</b></div>`);
+  }
+  for (const [k, label] of [['autoHatch', 'Auto Hatchery'], ['autoCollect', 'Egg Collector']]) if (!before[k] && after[k]) rows.push(`<div class="whatif"><span>${label}</span><b><span>Off</span><i aria-label="to"></i><span>On</span></b></div>`);
+  return rows.join('');
+}
+// change one level map (a coop, G.s.hu, G.s.skills) by n for a what-if, and put it back after
+const plusLevels = (obj, id, n) => () => { const old = obj[id]; obj[id] = (old || 0) + n; return () => { if (old === undefined) delete obj[id]; else obj[id] = old; }; };
+function details(title, desc, rowsHtml, costLine) {
+  modal(`<h3>${title}</h3><p class="note">${desc}</p>${rowsHtml ? `<div class="whatifs"><small>Next purchase</small>${rowsHtml}</div>` : '<p class="note">This changes how things work rather than a number.</p>'}${costLine ? `<p class="note">${costLine}</p>` : ''}`, 'Close');
+}
+// How holding works: a note at the top of Coops, House and Skills, the first 3 times they open
+function holdTip(root) {
+  const n = Number(G.s.holdTip) || 0;
+  if (n >= 3 || !(G.s.hatched > 0)) return;
+  G.s.holdTip = n + 1; save();
+  root.appendChild(el('div', 'note tipnote', 'Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.'));
+}
+
 // ---------- coops: ask before building ----------
 function askBuyCoop() {
   const n = ownedCount();
@@ -8445,14 +9205,21 @@ function initTabs() {
   $('sheetclose').onclick = closeSheet;
 }
 function closeSheet() {
+  rememberScroll();
   $('sheet').hidden = true;
   current = null;
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
   releaseToasts();
 }
+// Panels reopen where the player left them (until the game closes), unless opened to show something.
+const scrollMemo = {};
+const memoKey = (tab) => `${tab}:${tab === 'me' ? meView : tab === 'store' ? storeSlot : ''}`;
+function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
 function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
+  buzz('tick');
+  rememberScroll();
   const builders = { coops: panelCoops, house: panelHouse, skills: panelSkills, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
   const panel = builders[tab](opts);
   current = { tab, panel };
@@ -8463,16 +9230,20 @@ function openTab(tab, opts = {}) {
   body.scrollTop = 0;
   $('sheet').hidden = false;
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-  if (tab === 'store') focusStoreItem();
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
+  if (!opts.view && !storeFocus) body.scrollTop = scrollMemo[memoKey(tab)] || 0;
+  if (tab === 'store') focusStoreItem();
 }
+// a new sub-page (Me's Wardrobe/Achievements, a Store page) fades in
+function fadeIn(node) { if (node && !reducedMotion()) node.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' }); }
+const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function buyModeBar(onChange) {
   const bar = el('div', 'seg');
   const btns = BUY_MODES.map((m) => {
     const b = el('button', m === buyMode ? 'on' : '', m === 'max' ? 'Max' : 'x' + m);
-    b.onclick = () => { buyMode = m; btns.forEach((x, i) => x.classList.toggle('on', BUY_MODES[i] === m)); onChange(); };
+    b.onclick = () => { if (buyMode !== m) buzz('tick'); buyMode = m; btns.forEach((x, i) => x.classList.toggle('on', BUY_MODES[i] === m)); onChange(); };
     bar.appendChild(b);
     return b;
   });
@@ -8483,6 +9254,7 @@ function panelCoops() {
   const root = el('div');
   const rows = [];
   root.appendChild(buyModeBar(() => update()));
+  holdTip(root);
   root.appendChild(el('div', 'note', 'Each coop you build costs more than the last, and so do its upgrades. Later coops lay more valuable eggs. Pick where new chickens walk with the numbers under the farm.'));
   for (let i = 0; i < MAX_COOPS; i++) {
     const row = el('div', 'row coop');
@@ -8491,13 +9263,23 @@ function panelCoops() {
     const btns = el('div', 'btns');
     const bs = COOP_UPG.map((u) => {
       const b = el('button', 'buy', '');
-      b.onclick = () => { if (buyCoopUpgrade(i, u.id, buyMode)) { sfx.buy(); update(); } };
+      holdToBuy(b, (repeat) => {
+        if (buyCoopUpgrade(i, u.id, buyMode)) { bought(); update(); return true; }
+        if (!repeat && G.s.coops[i][u.id] < u.max) denied(b);
+        return false;
+      });
       btns.appendChild(b);
       return b;
     });
     const buyNew = el('button', 'buy', '');
     buyNew.onclick = () => { if (i === ownedCount()) askBuyCoop(); };
     row.append(sendBtn, btns, buyNew);
+    longPress(row.querySelector('.info'), () => {
+      const c = G.s.coops[i];
+      if (!c.own) return;
+      const html = COOP_UPG.map((u) => (c[u.id] >= u.max ? '' : `<small>${u.name}: ${ico('cash')} ${fmt(bulkCost((l) => coopUpgradeCost(u.id, i, l), c[u.id], u.max, G.s.cash, buyMode).total)}</small>` + whatIf(plusLevels(c, u.id, Math.max(1, bulkCost((l) => coopUpgradeCost(u.id, i, l), c[u.id], u.max, G.s.cash, buyMode).n)), i))).join('');
+      details(`Coop ${i + 1}`, i ? `Its eggs pay x${eggValue(i)} as much as Coop 1's.` : 'Your first coop. Later coops lay more valuable eggs.', html, `You have ${ico('cash')} ${fmt(G.s.cash)}.`);
+    });
     sendBtn.onclick = () => { if (selectCoop(i)) { sfx.cluck(); toast(`New chickens go to Coop ${i + 1}`); update(); } };
     rows.push(() => {
       const c = G.s.coops[i], q = G.st.coop[i], n = ownedCount();
@@ -8508,7 +9290,7 @@ function panelCoops() {
         row.querySelector('.a').textContent = i === n ? `Its eggs pay x${eggValue(i)} as much as Coop 1's.` : 'Build the coop before this one first.';
         row.querySelector('.b').textContent = '';
         buyNew.innerHTML = `Build<small>${ico('cash')} ${fmt(nextCoopCost())}</small>`;
-        buyNew.classList.toggle('no', G.s.cash < nextCoopCost());
+        afford(buyNew, G.s.cash, nextCoopCost());
         return;
       }
       row.querySelector('.a').innerHTML = `${ico('hen')} ${c.chickens}/${q.cap} chickens · ${ico('egg')} ${Math.floor(c.eggs)}/${q.eggCap} in nests`;
@@ -8520,7 +9302,7 @@ function panelCoops() {
         const b = bulkCost((l) => coopUpgradeCost(u.id, i, l), owned, u.max, G.s.cash, buyMode);
         const maxed = owned >= u.max;
         bs[k].innerHTML = maxed ? `${u.name}<small>MAX</small>` : `${u.name} Lv ${owned}${b.n > 1 ? ' x' + b.n : ''}<small>${u.desc} · ${ico('cash')} ${fmt(b.total)}</small>`;
-        bs[k].classList.toggle('no', maxed || b.total > G.s.cash);
+        afford(bs[k], G.s.cash, b.total, maxed);
       });
     });
     root.appendChild(row);
@@ -8546,19 +9328,30 @@ function panelHouse() {
   };
   const icons = { batch: ico('hen'), hatch: ico('egg'), market: ico('cash'), autohatch: ico('coop'), autocollect: ico('egg'), collector: ico('daily') };
   root.appendChild(buyModeBar(() => update()));
+  holdTip(root);
   const mk = (u) => {
     const row = el('div', 'row');
     row.innerHTML = `<div class="ic">${icons[u.id]}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
-    btn.onclick = () => { if (buyHouseUpgrade(u.id, buyMode)) { sfx.buy(); update(); } };
+    holdToBuy(btn, (repeat) => {
+      if (buyHouseUpgrade(u.id, buyMode)) { bought(); update(); return true; }
+      if (!repeat && (G.s.hu[u.id] || 0) < u.max) denied(btn);
+      return false;
+    });
+    longPress(row, () => {
+      const owned = G.s.hu[u.id] || 0;
+      if (owned >= u.max) { details(u.name, u.desc, '', u.max === 1 ? 'Built.' : 'Fully upgraded.'); return; }
+      const b = bulkCost((l) => houseUpgradeCost(u, l), owned, u.max, G.s.cash, buyMode);
+      details(u.name, u.desc, whatIf(plusLevels(G.s.hu, u.id, Math.max(1, b.n))), `Buy${b.n > 1 ? ' x' + b.n : ''}: ${ico('cash')} ${fmt(b.total)}. You have ${ico('cash')} ${fmt(G.s.cash)}.`);
+    });
     rows.push(() => {
       const owned = G.s.hu[u.id] || 0, maxed = owned >= u.max;
       row.querySelector('.lvl').textContent = u.max === 1 ? '' : ` Lv ${owned}`;
       row.querySelector('.eff').textContent = effect(u.id);
       const b = bulkCost((l) => houseUpgradeCost(u, l), owned, u.max, G.s.cash, buyMode);
       btn.innerHTML = maxed ? (u.max === 1 ? `${ico('check')} Built` : 'MAX') : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${ico('cash')} ${fmt(b.total)}</small>`;
-      btn.classList.toggle('no', maxed || b.total > G.s.cash);
+      afford(btn, G.s.cash, b.total, maxed);
     });
     return row;
   };
@@ -8631,7 +9424,7 @@ function panelFarms() {
     card.querySelector('.bar i').style.width = (allFarmsOwned() ? 100 : Math.min(100, (s.cash / cost) * 100)) + '%';
     card.querySelector('.bar em').innerHTML = allFarmsOwned() ? 'Complete' : `${ico('cash')} ${fmt(s.cash)} / ${fmt(cost)}`;
     const first = list.querySelector('button[data-j="0"]');
-    if (first) first.classList.toggle('no', !canBuyFarm());
+    if (first) afford(first, G.s.cash, nextFarmCost(), allFarmsOwned());
     list.querySelectorAll('button:not([data-j="0"])').forEach((b) => b.classList.add('no'));
     info.textContent = 'Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.';
   };
@@ -8664,7 +9457,17 @@ function panelSkills() {
       row.innerHTML = `<div class="info"><b class="nm"></b><small class="ds"></small><small class="ef"></small><small class="rq"></small></div>`;
       const btn = el('button', 'buy coin', '');
       row.appendChild(btn);
-      btn.onclick = () => { if (buySkill(k.id)) { sfx.buy(); save(); update(); } };
+      holdToBuy(btn, (repeat) => {
+        if (buySkill(k.id)) { bought(); save(); update(); return true; }
+        if (repeat) return false;
+        const st = skillState(k.id);
+        denied(btn, !st.unlocked ? `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}` : st.maxed ? null : 'Not enough skill coins yet');
+        return false;
+      });
+      longPress(row, () => {
+        const st = skillState(k.id);
+        details(k.name, k.desc, st.maxed ? '' : whatIf(plusLevels(G.s.skills, k.id, 1)), st.maxed ? 'Fully learned.' : `Learn: ${ico('coin')} ${fmt(st.cost)}. You have ${ico('coin')} ${fmt(G.s.coins)}.`);
+      });
       rows.push(() => {
         const st = skillState(k.id);
         row.classList.toggle('locked', !st.unlocked);
@@ -8674,7 +9477,7 @@ function panelSkills() {
         row.querySelector('.ef').textContent = st.l ? effectText(k, st.l) : '';
         row.querySelector('.rq').textContent = st.unlocked ? '' : `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}`;
         btn.innerHTML = st.maxed ? 'MAX' : `Learn<small>${ico('coin')} ${fmt(st.cost)}</small>`;
-        btn.classList.toggle('no', st.maxed || !st.unlocked || G.s.coins < st.cost);
+        afford(btn, G.s.coins, st.cost, st.maxed || !st.unlocked);
       });
       root.appendChild(row);
     });
@@ -8776,7 +9579,7 @@ function panelStore() {
     list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; adUpdate = null;
     [{ id: 'coins', label: 'Coins' }, ...SLOTS].forEach((sl) => {
       const b = el('button', 'chip' + (sl.id === storeSlot ? ' on' : ''), sl.label);
-      b.onclick = () => { storeSlot = sl.id; draw(); };
+      b.onclick = () => { if (storeSlot !== sl.id) buzz('tick'); storeSlot = sl.id; draw(); fadeIn(list); };
       tabs.appendChild(b);
     });
     if (storeSlot === 'coins') {
@@ -8952,6 +9755,30 @@ function toggleMute() {
   applyVolumes(); updateMuteButton(); save();
 }
 let settingsQueued = false;
+// Me > My stats
+function myStats() {
+  const s = G.s;
+  const days = Math.max(1, Math.ceil((Date.now() - (s.created || Date.now())) / 864e5));
+  const rows = [
+    ['hen', 'Time played', fmtTime(s.playTime || 0)],
+    ['daily', 'Days farming', fmt(days)],
+    ['egg', 'Eggs collected', fmt(Math.floor(s.total))],
+    ['hen', 'Chickens hatched', fmt(s.hatched)],
+    ['coop', 'Chickens now', fmt(totalChickens())],
+    ['coop', 'Coop taps', fmt(s.taps)],
+    ['house', 'Farmhouse taps', fmt(s.crows)],
+    ['star', 'Golden eggs', fmt(s.goldens)],
+    ['farm', 'Farms bought', `${fmt(s.farms)}/${fmt(BUYABLE_FARMS)}`],
+    ['skills', 'Skill levels', fmt(skillLevels())],
+    ['daily', 'Daily challenges claimed', fmt(s.claims)],
+    ['ranks', 'Achievements earned', `${Object.keys(s.ach).length}/${ACHIEVEMENTS.length}`],
+  ];
+  modal(`<h3>${ico('ranks')} My stats</h3><p class="note">Playing on ${farmName(s.farms)}</p><div class="statgrid">${rows.map(([ic, label, v]) => `<div class="statrow">${ico(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`, 'Close');
+}
+
+// High contrast (Settings): stronger outlines and solid backgrounds
+function applyContrast() { document.documentElement.classList.toggle('hc', !!G.s.settings.contrast); }
+
 function openSettings() {
   if (settingsQueued) return;
   settingsQueued = true;
@@ -8997,6 +9824,25 @@ function buildSettings(card, done) {
     fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? 'Exit fullscreen' : 'Fullscreen mode'; }, 300); };
   }
   card.appendChild(fs);
+  // battery saver: draws the farm at 30 frames a second instead of the screen's full rate
+  const bat = el('button', 'chip', '');
+  const batLabel = () => { bat.textContent = st.battery ? 'Battery saver: on (30 fps)' : 'Battery saver: off'; };
+  bat.onclick = () => { st.battery = !st.battery; batLabel(); buzz('tick'); save(); };
+  batLabel();
+  card.appendChild(bat);
+  const dn = el('button', 'chip', '');
+  const dnLabel = () => { dn.textContent = st.daynight !== false ? 'Day and night: on' : 'Day and night: off'; };
+  dn.onclick = () => { st.daynight = st.daynight === false; dnLabel(); buzz('tick'); save(); };
+  dnLabel();
+  const hc = el('button', 'chip', '');
+  const hcLabel = () => { hc.textContent = st.contrast ? 'High contrast: on' : 'High contrast: off'; };
+  hc.onclick = () => { st.contrast = !st.contrast; applyContrast(); hcLabel(); buzz('tick'); save(); };
+  hcLabel();
+  const nums = el('button', 'chip', '');
+  const numsLabel = () => { nums.innerHTML = st.numbers === 'sci' ? 'Numbers: scientific<small data-noi18n>1.50e15</small>' : 'Numbers: letters<small data-noi18n>1.50Qa</small>'; };
+  nums.onclick = () => { st.numbers = st.numbers === 'sci' ? 'letters' : 'sci'; setNumberStyle(st.numbers); numsLabel(); buzz('tick'); save(); updateHud(); };
+  numsLabel();
+  card.append(dn, hc, nums);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   head('Game');
   // language: Automatic follows the phone; changing it restarts the game in that language
@@ -9136,6 +9982,7 @@ function panelMe(opts = {}) {
     body.innerHTML = '';
     sub = v === 'ach' ? panelAchievements() : panelWardrobe();
     body.appendChild(sub.el);
+    fadeIn(sub.el);
     if (sub.update) sub.update();
   };
   show(meView);
@@ -9144,21 +9991,20 @@ function panelMe(opts = {}) {
 function panelWardrobe() {
   const root = el('div');
   root.appendChild(buildCustomiser());
-  const s = G.s;
-  root.appendChild(el('div', 'stats',
-    `Eggs collected: ${fmt(Math.floor(s.total))} · Chickens hatched: ${fmt(s.hatched)} · Chickens now: ${fmt(totalChickens())}<br>` +
-    `Coop taps: ${fmt(s.taps)} · Golden eggs: ${fmt(s.goldens)} · Farms bought: ${s.farms}<br>Playing on ${farmName(s.farms)}`));
+  const stats = el('button', 'chip', `${ico('ranks')} My stats`);
+  stats.onclick = myStats;
+  root.appendChild(stats);
   const set = el('button', 'chip', 'Settings: sound, vibration, save backup');
   set.onclick = openSettings;
   root.appendChild(set);
   return { el: root };
 }
 
-return {readTime,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTab,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings,achText};
+return {readTime,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTab,fadeIn,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyContrast,openSettings,achText};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
-const { GAME, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } = M_data;
+const { GAME, BUILD, WHATS_NEW, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } = M_data;
 
 const { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } = M_i18n;
 
@@ -9166,13 +10012,13 @@ const { gameNames } = M_names;
 
 const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, ensureDaily, applyOffline, } = M_state;
 
-const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep } = M_sprites;
+const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } = M_sprites;
 
-const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab } = M_ui;
+const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast } = M_ui;
 
 const { celebrate, trophy, countUp } = M_fx;
 
-const { sfx, unlockAudio, suspendAudio, resumeAudio } = M_audio;
+const { sfx, ambient, unlockAudio, suspendAudio, resumeAudio } = M_audio;
 
 const { submitScore } = M_leaderboard;
 
@@ -9185,6 +10031,8 @@ const { startTitle, stopTitle } = M_title;
 const { isNative, initNative, buzz } = M_native;
 
 const { fmt, fmtTime, clamp } = M_util;
+
+const { dayPhase, houseLights, drawDayNight } = M_daynight;
 
 
 const $ = (id) => document.getElementById(id);
@@ -9227,7 +10075,7 @@ function drawCritters() {
     else drawHen(ctx, c.x, c.y, { kind: c.kind, t: time + c.id, walk: moving, facing: c.facing, peck: c.graze && Math.sin(time * 4 + c.id) > 0.3 });
   }
 }
-let time = 0, crowT = 0;
+let time = 0, crowT = 0, ambientT = 5;
 
 // Each hen keeps its colour for life: the one that walks out of the farmhouse is the one that joins the pen.
 // flocks[i][k] is the colour (0..3) of the k-th hen in coop i. Hens already there from a saved game get a fixed colour.
@@ -9276,6 +10124,8 @@ on((type, d) => {
     popEggs(s.sx + 24, s.y + 24, Math.min(5, d.n), false);
     if (!d.auto) sfx.collect();
     if (d.golden) {
+      shakeT = 0.22;
+      for (let k = 0; k < 8; k++) pops.push({ x: s.sx + 24 + (Math.random() - 0.5) * 20, y: s.y + 14 + (Math.random() - 0.5) * 14, vx: (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.6, kind: 'spark' });
       popEggs(s.sx + 24, s.y + 20, 1, true);
       floater(s.sx + 24, s.y - 2, `+${d.golden} coins`, '#ffd84a', 1.6);
       toast(`Golden egg! +${d.golden} coins for the Skill Tree`);
@@ -9308,8 +10158,10 @@ on((type, d) => {
 function render() {
   const s = G.s, th = themeDef(s.look.theme);
   if (bgTheme !== th.id) { bg = renderBg(th.id, view.w, view.h, view.ox, view.oy); bgTheme = th.id; $('canvaswrap').style.background = th.g1; }
-  ctx.drawImage(bg, 0, 0);
-  ctx.save(); ctx.translate(view.ox, view.oy);
+  // a golden egg gives the farm a short shake
+  const sh = shakeT > 0 && !reducedMotion() ? Math.round((Math.random() - 0.5) * 4) : 0;
+  ctx.drawImage(bg, sh, 0);
+  ctx.save(); ctx.translate(view.ox + sh, view.oy);
 
   // farmhouse
   const ready = G.hatchCd <= 0 && !coopFull(s.sel);
@@ -9331,13 +10183,23 @@ function render() {
     if (w.delay > 0) continue;
     drawHen(ctx, w.x - 5, w.y - 9, { kind: w.kind, walk: true, t: time + w.kind, facing: w.facing });
   }
+  // time of day by the phone's clock (Settings > Day and night)
+  if (s.settings.daynight !== false) {
+    const tier = houseTier(G.s.hu.batch || 0, G.s.hu.hatch || 0, s.farms);
+    if (lightsTier !== tier) { lightsTier = tier; lights = houseLights(tier); }
+    drawDayNight(ctx, time, dayPhase(), lights, { x0: -view.ox, x1: view.w - view.ox, y0: -view.oy, y1: view.h - view.oy }, th.fx === 'stars');
+  }
 
   ctx.restore();
   drawFx(th);
   ctx.save(); ctx.translate(view.ox, view.oy);
 
   // effects
-  for (const p of pops) p.kind === 'gold' ? drawCoin(ctx, p.x, p.y) : drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
+  for (const p of pops) {
+    if (p.kind === 'spark') { ctx.fillStyle = Math.floor(p.life * 20) % 2 ? '#ffe46a' : '#ffffff'; const x = Math.round(p.x), y = Math.round(p.y); ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
+    else if (p.kind === 'gold') drawCoin(ctx, p.x, p.y);
+    else drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
+  }
   ctx.font = 'bold 8px monospace';
   ctx.textAlign = 'center';
   for (const f of floaters) {
@@ -9347,7 +10209,17 @@ function render() {
   }
   ctx.globalAlpha = 1;
   ctx.restore();
+  // a new farm fades in from dark
+  if (s.farms !== fadeFarm) { if (fadeFarm >= 0) fadeT = FADE; fadeFarm = s.farms; }
+  if (fadeT > 0) {
+    fadeT = Math.max(0, fadeT - dtLast);
+    ctx.fillStyle = `rgba(24,16,10,${(fadeT / FADE).toFixed(3)})`;
+    ctx.fillRect(0, 0, view.w, view.h);
+  }
 }
+let fadeFarm = -1, fadeT = 0, shakeT = 0, dtLast = 0.016;
+let lightsTier = -1, lights = [];
+const FADE = 0.45;
 
 function label(text, x, y, color = '#fff', align = 'left') {
   ctx.font = 'bold 7px monospace';
@@ -9422,10 +10294,21 @@ function drawFx(th) {
 
 // ---------- update ----------
 function update(dt) {
+  dtLast = dt;
+  shakeT = Math.max(0, shakeT - dt);
   time += dt;
   crowT = Math.max(0, crowT - dt);
   tick(dt);
   updateCritters(dt);
+  const playing = titleEl.classList.contains('hide') && !document.hidden;
+  if (playing) G.s.playTime = (G.s.playTime || 0) + dt;   // Me > My stats
+  // background life: birds by day, crickets at night
+  ambientT -= dt;
+  if (playing && ambientT <= 0) {
+    const night = G.s.settings.daynight !== false && dayPhase().night > 0.5;
+    ambientT = night ? 2.5 + Math.random() * 4 : 7 + Math.random() * 10;
+    if (night) ambient.cricket(); else ambient.bird();
+  }
 
   // walkers follow their route, then join the pen
   for (let i = walkers.length - 1; i >= 0; i--) {
@@ -9545,25 +10428,49 @@ function sizeTitleArt() {
 
 // ---------- boot ----------
 let last = 0;
+let lastHud = 0;
+const titleEl = $('title');
 function frame(ts) {
+  requestAnimationFrame(frame);
+  // Battery saver: draw at most 30 times a second (animations are time-based, so they keep their speed)
+  if (G.s.settings.battery && last && ts - last < 1000 / 30 - 3) return;
   const dt = Math.min(0.25, (ts - last) / 1000 || 0);
   last = ts;
   update(dt);
+  if (!titleEl.classList.contains('hide') && !titleEl.classList.contains('fadeout')) return; // the title covers the farm
   render();
-  updateHud();
-  requestAnimationFrame(frame);
+  // the top bar is text and bars: 15 updates a second is plenty
+  if (ts - lastHud > 66) { lastHud = ts; updateHud(); }
 }
 
+const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function startGame() {
-  $('title').classList.add('hide');
-  stopTitle();
+  const tt = $('title');
+  // the title screen fades away over the farm (the farm starts drawing underneath straight away)
+  if (!tt.classList.contains('hide') && !reducedMotion()) {
+    tt.classList.add('fadeout');
+    setTimeout(() => { tt.classList.add('hide'); tt.classList.remove('fadeout'); stopTitle(); }, 380);
+  } else { tt.classList.add('hide'); stopTitle(); }
   releaseModals();
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
+  whatsNew();
   if (G.s.taps === 0 && G.s.hatched === 0) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
+}
+
+// After an update: a short list of what's new (once). New players don't see it.
+let hadFarm = false;
+function whatsNew() {
+  const s = G.s;
+  const fresh = hadFarm ? WHATS_NEW.filter((w) => w.build > (s.seenBuild || 0) && w.build <= BUILD) : [];
+  if (s.seenBuild !== BUILD) { s.seenBuild = BUILD; save(); }
+  if (!fresh.length) return;
+  const items = fresh.flatMap((w) => w.items).map(([icon, text]) => `<div class="newrow">${ico(icon)}<span>${text}</span></div>`).join('');
+  modal(`<h3>${ico('star')} What's new</h3><div class="newlist">${items}</div>`, 'Got it');
 }
 
 function boot() {
   const had = load();
+  hadFarm = had && G.s.hatched > 0 && !(G.s.seenBuild >= BUILD);
   // language: Settings > Language, or the phone's language
   pickLang(G.s.settings.lang);
   setNames(gameNames());
@@ -9571,6 +10478,7 @@ function boot() {
   // building translation tables: '#collect' on a local file records every English phrase shown
   if (location.protocol === 'file:' && location.hash === '#collect') window.__keys = collectKeys();
   startTranslating();
+  applyContrast();
   const off = had ? applyOffline() : null;
   ensureDaily();
   initTabs();
