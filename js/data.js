@@ -7,6 +7,20 @@ export const GAME = {
   studio: 'Busted Plugger Studios',
   year: 2026,
 };
+// Build number: bump it with versionCode in android/app/build.gradle for every Play upload.
+export const BUILD = 1;
+// "What's new" after an update (shown once, to players who already had a farm). [icon, text]
+// Build 1 is the big rebuild, so players of the old web version see what changed.
+export const WHATS_NEW = [
+  { build: 1, items: [
+    ['egg', 'Eggstillion now speaks 10 languages (Settings > Language).'],
+    ['plus', 'Hold a Buy button to keep buying. Buttons fill up as your cash grows.'],
+    ['ranks', 'Hold an upgrade or skill to see exactly what the next one changes.'],
+    ['star', 'Day and night follow your clock, with lit windows and fireflies after dark.'],
+    ['check', 'Save backups, autosaves, and Reset now keeps what you bought in the Store.'],
+    ['me', 'My stats: see your farming life in the Me tab.'],
+  ] },
+];
 
 // ---- Canvas layout (pixel-art resolution, scaled up with CSS) ----
 // The farm is W x H game pixels. The canvas itself grows to the shape of the screen, so the sky, grass and hedges

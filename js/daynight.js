@@ -1,0 +1,61 @@
+// Day and night by the phone's clock: a warm tint at dawn and dusk, a soft blue night with lit
+// farmhouse windows, a glowing incubator lamp and fireflies. Purely decorative (Settings can switch it off).
+// The night tint is kept light so the farm stays easy to read. Ported from Spudillion.
+import { HOUSE_BOX } from './data.js';
+
+// For testing: window.__egg = { hour: 22 } forces a time of day.
+export const clockHour = (now = new Date()) => (typeof window !== 'undefined' && window.__egg && typeof window.__egg.hour === 'number' ? window.__egg.hour : now.getHours() + now.getMinutes() / 60);
+const ramp = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+// night: 0 by day, 1 at night (dusk 19:00-20:30, dawn 5:00-6:30). warm: dawn and dusk glow.
+export function dayPhase(h = clockHour()) {
+  const night = h >= 12 ? ramp(h, 19, 20.5) : 1 - ramp(h, 5, 6.5);
+  const warm = Math.max(0, 1 - Math.abs(h - 18.6) / 1.4) + Math.max(0, 1 - Math.abs(h - 6.2) / 1.2);
+  return { night, warm: Math.min(1, warm) };
+}
+
+// What lights up on the farmhouse (same spots as drawHouse in sprites.js): [x, y, w, h, kind]
+export function houseLights(tier) {
+  const { x, y } = HOUSE_BOX;
+  const out = [[x + 9, y + 26, 12, 11, 'win']];
+  if (tier >= 1) out.push([x + 47, y + 26, 12, 11, 'win']);
+  out.push([x + 44, y + 28, 2, 2, 'lamp']);
+  return out;
+}
+
+const flies = Array.from({ length: 12 }, () => ({ x: Math.random(), y: Math.random(), p: Math.random() * 6, s: 0.5 + Math.random() }));
+
+// Draws over the farm (game units; ctx already translated). bounds: the visible area { x0, x1, y0, y1 }.
+// darkSky: the farm theme is already a night scene, so the blue tint is lighter there.
+export function drawDayNight(c, t, phase, lights, bounds, darkSky = false) {
+  const { night, warm } = phase;
+  const w = bounds.x1 - bounds.x0, h = bounds.y1 - bounds.y0;
+  if (warm > 0.01) { c.fillStyle = `rgba(255,150,70,${(0.10 * warm).toFixed(3)})`; c.fillRect(bounds.x0, bounds.y0, w, h); }
+  if (night < 0.01) return;
+  c.fillStyle = `rgba(18,28,78,${((darkSky ? 0.1 : 0.3) * night).toFixed(3)})`;
+  c.fillRect(bounds.x0, bounds.y0, w, h);
+  // lit windows and the lamp, with a soft glow around them
+  for (const [x, y, lw, lh, kind] of lights) {
+    const flick = kind === 'lamp' ? 0.85 + 0.15 * Math.sin(t * 9 + x) : 1;
+    c.fillStyle = `rgba(255,210,110,${(0.16 * night * flick).toFixed(3)})`;
+    c.fillRect(x - 2, y - 2, lw + 4, lh + 4);
+    c.fillStyle = `rgba(255,220,120,${(0.10 * night * flick).toFixed(3)})`;
+    c.fillRect(x - 4, y - 1, lw + 8, lh + 2);
+    c.fillStyle = `rgba(255,214,110,${(0.9 * night * flick).toFixed(3)})`;
+    if (kind === 'win') {   // four panes, between the window bars
+      c.fillRect(x + 1, y + 1, 4, 4); c.fillRect(x + 6, y + 1, 5, 4); c.fillRect(x + 1, y + 6, 4, 4); c.fillRect(x + 6, y + 6, 5, 4);
+    } else c.fillRect(x, y, lw, lh);
+  }
+  // fireflies drifting over the grass, blinking slowly
+  if (night > 0.5) {
+    for (const f of flies) {
+      const x = bounds.x0 + ((f.x * w + Math.sin(t * 0.3 * f.s + f.p) * 18) % w + w) % w;
+      const y = bounds.y0 + ((f.y * h + Math.cos(t * 0.25 * f.s + f.p) * 12) % h + h) % h;
+      const a = Math.max(0, Math.sin(t * 1.3 * f.s + f.p)) * (night - 0.5) * 2;
+      if (a < 0.05) continue;
+      c.fillStyle = `rgba(220,255,120,${a.toFixed(3)})`;
+      c.fillRect(Math.round(x), Math.round(y), 1, 1);
+      c.fillStyle = `rgba(220,255,120,${(a * 0.3).toFixed(3)})`;
+      c.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); c.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
+    }
+  }
+}
