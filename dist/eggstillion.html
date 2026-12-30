@@ -771,7 +771,7 @@ function newState() {
     look: { ...DEFAULT_LOOK },
     owned: {},                // purchased cosmetics: { 'hat:crown': 1 }
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8 },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true },
     seenIntro: false,
   };
 }
@@ -1228,6 +1228,74 @@ function resetSave() {
 }
 
 return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,load,resetSave};
+})();
+const M_native = (() => {
+// Android app integration (Capacitor). Everything here is a no-op in a normal browser.
+// Plugins are reached through window.Capacitor.Plugins, which the native app injects,
+// so the web build needs no extra JavaScript.
+const { G } = M_state;
+
+
+const C = typeof window !== 'undefined' ? window.Capacitor : null;
+const isNative = !!(C && C.isNativePlatform && C.isNativePlatform());
+const P = isNative ? C.Plugins : {};
+
+const quiet = (p) => { if (p && p.catch) p.catch(() => {}); };
+
+// ---------- vibration ----------
+// kind: 'tick' (tabs and switches), 'light' (dig), 'medium' (coin, purchase),
+// 'heavy' (big moments), 'milestone' (new farm, new tool: a firm pattern), 'denied' (a soft double buzz)
+const PATTERNS = { tick: 5, light: 8, medium: 20, heavy: 40, milestone: [30, 50, 30, 50, 60], denied: [10, 70, 10] };
+let lastTick = 0;
+function buzz(kind = 'light') {
+  if (!G.s.settings.haptics) return;
+  if (kind === 'tick') { const now = Date.now(); if (now - lastTick < 60) return; lastTick = now; }
+  if (isNative && P.Haptics) {
+    const H = P.Haptics;
+    if (kind === 'milestone') quiet(H.notification({ type: 'SUCCESS' }));
+    else if (kind === 'denied') { quiet(H.impact({ style: 'LIGHT' })); setTimeout(() => quiet(H.impact({ style: 'LIGHT' })), 80); }
+    else quiet(H.impact({ style: kind === 'heavy' ? 'HEAVY' : kind === 'medium' ? 'MEDIUM' : 'LIGHT' }));
+  } else if (navigator.vibrate) {
+    try { navigator.vibrate(PATTERNS[kind] || 8); } catch (e) { /* not allowed */ }
+  }
+}
+
+// ---------- system bars (immersive mode) ----------
+function applySystemBars() {
+  if (!isNative || !P.SystemBars) return;
+  quiet(G.s.settings.immersive ? P.SystemBars.hide() : P.SystemBars.show());
+}
+
+// ---------- lifecycle and back button ----------
+// handlers: { onPause(), onResume(), onBack() -> true if it handled the press }
+function initNative(handlers) {
+  if (!isNative) return;
+  document.documentElement.classList.add('native');
+  applySystemBars();
+  if (P.App) {
+    quiet(P.App.addListener('backButton', () => {
+      if (handlers.onBack && handlers.onBack()) return;
+      // nothing left to close: go to the home screen but keep the game in memory
+      quiet(P.App.minimizeApp());
+    }));
+    quiet(P.App.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) { applySystemBars(); handlers.onResume && handlers.onResume(); }
+      else if (handlers.onPause) handlers.onPause();
+    }));
+  }
+}
+
+// ---------- Google Play in-app review ----------
+// Asked after a happy moment, at most once every 120 days. Google decides whether it shows.
+function askForReview() {
+  if (!isNative || !P.InAppReview) return;
+  const now = Date.now();
+  if (now - (G.s.reviewAsked || 0) < 120 * 864e5) return;
+  G.s.reviewAsked = now;
+  quiet(P.InAppReview.request());
+}
+
+return {isNative,buzz,applySystemBars,initNative,askForReview};
 })();
 const M_sprites = (() => {
 // Pixel art drawn with rectangles: the rooster, hens, coops, farmhouse and farm backgrounds.
@@ -2422,6 +2490,8 @@ const { sfx, applyVolumes, unlockAudio } = M_audio;
 
 const { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy: buyProduct, restorePurchases } = M_shop;
 
+const { buzz } = M_native;
+
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -3083,7 +3153,12 @@ function openSettings() {
   label();
   const fs = el('button', 'chip', fsEl() ? 'Exit fullscreen' : 'Fullscreen mode');
   fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? 'Exit fullscreen' : 'Fullscreen mode'; }, 300); };
-  card.append(mute, fs);
+  // vibration: only in the Android app (phones' browsers mostly ignore it)
+  const vib = el('button', 'chip', '');
+  const vibLabel = () => { vib.textContent = `Vibration: ${st.haptics ? 'on' : 'off'}`; };
+  vib.onclick = () => { st.haptics = !st.haptics; vibLabel(); buzz('medium'); save(); };
+  vibLabel();
+  card.append(mute, vib, fs);
   if (!fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   const close = el('button', 'big', 'Close');
   close.onclick = () => { $('modal').hidden = true; save(); };
@@ -3175,7 +3250,7 @@ const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, owne
 
 const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep } = M_sprites;
 
-const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro } = M_ui;
+const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet } = M_ui;
 
 const { sfx, unlockAudio } = M_audio;
 
@@ -3186,6 +3261,8 @@ const { initShop, initAds } = M_shop;
 const { logoCanvas, signCanvas, buttonCanvas, creditCanvas } = M_pixelfont;
 
 const { startTitle, stopTitle } = M_title;
+
+const { isNative, initNative, buzz } = M_native;
 
 const { fmt, fmtTime, clamp } = M_util;
 
@@ -3474,6 +3551,7 @@ canvas.addEventListener('pointerdown', (e) => {
   // farmhouse: hatch chickens
   if (inBox(p, { x: HOUSE_BOX.x, y: HOUSE_BOX.y - 6, w: HOUSE_BOX.w, h: HOUSE_BOX.h + 14 })) {
     const r = tapHouse();
+    buzz(r.r === 'ok' ? 'light' : 'tick');
     if (r.r === 'cooling') { sfx.cluck(); }
     else if (r.r === 'full') { sfx.full(); shakeAlert(); toast(`Coop ${r.coop + 1} is full! Pick another coop below.`); }
     else if (r.r === 'ok') { floater(HOUSE_BOX.x + 34, HOUSE_BOX.y + 26, `+${r.n}`, '#fff'); }
@@ -3487,6 +3565,7 @@ canvas.addEventListener('pointerdown', (e) => {
       return;
     }
     const r = tapCoop(i);
+    if (r.r === 'ok') buzz(r.golden ? 'heavy' : 'light');
     if (r.r === 'empty') { sfx.cluck(); floater(slot(i).sx + 24, slot(i).y + 20, c.chickens ? 'No eggs yet' : 'No hens here', '#fff', 0.8); }
     return;
   }
@@ -3591,6 +3670,16 @@ setInterval(save, 10000);
 setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
 setInterval(ensureDaily, 30000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+// Android app: the back button closes the open popup, then the open panel, then leaves the game
+// (it stays in the background); the game saves when the app goes to the background.
+initNative({
+  onBack: () => {
+    if (!$('modal').hidden) { $('modal').hidden = true; return true; }
+    if (!$('sheet').hidden) { closeSheet(); return true; }
+    return false;
+  },
+  onPause: () => save(),
+});
 window.addEventListener('pagehide', save);
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

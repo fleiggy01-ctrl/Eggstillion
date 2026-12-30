@@ -5,12 +5,13 @@ import {
   ensureDaily, applyOffline,
 } from './state.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep } from './sprites.js';
-import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro } from './ui.js';
+import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet } from './ui.js';
 import { sfx, unlockAudio } from './audio.js';
 import { submitScore } from './leaderboard.js';
 import { initShop, initAds } from './shop.js';
 import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js';
 import { startTitle, stopTitle } from './title.js';
+import { isNative, initNative, buzz } from './native.js';
 import { fmt, fmtTime, clamp } from './util.js';
 
 const $ = (id) => document.getElementById(id);
@@ -297,6 +298,7 @@ canvas.addEventListener('pointerdown', (e) => {
   // farmhouse: hatch chickens
   if (inBox(p, { x: HOUSE_BOX.x, y: HOUSE_BOX.y - 6, w: HOUSE_BOX.w, h: HOUSE_BOX.h + 14 })) {
     const r = tapHouse();
+    buzz(r.r === 'ok' ? 'light' : 'tick');
     if (r.r === 'cooling') { sfx.cluck(); }
     else if (r.r === 'full') { sfx.full(); shakeAlert(); toast(`Coop ${r.coop + 1} is full! Pick another coop below.`); }
     else if (r.r === 'ok') { floater(HOUSE_BOX.x + 34, HOUSE_BOX.y + 26, `+${r.n}`, '#fff'); }
@@ -310,6 +312,7 @@ canvas.addEventListener('pointerdown', (e) => {
       return;
     }
     const r = tapCoop(i);
+    if (r.r === 'ok') buzz(r.golden ? 'heavy' : 'light');
     if (r.r === 'empty') { sfx.cluck(); floater(slot(i).sx + 24, slot(i).y + 20, c.chickens ? 'No eggs yet' : 'No hens here', '#fff', 0.8); }
     return;
   }
@@ -414,6 +417,16 @@ setInterval(save, 10000);
 setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
 setInterval(ensureDaily, 30000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+// Android app: the back button closes the open popup, then the open panel, then leaves the game
+// (it stays in the background); the game saves when the app goes to the background.
+initNative({
+  onBack: () => {
+    if (!$('modal').hidden) { $('modal').hidden = true; return true; }
+    if (!$('sheet').hidden) { closeSheet(); return true; }
+    return false;
+  },
+  onPause: () => save(),
+});
 window.addEventListener('pagehide', save);
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

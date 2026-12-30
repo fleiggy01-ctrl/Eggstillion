@@ -1,0 +1,18 @@
+{
+  "appId": "com.bustedpluggerstudios.eggstillion",
+  "appName": "Eggstillion",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#2d2014",
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

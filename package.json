@@ -1,0 +1,26 @@
+{
+  "name": "eggstillion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eggstillion: No thoughts. Just eggs. An incremental chicken-coop game by Busted Plugger Studios.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "test": "node test/sim.mjs 30",
+    "build:web": "node tools/build-www.mjs",
+    "sync": "node tools/build-www.mjs && cap sync android",
+    "android:debug": "node tools/build-www.mjs && cap sync android && cd android && ./gradlew assembleDebug",
+    "android:release": "node tools/build-www.mjs && cap sync android && cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^9.1.2",
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/haptics": "9.0.0",
+    "@revenuecat/purchases-capacitor": "^15.5.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}
