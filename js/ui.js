@@ -13,6 +13,7 @@ import { drawRooster, ico } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
 import { sfx, applyVolumes, unlockAudio } from './audio.js';
 import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases } from './shop.js';
+import { buzz } from './native.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -674,7 +675,12 @@ export function openSettings() {
   label();
   const fs = el('button', 'chip', fsEl() ? 'Exit fullscreen' : 'Fullscreen mode');
   fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? 'Exit fullscreen' : 'Fullscreen mode'; }, 300); };
-  card.append(mute, fs);
+  // vibration: only in the Android app (phones' browsers mostly ignore it)
+  const vib = el('button', 'chip', '');
+  const vibLabel = () => { vib.textContent = `Vibration: ${st.haptics ? 'on' : 'off'}`; };
+  vib.onclick = () => { st.haptics = !st.haptics; vibLabel(); buzz('medium'); save(); };
+  vibLabel();
+  card.append(mute, vib, fs);
   if (!fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   const close = el('button', 'big', 'Close');
   close.onclick = () => { $('modal').hidden = true; save(); };

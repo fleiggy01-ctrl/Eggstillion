@@ -3,7 +3,7 @@
 
 A mobile-first incremental game about chickens and eggs, in the style of Spudillion. Pure HTML5 canvas and ES modules, no build step, no dependencies.
 
-(c) 2025 Busted Plugger Studios. All rights reserved.
+(c) 2026 Busted Plugger Studios. All rights reserved.
 
 ## Run
 - **Easiest:** open `dist/eggstillion.html` (the whole game in one file, works by double-click).
@@ -20,6 +20,12 @@ A mobile-first incremental game about chickens and eggs, in the style of Spudill
 - **Achievements:** 26 of them. They unlock rooster outfits (hats, costumes, accessories, feathers, a comb and three farm themes) or a few skill coins. Together with the 99 farm rewards, the 20 purchasable outfits and the free starters there are 150 looks.
 - **Store** (the green plus next to the coins): skill coin packs (A$4.99 to A$49.99, with a 10% first-purchase discount and up to +50% bonus coins) and the remaining 20 outfits and farm themes. Players can also watch an optional rewarded ad for 2 free skill coins (10 a day). Product and ad setup is in `MONETIZATION.md`. Outfits only change looks. Accessories are earned or bought, never free. Everyone starts with five feather colours. Purchases run through RevenueCat in the Android app, see `js/shop.js`. In a browser the Store lists everything but cannot sell it.
 - Plays in portrait or landscape. Offline earnings, daily challenges with streaks, simulated top-100 board, music and sound, PWA.
+
+## Android app
+The `android/` folder is a Capacitor project (package `com.bustedpluggerstudios.eggstillion`).
+- **Test build on a phone:** GitHub → **Actions → Android build** → the newest green run → download the **eggstillion-debug-apk** artifact and install it.
+- **Locally:** `npm ci`, then `npm run android:debug` (needs Node 24+, JDK 21+ and the Android SDK).
+- App icons (launcher, round, adaptive and themed) are generated from `icons/icon.svg` by `node tools/make-icons.mjs`.
 
 ## Test
     node test/sim.mjs 180    # rules checks, then a bot plays 180 minutes (try 6000 to watch it work through all 100 farms)

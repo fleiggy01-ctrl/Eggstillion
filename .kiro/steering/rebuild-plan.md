@@ -1,0 +1,33 @@
+# Eggstillion: rebuild on Spudillion's engine
+
+The owner (fleiggy01-ctrl) asked to apply everything learned on Spudillion (`fleiggy01-ctrl/Spudillion`) to
+Eggstillion. Decided 30 Dec 2026:
+
+- **Approach A:** bring over Spudillion's engine (translations, Android app, cloud saves, shop and ads,
+  accessibility, layouts, safety nets, feel and polish) and keep Eggstillion's own game: hatching at the
+  farmhouse, chickens walking to coops, collecting eggs, 6 coops, 100 farms, the rooster and its looks.
+  Eggstillion's coop and hatching loop must stay intact; it must not turn into a re-skinned Spudillion.
+- **Tagline:** "No thoughts. Just eggs." (in the game, store, website).
+- **Same as Spudillion:** 10 languages (en, es, pt-BR, de, id, ru, hi, ja, ko, zh-CN), opt-in rewarded ads only,
+  13+ audience, coin packs and cosmetics, no forced ads, all content suitable for all ages, minimal data.
+- **Package name:** `com.bustedpluggerstudios.eggstillion` (permanent once the first build is uploaded to Play).
+- **Website:** Eggstillion has a coming-soon card on bustedpluggerstudios.com (Spudillion-Webpage PR #15).
+- **GitHub default branch:** still `feature/eggstillion-v1` (an old branch). The owner said to switch it to
+  `main`; the API refused (403), so the owner does it in Settings > General > Default branch.
+- Real work lives on `main`. Branch from `main` for every PR.
+
+## PR plan
+1. **Android foundation** (this PR): Capacitor Android project, CI debug APK, launcher and themed icons from
+   the rooster, back button, vibration, save on pause.
+2. **Engine:** Spudillion's UI shell and systems (popups with X, toast rules, panels, alerts, save system with
+   autosaves and save codes, safety net, pausing, fx) with Eggstillion's rules and art on top.
+3. **Translations:** the i18n system and all 10 languages.
+4. **Feel:** hold to buy, long-press details, fill-up Buy buttons, trophies, celebrations, What's new,
+   My stats, number style, day and night, accessibility (high contrast, labels), landscape and foldables,
+   consistency rules.
+5. **Guided start, playtest bots and balance.**
+6. **Store and launch:** cloud saves, real shop setup notes, privacy policy, Play forms, release notes,
+   listings and screenshots in 10 languages, tablet shots, video, help page, website card update.
+
+Owner to-dos specific to Eggstillion: create an AdMob app for it (the manifest uses Google's sample ID until
+then), RevenueCat project, Play Games project, and the same Play Console steps as Spudillion.
