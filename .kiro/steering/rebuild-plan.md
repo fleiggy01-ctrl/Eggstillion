@@ -50,3 +50,8 @@ No loot boxes, no forced ads, no season passes, nothing that needs a server.
 2. **Notifications in both games** (opt-in, scheduled on the phone, no server): Eggstillion PR #23, Spudillion PR #49.
 3. **Both games:** away time that can be upgraded past 8 hours (Long Nap skill, up to 24 h), a "Next goal" line, a time-skip ad: Eggstillion PR #24, Spudillion PR #50.
 4. **Spudillion:** late-game balance pass (farms 22-24).
+5. **Owner follow-up (PR #25):** Eggstillion uses Jersey 10 like Spudillion. The Me tab has sub-pages (Rooster, Clothes,
+   Themes, House, Collection, Achievements). Me > House lets the player switch windows, flower boxes, door lanterns and
+   shutters on either side, plus a weathervane and golden roof, or leave it Automatic. A part unlocks at its farm
+   (`housePartFarm`) or once Automatic has earned it through upgrades (`houseOpen`). Saved as `s.house` (null = Automatic).
+   Spudillion: bow tie removed (nobody had bought it, the Play Console isn't set up yet); saves wearing it go back to none.

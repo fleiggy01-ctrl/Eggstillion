@@ -206,9 +206,11 @@ export function drawCoop(c, x, y, tier, theme, o = {}) {
 }
 
 // ---------- farmhouse ----------
-export function drawHouse(c, theme, tier, t, ready, prog, noBar = false) {
+// parts: what the farmhouse has (see houseParts in data.js); without it, the automatic house for `tier`.
+export function drawHouse(c, theme, tier, t, ready, prog, noBar = false, parts = null) {
   const { x, y, w } = HOUSE_BOX;
-  const wall = theme.wall, roof = tier >= 3 ? '#d8a820' : theme.roof, rd = shade(roof, -28), wd = shade(wall, -28);
+  const has = (p) => (parts ? parts.includes(p) : (p === 'winL' || (p === 'winR' && tier >= 1) || (p === 'boxL' && tier >= 2) || (p === 'gold' && tier >= 3)));
+  const wall = theme.wall, roof = has('gold') ? '#d8a820' : theme.roof, rd = shade(roof, -28), wd = shade(wall, -28);
   // roof: narrow at the ridge, wide at the eaves
   for (let i = 0; i < 13; i++) { const rw = 18 + i * 4; R(c, x + w / 2 - rw / 2, y + 4 + i, rw, 1, i % 2 ? rd : roof); }
   R(c, x + 1, y + 17, w - 2, 2, rd);
@@ -227,8 +229,24 @@ export function drawHouse(c, theme, tier, t, ready, prog, noBar = false) {
   R(c, x + 25, y + 29, 16, 3, wd);
   // windows
   const win = (wx) => { R(c, wx, y + 26, 12, 11, '#4a2a18'); R(c, wx + 1, y + 27, 10, 9, '#a8d8f0'); R(c, wx + 5, y + 27, 1, 9, '#4a2a18'); R(c, wx + 1, y + 31, 10, 1, '#4a2a18'); };
-  win(x + 9); if (tier >= 1) win(x + 47);
-  if (tier >= 2) { R(c, x + 8, y + 37, 14, 2, '#6a3a22'); [0, 3, 6, 9].forEach((k, j) => R(c, x + 9 + k, y + 36, 2, 1, j % 2 ? theme.flower : '#ff7a9a')); }
+  // a wall without a window gets a plain plank patch instead, so it never looks unfinished
+  const plain = (wx) => { R(c, wx + 2, y + 28, 8, 7, wd); R(c, wx + 3, y + 29, 6, 5, shade(wall, -12)); };
+  if (has('winL')) win(x + 9); else plain(x + 9);
+  if (has('winR')) win(x + 47); else plain(x + 47);
+  // shutters beside a window
+  const shutters = (wx) => { const sc = shade(theme.roof, -10); for (const sx of [wx - 3, wx + 12]) { R(c, sx, y + 26, 3, 11, '#4a2a18'); R(c, sx, y + 27, 3, 9, sc); R(c, sx, y + 29, 3, 1, shade(sc, -25)); R(c, sx, y + 33, 3, 1, shade(sc, -25)); } };
+  if (has('shutL')) shutters(x + 9);
+  if (has('shutR')) shutters(x + 47);
+  // flower boxes under the windows
+  const box = (wx) => { R(c, wx - 1, y + 37, 14, 2, '#6a3a22'); [0, 3, 6, 9].forEach((k, j) => R(c, wx + k, y + 36, 2, 1, j % 2 ? theme.flower : '#ff7a9a')); };
+  if (has('boxL')) box(x + 9);
+  if (has('boxR')) box(x + 47);
+  // lanterns either side of the door
+  const lamp = (lx) => { R(c, lx + 1, y + 33, 1, 2, '#2a1a10'); R(c, lx, y + 35, 3, 4, '#2a1a10'); R(c, lx + 1, y + 36, 1, 2, '#ffd84a'); };
+  if (has('lampL')) lamp(x + 22);
+  if (has('lampR')) lamp(x + 41);
+  // weathervane on the roof, with a little rooster on top
+  if (has('vane')) { R(c, x + 27, y - 2, 1, 7, '#3a3a40'); R(c, x + 24, y, 7, 1, '#3a3a40'); R(c, x + 30, y - 1, 1, 3, '#3a3a40'); R(c, x + 26, y - 5, 3, 3, '#e8b030'); R(c, x + 28, y - 6, 1, 1, '#d0301f'); R(c, x + 29, y - 4, 1, 1, '#e8802a'); }
   // hatch sign above the door with an egg
   R(c, x + 24, y + 19, 18, 8, '#e8d8a8'); R(c, x + 24, y + 19, 18, 1, '#8a6a30'); R(c, x + 24, y + 26, 18, 1, '#8a6a30');
   drawEgg(c, x + 31, y + 20, ready);

@@ -1,5 +1,5 @@
 // Boot, game loop, canvas rendering and input.
-import { GAME, BUILD, WHATS_NEW, VISITOR, eventNow, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } from './data.js';
+import { GAME, BUILD, WHATS_NEW, VISITOR, eventNow, houseParts, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } from './data.js';
 import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js';
 import { gameNames } from './names.js';
 import {
@@ -209,7 +209,8 @@ function render() {
   // farmhouse
   const ready = G.hatchCd <= 0 && !coopFull(s.sel);
   const prog = G.hatchCd > 0 ? 1 - G.hatchCd / G.st.hatchTime : 1;
-  drawHouse(ctx, th, houseTier(G.s.hu.batch || 0, G.s.hu.hatch || 0, s.farms), time, ready, prog);
+  const htier = houseTier(G.s.hu.batch || 0, G.s.hu.hatch || 0, s.farms), hparts = houseParts(s, htier);
+  drawHouse(ctx, th, htier, time, ready, prog, false, hparts);
 
   // coops
   const next = ownedCount() < MAX_COOPS ? ownedCount() : -1;
@@ -229,8 +230,8 @@ function render() {
   }
   // time of day by the phone's clock (Settings > Day and night)
   if (s.settings.daynight !== false) {
-    const tier = houseTier(G.s.hu.batch || 0, G.s.hu.hatch || 0, s.farms);
-    if (lightsTier !== tier) { lightsTier = tier; lights = houseLights(tier); }
+    const lk = hparts.join(',');
+    if (lightsTier !== lk) { lightsTier = lk; lights = houseLights(hparts); }
     drawDayNight(ctx, time, dayPhase(), lights, { x0: -view.ox, x1: view.w - view.ox, y0: -view.oy, y1: view.h - view.oy }, th.fx === 'stars');
   }
 

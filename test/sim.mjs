@@ -232,6 +232,24 @@ fresh(); assert.equal(G.s.tut, 0);
   fresh();
   assert.equal(creditAdReward('boost') > 0, true); assert.equal(G.s.ads.count, 1, 'every ad kind counts toward the daily limit');
 }
+// Farmhouse parts (Me > House)
+{
+  const parts = [...D.HOUSE_PAIRS.flatMap((h) => [h.id + 'L', h.id + 'R']), ...D.HOUSE_SINGLES.map((h) => h.id)];
+  for (const p of parts) assert.ok(Number.isFinite(D.housePartFarm(p)) && D.housePartFarm(p) >= 1, `${p} has an unlock farm`);
+  assert.equal(D.housePartFarm('nope'), Infinity);
+  assert.deepEqual(D.autoHouse(0, 0), ['winL'], 'a new farm starts with one window');
+  for (let f = 0; f < 12; f++) for (let t = 0; t <= 3; t++) {
+    const a = D.autoHouse(t, f);
+    for (const p of a) assert.ok(parts.includes(p), `auto part ${p} is real`);
+    for (const p of a) assert.ok(D.autoHouse(t, f + 1).includes(p) && D.autoHouse(Math.min(3, t + 1), f).includes(p), 'auto house never loses parts');
+    for (const p of a) assert.ok(D.houseOpen(p, f, t), `auto part ${p} can also be picked`);
+    // a custom house keeps every part that is open, and drops the rest
+    assert.deepEqual(D.houseParts({ house: parts, farms: f }, t), parts.filter((p) => D.houseOpen(p, f, t)));
+    assert.deepEqual(D.houseParts({ house: null, farms: f }, t), a);
+  }
+  assert.deepEqual(D.houseParts({ house: [], farms: 3 }, 0), [], 'a bare farmhouse is allowed');
+  assert.ok(!D.houseOpen('gold', 0, 0) && D.houseOpen('gold', 8, 0) && D.houseOpen('gold', 5, 3), 'golden roof: farm 9 or full upgrades');
+}
 console.log('rules OK');
 
 // ---- economy bot ----

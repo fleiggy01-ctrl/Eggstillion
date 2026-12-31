@@ -90,6 +90,41 @@ export const houseUpgCost = (u, lvl) => Math.ceil(u.base * Math.pow(u.growth, lv
 export const HATCH_BASE = 3;      // seconds between hatches
 export const COLLECT_BASE = 8;    // seconds between automatic collections
 export const houseTier = (batch, hatch, farms) => Math.min(3, Math.floor((batch + hatch + farms * 4) / 12));
+// ---- Farmhouse looks (Me > House) ----
+// Things that come in a left and a right, and single extras. `farm` is the farm number that unlocks it.
+export const HOUSE_PAIRS = [
+  { id: 'win', name: 'Window', farm: { L: 1, R: 2 } },
+  { id: 'box', name: 'Flower box', farm: { L: 3, R: 3 } },
+  { id: 'lamp', name: 'Door lantern', farm: { L: 4, R: 4 } },
+  { id: 'shut', name: 'Shutters', farm: { L: 5, R: 5 } },
+];
+export const HOUSE_SINGLES = [
+  { id: 'vane', name: 'Weathervane', farm: 7 },
+  { id: 'gold', name: 'Golden roof', farm: 9 },
+];
+// the farm number that unlocks a part ('winL', 'boxR', 'vane'…)
+export function housePartFarm(part) {
+  const s = HOUSE_SINGLES.find((h) => h.id === part);
+  if (s) return s.farm;
+  const p = HOUSE_PAIRS.find((h) => part === h.id + 'L' || part === h.id + 'R');
+  return p ? p.farm[part.slice(-1)] : Infinity;
+}
+// Automatic farmhouse: grows with the farmhouse upgrades (tier) and with each new farm.
+export function autoHouse(tier, farms) {
+  const out = ['winL'];
+  if (tier >= 1) out.push('winR');
+  if (tier >= 2) out.push('boxL');
+  if (tier >= 3) out.push('gold');
+  if (farms >= 2) out.push('boxR');
+  if (farms >= 3) out.push('lampL', 'lampR');
+  if (farms >= 4) out.push('shutL', 'shutR');
+  if (farms >= 6) out.push('vane');
+  return out;
+}
+// The farmhouse on screen: the player's own pick (Me > House) or the automatic one.
+// A part can be picked once its farm is reached, or once the automatic farmhouse has earned it through upgrades.
+export const houseOpen = (part, farms, tier) => housePartFarm(part) <= farms + 1 || autoHouse(tier, farms).includes(part);
+export const houseParts = (s, tier) => (Array.isArray(s.house) ? s.house.filter((p) => houseOpen(p, s.farms, tier)) : autoHouse(tier, s.farms));
 
 // ---- Prestige: buy a new farm (100 farms in all, 99 to buy; each purchase unlocks a cosmetic) ----
 export const MAX_FARMS = 100;                    // farms in all: the one you start on plus 99 to buy

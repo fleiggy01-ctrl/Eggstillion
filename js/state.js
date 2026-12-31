@@ -2,7 +2,7 @@
 import {
   MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
-  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow,
+  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm,
 } from './data.js';
 import { rng, dayKey, setNumberStyle } from './util.js';
 
@@ -43,6 +43,7 @@ export function newState() {
     cal: { day: '', n: 0 },   // daily gift calendar: last day claimed and gifts claimed so far
     giftOffered: '',          // the day the "your gift is ready" popup was shown
     eventSeen: 0,             // the weekend event already announced (its end time)
+    house: null,              // Me > House: the farmhouse parts picked by the player, or null for automatic
     tut: 0,                   // guided start step (99 = done)
     playTime: 0,              // seconds played with the game open (Me > My stats)
     seenBuild: 0,             // newest build whose "What's new" the player has seen
@@ -603,6 +604,8 @@ export function load() {
     }
   }
   sanitizeNumbers();
+  // farmhouse picks: only known parts
+  if (Array.isArray(G.s.house)) G.s.house = [...new Set(G.s.house.filter((p) => typeof p === 'string' && isFinite(housePartFarm(p))))]; else G.s.house = null;
   G.s.settings.daynight = G.s.settings.daynight !== false; G.s.settings.contrast = !!G.s.settings.contrast;
   setNumberStyle(G.s.settings.numbers);
   grantFarmRewards();

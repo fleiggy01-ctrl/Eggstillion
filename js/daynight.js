@@ -14,10 +14,13 @@ export function dayPhase(h = clockHour()) {
 }
 
 // What lights up on the farmhouse (same spots as drawHouse in sprites.js): [x, y, w, h, kind]
-export function houseLights(tier) {
+export function houseLights(parts) {
   const { x, y } = HOUSE_BOX;
-  const out = [[x + 9, y + 26, 12, 11, 'win']];
-  if (tier >= 1) out.push([x + 47, y + 26, 12, 11, 'win']);
+  const out = [];
+  if (parts.includes('winL')) out.push([x + 9, y + 26, 12, 11, 'win']);
+  if (parts.includes('winR')) out.push([x + 47, y + 26, 12, 11, 'win']);
+  if (parts.includes('lampL')) out.push([x + 23, y + 36, 1, 2, 'lamp']);
+  if (parts.includes('lampR')) out.push([x + 42, y + 36, 1, 2, 'lamp']);
   out.push([x + 44, y + 28, 2, 2, 'lamp']);
   return out;
 }
