@@ -155,8 +155,8 @@ on((type, d) => {
     floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.3);
   } else if (type === 'coopfull') {
     sfx.full();
-    const nxt = nextOpenCoop(d.coop);
-    toast(`Coop ${d.coop + 1} is full! ${nxt >= 0 ? `Send chickens to Coop ${nxt + 1}.` : 'Upgrade its space or buy another coop.'}`);
+    // the bar under the farm shows "Coop N is full!" with a button, so no extra pop-up (no duplicate messages)
+    updateHud(); shakeAlert();
   } else if (type === 'autoadvance') {
     toast(`Coop ${d.from + 1} is full. Moving on to Coop ${d.to + 1}.`);
   } else if (type === 'collect') {
@@ -444,7 +444,8 @@ canvas.addEventListener('pointerdown', (e) => {
     const r = tapHouse();
     buzz(r.r === 'ok' ? 'light' : 'tick');
     if (r.r === 'cooling') { sfx.cluck(); }
-    else if (r.r === 'full') { sfx.full(); shakeAlert(); toast(`Coop ${r.coop + 1} is full! Pick another coop below.`); }
+    // the bar under the farm already says the coop is full and offers the next one: shake it instead of a second message
+    else if (r.r === 'full') { sfx.full(); updateHud(); shakeAlert(); }
     else if (r.r === 'ok') { floater(HOUSE_BOX.x + 34, HOUSE_BOX.y + 26, `+${r.n}`, '#fff'); }
     return;
   }
@@ -604,9 +605,7 @@ function boot() {
   $('play').onclick = () => {
     unlockAudio();
     if (!G.s.seenIntro) {
-      buildIntro(() => { G.s.seenIntro = true; save(); startGame(); });
-      $('title').classList.add('hide');
-      stopTitle();
+      buildIntro(() => { G.s.seenIntro = true; save(); $('title').classList.add('hide'); stopTitle(); startGame(); });
     } else {
       startGame();
       if (off) {

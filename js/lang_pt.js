@@ -783,6 +783,9 @@ export const LANG_PT = {
   "Space Hens": "Galinhas espaciais",
   "Egg Accountant": "Ovo-contador",
   "Wind Farm": "Fazenda dos ventos",
+  "Coop {0} is full! Send chickens to Coop {1}?": "O Galinheiro {0} está cheio! Mandar as galinhas para o Galinheiro {1}?",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Suas galinhas puseram <0>{0}</0> ovos e o {1} ganhou <1>{2}</1> em dinheiro.",
+  "Buy {0}": "Comprar {0}",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {

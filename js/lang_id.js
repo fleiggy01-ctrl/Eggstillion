@@ -783,6 +783,9 @@ export const LANG_ID = {
   "Space Hens": "Ayam Antariksa",
   "Egg Accountant": "Akuntan Telur",
   "Wind Farm": "Ladang Angin",
+  "Coop {0} is full! Send chickens to Coop {1}?": "Kandang {0} penuh! Kirim ayam ke Kandang {1}?",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Ayammu bertelur <0>{0}</0> butir dan {1} menghasilkan <1>{2}</1> uang.",
+  "Buy {0}": "Beli {0}",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {

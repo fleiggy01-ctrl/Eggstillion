@@ -127,6 +127,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 .card .big { margin-top: 10px; }
 .big { border: 3px solid #3b7a2c; background: #4a9a38; border-radius: 12px; padding: 12px 28px; font-size: 20px; font-weight: 900; }
 .fullscreen { position: absolute; inset: 0; z-index: 35; background: var(--bg); overflow-y: auto; padding: 14px; }
+/* first run: the rooster creator in a card over the title screen's animated farm */
+#title.creating > :not(#titlescene) { visibility: hidden; }
+.fullscreen.overscene { z-index: 45; background: none; padding: 14px 12px; display: flex; align-items: flex-start; justify-content: center; }
+.creatorcard { width: 100%; max-width: 440px; margin: auto 0; padding: 14px 16px 16px; background: var(--panel); border: 3px solid var(--accent); border-radius: 10px; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+.creatorcard h2 { margin: 4px 0 10px; text-align: center; }
 
 /* Locked cosmetics */
 .chip.locked, .sw.locked { opacity: .45; position: relative; }
@@ -1338,6 +1343,9 @@ const LANG_ES = {
   "Space Hens": "Gallinas espaciales",
   "Egg Accountant": "Contable de huevos",
   "Wind Farm": "Granja de viento",
+  "Coop {0} is full! Send chickens to Coop {1}?": "¡El corral {0} está lleno! ¿Envías los pollos al corral {1}?",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Tus gallinas pusieron <0>{0}</0> huevos y el {1} ganó <1>{2}</1> de dinero.",
+  "Buy {0}": "Comprar {0}",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -2149,6 +2157,9 @@ const LANG_PT = {
   "Space Hens": "Galinhas espaciais",
   "Egg Accountant": "Ovo-contador",
   "Wind Farm": "Fazenda dos ventos",
+  "Coop {0} is full! Send chickens to Coop {1}?": "O Galinheiro {0} está cheio! Mandar as galinhas para o Galinheiro {1}?",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Suas galinhas puseram <0>{0}</0> ovos e o {1} ganhou <1>{2}</1> em dinheiro.",
+  "Buy {0}": "Comprar {0}",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -2961,6 +2972,9 @@ const LANG_DE = {
   "Space Hens": "Weltraumhühner",
   "Egg Accountant": "Eier-Buchhalter",
   "Wind Farm": "Windpark",
+  "Coop {0} is full! Send chickens to Coop {1}?": "Stall {0} ist voll! Hühner zu Stall {1} schicken?",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Deine Hennen haben <0>{0}</0> Eier gelegt, und der {1} hat <1>{2}</1> Geld verdient.",
+  "Buy {0}": "Kaufen {0}",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -3757,6 +3771,9 @@ const LANG_ID = {
   "Space Hens": "Ayam Antariksa",
   "Egg Accountant": "Akuntan Telur",
   "Wind Farm": "Ladang Angin",
+  "Coop {0} is full! Send chickens to Coop {1}?": "Kandang {0} penuh! Kirim ayam ke Kandang {1}?",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Ayammu bertelur <0>{0}</0> butir dan {1} menghasilkan <1>{2}</1> uang.",
+  "Buy {0}": "Beli {0}",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -4558,6 +4575,9 @@ const LANG_RU = {
   "Space Hens": "Космические куры",
   "Egg Accountant": "Яйцебухгалтер",
   "Wind Farm": "Ветряная ферма",
+  "Coop {0} is full! Send chickens to Coop {1}?": "Курятник {0} полон! Отправить кур в курятник {1}?",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Твои несушки снесли яиц: <0>{0}</0>, а {1} заработал денег: <1>{2}</1>.",
+  "Buy {0}": "Купить {0}",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -5379,6 +5399,9 @@ const LANG_HI = {
   "Space Hens": "अंतरिक्ष मुर्गियाँ",
   "Egg Accountant": "अंडा मुनीम",
   "Wind Farm": "पवन फ़ार्म",
+  "Coop {0} is full! Send chickens to Coop {1}?": "दड़बा {0} भर गया! मुर्गियाँ दड़बा {1} में भेजें?",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "आपकी मुर्गियों ने <0>{0}</0> अंडे दिए और {1} ने <1>{2}</1> पैसे कमाए।",
+  "Buy {0}": "खरीदें {0}",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -6199,6 +6222,9 @@ const LANG_JA = {
   "Space Hens": "宇宙ニワトリ",
   "Egg Accountant": "たまご会計士",
   "Wind Farm": "風車ファーム",
+  "Coop {0} is full! Send chickens to Coop {1}?": "小屋{0}がいっぱいです! 小屋{1}にニワトリを送りますか?",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "めんどりが <0>{0}</0> 個のたまごを産み、{1}が <1>{2}</1> のお金をかせぎました。",
+  "Buy {0}": "{0} 買う",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -7001,6 +7027,9 @@ const LANG_KO = {
   "Space Hens": "우주 닭",
   "Egg Accountant": "알 회계사",
   "Wind Farm": "바람개비 농장",
+  "Coop {0} is full! Send chickens to Coop {1}?": "닭장 {0}이 가득 찼어요! 닭들을 닭장 {1}(으)로 보낼까요?",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "암탉이 알 <0>{0}</0>개를 낳았고 {1}이(가) <1>{2}</1>를 벌었어요.",
+  "Buy {0}": "{0} 구매",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -7795,6 +7824,9 @@ const LANG_ZH = {
   "Space Hens": "太空母鸡",
   "Egg Accountant": "蛋蛋会计",
   "Wind Farm": "风车农场",
+  "Coop {0} is full! Send chickens to Coop {1}?": "鸡舍 {0} 满啦！要让小鸡去鸡舍 {1} 吗？",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "你的母鸡下了 <0>{0}</0> 个蛋，{1}赚了 <1>{2}</1> 现金。",
+  "Buy {0}": "买 {0}",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -11601,8 +11633,9 @@ function updateHud() {
   // coop chips and the alert banner
   const n = ownedCount();
   const nests = s.coops.map((c, i) => (c.own ? `${c.chickens}/${st.coop[i].cap}/${Math.floor(c.eggs) >= st.coop[i].eggCap ? 1 : 0}` : '')).join(',');
-  const goal = s.tut >= 99 ? nextGoal() : null;
-  const bk = [s.sel, n, nests, s.cash >= nextCoopCost() ? 1 : 0, st.autoCollect ? 1 : 0, goal ? `${goal.a.id}:${Math.floor(goal.v)}` : ''].join('|');
+  // the next goal shows from the start; during the tutorial its bubble gives the instructions, so the bar doesn't repeat them
+  const goal = nextGoal(), tutDone = s.tut >= 99;
+  const bk = [tutDone ? 1 : 0, s.sel, n, nests, s.cash >= nextCoopCost() ? 1 : 0, st.autoCollect ? 1 : 0, goal ? `${goal.a.id}:${Math.floor(goal.v)}` : ''].join('|');
   if (bk === lastBar) return;
   lastBar = bk;
   const bar = $('coopbar');
@@ -11651,9 +11684,11 @@ function updateHud() {
       a.className = 'goal';
       // separate pieces, so the achievement's own (already translated) text is reused
       txt.innerHTML = `Next goal: <span>${achText(goal.a)}</span> (${fmt(Math.floor(goal.v))}/${fmt(goal.a.goal)})`;
-      const b = el('button', '', 'Goals');
-      b.onclick = () => openTab('me', { view: 'ach' });
-      a.appendChild(b);
+      if (tutDone) {
+        const b = el('button', '', 'Goals');
+        b.onclick = () => openTab('me', { view: 'ach' });
+        a.appendChild(b);
+      }
     } else { a.className = ''; txt.textContent = `Tap the house to hatch chickens. Tap a coop to collect eggs.`; }
   }
 }
@@ -12321,11 +12356,14 @@ function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) 
   return root;
 }
 
+// First run: the rooster creator in a card over the title screen's animated farm (like Spudillion's farmer creator).
 function buildIntro(onDone) {
-  const scr = el('div', 'fullscreen');
-  scr.appendChild(el('h2', '', 'Meet your rooster'));
-  scr.appendChild(buildCustomiser({ first: true, doneText: 'Start farming!', onDone: () => { scr.remove(); onDone(); } }));
+  const scr = el('div', 'fullscreen overscene'), card = el('div', 'creatorcard');
+  card.appendChild(el('h2', '', 'Meet your rooster'));
+  card.appendChild(buildCustomiser({ first: true, doneText: 'Start farming!', onDone: () => { scr.remove(); $('title').classList.remove('creating'); onDone(); } }));
+  scr.appendChild(card);
   $('app').appendChild(scr);
+  $('title').classList.add('creating');
 }
 
 // ---------- settings ----------
@@ -13029,8 +13067,8 @@ on((type, d) => {
     floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.3);
   } else if (type === 'coopfull') {
     sfx.full();
-    const nxt = nextOpenCoop(d.coop);
-    toast(`Coop ${d.coop + 1} is full! ${nxt >= 0 ? `Send chickens to Coop ${nxt + 1}.` : 'Upgrade its space or buy another coop.'}`);
+    // the bar under the farm shows "Coop N is full!" with a button, so no extra pop-up (no duplicate messages)
+    updateHud(); shakeAlert();
   } else if (type === 'autoadvance') {
     toast(`Coop ${d.from + 1} is full. Moving on to Coop ${d.to + 1}.`);
   } else if (type === 'collect') {
@@ -13318,7 +13356,8 @@ canvas.addEventListener('pointerdown', (e) => {
     const r = tapHouse();
     buzz(r.r === 'ok' ? 'light' : 'tick');
     if (r.r === 'cooling') { sfx.cluck(); }
-    else if (r.r === 'full') { sfx.full(); shakeAlert(); toast(`Coop ${r.coop + 1} is full! Pick another coop below.`); }
+    // the bar under the farm already says the coop is full and offers the next one: shake it instead of a second message
+    else if (r.r === 'full') { sfx.full(); updateHud(); shakeAlert(); }
     else if (r.r === 'ok') { floater(HOUSE_BOX.x + 34, HOUSE_BOX.y + 26, `+${r.n}`, '#fff'); }
     return;
   }
@@ -13478,9 +13517,7 @@ function boot() {
   $('play').onclick = () => {
     unlockAudio();
     if (!G.s.seenIntro) {
-      buildIntro(() => { G.s.seenIntro = true; save(); startGame(); });
-      $('title').classList.add('hide');
-      stopTitle();
+      buildIntro(() => { G.s.seenIntro = true; save(); $('title').classList.add('hide'); stopTitle(); startGame(); });
     } else {
       startGame();
       if (off) {

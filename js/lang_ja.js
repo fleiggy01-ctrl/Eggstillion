@@ -783,6 +783,9 @@ export const LANG_JA = {
   "Space Hens": "宇宙ニワトリ",
   "Egg Accountant": "たまご会計士",
   "Wind Farm": "風車ファーム",
+  "Coop {0} is full! Send chickens to Coop {1}?": "小屋{0}がいっぱいです! 小屋{1}にニワトリを送りますか?",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "めんどりが <0>{0}</0> 個のたまごを産み、{1}が <1>{2}</1> のお金をかせぎました。",
+  "Buy {0}": "{0} 買う",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",

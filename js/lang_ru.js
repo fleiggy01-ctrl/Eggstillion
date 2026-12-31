@@ -783,6 +783,9 @@ export const LANG_RU = {
   "Space Hens": "Космические куры",
   "Egg Accountant": "Яйцебухгалтер",
   "Wind Farm": "Ветряная ферма",
+  "Coop {0} is full! Send chickens to Coop {1}?": "Курятник {0} полон! Отправить кур в курятник {1}?",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Твои несушки снесли яиц: <0>{0}</0>, а {1} заработал денег: <1>{2}</1>.",
+  "Buy {0}": "Купить {0}",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
