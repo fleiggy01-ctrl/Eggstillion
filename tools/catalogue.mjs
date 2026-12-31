@@ -2,7 +2,7 @@
 // tools/play-products.mjs (creates the products in Google Play).
 // type: 'consumable' (coin packs, Egg Jar: can be bought again) or 'non-consumable' (kept forever).
 // title is at most 55 characters and description at most 200 (Google Play's limits).
-import { PRODUCTS, COIN_PACKS, firstId, itemOf, STARTER, JAR, SLOTS } from '../js/data.js';
+import { PRODUCTS, COIN_PACKS, firstId, itemOf, STARTER, JAR, SLOTS, PRO } from '../js/data.js';
 
 const slotLabel = (slot) => ({ feather: 'Feathers', comb: 'Comb', hat: 'Hat', costume: 'Costume', acc: 'Accessory', theme: 'Farm theme' }[slot] || (SLOTS.find((s) => s.id === slot) || {}).label || slot);
 
@@ -19,10 +19,13 @@ export function catalogue() {
   out.push({ id: JAR.id, type: 'consumable', cents: JAR.price, title: 'Egg Jar',
     description: `Opens the jar of skill coins you saved up while playing (it opens at ${JAR.min}). Each new jar holds more.`,
     gives: `Egg Jar: opens the jar of skill coins saved up while playing (needs ${JAR.min})` });
+  out.push({ id: PRO.id, type: 'non-consumable', cents: PRO.price, title: 'Pro Farmer',
+    description: 'Ad rewards straight away without watching the ad (the same daily limit), and time away earns double. One-time purchase.',
+    gives: 'Pro Farmer: ad rewards without the ads, double earnings while away' });
   for (const p of PRODUCTS) {
     const name = itemOf(p.slot, p.item).name;
     out.push({ id: p.id, type: 'non-consumable', cents: p.price, title: name,
-      description: p.slot === 'theme' ? `Farm theme: ${name}. Changes the colours of your whole farm.` : `${slotLabel(p.slot)} for your rooster: ${name}.`, gives: name });
+      description: (p.slot === 'theme' ? `Farm theme: ${name}. Changes the colours of your whole farm.` : `${slotLabel(p.slot)} for your rooster: ${name}.`) + (p.daily ? ' Daily shop.' : ''), gives: name });
   }
   for (const p of out) {
     if (!/^[a-z0-9][a-z0-9_.]*$/.test(p.id)) throw new Error(`bad product id ${p.id}`);

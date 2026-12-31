@@ -4,7 +4,7 @@ import * as D from '../js/data.js';
 import {
   G, newState, recalc, tick, tapHouse, tapCoop, selectCoop, nextOpenCoop, coopFull, ownedCount, buyCoop, buyCoopUpgrade,
   buyHouseUpgrade, buyFarm, load, nextFarmCost, canBuyFarm, equip, owns, claimDaily, ensureDaily, applyOffline,
-  buySkill, canBuyAnything, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, skillState, checkAchievements, coopUpgradeCost, grantProduct, skillLevels,
+  buySkill, canBuyAnything, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, skillState, checkAchievements, coopUpgradeCost, TAP_SPEEDUP, buyCoinBoost, useCoinBoost, rushLeft, grantProduct, skillLevels,
 } from '../js/state.js';
 
 const fresh = () => { G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc(); };
@@ -92,7 +92,7 @@ assert.ok(buyFarm());
 assert.equal(G.s.farms, 1); assert.equal(ownedCount(), 1); assert.ok(G.s.coins > 0);
 assert.ok(G.st.valueMult > 1, 'farm bonus');
 // cosmetics: every item has exactly one source; achievements and purchases unlock them
-for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap', 'farm', 'starter'].includes(it.src), `${slot}:${it.id} source`);
+for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap', 'farm', 'starter', 'daily'].includes(it.src), `${slot}:${it.id} source`);
 for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'ach')) assert.ok(D.ACHIEVEMENTS.some((a) => a.id === it.ach && a.reward.id === it.id), `achievement for ${it.id}`);
 for (const a of D.ACHIEVEMENTS) if (a.reward.slot) assert.equal(D.itemOf(a.reward.slot, a.reward.id).src, 'ach', `${a.id} rewards an achievement item`);
 fresh();
@@ -271,6 +271,58 @@ fresh(); assert.equal(G.s.tut, 0);
   assert.ok(coopUpgradeCost('cap', 0, 3) <= c0);
   // saves: unknown hidden gadgets are dropped on load
   fresh();
+}
+// Farmhouse taps while it warms up speed the hatch along
+{
+  fresh(); G.s.coops[0].cap = 5; recalc();
+  assert.equal(tapHouse().r, 'ok');
+  const cd = G.hatchCd, ht = G.st.hatchTime;
+  assert.equal(tapHouse().r, 'cooling');
+  assert.ok(Math.abs(G.hatchCd - (cd - ht * TAP_SPEEDUP)) < 1e-9, 'a tap takes 15% of a hatch off the wait');
+  let n = 1; while (tapHouse().r === 'cooling' && n < 20) n++;
+  assert.ok(n <= Math.ceil(1 / TAP_SPEEDUP), 'about 7 taps finish the wait');
+}
+// Coin boosts: bought with skill coins, kept, used later
+{
+  fresh(); G.s.coins = 100; G.s.coops[0].chickens = 10; recalc();
+  const v0 = G.st.valueMult;
+  assert.ok(buyCoinBoost('rush') && buyCoinBoost('warp'));
+  assert.equal(G.s.coins, 100 - 15 - 25);
+  assert.equal(G.s.boostInv.rush, 1);
+  assert.ok(useCoinBoost('rush') > 0);
+  assert.ok(Math.abs(G.st.valueMult - v0 * 3) < 1e-9, 'Cash Rush: x3 egg cash');
+  assert.equal(useCoinBoost('rush'), 0, 'none left');
+  G.s.boostInv.rush = 9; for (let i = 0; i < 9; i++) useCoinBoost('rush');
+  assert.ok(rushLeft() <= 120 * 60 + 1, 'Cash Rush stacks to 2 hours at most');
+  const c0 = G.s.cash; assert.ok(useCoinBoost('warp') > 0 && G.s.cash > c0, 'Time Warp pays out');
+  G.s.coins = 5; assert.equal(buyCoinBoost('rush'), false, 'not enough coins');
+}
+// Pro Farmer: time away counts double
+{
+  fresh(); G.s.coops[0].chickens = 10; G.s.hu.autocollect = 1; recalc();
+  G.s.lastSeen = Date.now() - 3600e3; const a = applyOffline().cash;
+  fresh(); G.s.coops[0].chickens = 10; G.s.hu.autocollect = 1; G.s.purchases.pro_farmer = 1; recalc();
+  G.s.lastSeen = Date.now() - 3600e3; const b = applyOffline().cash;
+  assert.ok(Math.abs(b - 2 * a) / a < 1e-6, 'Pro Farmer doubles away earnings');
+}
+// Daily shop: one theme and three looks a day, owned ones skipped
+{
+  const day0 = Date.UTC(2027, 0, 5, 14, 0, 0);
+  assert.equal(D.dailyItems(day0).length, 3);
+  assert.ok(D.dailyTheme(day0).daily && D.dailyItems(day0).every((p) => p.daily));
+  assert.notEqual(D.dailyItems(day0)[0].id, D.dailyItems(day0 + 86400e3)[0].id, 'new looks each day');
+  const own = new Set([D.dailyItems(day0)[0].id]);
+  assert.ok(!D.dailyItems(day0, (id) => own.has(id)).some((p) => own.has(p.id)), 'owned looks are not offered');
+  assert.equal(D.dailyOnSale(D.dailyItems(day0)[0].id, day0), true);
+  assert.equal(D.dailyOnSale(D.dailyItems(day0)[0].id, day0, (id) => own.has(id)), false);
+  assert.equal(D.dailyItems(day0, () => true).length, 0);
+  const slots = new Set(D.dailyItems(day0).map((p) => p.slot)); assert.equal(slots.size, 3, 'three different kinds of look a day');
+}
+// Legend skills open with the "buy 50 farms" achievement
+{
+  fresh(); assert.equal(skillState('g_val').unlocked, false);
+  G.s.ach.tech_50 = 1; assert.equal(skillState('g_val').unlocked, true);
+  assert.equal(skillState('g_farm').unlocked, false, 'still needs Legendary Eggs 3');
 }
 // Farmhouse parts (Me > House)
 {

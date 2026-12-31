@@ -443,7 +443,8 @@ canvas.addEventListener('pointerdown', (e) => {
   if (inBox(p, { x: HOUSE_BOX.x, y: HOUSE_BOX.y - 6, w: HOUSE_BOX.w, h: HOUSE_BOX.h + 14 })) {
     const r = tapHouse();
     buzz(r.r === 'ok' ? 'light' : 'tick');
-    if (r.r === 'cooling') { sfx.cluck(); }
+    // a tap while it warms up speeds it along: a little sparkle at the door
+    if (r.r === 'cooling') { sfx.cluck(); for (let k = 0; k < 3; k++) pops.push({ kind: 'spark', x: DOOR.x + (Math.random() - 0.5) * 14, y: DOOR.y - 10 - Math.random() * 8, vx: (Math.random() - 0.5) * 30, vy: -25 - Math.random() * 20, life: 0.45 }); }
     // the bar under the farm already says the coop is full and offers the next one: shake it instead of a second message
     else if (r.r === 'full') { sfx.full(); updateHud(); shakeAlert(); }
     else if (r.r === 'ok') { floater(HOUSE_BOX.x + 34, HOUSE_BOX.y + 26, `+${r.n}`, '#fff'); }

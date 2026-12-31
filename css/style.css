@@ -438,3 +438,5 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 .pairrow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; align-items: center; }
 .pairrow .pairname { font-size: 13px; color: var(--ink); text-align: left; }
 .pairrow .chip, .creator .opts .chip { margin: 0; }
+.row .btns { display: flex; gap: 6px; flex: none; }
+.row .btns .buy { min-width: 64px; }
