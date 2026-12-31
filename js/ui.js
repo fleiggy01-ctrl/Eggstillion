@@ -19,6 +19,7 @@ import { buzz, isNative, applySystemBars } from './native.js';
 import { coinDisplay, setCoinRefresh, setTrophyGate } from './fx.js';
 import { LANGS, t, currentLang } from './i18n.js';
 import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -1143,6 +1144,19 @@ function buildSettings(card, done) {
   vib.onclick = () => { st.haptics = !st.haptics; vibLabel(); buzz('medium'); save(); };
   vibLabel();
   card.append(mute, vib);
+  // reminders (Android app): off until the player turns them on
+  if (notifyAvailable()) {
+    const nt = el('button', 'chip', '');
+    const ntLabel = () => { nt.textContent = st.notify ? 'Reminders: on' : 'Reminders: off'; };
+    nt.onclick = async () => {
+      if (st.notify) { st.notify = false; cancelReminders(); }
+      else if (await askPermission()) { st.notify = true; toast('Reminders on: when your farm is full, and for your daily gift. Never at night.', 'check'); }
+      else toast('Android did not allow notifications. You can allow them in your phone\'s settings.');
+      ntLabel(); buzz('tick'); save();
+    };
+    ntLabel();
+    card.appendChild(nt);
+  }
   head('Display');
   let fs;
   if (isNative) {

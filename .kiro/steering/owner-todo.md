@@ -26,6 +26,7 @@ At the start of a session, briefly remind the owner of open items, and move item
 - [ ] After the first upload to a testing track: read the **pre-launch report** and watch **Android vitals**.
 
 ## Decided
+- Reminders (Settings > Reminders) are off by default and scheduled on the phone; no Play Console setup needed.
 - Rebuilt on Spudillion's engine (`.kiro/steering/rebuild-plan.md`). Tagline: "No thoughts. Just eggs."
 - 10 languages, opt-in rewarded ads only, 13+ audience, minimal data (same privacy setup as Spudillion).
 - Balance (playtest bots, `test/playtest.mjs`): golden egg chances at a third of the original, Heavy Yolk max level 2,

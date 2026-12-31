@@ -2,6 +2,7 @@
 //   icons/icon.svg, icons/icon-192.png, icons/icon-512.png   web / PWA
 //   store/icon-512.png                                       Google Play listing icon (and the studio website)
 //   android/app/src/main/res/mipmap-*/...                    Android launcher icons (legacy, round, adaptive layers, themed)
+//   android/app/src/main/res/drawable-*/ic_stat_icon.png     the status bar icon for reminders
 // Usage: node tools/make-icons.mjs
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
@@ -73,6 +74,9 @@ if (existsSync(new URL('android/app/src/main/res/', root))) {
     // adaptive layers (108dp canvas; launchers show the centre ~72dp): the hen stays inside the safe zone
     write(`android/app/src/main/res/mipmap-${d}/ic_launcher_foreground.png`, png(layer, (x, y) => henAt(x, y, layer * 0.66, layer / 2, layer / 2) || [0, 0, 0, 0]));
     write(`android/app/src/main/res/mipmap-${d}/ic_launcher_background.png`, png(layer, (x, y) => bgAt(x, y, layer)));
+    // notification icon (status bar): the hen's white silhouette on a transparent background, 24dp
+    const st = Math.round(24 * k);
+    write(`android/app/src/main/res/drawable-${d}/ic_stat_icon.png`, png(st, (x, y) => henAt(x, y, st * 1.05, st / 2, st / 2, true) || [0, 0, 0, 0]));
     // themed icon (Android 13+): one colour, tinted by the phone
     write(`android/app/src/main/res/mipmap-${d}/ic_launcher_monochrome.png`, png(layer, (x, y) => henAt(x, y, layer * 0.66, layer / 2, layer / 2, true) || [0, 0, 0, 0]));
   }

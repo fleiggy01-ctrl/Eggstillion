@@ -4,11 +4,12 @@ import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, curr
 import { gameNames } from './names.js';
 import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
-  ensureDaily, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday,
+  ensureDaily, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
 } from './state.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } from './sprites.js';
 import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice } from './ui.js';
 import { initCloud, uploadNow } from './cloud.js';
+import { scheduleReminders, cancelReminders } from './notify.js';
 import { tickTutorial, onTutorialDone, tutorialActive, setFarmPoint } from './tutorial.js';
 import { celebrate, trophy, countUp } from './fx.js';
 import { sfx, ambient, unlockAudio, suspendAudio, resumeAudio } from './audio.js';
@@ -549,6 +550,7 @@ function boot() {
   save();
   resize();
   requestAnimationFrame(frame);
+  cancelReminders();
   // Android app: cloud save through Google Play Games (does nothing until it is set up)
   initCloud(had, {
     notify: (m) => modal(`<h3>${ico('check')} Cloud save loaded</h3><p>${m}</p>`, 'Great!'),
@@ -611,13 +613,35 @@ initNative({
     if (document.querySelector('.fullscreen')) return true; // first-run rooster screen: stay put
     return backPressed();
   },
-  onPause: () => { save(); uploadNow(); suspendAudio(); },
+  onPause: () => { save(); uploadNow(); suspendAudio(); remind(); },
   onResume: () => {
+    cancelReminders();
     resumeAudio();
     const back = applyOffline();
     if (back) welcomeBack(back);
   },
 });
+
+// Reminders while the game is in the background (only if the player turned them on in Settings):
+// when the farm has filled up, and tomorrow's daily gift.
+function remind() {
+  const s = G.s, st = G.st, now = Date.now();
+  if (!s.settings.notify) return;
+  const list = [];
+  if (st.autoCollect) {
+    list.push({ at: now + OFFLINE_CAP_SEC * 1000, title: 'Your hens have been busy!', body: 'Your farm has been earning for 8 hours. Come back and spend it.' });
+  } else {
+    // the first coop whose nests fill up while you're away
+    let soon = Infinity;
+    s.coops.forEach((c, i) => { const q = st.coop[i]; if (c.own && q.eggRate > 0) soon = Math.min(soon, (q.eggCap - c.eggs) / (q.eggRate * st.offlineEff)); });
+    if (isFinite(soon)) list.push({ at: now + Math.min(soon, OFFLINE_CAP_SEC) * 1000, title: 'Your nests are full', body: 'Your hens have stopped laying. Tap your coops to collect the eggs.' });
+  }
+  const d = new Date(); d.setHours(10, 0, 0, 0);
+  if (!calReady() || d.getTime() < now) d.setDate(d.getDate() + 1);
+  list.push({ at: d.getTime(), title: 'Your daily gift is ready', body: 'A new gift is waiting in the Daily tab.' });
+  list.sort((a, b) => a.at - b.at);
+  scheduleReminders(list);
+}
 
 // Back after a while away: what the hens did, with the numbers counting up.
 function welcomeBack(off) {

@@ -693,5 +693,15 @@
  "All collected!",
  "Watch an ad: double it ({0})",
  "{0} cash!",
- "The balloon dropped {0} skill coins!"
+ "The balloon dropped {0} skill coins!",
+ "Reminders: on",
+ "Reminders: off",
+ "Reminders on: when your farm is full, and for your daily gift. Never at night.",
+ "Android did not allow notifications. You can allow them in your phone's settings.",
+ "Your hens have been busy!",
+ "Your farm has been earning for {0} hours. Come back and spend it.",
+ "Your nests are full",
+ "Your hens have stopped laying. Tap your coops to collect the eggs.",
+ "Your daily gift is ready",
+ "A new gift is waiting in the Daily tab."
 ]
