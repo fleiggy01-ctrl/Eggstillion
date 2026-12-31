@@ -996,6 +996,7 @@ export const LANG_ID = {
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "Kamu mencapai ladang {0}, jadi sekarang bisa gabung <0>Kolektif</0>: bekerja sama dengan peternak lain untuk target telur mingguan dan menangkan bonus permanen untuk ladangmu.",
   "Farm on the Collective farm for {0} more minutes this week to share the prize.": "Bertani di ladang Kolektif {0} menit lagi minggu ini untuk ikut mendapat hadiah.",
   "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "Kamu bertani di ladang Kolektif kurang dari {0} menit, jadi kali ini tidak ada Boost DNA untukmu. Bantu minggu ini supaya ikut mendapat yang berikutnya!",
+  "Golden egg! You found today's {0} golden-egg coins, so golden eggs pay {1} minutes of earnings until tomorrow.": "Telur emas! Kamu sudah menemukan {0} koin telur emas hari ini, jadi sampai besok telur emas memberi penghasilan {1} menit.",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {

@@ -2,7 +2,7 @@
 import {
   BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
-  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS,
+  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
 } from './data.js';
 import { rng, dayKey, setNumberStyle } from './util.js';
 
@@ -210,6 +210,15 @@ function collect(i, manual = false) {
   dailyAdd('eggs', n);
   return { n, cash };
 }
+// Skill Coins found by tapping today, up to TAP_COINS_PER_DAY. Returns how many of n may be given.
+export const tapCoinsLeft = () => { const t = G.s.tapCoins; return t && t.day === today() ? Math.max(0, TAP_COINS_PER_DAY - t.n) : TAP_COINS_PER_DAY; };
+function takeTapCoins(n) {
+  const day = today();
+  if (!G.s.tapCoins || G.s.tapCoins.day !== day) G.s.tapCoins = { day, n: 0 };
+  const got = Math.min(n, tapCoinsLeft());
+  G.s.tapCoins.n += got;
+  return got;
+}
 export function tapCoop(i) {
   const c = G.s.coops[i];
   if (!c || !c.own) return { r: 'locked' };
@@ -217,17 +226,18 @@ export function tapCoop(i) {
   if (!got) return { r: 'empty' };
   G.s.taps++;
   dailyAdd('taps', 1);
-  let golden = 0;
+  let golden = 0, goldenCash = 0, capped = false;
   if (Math.random() < G.st.goldenChance) {
-    golden = goldenValue(G.s.farms) + (G.st.fx.add.goldv || 0);
-    if (Math.random() < (G.st.fx.add.jackpot || 0)) golden *= 5;
-    G.s.coins += golden;
-    fillJar(golden);
+    let v = goldenValue(G.s.farms) + (G.st.fx.add.goldv || 0);
+    if (Math.random() < (G.st.fx.add.jackpot || 0)) v *= 5;
+    golden = takeTapCoins(v);
+    if (golden) { G.s.coins += golden; fillJar(golden); }
+    else { goldenCash = incomePerSec() * 60 * TAP_COIN_CASH_MIN; G.s.cash += goldenCash; capped = true; }
     G.s.goldens++;
     dailyAdd('golden', 1);
   }
-  emit('collect', { coop: i, ...got, golden });
-  return { r: 'ok', ...got, golden };
+  emit('collect', { coop: i, ...got, golden, goldenCash, capped });
+  return { r: 'ok', ...got, golden, goldenCash };
 }
 function collectAll() {
   let n = 0, cash = 0;
@@ -590,7 +600,7 @@ export function ensureDaily() {
 export function dailyAdd(id, n) {
   for (const t of G.s.daily.tasks) if (t.id === id && t.prog < t.target) t.prog = Math.min(t.target, t.prog + n);
 }
-export const dailyReward = (t) => Math.ceil((t.base + Math.min(G.s.daily.streak, 7)) * (1 + (G.st.fx.add.daily || 0)));
+export const dailyReward = (t) => Math.min(DAILY_MAX_COINS, Math.ceil((t.base + Math.min(G.s.daily.streak, 7)) * (1 + (G.st.fx.add.daily || 0))));
 export function claimDaily(i) {
   const t = G.s.daily.tasks[i];
   if (!t || t.claimed || t.prog < t.target) return 0;
@@ -744,6 +754,8 @@ function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
   for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut', 'boostUntil', 'rushUntil', 'jar', 'jarLevel', 'maxNow', 'coPicks', 'resetAt']) s[k] = fix(s[k]);
   s.coPicks = Math.floor(Math.min(s.coPicks, 52));
+  const tc = s.tapCoins;
+  s.tapCoins = tc && typeof tc === 'object' && typeof tc.day === 'string' ? { day: tc.day, n: Math.floor(fix(tc.n, 0, 1e6)), told: !!tc.told } : null;
   s.boostInv = { rush: Math.floor(fix((s.boostInv || {}).rush, 0, 999)), warp: Math.floor(fix((s.boostInv || {}).warp, 0, 999)) };
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
   s.coops.forEach((c, i) => {
@@ -798,7 +810,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
+export const RESET_KEEPS = ['co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

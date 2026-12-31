@@ -996,6 +996,7 @@ export const LANG_HI = {
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "आप फ़ार्म {0} तक पहुँच गए, इसलिए अब आप <0>कलेक्टिव</0> से जुड़ सकते हैं: हफ़्ते के अंडा लक्ष्य के लिए दूसरे किसानों के साथ टीम बनाएँ और अपने फ़ार्म के लिए स्थायी बोनस जीतें।",
   "Farm on the Collective farm for {0} more minutes this week to share the prize.": "इनाम में हिस्सा पाने के लिए इस हफ़्ते कलेक्टिव फ़ार्म पर {0} मिनट और खेती करें।",
   "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "आपने कलेक्टिव फ़ार्म पर {0} मिनट से कम खेती की, इसलिए इस बार आपको DNA बूस्ट नहीं मिला। अगला पाने के लिए इस हफ़्ते मदद करें!",
+  "Golden egg! You found today's {0} golden-egg coins, so golden eggs pay {1} minutes of earnings until tomorrow.": "सुनहरा अंडा! आपको आज के {0} सुनहरे-अंडे वाले सिक्के मिल चुके हैं, इसलिए कल तक सुनहरे अंडे {1} मिनट की कमाई देंगे।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
