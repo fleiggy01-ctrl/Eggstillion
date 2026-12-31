@@ -62,11 +62,28 @@ Regenerate this table with `node tools/products.mjs`.
 - Everyone starts with five feather colours, one comb, no hat, costume or accessory, and the Green Meadow theme.
 
 ## Setup
-1. Upload a signed build to **Internal testing**, then create every product above in **Monetize > Products > In-app
-   products** with the exact ID and price, and activate it.
-2. In RevenueCat, add the app, import the products, and create a public SDK key for Google Play.
-3. Paste the key into `REVENUECAT_API_KEY` (`js/shop.js`). Use a `test_` key first to try purchases without real money.
-4. **Setup > License testing** in the Play Console: add your Google account so test purchases are free.
+Play Console stopped importing products from CSV files in May 2025, so `tools/play-products.mjs` creates them through
+the Google Play Developer API instead: every product above with its title, description and price (the AUD price for
+Australia, and Google's own local price for every other country), then puts it on sale. Running it again updates them.
+
+1. **First:** the Eggstillion app exists in Play Console, a build with billing has been uploaded to **Internal
+   testing** (Play won't accept products before that), and the **payments profile** is set up.
+2. **A service account** (one time, can be shared with Spudillion): in Google Cloud Console, turn on the
+   *Google Play Android Developer API*, then *IAM and admin > Service accounts > Create service account* (no roles
+   needed) and *Keys > Add key > JSON*. A key file downloads.
+3. **Give it access:** Play Console > *Users and permissions > Invite new user*, paste the service account's email,
+   and give it the Eggstillion app with **Manage store presence**.
+4. **Store the key in GitHub, not anywhere else:** this repository > *Settings > Secrets and variables > Actions >
+   New repository secret*, name `PLAY_SERVICE_ACCOUNT_JSON`, paste the whole key file.
+5. **Create the products:** *Actions > Play products > Run workflow*. Run it once with *apply* off to see the list,
+   then again with *apply* on. Leave the product box empty for all of them, or type e.g. `starter_pack,egg_jar`.
+   (On a computer: `node tools/play-products.mjs --apply` with the key in `PLAY_SERVICE_ACCOUNT_FILE`.)
+6. **RevenueCat:** add the app (Google Play, with Play service credentials), import the products, and mark each one:
+   coin packs, their `_first` versions and `egg_jar` are **consumable** with no entitlement; `starter_pack` and every
+   `item_*` are **non-consumable**, each attached to an entitlement with the same ID (so they are never consumed and
+   come back with Restore purchases). Then create a public SDK key for Google Play.
+7. Paste the key into `REVENUECAT_API_KEY` (`js/shop.js`). Use a `test_` key first to try purchases without real money.
+8. **Setup > License testing** in the Play Console: add your Google account so test purchases are free.
 
 ## Rewarded ads
 `js/shop.js` has the AdMob side (rewarded video). Every ad is chosen by the player, and all kinds share one limit of
