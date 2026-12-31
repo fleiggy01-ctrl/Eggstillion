@@ -184,6 +184,16 @@ fresh(); assert.equal(G.s.tut, 0);
   load(); assert.equal(G.s.tut, 99, 'existing players skip the guided start');
   delete globalThis.localStorage;
 }
+// lowering a skill's top level refunds the coins for the lost levels
+{
+  const old = { ...newState(), hatched: 40, coins: 0, skills: { l_gold1: 3, l_goldv: 5 } };
+  globalThis.localStorage = { getItem: () => JSON.stringify(old), setItem() {}, removeItem() {} };
+  load();
+  const k = D.SKILLS.find((x) => x.id === 'l_goldv');
+  assert.equal(G.s.skills.l_goldv, 2);
+  assert.equal(G.s.coins, D.skillCost(k, 2) + D.skillCost(k, 3) + D.skillCost(k, 4), 'refund for levels 3-5');
+  delete globalThis.localStorage;
+}
 console.log('rules OK');
 
 // ---- economy bot ----

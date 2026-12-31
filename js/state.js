@@ -557,7 +557,12 @@ function sanitizeNumbers() {
   if (!s.ads || typeof s.ads.day !== 'string') s.ads = { day: '', count: 0 };
   s.ads.count = Math.floor(fix(s.ads.count, 0, ADS.perDay));
   if (!s.skills || typeof s.skills !== 'object') s.skills = {};
-  for (const k of SKILLS) s.skills[k.id] = Math.floor(fix(s.skills[k.id], 0, k.max));
+  // a skill whose top level was lowered in an update (Heavy Yolk: 5 -> 2) gives back the coins for the levels it lost
+  for (const k of SKILLS) {
+    const had = Math.floor(fix(s.skills[k.id], 0, 1000));
+    for (let l = k.max; l < had; l++) s.coins += skillCost(k, l);
+    s.skills[k.id] = Math.min(had, k.max);
+  }
   s.maxCoops = Math.max(1, Math.floor(s.maxCoops), s.coops.filter((c) => c.own).length);
 }
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought

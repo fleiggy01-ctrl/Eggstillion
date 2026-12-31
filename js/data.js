@@ -389,10 +389,10 @@ export const SKILLS = [
   // Fortune
   { id: 'l_gold1', b: 'luck', tier: 0, name: 'Golden Touch',     desc: '+0.1% golden egg chance',            max: 10, add: { gold: 0.001 } },
   { id: 'l_daily', b: 'luck', tier: 1, name: 'Daily Dozen',      desc: '+10% coins from daily challenges',   max: 10, add: { daily: 0.1 }, req: ['l_gold1', 1] },
-  { id: 'l_goldv', b: 'luck', tier: 2, name: 'Heavy Yolk',       desc: '+1 coin per golden egg',             max: 5,  add: { goldv: 1 }, req: ['l_gold1', 3] },
+  { id: 'l_goldv', b: 'luck', tier: 2, name: 'Heavy Yolk',       desc: '+1 coin per golden egg',             max: 2,  add: { goldv: 1 }, req: ['l_gold1', 3] },
   { id: 'l_farm', b: 'luck', tier: 3, name: 'Lucky Farm',        desc: '+1 coin when you buy a new farm',    max: 5,  add: { farmcoins: 1 }, req: ['l_daily', 3] },
   { id: 'l_gold2', b: 'luck', tier: 4, name: 'Golden Streak',    desc: '+0.1% golden egg chance',            max: 10, add: { gold: 0.001 }, req: ['l_gold1', 6] },
-  { id: 'l_jack', b: 'luck', tier: 6, name: 'Jackpot',           desc: '+2% chance a golden egg pays x5',    max: 5,  add: { jackpot: 0.02 }, req: ['l_goldv', 3] },
+  { id: 'l_jack', b: 'luck', tier: 6, name: 'Jackpot',           desc: '+2% chance a golden egg pays x5',    max: 5,  add: { jackpot: 0.02 }, req: ['l_goldv', 2] },
   { id: 'l_gold3', b: 'luck', tier: 7, name: 'Midas Hens',       desc: '+0.1% golden egg chance',            max: 10, add: { gold: 0.001 }, req: ['l_gold2', 6] },
   // Builders
   { id: 'b_cost1', b: 'barn', tier: 1, name: 'Bulk Discount',    desc: '-2% on coop and farmhouse upgrades', max: 10, add: { discount: 0.02 } },
