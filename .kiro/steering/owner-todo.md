@@ -25,6 +25,8 @@ At the start of a session, briefly remind the owner of open items, and move item
 - 10 languages, opt-in rewarded ads only, 13+ audience, minimal data (same privacy setup as Spudillion).
 - Balance (playtest bots, `test/playtest.mjs`): golden egg chances at a third of the original, Heavy Yolk max level 2,
   farms cost x1.55 each after farm 10, Coop Space adds +2, +3, +4 … chickens per level.
-- Website icon: chosen by the owner on the studio site (bustedpluggerstudios.com). The app icon is still the rooster
-  in `icons/icon.svg`; ask before changing it.
+- Icon: a happy white hen on her nest with a white egg and a golden egg, on the Green Meadow farm (no tail feather).
+  The same art is the app icon, the Play listing icon and the studio website's icon. It lives in `icons/icon-art.mjs`;
+  `node tools/make-icons.mjs` writes every icon file from it (copy `store/icon-512.png` to the website's
+  `assets/eggstillion-icon.png` when it changes).
 - Privacy policy lives on the studio site at /eggstillion/privacy.html; keep it the same as `privacy.html` here.
