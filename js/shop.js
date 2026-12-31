@@ -179,3 +179,17 @@ export async function watchAd() {
     loadAd();   // get the next one ready
   }
 }
+
+// The random RevenueCat ID for this copy of the game, for support emails (e.g. data deletion).
+export async function supportId() {
+  const { Purchases } = P();
+  if (!Purchases || !shop.available) return null;
+  try { const r = await Purchases.getAppUserID(); return (r && r.appUserID) || null; } catch (e) { return null; }
+}
+
+// Google's privacy options form, for players who want to change their ad consent.
+export async function adPrivacyOptions() {
+  const { AdMob } = P();
+  if (!AdMob) return false;
+  try { await AdMob.showPrivacyOptionsForm(); return true; } catch (e) { return false; }
+}

@@ -1,7 +1,7 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
   MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
-  farmName, farmStartCash, capAt, goldenValue, themeDef, itemOf, eggValue, priceText, GAME,
+  farmName, farmStartCash, capAt, BUILD, goldenValue, themeDef, itemOf, eggValue, priceText, GAME,
 } from './data.js';
 import {
   G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount,
@@ -13,10 +13,11 @@ import { fmt, fmtTime, setNumberStyle } from './util.js';
 import { drawRooster, ico } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
 import { sfx, applyVolumes, unlockAudio } from './audio.js';
-import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases } from './shop.js';
+import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases, supportId, adPrivacyOptions } from './shop.js';
 import { buzz, isNative, applySystemBars } from './native.js';
 import { coinDisplay, setCoinRefresh, setTrophyGate } from './fx.js';
 import { LANGS, t, currentLang } from './i18n.js';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -745,6 +746,11 @@ function panelStore() {
   const restore = el('button', 'chip', 'Restore purchases');
   restore.onclick = async () => { const r = await restorePurchases(); if (r.message) toast(r.message); draw(); };
   root.appendChild(restore);
+  if (isNative) {
+    const privacy = el('button', 'chip', `${ico('gear')} Ad privacy choices`);
+    privacy.onclick = async () => { if (!(await adPrivacyOptions())) toast('No ad privacy choices are needed where you are.'); };
+    root.appendChild(privacy);
+  }
   let rows = [], packs = [], adUpdate = null;
   const draw = () => {
     list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; adUpdate = null;
@@ -926,6 +932,57 @@ export function toggleMute() {
   applyVolumes(); updateMuteButton(); save();
 }
 let settingsQueued = false;
+// Settings > Send feedback: an email to the studio with the version, phone and language filled in.
+// Nothing is sent unless the player presses Send in their email app.
+const SUPPORT = 'support@bustedpluggerstudios.com';
+function phoneModel() {
+  const ua = navigator.userAgent || '';
+  const m = ua.match(/Android ([\d.]+);\s*([^;)]+)/);
+  return m ? `Android ${m[1]}, ${m[2].replace(/ Build\/.*$/, '').trim()}` : ua.slice(0, 80);
+}
+function feedbackLink() {
+  const a = el('a', 'chip feedback', `${ico('hen')} Send feedback`);
+  const refresh = () => {
+    const body = [t('Write your message here:'), '', '', '', '---', `${GAME.name} v${GAME.version} (build ${BUILD})`, `${t('Phone')}: ${phoneModel()}`, `${t('Language')}: ${currentLang()}`].join('\n');
+    a.href = `mailto:${SUPPORT}?subject=${encodeURIComponent(`${GAME.name} feedback`)}&body=${encodeURIComponent(body)}`;
+  };
+  refresh();
+  a.addEventListener('pointerdown', refresh);
+  a.target = '_blank'; a.rel = 'noopener';
+  return a;
+}
+
+// Cloud save status and buttons (Android app with Play Games set up).
+function cloudSection() {
+  const box = el('div', 'cloudbox');
+  const note = el('div', 'note');
+  const btn = el('button', 'chip', '');
+  box.append(note, btn);
+  // one unit only ("5m ago", "2h ago"), so the sentence has one number to translate around
+  const ago = (at) => { const s = Math.round((Date.now() - at) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)}m ago` : `${Math.floor(s / 3600)}h ago`; };
+  const draw = () => {
+    if (!box.isConnected && box._drawn) return;
+    box._drawn = true;
+    if (!cloud.signedIn) {
+      note.textContent = 'Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.';
+      btn.innerHTML = `${ico('check')} Sign in to Google Play Games`;
+      btn.onclick = async () => { btn.disabled = true; const ok = await signInCloud(); btn.disabled = false; if (!ok) toast('Google Play Games sign-in did not finish.', 'close'); draw(); };
+    } else {
+      note.textContent = cloud.pending ? 'Cloud save: waiting for you to pick which save to keep.'
+        : cloud.busy ? 'Cloud save: saving...'
+        : cloud.error ? `Cloud save: ${cloud.error}`
+        : cloud.lastUpload ? `Cloud save: on. Last saved ${ago(cloud.lastUpload)}.`
+        : 'Cloud save: on. Saves every few minutes and when you leave the game.';
+      btn.innerHTML = `${ico('check')} Save to cloud now`;
+      btn.disabled = cloud.busy || cloud.pending;
+      btn.onclick = async () => { btn.disabled = true; const ok = await uploadNow(true); toast(ok ? 'Saved to Google Play Games.' : 'Could not save to the cloud. Try again later.', ok ? 'check' : 'close'); draw(); };
+    }
+  };
+  draw();
+  onCloudChange(draw);
+  return box;
+}
+
 // Me > My stats
 function myStats() {
   const s = G.s;
@@ -1031,7 +1088,17 @@ function buildSettings(card, done) {
   backup.id = 'savebackup';
   backup.onclick = () => { done(); saveBackup(); };
   card.appendChild(backup);
-  card.appendChild(el('div', 'note about', `${GAME.name} · &copy; ${GAME.year} ${GAME.studio}`));
+  if (isNative && cloud.available) card.appendChild(cloudSection());
+  // Help & questions: the studio website's answers page (opens in the browser)
+  const help = el('a', 'chip', `${ico('star')} Help & questions`);
+  help.href = GAME.helpUrl; help.target = '_blank'; help.rel = 'noopener';
+  card.append(help, feedbackLink());
+  if (isNative) {
+    const sid = el('div', 'note about');
+    card.appendChild(sid);
+    supportId().then((id) => { if (!id) return; sid.textContent = 'Purchase support ID (include it if you email us):'; const v = el('span', '', ` ${id}`); v.setAttribute('data-noi18n', ''); sid.appendChild(v); });
+  }
+  card.appendChild(el('div', 'note about', `${GAME.name} v${GAME.version} · &copy; ${GAME.year} ${GAME.studio}<br><a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a>`));
   // reset: only here in Settings, so it can't be tapped by accident
   const danger = el('div', 'danger');
   const rb = el('button', 'chip', 'Reset all progress');
@@ -1039,7 +1106,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
-      + '<p><b>You keep:</b> things bought in the Store, achievements and their rewards, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>',
+      + '<p><b>You keep:</b> things bought in the Store, achievements and their rewards, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
     [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);

@@ -1,0 +1,53 @@
+# Testing on a real Android phone
+
+Some things can only be checked on a phone: touch, vibration, the back button, rotation and
+speed. This list takes about 15 minutes.
+
+## Install the test build
+
+1. Open the repository on GitHub, then **Actions**, then the newest green **Android build** run on `main`.
+2. Under **Artifacts**, download **eggstillion-debug-apk** (a zip with `app-debug.apk` inside).
+3. On the phone, open the zip, tap `app-debug.apk` and allow installing from this source when asked.
+   It installs like any other app and can be uninstalled the same way.
+
+## First minutes
+- [ ] A new game shows the guided start: the arrow points at the farmhouse, then the coop, then the Coops and House tabs. Skip ends it.
+- [ ] Tapping the farmhouse hatches chickens that walk to the chosen coop. Tapping a coop collects its eggs.
+
+## Touch
+- [ ] Tap Buy once: it buys exactly one.
+- [ ] Hold Buy: after about half a second it keeps buying, faster and faster, and stops when the money runs out. Letting go does not buy one more.
+- [ ] Start a hold on a Buy button and drag up to scroll: the list scrolls and nothing more is bought.
+- [ ] Hold a coop, an upgrade or a skill name (not its button): the details popup opens. Scrolling over a name does not open it.
+
+## Vibration (Settings > Vibration: on)
+- [ ] Tabs and x1/x10/Max: a very light tick.
+- [ ] A purchase: a medium buzz. One you can't afford: a soft double buzz.
+- [ ] A golden egg, a new farm or an achievement: a firmer pattern.
+- [ ] Vibration: off silences all of them.
+
+## Back button
+- [ ] Closes the open popup, then the open panel, then leaves the game (it stays in the background).
+- [ ] Settings > Save backup: back returns to Settings.
+- [ ] Me > My stats: back closes it.
+
+## Leaving and coming back
+- [ ] Go to the home screen for a few minutes and come back: a Welcome back popup shows what the hens laid.
+- [ ] The music fades out when leaving and fades back in on return.
+
+## Phone on its side
+- [ ] Rotate to landscape: the farm sits on the left with the coop buttons on the right. Panels open beside the farm.
+- [ ] Nothing is hidden under the camera cut-out or the navigation bar. Rotating back returns everything to normal.
+
+## TalkBack (Android's screen reader, Settings > Accessibility)
+- [ ] The mute, settings and close (X) buttons are read out by name, in the game's language.
+
+## Speed on an older phone
+- [ ] Play for 5 minutes with six coops full of hens: the farm stays smooth and the phone doesn't get hot.
+- [ ] Settings > Battery saver: on still looks smooth.
+- [ ] At night (or set the phone's clock to 22:00), the fireflies and lit windows don't make it stutter.
+
+## Settings links
+- [ ] Help & questions opens the help page in the browser. Send feedback opens the email app with the version and phone filled in.
+
+Send Kiro anything that looks wrong, with the phone model.

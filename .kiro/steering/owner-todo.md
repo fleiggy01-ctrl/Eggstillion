@@ -1,0 +1,30 @@
+# Eggstillion owner to-do list (remind the owner at the start of each session)
+
+Things only the owner (fleiggy01-ctrl) can do for Eggstillion. Spudillion has its own list in its repository.
+At the start of a session, briefly remind the owner of open items, and move items to "Done" when they confirm.
+
+## Open
+- [ ] Test the game on your own phone with `DEVICE-TEST.md` (debug APK from GitHub Actions, about 15 minutes).
+- [ ] After the organisation Play Console account exists (see Spudillion's list: ABN business name, D-U-N-S):
+  create the Eggstillion app with package `com.bustedpluggerstudios.eggstillion`, and fill in the App content forms
+  from `store/PLAY-FORMS.md`.
+- [ ] AdMob: add an Eggstillion app and a **Rewarded** ad unit (reward: 2 skill coins), then send Kiro the app ID and
+  the unit ID. Until then the manifest uses Google's sample app ID and ads stay off. Add your phone as a test device.
+  The publisher line already in `app-ads.txt` on the studio site covers both games.
+- [ ] RevenueCat: add Eggstillion as a new app (Google Play), import the products from `MONETIZATION.md`, and send Kiro
+  the `goog_` public SDK key.
+- [ ] Play Games Services: set it up with Saved games on (`store/PLAY-FORMS.md` section 11), then send Kiro the project ID
+  so cloud saves switch on.
+- [ ] Upload signing key: same decision as Spudillion (Kiro can generate it and store it as GitHub Actions secrets).
+- [ ] Translations (9 languages) were drafted by Kiro: before launch, have a native speaker play through each language
+  (Settings > Language) and send corrections. Files: `js/lang_<code>.js`.
+- [ ] After the first upload to a testing track: read the **pre-launch report** and watch **Android vitals**.
+
+## Decided
+- Rebuilt on Spudillion's engine (`.kiro/steering/rebuild-plan.md`). Tagline: "No thoughts. Just eggs."
+- 10 languages, opt-in rewarded ads only, 13+ audience, minimal data (same privacy setup as Spudillion).
+- Balance (playtest bots, `test/playtest.mjs`): golden egg chances at a third of the original, Heavy Yolk max level 2,
+  farms cost x1.55 each after farm 10, Coop Space adds +2, +3, +4 … chickens per level.
+- Website icon: chosen by the owner on the studio site (bustedpluggerstudios.com). The app icon is still the rooster
+  in `icons/icon.svg`; ask before changing it.
+- Privacy policy lives on the studio site at /eggstillion/privacy.html; keep it the same as `privacy.html` here.
