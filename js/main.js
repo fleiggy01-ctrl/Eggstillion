@@ -7,7 +7,8 @@ import {
   ensureDaily, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned,
 } from './state.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } from './sprites.js';
-import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, openTabName } from './ui.js';
+import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, openTabName, choice } from './ui.js';
+import { initCloud, uploadNow } from './cloud.js';
 import { tickTutorial, onTutorialDone, tutorialActive, setFarmPoint } from './tutorial.js';
 import { celebrate, trophy, countUp } from './fx.js';
 import { sfx, ambient, unlockAudio, suspendAudio, resumeAudio } from './audio.js';
@@ -15,7 +16,7 @@ import { submitScore } from './leaderboard.js';
 import { initShop, initAds } from './shop.js';
 import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js';
 import { startTitle, stopTitle } from './title.js';
-import { isNative, initNative, buzz } from './native.js';
+import { isNative, initNative, buzz, askForReview } from './native.js';
 import { fmt, fmtTime, clamp } from './util.js';
 import { dayPhase, houseLights, drawDayNight } from './daynight.js';
 
@@ -146,7 +147,9 @@ on((type, d) => {
     celebrate('big', 'New farm!');
     setTimeout(() => modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
       `<p>Every egg pays <b>x${G.st.farmMult.toFixed(2)}</b> now, and you earned <b>+${d.coins} coins</b>.</p>` +
-      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : ''), 'Cluck yeah!'), 1300);
+      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : ''), 'Cluck yeah!',
+      // a happy moment: reaching farm 3 or farm 10 may bring up Google Play's rating box (at most every 120 days)
+      () => { if (d.farms === 2 || d.farms === 9) askForReview(); }), 1300);
   } else if (type === 'achievement') {
     sfx.unlock(); save();
     // a gold trophy card slides down from the top; tap it to see the achievements
@@ -491,6 +494,17 @@ function boot() {
   save();
   resize();
   requestAnimationFrame(frame);
+  // Android app: cloud save through Google Play Games (does nothing until it is set up)
+  initCloud(had, {
+    notify: (m) => modal(`<h3>${ico('check')} Cloud save loaded</h3><p>${m}</p>`, 'Great!'),
+    ask: (info, useCloud, keepDevice) => choice(
+      '<h3>Which farm do you want?</h3><p>Google Play Games has a save that is further along than this phone.</p>'
+      + `<div class="statgrid"><div class="statrow">${ico('egg')}<span>Cloud save</span><b>${fmt(info.cloudTotal)}</b></div>`
+      + `<div class="statrow">${ico('egg')}<span>This phone</span><b>${fmt(info.deviceTotal)}</b></div></div><p class="note">Eggs collected on each.</p>`
+      + (info.cloudAt ? `<p class="note">Cloud save date: <span data-noi18n>${new Date(info.cloudAt).toLocaleDateString(currentLang())}</span></p>` : '')
+      + '<p class="note">The one you don\'t pick is replaced. Things bought in the Store are kept either way.</p>',
+      [{ text: 'Use cloud save', onClick: useCloud }, { text: 'Keep this phone\'s save', alt: true, onClick: keepDevice }], { noX: true }),
+  });
   // guided start: points at the farm through the canvas scale
   setFarmPoint((gx, gy) => { const r = canvas.getBoundingClientRect(), k = r.width / view.w; return { x: r.left + (gx + view.ox) * k, y: r.top + (gy + view.oy) * k }; });
   setInterval(() => tickTutorial(openTabName()), 200);
@@ -535,7 +549,7 @@ initNative({
     if (document.querySelector('.fullscreen')) return true; // first-run rooster screen: stay put
     return backPressed();
   },
-  onPause: () => { save(); suspendAudio(); },
+  onPause: () => { save(); uploadNow(); suspendAudio(); },
   onResume: () => {
     resumeAudio();
     const back = applyOffline();

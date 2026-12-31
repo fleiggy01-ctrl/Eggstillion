@@ -194,6 +194,21 @@ fresh(); assert.equal(G.s.tut, 0);
   assert.equal(G.s.coins, D.skillCost(k, 2) + D.skillCost(k, 3) + D.skillCost(k, 4), 'refund for levels 3-5');
   delete globalThis.localStorage;
 }
+// cloud saves: picking either save keeps every purchase
+{
+  const { mergePurchases, decide, parseCloud } = await import('../js/cloud.js');
+  const prod = D.PRODUCTS[0];
+  const phone = { ...newState(), purchases: { [prod.id]: 1 }, credited: { tx1: 1 }, firstUsed: {} };
+  const cloudSave = { ...newState(), total: 5000, purchases: {}, credited: { tx2: 1 }, firstUsed: { coins_100: 1 } };
+  const m = mergePurchases(cloudSave, phone);
+  assert.ok(m.purchases[prod.id] && m.owned[`${prod.slot}:${prod.item}`], 'bought item kept');
+  assert.ok(m.credited.tx1 && m.credited.tx2 && m.firstUsed.coins_100, 'orders and discounts combined');
+  assert.equal(m.total, 5000, 'progress comes from the chosen save');
+  fresh(); assert.equal(decide(parseCloud(JSON.stringify({ save: cloudSave })), false), 'restore');
+  G.s.total = 100; G.s.hatched = 5; assert.equal(decide(parseCloud(JSON.stringify({ save: cloudSave })), true), 'ask');
+  G.s.total = 9999; assert.equal(decide(parseCloud(JSON.stringify({ save: cloudSave })), true), 'keep');
+  assert.equal(parseCloud('nonsense'), null);
+}
 console.log('rules OK');
 
 // ---- economy bot ----

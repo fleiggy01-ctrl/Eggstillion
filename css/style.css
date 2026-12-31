@@ -374,3 +374,4 @@ html.hc .chip.on, html.hc .seg button.on, html.hc #tabs button.on { outline: 3px
 #tut .tutskip { pointer-events: auto; flex: none; border: 0; border-radius: 5px; background: #e0cca4; color: #5a4028; font-size: 11px; padding: 5px 9px; }
 html.hc #tut .tutbubble { border-color: #000; }
 @media (prefers-reduced-motion: reduce) { #tut .tutarrow { animation: none; } }
+.cloudbox { margin-top: 8px; }

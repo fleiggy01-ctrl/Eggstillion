@@ -1,0 +1,155 @@
+// Cloud saves through Google Play Games (Android app only), ported from Spudillion.
+// The save is kept in the player's own Play Games account; it never reaches the studio.
+// Everything here is a no-op in a browser or until Play Games is set up in the app
+// (android/app/src/main/res/values/strings.xml, game_services_project_id).
+import { G, save, stopSaving, SAVE_KEY } from './state.js';
+import { PRODUCTS } from './data.js';
+import { isNative } from './native.js';
+
+const C = typeof window !== 'undefined' ? window.Capacitor : null;
+const plugin = () => (isNative && C && C.Plugins && C.Plugins.PlayGamesSaves) || null;
+
+const UPLOAD_EVERY_MS = 3 * 60 * 1000;
+const RESTORED_FLAG = 'eggstillion_cloud_restored';
+
+export const cloud = {
+  available: false,  // Play Games is set up in this build
+  signedIn: false,
+  busy: false,
+  lastUpload: 0,     // ms timestamp of the last successful upload this session
+  error: '',
+  pending: false,    // waiting for the player to pick a save: nothing is uploaded meanwhile
+};
+let lastSent = '';
+let ready = false;    // the game has loaded its save
+let ask = null;       // ui hook: ask(info, onCloud, onDevice)
+let notify = null;    // ui hook: notify(message)
+const listeners = [];
+export const onCloudChange = (fn) => listeners.push(fn);
+const changed = () => { for (const fn of listeners) fn(); };
+
+// ---------- payload ----------
+export const cloudPayload = () => JSON.stringify({ v: 1, at: Date.now(), save: G.s });
+// Same content apart from timestamps: no need to upload again.
+const fingerprint = () => JSON.stringify({ ...G.s, lastSeen: 0 });
+
+export function parseCloud(text) {
+  let p = null;
+  try { p = JSON.parse(text); } catch (e) { return null; }
+  if (!p || typeof p !== 'object' || !p.save || typeof p.save !== 'object') return null;
+  const total = Number(p.save.total);
+  return { at: Number(p.at) || 0, save: p.save, total: Number.isFinite(total) ? total : 0 };
+}
+
+// Purchases are never lost by picking the other save: bought items, the Google orders already
+// paid out and used-up first-purchase discounts from both saves are combined.
+export function mergePurchases(keep, other) {
+  const obj = (v) => (v && typeof v === 'object' ? v : {});
+  const out = { ...keep };
+  for (const k of ['purchases', 'credited', 'firstUsed']) out[k] = { ...obj(other && other[k]), ...obj(keep[k]) };
+  out.owned = { ...obj(keep.owned) };
+  for (const p of PRODUCTS) if (out.purchases[p.id]) out.owned[`${p.slot}:${p.item}`] = 1;
+  const ads = (s) => (s && s.ads && typeof s.ads.day === 'string' ? s.ads : { day: '', count: 0 });
+  const a = ads(keep), b = ads(other);
+  out.ads = a.day === b.day ? { day: a.day, count: Math.max(+a.count || 0, +b.count || 0) } : (a.day > b.day ? a : b);
+  return out;
+}
+
+// What to do with a cloud save found at launch.
+//  'restore' - this phone has no game yet: load the cloud save straight away
+//  'ask'     - the cloud save is further along than this phone: let the player choose
+//  'keep'    - this phone is up to date (or ahead): keep it and upload it later
+export function decide(cloudSave, hadLocalSave) {
+  if (!cloudSave) return 'keep';
+  if (!hadLocalSave || (G.s.total === 0 && G.s.hatched === 0)) return cloudSave.total > 0 ? 'restore' : 'keep';
+  return cloudSave.total > G.s.total ? 'ask' : 'keep';
+}
+
+// Writes the cloud save over this phone's save (keeping this phone's purchases), then restarts on it.
+export function applyCloud(cloudSave) {
+  const next = mergePurchases(cloudSave.save, G.s);
+  stopSaving();
+  try {
+    localStorage.setItem(SAVE_KEY + '_bak', JSON.stringify(G.s));
+    localStorage.setItem(SAVE_KEY, JSON.stringify(next));
+    sessionStorage.setItem(RESTORED_FLAG, '1');
+  } catch (e) { /* storage blocked: nothing we can do */ }
+  location.reload();
+}
+
+// ---------- talking to Play Games ----------
+async function refreshStatus() {
+  const p = plugin();
+  if (!p) return;
+  try {
+    const r = await p.status();
+    cloud.available = !!r.available;
+    cloud.signedIn = !!r.signedIn;
+  } catch (e) { cloud.available = false; cloud.signedIn = false; }
+  changed();
+}
+
+export async function uploadNow(force = false) {
+  const p = plugin();
+  if (!p || !cloud.signedIn || cloud.pending || cloud.busy || !ready) return false;
+  const fp = fingerprint();
+  if (!force && fp === lastSent) return true;
+  cloud.busy = true; changed();
+  try {
+    save();
+    await p.save({ data: cloudPayload(), description: `${G.s.name}: ${Math.floor(G.s.total).toLocaleString('en')} eggs`, progress: Math.floor(G.s.total) });
+    lastSent = fp;
+    cloud.lastUpload = Date.now();
+    cloud.error = '';
+    return true;
+  } catch (e) {
+    cloud.error = 'Could not reach Google Play Games. Will try again later.';
+    return false;
+  } finally { cloud.busy = false; changed(); }
+}
+
+async function checkCloud(hadLocalSave) {
+  const p = plugin();
+  if (!p || !cloud.signedIn) return;
+  let r;
+  try { r = await p.load(); } catch (e) { cloud.error = 'Could not reach Google Play Games.'; changed(); return; }
+  const cs = r && r.found ? parseCloud(r.data) : null;
+  const what = decide(cs, hadLocalSave);
+  if (what === 'restore') { applyCloud(cs); return; }
+  if (what === 'ask' && ask) {
+    cloud.pending = true; changed();
+    ask({ cloudTotal: cs.total, cloudAt: cs.at || r.modified || 0, deviceTotal: G.s.total },
+      () => applyCloud(cs),
+      () => { cloud.pending = false; uploadNow(true); });
+    return;
+  }
+  uploadNow();
+}
+
+// Called from the Settings button.
+export async function signInCloud() {
+  const p = plugin();
+  if (!p) return false;
+  try { const r = await p.signIn(); cloud.signedIn = !!r.signedIn; } catch (e) { cloud.signedIn = false; }
+  changed();
+  if (cloud.signedIn) await checkCloud(true);
+  return cloud.signedIn;
+}
+
+// hooks: { ask(info, useCloud, keepDevice), notify(message) }
+export async function initCloud(hadLocalSave, hooks = {}) {
+  ready = true;
+  ask = hooks.ask || null;
+  notify = hooks.notify || null;
+  try {
+    if (sessionStorage.getItem(RESTORED_FLAG)) {
+      sessionStorage.removeItem(RESTORED_FLAG);
+      if (notify) notify('Cloud save loaded from Google Play Games.');
+    }
+  } catch (e) { /* ignore */ }
+  if (!plugin()) return;
+  await refreshStatus();
+  if (!cloud.available) return;
+  setInterval(() => uploadNow(), UPLOAD_EVERY_MS);
+  await checkCloud(hadLocalSave);
+}

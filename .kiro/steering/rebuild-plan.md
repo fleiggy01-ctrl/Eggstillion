@@ -31,8 +31,12 @@ Eggstillion. Decided 30 Dec 2026:
    and a once-per-farm "Saving up?" hint after 3 minutes with nothing to buy. Balance questions for the owner
    decided 1B and 2B: golden egg chances cut to a third (0.35% base, skills +0.1%), farms cost x1.55 each after
    farm 10 (was x1.5). Coop Space now adds +2, +3, +4 … chickens per level (499 at level 30, was 64).
-6. **Store and launch:** cloud saves, real shop setup notes, privacy policy, Play forms, release notes,
-   listings and screenshots in 10 languages, tablet shots, video, help page, website card update.
+6. **Store and launch**, in three PRs:
+   - 6a (PR #19): cloud saves (js/cloud.js), Help & questions, Send feedback, privacy link and support ID in Settings,
+     Ad privacy choices in the Store, the rating prompt at farms 3 and 10, privacy.html, store/PLAY-FORMS.md,
+     store/RELEASE-NOTES.md (English), DEVICE-TEST.md, .kiro/steering/owner-todo.md.
+   - 6b: store listings, release notes and phone/tablet screenshots in 10 languages, feature graphic, video.
+   - 6c (website repo): /eggstillion/privacy.html and help.html, and the games-page card screenshots.
 
 Owner to-dos specific to Eggstillion: create an AdMob app for it (the manifest uses Google's sample ID until
 then), RevenueCat project, Play Games project, and the same Play Console steps as Spudillion.

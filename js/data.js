@@ -6,6 +6,9 @@ export const GAME = {
   tagline: 'No thoughts. Just eggs.',
   studio: 'Busted Plugger Studios',
   year: 2026,
+  version: '1.0.0',   // versionName in android/app/build.gradle
+  privacyUrl: 'https://bustedpluggerstudios.com/eggstillion/privacy.html',
+  helpUrl: 'https://bustedpluggerstudios.com/eggstillion/help.html', // answers to common questions
 };
 // Build number: bump it with versionCode in android/app/build.gradle for every Play upload.
 export const BUILD = 1;

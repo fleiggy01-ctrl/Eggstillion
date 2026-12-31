@@ -385,6 +385,7 @@ html.hc .chip.on, html.hc .seg button.on, html.hc #tabs button.on { outline: 3px
 #tut .tutskip { pointer-events: auto; flex: none; border: 0; border-radius: 5px; background: #e0cca4; color: #5a4028; font-size: 11px; padding: 5px 9px; }
 html.hc #tut .tutbubble { border-color: #000; }
 @media (prefers-reduced-motion: reduce) { #tut .tutarrow { animation: none; } }
+.cloudbox { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -1103,6 +1104,41 @@ const LANG_ES = {
   "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "¡Ya eres todo un granjero! Sigue mejorando y construye más corrales: los últimos ponen huevos más valiosos.",
   "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "¿Ahorrando? La próxima granja está a unos {0} {1}. Tus gallinas siguen poniendo mientras no estás, así que es buen momento para un descanso.",
   "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "¿Ahorrando? La próxima granja está a unos {0} {1}. Toca tus corrales para encontrar huevos dorados: sus monedas de talento hacen cada granja más rápida.",
+  "Great!": "¡Genial!",
+  "Cloud save loaded from Google Play Games.": "Partida en la nube cargada desde Google Play Games.",
+  "Which farm do you want?": "¿Qué granja quieres?",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games tiene una partida más avanzada que este teléfono.",
+  "Use cloud save": "Usar partida de la nube",
+  "Keep this phone's save": "Conservar la partida de este teléfono",
+  "Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.": "Nube: desactivada. Inicia sesión en Google Play Games para proteger tu granja y llevarla a un teléfono nuevo.",
+  "Google Play Games sign-in did not finish.": "No se completó el inicio de sesión en Google Play Games.",
+  "Cloud save: waiting for you to pick which save to keep.": "Nube: esperando que elijas qué partida conservar.",
+  "Cloud save: saving...": "Nube: guardando...",
+  "Cloud save: on. Last saved just now.": "Nube: activada. Guardado hace un momento.",
+  "Cloud save: on. Last saved {0} ago.": "Nube: activada. Guardado hace {0}.",
+  "Cloud save: on. Saves every few minutes and when you leave the game.": "Nube: activada. Guarda cada pocos minutos y al salir del juego.",
+  "Saved to Google Play Games.": "Guardado en Google Play Games.",
+  "Could not save to the cloud. Try again later.": "No se pudo guardar en la nube. Inténtalo más tarde.",
+  "Help & questions": "Ayuda y preguntas",
+  "Write your message here:": "Escribe tu mensaje aquí:",
+  "Phone": "Teléfono",
+  "Privacy policy": "Política de privacidad",
+  "No ad privacy choices are needed where you are.": "Donde estás no hace falta elegir opciones de privacidad de anuncios.",
+  "Cloud save loaded": "Partida en la nube cargada",
+  "Cloud save": "Partida en la nube",
+  "This phone": "Este teléfono",
+  "Eggs collected on each.": "Huevos recogidos en cada una.",
+  "Cloud save date:": "Fecha de la partida en la nube:",
+  "The one you don't pick is replaced. Things bought in the Store are kept either way.": "La que no elijas se reemplaza. Lo que compraste en la Tienda se conserva en ambos casos.",
+  "Sign in to Google Play Games": "Iniciar sesión en Google Play Games",
+  "Cloud save: Could not reach Google Play Games. Will try again later.": "Nube: no se pudo conectar con Google Play Games. Se intentará más tarde.",
+  "Cloud save: Could not reach Google Play Games.": "Nube: no se pudo conectar con Google Play Games.",
+  "Save to cloud now": "Guardar en la nube ahora",
+  "Your cloud save is replaced too.": "Tu partida en la nube también se reemplaza.",
+  "Send feedback": "Enviar comentarios",
+  "Purchase support ID (include it if you email us):": "ID de soporte de compras (inclúyelo si nos escribes):",
+  "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Política de privacidad</1>",
+  "Ad privacy choices": "Opciones de privacidad de anuncios",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -1739,6 +1775,41 @@ const LANG_PT = {
   "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "Agora você é um verdadeiro fazendeiro! Continue melhorando e construa mais galinheiros: os próximos põem ovos mais valiosos.",
   "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "Juntando dinheiro? A próxima fazenda está a cerca de {0} {1}. Suas galinhas continuam botando enquanto você está fora, então é um bom momento para uma pausa.",
   "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "Juntando dinheiro? A próxima fazenda está a cerca de {0} {1}. Toque nos galinheiros para achar ovos dourados: as Moedas de Habilidade deixam cada fazenda mais rápida.",
+  "Great!": "Ótimo!",
+  "Cloud save loaded from Google Play Games.": "Save na nuvem carregado do Google Play Games.",
+  "Which farm do you want?": "Qual fazenda você quer?",
+  "Google Play Games has a save that is further along than this phone.": "O Google Play Games tem um save mais adiantado que este celular.",
+  "Use cloud save": "Usar save da nuvem",
+  "Keep this phone's save": "Manter o save deste celular",
+  "Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.": "Save na nuvem: desligado. Entre no Google Play Games para manter sua fazenda segura e levá-la para um celular novo.",
+  "Google Play Games sign-in did not finish.": "O login no Google Play Games não foi concluído.",
+  "Cloud save: waiting for you to pick which save to keep.": "Save na nuvem: esperando você escolher qual save manter.",
+  "Cloud save: saving...": "Save na nuvem: salvando...",
+  "Cloud save: on. Last saved just now.": "Save na nuvem: ligado. Salvo agora mesmo.",
+  "Cloud save: on. Last saved {0} ago.": "Save na nuvem: ligado. Salvo há {0}.",
+  "Cloud save: on. Saves every few minutes and when you leave the game.": "Save na nuvem: ligado. Salva a cada poucos minutos e quando você sai do jogo.",
+  "Saved to Google Play Games.": "Salvo no Google Play Games.",
+  "Could not save to the cloud. Try again later.": "Não foi possível salvar na nuvem. Tente de novo mais tarde.",
+  "Help & questions": "Ajuda e perguntas",
+  "Write your message here:": "Escreva sua mensagem aqui:",
+  "Phone": "Celular",
+  "Privacy policy": "Política de privacidade",
+  "No ad privacy choices are needed where you are.": "Não é preciso escolher a privacidade de anúncios onde você está.",
+  "Cloud save loaded": "Save na nuvem carregado",
+  "Cloud save": "Save na nuvem",
+  "This phone": "Este celular",
+  "Eggs collected on each.": "Ovos coletados em cada um.",
+  "Cloud save date:": "Data do save na nuvem:",
+  "The one you don't pick is replaced. Things bought in the Store are kept either way.": "O que você não escolher será substituído. O que você comprou na Loja é mantido de qualquer forma.",
+  "Sign in to Google Play Games": "Entrar no Google Play Games",
+  "Cloud save: Could not reach Google Play Games. Will try again later.": "Save na nuvem: não foi possível acessar o Google Play Games. Vamos tentar de novo mais tarde.",
+  "Cloud save: Could not reach Google Play Games.": "Save na nuvem: não foi possível acessar o Google Play Games.",
+  "Save to cloud now": "Salvar na nuvem agora",
+  "Your cloud save is replaced too.": "Seu save na nuvem também será substituído.",
+  "Send feedback": "Enviar feedback",
+  "Purchase support ID (include it if you email us):": "ID de suporte da compra (inclua se você nos enviar um e-mail):",
+  "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Política de privacidade</1>",
+  "Ad privacy choices": "Opções de privacidade de anúncios",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -2376,6 +2447,41 @@ const LANG_DE = {
   "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "Jetzt bist du ein echter Bauer! Verbessere weiter und baue mehr Ställe: spätere legen wertvollere Eier.",
   "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "Du sparst? Der nächste Hof ist in etwa {0} {1} erreicht. Deine Hühner legen weiter, während du weg bist, also passt eine Pause gut.",
   "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "Du sparst? Der nächste Hof ist in etwa {0} {1} erreicht. Tippe auf deine Ställe für goldene Eier: ihre Skill-Münzen machen jeden Hof schneller.",
+  "Great!": "Super!",
+  "Cloud save loaded from Google Play Games.": "Cloud-Speicherstand aus Google Play Games geladen.",
+  "Which farm do you want?": "Welchen Hof möchtest du?",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games hat einen Spielstand, der weiter ist als dieses Handy.",
+  "Use cloud save": "Cloud-Stand nutzen",
+  "Keep this phone's save": "Stand von diesem Handy behalten",
+  "Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.": "Cloud-Speicher: aus. Melde dich bei Google Play Games an, um deinen Hof zu sichern und aufs neue Handy mitzunehmen.",
+  "Google Play Games sign-in did not finish.": "Anmeldung bei Google Play Games wurde nicht abgeschlossen.",
+  "Cloud save: waiting for you to pick which save to keep.": "Cloud-Speicher: wartet, welchen Stand du behalten willst.",
+  "Cloud save: saving...": "Cloud-Speicher: speichert...",
+  "Cloud save: on. Last saved just now.": "Cloud-Speicher: an. Gerade eben gespeichert.",
+  "Cloud save: on. Last saved {0} ago.": "Cloud-Speicher: an. Vor {0} gespeichert.",
+  "Cloud save: on. Saves every few minutes and when you leave the game.": "Cloud-Speicher: an. Speichert alle paar Minuten und beim Verlassen des Spiels.",
+  "Saved to Google Play Games.": "In Google Play Games gespeichert.",
+  "Could not save to the cloud. Try again later.": "Cloud-Speichern hat nicht geklappt. Versuch es später nochmal.",
+  "Help & questions": "Hilfe & Fragen",
+  "Write your message here:": "Schreib deine Nachricht hier:",
+  "Phone": "Handy",
+  "Privacy policy": "Datenschutzerklärung",
+  "No ad privacy choices are needed where you are.": "Wo du bist, sind keine Werbe-Datenschutzoptionen nötig.",
+  "Cloud save loaded": "Cloud-Stand geladen",
+  "Cloud save": "Cloud-Stand",
+  "This phone": "Dieses Handy",
+  "Eggs collected on each.": "Gesammelte Eier in jedem.",
+  "Cloud save date:": "Datum des Cloud-Stands:",
+  "The one you don't pick is replaced. Things bought in the Store are kept either way.": "Der Stand, den du nicht wählst, wird ersetzt. Was du im Shop gekauft hast, bleibt in jedem Fall erhalten.",
+  "Sign in to Google Play Games": "Bei Google Play Games anmelden",
+  "Cloud save: Could not reach Google Play Games. Will try again later.": "Cloud-Speicher: Google Play Games war nicht erreichbar. Es wird später nochmal versucht.",
+  "Cloud save: Could not reach Google Play Games.": "Cloud-Speicher: Google Play Games war nicht erreichbar.",
+  "Save to cloud now": "Jetzt in der Cloud speichern",
+  "Your cloud save is replaced too.": "Dein Cloud-Stand wird auch ersetzt.",
+  "Send feedback": "Feedback senden",
+  "Purchase support ID (include it if you email us):": "Support-ID für Käufe (gib sie an, wenn du uns mailst):",
+  "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Datenschutzerklärung</1>",
+  "Ad privacy choices": "Datenschutzoptionen für Werbung",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -2997,6 +3103,41 @@ const LANG_ID = {
   "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "Kamu petani sejati sekarang! Terus tingkatkan dan bangun lebih banyak kandang: kandang berikutnya bertelur lebih berharga.",
   "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "Menabung? Ladang berikutnya sekitar {0} {1} lagi. Ayam betinamu tetap bertelur saat kamu pergi, jadi waktunya istirahat.",
   "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "Menabung? Ladang berikutnya sekitar {0} {1} lagi. Ketuk kandangmu untuk telur emas: Koin Skill-nya membuat setiap ladang lebih cepat.",
+  "Great!": "Hebat!",
+  "Cloud save loaded from Google Play Games.": "Simpanan awan dimuat dari Google Play Games.",
+  "Which farm do you want?": "Kamu mau ladang yang mana?",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games punya simpanan yang lebih maju daripada ponsel ini.",
+  "Use cloud save": "Pakai simpanan awan",
+  "Keep this phone's save": "Pakai simpanan ponsel ini",
+  "Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.": "Simpanan awan: mati. Masuk ke Google Play Games agar ladangmu aman dan bisa dibawa ke ponsel baru.",
+  "Google Play Games sign-in did not finish.": "Masuk ke Google Play Games belum selesai.",
+  "Cloud save: waiting for you to pick which save to keep.": "Simpanan awan: menunggu kamu memilih simpanan mana yang dipakai.",
+  "Cloud save: saving...": "Simpanan awan: menyimpan...",
+  "Cloud save: on. Last saved just now.": "Simpanan awan: aktif. Baru saja disimpan.",
+  "Cloud save: on. Last saved {0} ago.": "Simpanan awan: aktif. Disimpan {0} lalu.",
+  "Cloud save: on. Saves every few minutes and when you leave the game.": "Simpanan awan: aktif. Menyimpan tiap beberapa menit dan saat kamu keluar dari game.",
+  "Saved to Google Play Games.": "Tersimpan di Google Play Games.",
+  "Could not save to the cloud. Try again later.": "Gagal menyimpan ke awan. Coba lagi nanti.",
+  "Help & questions": "Bantuan & pertanyaan",
+  "Write your message here:": "Tulis pesanmu di sini:",
+  "Phone": "Ponsel",
+  "Privacy policy": "Kebijakan privasi",
+  "No ad privacy choices are needed where you are.": "Pilihan privasi iklan tidak diperlukan di tempatmu.",
+  "Cloud save loaded": "Simpanan awan dimuat",
+  "Cloud save": "Simpanan awan",
+  "This phone": "Ponsel ini",
+  "Eggs collected on each.": "Telur yang dikumpulkan di masing-masing.",
+  "Cloud save date:": "Tanggal simpanan awan:",
+  "The one you don't pick is replaced. Things bought in the Store are kept either way.": "Simpanan yang tidak kamu pilih akan diganti. Barang yang dibeli di Toko tetap aman di keduanya.",
+  "Sign in to Google Play Games": "Masuk ke Google Play Games",
+  "Cloud save: Could not reach Google Play Games. Will try again later.": "Simpanan awan: tidak bisa terhubung ke Google Play Games. Akan dicoba lagi nanti.",
+  "Cloud save: Could not reach Google Play Games.": "Simpanan awan: tidak bisa terhubung ke Google Play Games.",
+  "Save to cloud now": "Simpan ke awan sekarang",
+  "Your cloud save is replaced too.": "Simpanan awanmu juga ikut diganti.",
+  "Send feedback": "Kirim masukan",
+  "Purchase support ID (include it if you email us):": "ID dukungan pembelian (sertakan jika kamu mengirim email ke kami):",
+  "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Kebijakan privasi</1>",
+  "Ad privacy choices": "Pilihan privasi iklan",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -3623,6 +3764,41 @@ const LANG_RU = {
   "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "Теперь ты настоящий фермер! Продолжай улучшать и строй больше курятников: поздние несут более ценные яйца.",
   "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "Копишь? До следующей фермы примерно {0} {1}. Куры несутся, пока тебя нет, так что можно отдохнуть.",
   "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "Копишь? До следующей фермы примерно {0} {1}. Тапай по курятникам за золотыми яйцами: их монеты навыков ускоряют каждую ферму.",
+  "Great!": "Здорово!",
+  "Cloud save loaded from Google Play Games.": "Облачное сохранение загружено из Google Play Games.",
+  "Which farm do you want?": "Какую ферму хочешь?",
+  "Google Play Games has a save that is further along than this phone.": "В Google Play Games есть сохранение дальше, чем на этом телефоне.",
+  "Use cloud save": "Взять облачное сохранение",
+  "Keep this phone's save": "Оставить сохранение с телефона",
+  "Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.": "Облако выключено. Войди в Google Play Games, чтобы сохранить ферму и перенести её на новый телефон.",
+  "Google Play Games sign-in did not finish.": "Вход в Google Play Games не завершён.",
+  "Cloud save: waiting for you to pick which save to keep.": "Облако: ждём, какое сохранение ты оставишь.",
+  "Cloud save: saving...": "Облако: сохраняю...",
+  "Cloud save: on. Last saved just now.": "Облако включено. Сохранено только что.",
+  "Cloud save: on. Last saved {0} ago.": "Облако включено. Сохранено {0} назад.",
+  "Cloud save: on. Saves every few minutes and when you leave the game.": "Облако включено. Сохраняется каждые несколько минут и при выходе из игры.",
+  "Saved to Google Play Games.": "Сохранено в Google Play Games.",
+  "Could not save to the cloud. Try again later.": "Не удалось сохранить в облако. Попробуй позже.",
+  "Help & questions": "Помощь и вопросы",
+  "Write your message here:": "Напиши своё сообщение здесь:",
+  "Phone": "Телефон",
+  "Privacy policy": "Политика конфиденциальности",
+  "No ad privacy choices are needed where you are.": "В твоём регионе настройки приватности рекламы не нужны.",
+  "Cloud save loaded": "Облачное сохранение загружено",
+  "Cloud save": "Облачное сохранение",
+  "This phone": "Этот телефон",
+  "Eggs collected on each.": "Собрано яиц в каждом.",
+  "Cloud save date:": "Дата облачного сохранения:",
+  "The one you don't pick is replaced. Things bought in the Store are kept either way.": "Сохранение, которое ты не выберешь, будет заменено. Покупки из Магазина останутся в любом случае.",
+  "Sign in to Google Play Games": "Войти в Google Play Games",
+  "Cloud save: Could not reach Google Play Games. Will try again later.": "Облако: не удалось связаться с Google Play Games. Попробуем позже.",
+  "Cloud save: Could not reach Google Play Games.": "Облако: не удалось связаться с Google Play Games.",
+  "Save to cloud now": "Сохранить в облако сейчас",
+  "Your cloud save is replaced too.": "Твоё облачное сохранение тоже будет заменено.",
+  "Send feedback": "Отправить отзыв",
+  "Purchase support ID (include it if you email us):": "ID поддержки покупки (укажи его, если напишешь нам):",
+  "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Политика конфиденциальности</1>",
+  "Ad privacy choices": "Настройки рекламной конфиденциальности",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -4269,6 +4445,41 @@ const LANG_HI = {
   "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "अब आप सच्चे किसान हैं! अपग्रेड करते रहें और ज़्यादा दड़बे बनाएँ: बाद वाले दड़बे ज़्यादा कीमती अंडे देते हैं।",
   "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "बचत कर रहे हैं? अगला फ़ार्म लगभग {0} {1} दूर है। आपके जाने पर भी मुर्गियाँ अंडे देती रहती हैं, तो ब्रेक लेने का अच्छा समय है।",
   "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "बचत कर रहे हैं? अगला फ़ार्म लगभग {0} {1} दूर है। सुनहरे अंडों के लिए दड़बे टैप करें: उनके हुनर सिक्के हर फ़ार्म को तेज़ बनाते हैं।",
+  "Great!": "शानदार!",
+  "Cloud save loaded from Google Play Games.": "क्लाउड सेव Google Play Games से लोड हुआ।",
+  "Which farm do you want?": "आपको कौन-सा फ़ार्म चाहिए?",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games में ऐसा सेव है जो इस फ़ोन से ज़्यादा आगे है।",
+  "Use cloud save": "क्लाउड सेव इस्तेमाल करें",
+  "Keep this phone's save": "इस फ़ोन का सेव रखें",
+  "Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.": "क्लाउड सेव: बंद। अपना फ़ार्म सुरक्षित रखने और नए फ़ोन में ले जाने के लिए Google Play Games में साइन इन करें।",
+  "Google Play Games sign-in did not finish.": "Google Play Games साइन-इन पूरा नहीं हुआ।",
+  "Cloud save: waiting for you to pick which save to keep.": "क्लाउड सेव: आप चुनें कि कौन सा सेव रखना है।",
+  "Cloud save: saving...": "क्लाउड सेव: सेव हो रहा है...",
+  "Cloud save: on. Last saved just now.": "क्लाउड सेव: चालू। अभी-अभी सेव हुआ।",
+  "Cloud save: on. Last saved {0} ago.": "क्लाउड सेव: चालू। {0} पहले सेव हुआ।",
+  "Cloud save: on. Saves every few minutes and when you leave the game.": "क्लाउड सेव: चालू। हर कुछ मिनट में और गेम छोड़ते समय सेव होता है।",
+  "Saved to Google Play Games.": "Google Play Games में सेव हो गया।",
+  "Could not save to the cloud. Try again later.": "क्लाउड में सेव नहीं हो सका। बाद में फिर कोशिश करें।",
+  "Help & questions": "मदद और सवाल",
+  "Write your message here:": "अपना संदेश यहाँ लिखें:",
+  "Phone": "फ़ोन",
+  "Privacy policy": "गोपनीयता नीति",
+  "No ad privacy choices are needed where you are.": "आपकी जगह पर विज्ञापन गोपनीयता के विकल्पों की ज़रूरत नहीं है।",
+  "Cloud save loaded": "क्लाउड सेव लोड हो गया",
+  "Cloud save": "क्लाउड सेव",
+  "This phone": "यह फ़ोन",
+  "Eggs collected on each.": "हर एक में जमा किए गए अंडे।",
+  "Cloud save date:": "क्लाउड सेव की तारीख:",
+  "The one you don't pick is replaced. Things bought in the Store are kept either way.": "जिसे आप नहीं चुनेंगे, वह बदल दिया जाएगा। स्टोर से खरीदी हुई चीज़ें दोनों हाल में आपके पास रहेंगी।",
+  "Sign in to Google Play Games": "Google Play Games में साइन इन करें",
+  "Cloud save: Could not reach Google Play Games. Will try again later.": "क्लाउड सेव: Google Play Games तक नहीं पहुँच सके। बाद में फिर कोशिश करेंगे।",
+  "Cloud save: Could not reach Google Play Games.": "क्लाउड सेव: Google Play Games तक नहीं पहुँच सके।",
+  "Save to cloud now": "अभी क्लाउड में सेव करें",
+  "Your cloud save is replaced too.": "आपका क्लाउड सेव भी बदल दिया जाएगा।",
+  "Send feedback": "फ़ीडबैक भेजें",
+  "Purchase support ID (include it if you email us):": "खरीदारी सपोर्ट ID (हमें ईमेल करें तो इसे साथ में लिखें):",
+  "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>गोपनीयता नीति</1>",
+  "Ad privacy choices": "विज्ञापन गोपनीयता विकल्प",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -4914,6 +5125,41 @@ const LANG_JA = {
   "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "もう立派な農家さん! アップグレードを続けて小屋もふやそう。あとの小屋ほど高いたまごを産みます。",
   "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "ためてる? 次の農場まであと約{0}{1}。留守のあいだもメンドリはたまごを産むので、ひと休みどうぞ。",
   "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "ためてる? 次の農場まであと約{0}{1}。小屋をタップして黄金のたまごを見つけよう。スキルコインで農場がどんどん速くなります。",
+  "Great!": "すごい!",
+  "Cloud save loaded from Google Play Games.": "Google Play Games からクラウドセーブを読み込みました。",
+  "Which farm do you want?": "どの農場にする?",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games に、このスマホよりも進んだセーブがあります。",
+  "Use cloud save": "クラウドセーブを使う",
+  "Keep this phone's save": "このスマホのセーブを残す",
+  "Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.": "クラウドセーブ: オフ。Google Play Games にログインすると、農場を守って新しいスマホに引きつげます。",
+  "Google Play Games sign-in did not finish.": "Google Play Games のログインが完了しませんでした。",
+  "Cloud save: waiting for you to pick which save to keep.": "クラウドセーブ: どちらのセーブを残すか選んでください。",
+  "Cloud save: saving...": "クラウドセーブ: セーブ中…",
+  "Cloud save: on. Last saved just now.": "クラウドセーブ: オン。たった今保存しました。",
+  "Cloud save: on. Last saved {0} ago.": "クラウドセーブ: オン。{0}前に保存しました。",
+  "Cloud save: on. Saves every few minutes and when you leave the game.": "クラウドセーブ: オン。数分ごと、そしてゲームをやめるときにセーブします。",
+  "Saved to Google Play Games.": "Google Play Games にセーブしました。",
+  "Could not save to the cloud. Try again later.": "クラウドにセーブできませんでした。あとでもう一度ためしてね。",
+  "Help & questions": "ヘルプとよくある質問",
+  "Write your message here:": "ここにメッセージを書いてください:",
+  "Phone": "スマホ",
+  "Privacy policy": "プライバシーポリシー",
+  "No ad privacy choices are needed where you are.": "お住まいの地域では、広告のプライバシー設定は必要ありません。",
+  "Cloud save loaded": "クラウドセーブを読み込みました",
+  "Cloud save": "クラウドセーブ",
+  "This phone": "このスマホ",
+  "Eggs collected on each.": "それぞれのあつめたたまご。",
+  "Cloud save date:": "クラウドセーブの日付:",
+  "The one you don't pick is replaced. Things bought in the Store are kept either way.": "選ばなかったほうは置きかわります。ストアで買ったものは、どちらでも残ります。",
+  "Sign in to Google Play Games": "Google Play Games にログイン",
+  "Cloud save: Could not reach Google Play Games. Will try again later.": "クラウドセーブ: Google Play Games につながりませんでした。あとでもう一度ためします。",
+  "Cloud save: Could not reach Google Play Games.": "クラウドセーブ: Google Play Games につながりませんでした。",
+  "Save to cloud now": "いますぐクラウドにセーブ",
+  "Your cloud save is replaced too.": "クラウドセーブも置きかわります。",
+  "Send feedback": "ごいけんを送る",
+  "Purchase support ID (include it if you email us):": "購入サポートID（メールするときは書いてください）:",
+  "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>プライバシーポリシー</1>",
+  "Ad privacy choices": "広告のプライバシー設定",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -5541,6 +5787,41 @@ const LANG_KO = {
   "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "이제 진짜 농부예요! 계속 업그레이드하고 닭장도 더 지으세요. 뒤쪽 닭장일수록 더 값진 알을 낳아요.",
   "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "모으는 중인가요? 다음 농장까지 약 {0} {1} 남았어요. 자리를 비워도 암탉은 알을 낳으니 잠깐 쉬어도 좋아요.",
   "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "모으는 중인가요? 다음 농장까지 약 {0} {1} 남았어요. 닭장을 눌러 황금 알을 찾으세요. 스킬 코인으로 모든 농장이 더 빨라져요.",
+  "Great!": "굉장해요!",
+  "Cloud save loaded from Google Play Games.": "Google Play Games에서 클라우드 저장을 불러왔어요.",
+  "Which farm do you want?": "어느 농장으로 할까요?",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games에 이 폰보다 더 많이 진행된 저장 데이터가 있어요.",
+  "Use cloud save": "클라우드 저장 사용",
+  "Keep this phone's save": "이 폰의 저장 유지",
+  "Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.": "클라우드 저장: 꺼짐. Google Play Games에 로그인하면 농장을 안전하게 지키고 새 폰으로 옮길 수 있어요.",
+  "Google Play Games sign-in did not finish.": "Google Play Games 로그인이 끝나지 않았어요.",
+  "Cloud save: waiting for you to pick which save to keep.": "클라우드 저장: 어떤 저장을 쓸지 고르길 기다리고 있어요.",
+  "Cloud save: saving...": "클라우드 저장: 저장 중...",
+  "Cloud save: on. Last saved just now.": "클라우드 저장: 켜짐. 방금 저장했어요.",
+  "Cloud save: on. Last saved {0} ago.": "클라우드 저장: 켜짐. {0} 전에 저장했어요.",
+  "Cloud save: on. Saves every few minutes and when you leave the game.": "클라우드 저장: 켜짐. 몇 분마다, 그리고 게임을 나갈 때 저장해요.",
+  "Saved to Google Play Games.": "Google Play Games에 저장했어요.",
+  "Could not save to the cloud. Try again later.": "클라우드에 저장하지 못했어요. 나중에 다시 시도해 주세요.",
+  "Help & questions": "도움말 및 질문",
+  "Write your message here:": "여기에 메시지를 적어 주세요:",
+  "Phone": "휴대폰",
+  "Privacy policy": "개인정보 처리방침",
+  "No ad privacy choices are needed where you are.": "지금 계신 곳에서는 광고 개인정보 선택이 필요 없어요.",
+  "Cloud save loaded": "클라우드 저장을 불러왔어요",
+  "Cloud save": "클라우드 저장",
+  "This phone": "이 폰",
+  "Eggs collected on each.": "각각에서 모은 달걀 수예요.",
+  "Cloud save date:": "클라우드 저장 날짜:",
+  "The one you don't pick is replaced. Things bought in the Store are kept either way.": "고르지 않은 쪽은 바뀌어요. 상점에서 산 것은 어느 쪽이든 그대로 남아요.",
+  "Sign in to Google Play Games": "Google Play Games에 로그인",
+  "Cloud save: Could not reach Google Play Games. Will try again later.": "클라우드 저장: Google Play Games에 연결하지 못했어요. 나중에 다시 시도할게요.",
+  "Cloud save: Could not reach Google Play Games.": "클라우드 저장: Google Play Games에 연결하지 못했어요.",
+  "Save to cloud now": "지금 클라우드에 저장",
+  "Your cloud save is replaced too.": "클라우드 저장도 바뀌어요.",
+  "Send feedback": "의견 보내기",
+  "Purchase support ID (include it if you email us):": "구매 지원 ID (이메일을 보낼 때 함께 적어 주세요):",
+  "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>개인정보 처리방침</1>",
+  "Ad privacy choices": "광고 개인정보 선택",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -6160,6 +6441,41 @@ const LANG_ZH = {
   "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "你已经是真正的农夫了！继续升级，多建几个鸡舍：后面的鸡舍会下更值钱的蛋。",
   "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "在攒钱吗？下一个农场大约还要 {0}{1}。你不在时母鸡也会继续下蛋，正好休息一下。",
   "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "在攒钱吗？下一个农场大约还要 {0}{1}。点击鸡舍找金蛋：金蛋的技能币能让每个农场更快。",
+  "Great!": "太棒了！",
+  "Cloud save loaded from Google Play Games.": "已从 Google Play Games 载入云存档。",
+  "Which farm do you want?": "你想要哪个农场？",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games 上的存档比这部手机上的进度更靠前。",
+  "Use cloud save": "使用云存档",
+  "Keep this phone's save": "保留这部手机的存档",
+  "Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.": "云存档：关闭。登录 Google Play Games，就能保管好农场，还能带到新手机上。",
+  "Google Play Games sign-in did not finish.": "Google Play Games 登录没有完成。",
+  "Cloud save: waiting for you to pick which save to keep.": "云存档：等你选择要保留哪个存档。",
+  "Cloud save: saving...": "云存档：保存中...",
+  "Cloud save: on. Last saved just now.": "云存档：开启。刚刚已保存。",
+  "Cloud save: on. Last saved {0} ago.": "云存档：开启。{0}前已保存。",
+  "Cloud save: on. Saves every few minutes and when you leave the game.": "云存档：开启。每隔几分钟和退出游戏时会自动保存。",
+  "Saved to Google Play Games.": "已保存到 Google Play Games。",
+  "Could not save to the cloud. Try again later.": "无法保存到云端。请稍后再试。",
+  "Help & questions": "帮助与常见问题",
+  "Write your message here:": "请在这里写下你的留言：",
+  "Phone": "手机",
+  "Privacy policy": "隐私政策",
+  "No ad privacy choices are needed where you are.": "你所在的地区不需要设置广告隐私选项。",
+  "Cloud save loaded": "已载入云存档",
+  "Cloud save": "云存档",
+  "This phone": "这部手机",
+  "Eggs collected on each.": "各自已收集的鸡蛋数。",
+  "Cloud save date:": "云存档日期：",
+  "The one you don't pick is replaced. Things bought in the Store are kept either way.": "你没选的那个会被替换。在商店购买的东西无论如何都会保留。",
+  "Sign in to Google Play Games": "登录 Google Play Games",
+  "Cloud save: Could not reach Google Play Games. Will try again later.": "云存档：无法连接 Google Play Games，稍后会再试。",
+  "Cloud save: Could not reach Google Play Games.": "云存档：无法连接 Google Play Games。",
+  "Save to cloud now": "立即保存到云端",
+  "Your cloud save is replaced too.": "你的云存档也会被替换。",
+  "Send feedback": "发送反馈",
+  "Purchase support ID (include it if you email us):": "购买支持 ID（给我们发邮件时请附上）：",
+  "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>隐私政策</1>",
+  "Ad privacy choices": "广告隐私选项",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -6448,6 +6764,9 @@ const GAME = {
   tagline: 'No thoughts. Just eggs.',
   studio: 'Busted Plugger Studios',
   year: 2026,
+  version: '1.0.0',   // versionName in android/app/build.gradle
+  privacyUrl: 'https://bustedpluggerstudios.com/eggstillion/privacy.html',
+  helpUrl: 'https://bustedpluggerstudios.com/eggstillion/help.html', // answers to common questions
 };
 // Build number: bump it with versionCode in android/app/build.gradle for every Play upload.
 const BUILD = 1;
@@ -7446,7 +7765,7 @@ function sanitizeNumbers() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut'];
+const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked'];
 function resetSave() {
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
@@ -8256,6 +8575,168 @@ function tickTutorial(openTab) {
 }
 
 return {setFarmPoint,tutorialActive,onTutorialDone,tickTutorial};
+})();
+const M_cloud = (() => {
+// Cloud saves through Google Play Games (Android app only), ported from Spudillion.
+// The save is kept in the player's own Play Games account; it never reaches the studio.
+// Everything here is a no-op in a browser or until Play Games is set up in the app
+// (android/app/src/main/res/values/strings.xml, game_services_project_id).
+const { G, save, stopSaving, SAVE_KEY } = M_state;
+
+const { PRODUCTS } = M_data;
+
+const { isNative } = M_native;
+
+
+const C = typeof window !== 'undefined' ? window.Capacitor : null;
+const plugin = () => (isNative && C && C.Plugins && C.Plugins.PlayGamesSaves) || null;
+
+const UPLOAD_EVERY_MS = 3 * 60 * 1000;
+const RESTORED_FLAG = 'eggstillion_cloud_restored';
+
+const cloud = {
+  available: false,  // Play Games is set up in this build
+  signedIn: false,
+  busy: false,
+  lastUpload: 0,     // ms timestamp of the last successful upload this session
+  error: '',
+  pending: false,    // waiting for the player to pick a save: nothing is uploaded meanwhile
+};
+let lastSent = '';
+let ready = false;    // the game has loaded its save
+let ask = null;       // ui hook: ask(info, onCloud, onDevice)
+let notify = null;    // ui hook: notify(message)
+const listeners = [];
+const onCloudChange = (fn) => listeners.push(fn);
+const changed = () => { for (const fn of listeners) fn(); };
+
+// ---------- payload ----------
+const cloudPayload = () => JSON.stringify({ v: 1, at: Date.now(), save: G.s });
+// Same content apart from timestamps: no need to upload again.
+const fingerprint = () => JSON.stringify({ ...G.s, lastSeen: 0 });
+
+function parseCloud(text) {
+  let p = null;
+  try { p = JSON.parse(text); } catch (e) { return null; }
+  if (!p || typeof p !== 'object' || !p.save || typeof p.save !== 'object') return null;
+  const total = Number(p.save.total);
+  return { at: Number(p.at) || 0, save: p.save, total: Number.isFinite(total) ? total : 0 };
+}
+
+// Purchases are never lost by picking the other save: bought items, the Google orders already
+// paid out and used-up first-purchase discounts from both saves are combined.
+function mergePurchases(keep, other) {
+  const obj = (v) => (v && typeof v === 'object' ? v : {});
+  const out = { ...keep };
+  for (const k of ['purchases', 'credited', 'firstUsed']) out[k] = { ...obj(other && other[k]), ...obj(keep[k]) };
+  out.owned = { ...obj(keep.owned) };
+  for (const p of PRODUCTS) if (out.purchases[p.id]) out.owned[`${p.slot}:${p.item}`] = 1;
+  const ads = (s) => (s && s.ads && typeof s.ads.day === 'string' ? s.ads : { day: '', count: 0 });
+  const a = ads(keep), b = ads(other);
+  out.ads = a.day === b.day ? { day: a.day, count: Math.max(+a.count || 0, +b.count || 0) } : (a.day > b.day ? a : b);
+  return out;
+}
+
+// What to do with a cloud save found at launch.
+//  'restore' - this phone has no game yet: load the cloud save straight away
+//  'ask'     - the cloud save is further along than this phone: let the player choose
+//  'keep'    - this phone is up to date (or ahead): keep it and upload it later
+function decide(cloudSave, hadLocalSave) {
+  if (!cloudSave) return 'keep';
+  if (!hadLocalSave || (G.s.total === 0 && G.s.hatched === 0)) return cloudSave.total > 0 ? 'restore' : 'keep';
+  return cloudSave.total > G.s.total ? 'ask' : 'keep';
+}
+
+// Writes the cloud save over this phone's save (keeping this phone's purchases), then restarts on it.
+function applyCloud(cloudSave) {
+  const next = mergePurchases(cloudSave.save, G.s);
+  stopSaving();
+  try {
+    localStorage.setItem(SAVE_KEY + '_bak', JSON.stringify(G.s));
+    localStorage.setItem(SAVE_KEY, JSON.stringify(next));
+    sessionStorage.setItem(RESTORED_FLAG, '1');
+  } catch (e) { /* storage blocked: nothing we can do */ }
+  location.reload();
+}
+
+// ---------- talking to Play Games ----------
+async function refreshStatus() {
+  const p = plugin();
+  if (!p) return;
+  try {
+    const r = await p.status();
+    cloud.available = !!r.available;
+    cloud.signedIn = !!r.signedIn;
+  } catch (e) { cloud.available = false; cloud.signedIn = false; }
+  changed();
+}
+
+async function uploadNow(force = false) {
+  const p = plugin();
+  if (!p || !cloud.signedIn || cloud.pending || cloud.busy || !ready) return false;
+  const fp = fingerprint();
+  if (!force && fp === lastSent) return true;
+  cloud.busy = true; changed();
+  try {
+    save();
+    await p.save({ data: cloudPayload(), description: `${G.s.name}: ${Math.floor(G.s.total).toLocaleString('en')} eggs`, progress: Math.floor(G.s.total) });
+    lastSent = fp;
+    cloud.lastUpload = Date.now();
+    cloud.error = '';
+    return true;
+  } catch (e) {
+    cloud.error = 'Could not reach Google Play Games. Will try again later.';
+    return false;
+  } finally { cloud.busy = false; changed(); }
+}
+
+async function checkCloud(hadLocalSave) {
+  const p = plugin();
+  if (!p || !cloud.signedIn) return;
+  let r;
+  try { r = await p.load(); } catch (e) { cloud.error = 'Could not reach Google Play Games.'; changed(); return; }
+  const cs = r && r.found ? parseCloud(r.data) : null;
+  const what = decide(cs, hadLocalSave);
+  if (what === 'restore') { applyCloud(cs); return; }
+  if (what === 'ask' && ask) {
+    cloud.pending = true; changed();
+    ask({ cloudTotal: cs.total, cloudAt: cs.at || r.modified || 0, deviceTotal: G.s.total },
+      () => applyCloud(cs),
+      () => { cloud.pending = false; uploadNow(true); });
+    return;
+  }
+  uploadNow();
+}
+
+// Called from the Settings button.
+async function signInCloud() {
+  const p = plugin();
+  if (!p) return false;
+  try { const r = await p.signIn(); cloud.signedIn = !!r.signedIn; } catch (e) { cloud.signedIn = false; }
+  changed();
+  if (cloud.signedIn) await checkCloud(true);
+  return cloud.signedIn;
+}
+
+// hooks: { ask(info, useCloud, keepDevice), notify(message) }
+async function initCloud(hadLocalSave, hooks = {}) {
+  ready = true;
+  ask = hooks.ask || null;
+  notify = hooks.notify || null;
+  try {
+    if (sessionStorage.getItem(RESTORED_FLAG)) {
+      sessionStorage.removeItem(RESTORED_FLAG);
+      if (notify) notify('Cloud save loaded from Google Play Games.');
+    }
+  } catch (e) { /* ignore */ }
+  if (!plugin()) return;
+  await refreshStatus();
+  if (!cloud.available) return;
+  setInterval(() => uploadNow(), UPLOAD_EVERY_MS);
+  await checkCloud(hadLocalSave);
+}
+
+return {cloud,onCloudChange,cloudPayload,parseCloud,mergePurchases,decide,applyCloud,uploadNow,signInCloud,initCloud};
 })();
 const M_pixelfont = (() => {
 // A 5x7 pixel font and the title-screen graphics built from it: the logo, the
@@ -9102,11 +9583,25 @@ async function watchAd() {
   }
 }
 
-return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,purchaseErrorMessage,initShop,priceOf,packOffer,buy,restorePurchases,adsEnabled,initAds,watchAd};
+// The random RevenueCat ID for this copy of the game, for support emails (e.g. data deletion).
+async function supportId() {
+  const { Purchases } = P();
+  if (!Purchases || !shop.available) return null;
+  try { const r = await Purchases.getAppUserID(); return (r && r.appUserID) || null; } catch (e) { return null; }
+}
+
+// Google's privacy options form, for players who want to change their ad consent.
+async function adPrivacyOptions() {
+  const { AdMob } = P();
+  if (!AdMob) return false;
+  try { await AdMob.showPrivacyOptionsForm(); return true; } catch (e) { return false; }
+}
+
+return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,purchaseErrorMessage,initShop,priceOf,packOffer,buy,restorePurchases,adsEnabled,initAds,watchAd,supportId,adPrivacyOptions};
 })();
 const M_ui = (() => {
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
-const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, capAt, goldenValue, themeDef, itemOf, eggValue, priceText, GAME, } = M_data;
+const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, capAt, BUILD, goldenValue, themeDef, itemOf, eggValue, priceText, GAME, } = M_data;
 
 const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, } = M_state;
 
@@ -9118,13 +9613,15 @@ const { loadBoard } = M_leaderboard;
 
 const { sfx, applyVolumes, unlockAudio } = M_audio;
 
-const { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy: buyProduct, restorePurchases } = M_shop;
+const { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy: buyProduct, restorePurchases, supportId, adPrivacyOptions } = M_shop;
 
 const { buzz, isNative, applySystemBars } = M_native;
 
 const { coinDisplay, setCoinRefresh, setTrophyGate } = M_fx;
 
 const { LANGS, t, currentLang } = M_i18n;
+
+const { cloud, signInCloud, uploadNow, onCloudChange } = M_cloud;
 
 
 const $ = (id) => document.getElementById(id);
@@ -9854,6 +10351,11 @@ function panelStore() {
   const restore = el('button', 'chip', 'Restore purchases');
   restore.onclick = async () => { const r = await restorePurchases(); if (r.message) toast(r.message); draw(); };
   root.appendChild(restore);
+  if (isNative) {
+    const privacy = el('button', 'chip', `${ico('gear')} Ad privacy choices`);
+    privacy.onclick = async () => { if (!(await adPrivacyOptions())) toast('No ad privacy choices are needed where you are.'); };
+    root.appendChild(privacy);
+  }
   let rows = [], packs = [], adUpdate = null;
   const draw = () => {
     list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; adUpdate = null;
@@ -10035,6 +10537,57 @@ function toggleMute() {
   applyVolumes(); updateMuteButton(); save();
 }
 let settingsQueued = false;
+// Settings > Send feedback: an email to the studio with the version, phone and language filled in.
+// Nothing is sent unless the player presses Send in their email app.
+const SUPPORT = 'support@bustedpluggerstudios.com';
+function phoneModel() {
+  const ua = navigator.userAgent || '';
+  const m = ua.match(/Android ([\d.]+);\s*([^;)]+)/);
+  return m ? `Android ${m[1]}, ${m[2].replace(/ Build\/.*$/, '').trim()}` : ua.slice(0, 80);
+}
+function feedbackLink() {
+  const a = el('a', 'chip feedback', `${ico('hen')} Send feedback`);
+  const refresh = () => {
+    const body = [t('Write your message here:'), '', '', '', '---', `${GAME.name} v${GAME.version} (build ${BUILD})`, `${t('Phone')}: ${phoneModel()}`, `${t('Language')}: ${currentLang()}`].join('\n');
+    a.href = `mailto:${SUPPORT}?subject=${encodeURIComponent(`${GAME.name} feedback`)}&body=${encodeURIComponent(body)}`;
+  };
+  refresh();
+  a.addEventListener('pointerdown', refresh);
+  a.target = '_blank'; a.rel = 'noopener';
+  return a;
+}
+
+// Cloud save status and buttons (Android app with Play Games set up).
+function cloudSection() {
+  const box = el('div', 'cloudbox');
+  const note = el('div', 'note');
+  const btn = el('button', 'chip', '');
+  box.append(note, btn);
+  // one unit only ("5m ago", "2h ago"), so the sentence has one number to translate around
+  const ago = (at) => { const s = Math.round((Date.now() - at) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)}m ago` : `${Math.floor(s / 3600)}h ago`; };
+  const draw = () => {
+    if (!box.isConnected && box._drawn) return;
+    box._drawn = true;
+    if (!cloud.signedIn) {
+      note.textContent = 'Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.';
+      btn.innerHTML = `${ico('check')} Sign in to Google Play Games`;
+      btn.onclick = async () => { btn.disabled = true; const ok = await signInCloud(); btn.disabled = false; if (!ok) toast('Google Play Games sign-in did not finish.', 'close'); draw(); };
+    } else {
+      note.textContent = cloud.pending ? 'Cloud save: waiting for you to pick which save to keep.'
+        : cloud.busy ? 'Cloud save: saving...'
+        : cloud.error ? `Cloud save: ${cloud.error}`
+        : cloud.lastUpload ? `Cloud save: on. Last saved ${ago(cloud.lastUpload)}.`
+        : 'Cloud save: on. Saves every few minutes and when you leave the game.';
+      btn.innerHTML = `${ico('check')} Save to cloud now`;
+      btn.disabled = cloud.busy || cloud.pending;
+      btn.onclick = async () => { btn.disabled = true; const ok = await uploadNow(true); toast(ok ? 'Saved to Google Play Games.' : 'Could not save to the cloud. Try again later.', ok ? 'check' : 'close'); draw(); };
+    }
+  };
+  draw();
+  onCloudChange(draw);
+  return box;
+}
+
 // Me > My stats
 function myStats() {
   const s = G.s;
@@ -10140,7 +10693,17 @@ function buildSettings(card, done) {
   backup.id = 'savebackup';
   backup.onclick = () => { done(); saveBackup(); };
   card.appendChild(backup);
-  card.appendChild(el('div', 'note about', `${GAME.name} · &copy; ${GAME.year} ${GAME.studio}`));
+  if (isNative && cloud.available) card.appendChild(cloudSection());
+  // Help & questions: the studio website's answers page (opens in the browser)
+  const help = el('a', 'chip', `${ico('star')} Help & questions`);
+  help.href = GAME.helpUrl; help.target = '_blank'; help.rel = 'noopener';
+  card.append(help, feedbackLink());
+  if (isNative) {
+    const sid = el('div', 'note about');
+    card.appendChild(sid);
+    supportId().then((id) => { if (!id) return; sid.textContent = 'Purchase support ID (include it if you email us):'; const v = el('span', '', ` ${id}`); v.setAttribute('data-noi18n', ''); sid.appendChild(v); });
+  }
+  card.appendChild(el('div', 'note about', `${GAME.name} v${GAME.version} · &copy; ${GAME.year} ${GAME.studio}<br><a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a>`));
   // reset: only here in Settings, so it can't be tapped by accident
   const danger = el('div', 'danger');
   const rb = el('button', 'chip', 'Reset all progress');
@@ -10148,7 +10711,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
-      + '<p><b>You keep:</b> things bought in the Store, achievements and their rewards, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>',
+      + '<p><b>You keep:</b> things bought in the Store, achievements and their rewards, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
     [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
@@ -10294,7 +10857,9 @@ const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, owne
 
 const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } = M_sprites;
 
-const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, openTabName } = M_ui;
+const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, openTabName, choice } = M_ui;
+
+const { initCloud, uploadNow } = M_cloud;
 
 const { tickTutorial, onTutorialDone, tutorialActive, setFarmPoint } = M_tutorial;
 
@@ -10310,7 +10875,7 @@ const { logoCanvas, signCanvas, buttonCanvas, creditCanvas } = M_pixelfont;
 
 const { startTitle, stopTitle } = M_title;
 
-const { isNative, initNative, buzz } = M_native;
+const { isNative, initNative, buzz, askForReview } = M_native;
 
 const { fmt, fmtTime, clamp } = M_util;
 
@@ -10444,7 +11009,9 @@ on((type, d) => {
     celebrate('big', 'New farm!');
     setTimeout(() => modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
       `<p>Every egg pays <b>x${G.st.farmMult.toFixed(2)}</b> now, and you earned <b>+${d.coins} coins</b>.</p>` +
-      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : ''), 'Cluck yeah!'), 1300);
+      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : ''), 'Cluck yeah!',
+      // a happy moment: reaching farm 3 or farm 10 may bring up Google Play's rating box (at most every 120 days)
+      () => { if (d.farms === 2 || d.farms === 9) askForReview(); }), 1300);
   } else if (type === 'achievement') {
     sfx.unlock(); save();
     // a gold trophy card slides down from the top; tap it to see the achievements
@@ -10789,6 +11356,17 @@ function boot() {
   save();
   resize();
   requestAnimationFrame(frame);
+  // Android app: cloud save through Google Play Games (does nothing until it is set up)
+  initCloud(had, {
+    notify: (m) => modal(`<h3>${ico('check')} Cloud save loaded</h3><p>${m}</p>`, 'Great!'),
+    ask: (info, useCloud, keepDevice) => choice(
+      '<h3>Which farm do you want?</h3><p>Google Play Games has a save that is further along than this phone.</p>'
+      + `<div class="statgrid"><div class="statrow">${ico('egg')}<span>Cloud save</span><b>${fmt(info.cloudTotal)}</b></div>`
+      + `<div class="statrow">${ico('egg')}<span>This phone</span><b>${fmt(info.deviceTotal)}</b></div></div><p class="note">Eggs collected on each.</p>`
+      + (info.cloudAt ? `<p class="note">Cloud save date: <span data-noi18n>${new Date(info.cloudAt).toLocaleDateString(currentLang())}</span></p>` : '')
+      + '<p class="note">The one you don\'t pick is replaced. Things bought in the Store are kept either way.</p>',
+      [{ text: 'Use cloud save', onClick: useCloud }, { text: 'Keep this phone\'s save', alt: true, onClick: keepDevice }], { noX: true }),
+  });
   // guided start: points at the farm through the canvas scale
   setFarmPoint((gx, gy) => { const r = canvas.getBoundingClientRect(), k = r.width / view.w; return { x: r.left + (gx + view.ox) * k, y: r.top + (gy + view.oy) * k }; });
   setInterval(() => tickTutorial(openTabName()), 200);
@@ -10833,7 +11411,7 @@ initNative({
     if (document.querySelector('.fullscreen')) return true; // first-run rooster screen: stay put
     return backPressed();
   },
-  onPause: () => { save(); suspendAudio(); },
+  onPause: () => { save(); uploadNow(); suspendAudio(); },
   onResume: () => {
     resumeAudio();
     const back = applyOffline();
