@@ -1,4 +1,4 @@
-// The Collective menu: a button at the left of the farm bar slides a panel down over the top of the
+// The Collective menu: a button at the left of the farm bar slides a panel down over the whole
 // farm (the farm keeps its size); a dot on the button and a popup say when it opens. Join, the week's goal, members (visit, send a
 // boost, vote), boosts the group sent you, DNA Boosts and the outfits for 25 and 50 wins.
 import { CO, CO_BOOSTS, DNA, DNA_MAX, CO_OUTFITS } from './data.js';

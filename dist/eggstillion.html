@@ -456,8 +456,8 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 #cobtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 0; }
 #cobtn .ico, #cobtn img { width: 20px; height: 20px; }
 #cobtn.on { border-color: var(--accent); background: #6d5030; }
-#copanel { position: absolute; z-index: 5; left: 0; right: 0; top: 0; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--panel); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; border-bottom: 0 solid var(--line); }
-#copanel.open { max-height: 72%; padding: 6px 8px 8px; border-bottom-width: 3px; }
+#copanel { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--panel); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; border-bottom: 0 solid var(--line); }
+#copanel.open { max-height: 100%; padding: 6px 8px 8px; border-bottom-width: 3px; }
 #copanel .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--panel); padding: 4px 0; z-index: 1; }
 #copanel .cohead b { font-size: 16px; }
 #copanel .cohead small { color: var(--dim); flex: 1; }
@@ -15395,7 +15395,7 @@ function panelHouseLook() {
 return {coHooks,readTime,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTabName,openTab,fadeIn,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,applyContrast,openSettings,achText,techLvlOf,techOf};
 })();
 const M_coui = (() => {
-// The Collective menu: a button at the left of the farm bar slides a panel down over the top of the
+// The Collective menu: a button at the left of the farm bar slides a panel down over the whole
 // farm (the farm keeps its size); a dot on the button and a popup say when it opens. Join, the week's goal, members (visit, send a
 // boost, vote), boosts the group sent you, DNA Boosts and the outfits for 25 and 50 wins.
 const { CO, CO_BOOSTS, DNA, DNA_MAX, CO_OUTFITS } = M_data;
