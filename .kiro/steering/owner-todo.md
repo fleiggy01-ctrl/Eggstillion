@@ -18,6 +18,11 @@ At the start of a session, briefly remind the owner of open items, and move item
 - [ ] Upload signing key: same decision as Spudillion (Kiro can generate it and store it as GitHub Actions secrets).
 - [ ] Translations (9 languages) were drafted by Kiro: before launch, have a native speaker play through each language
   (Settings > Language) and send corrections. Files: `js/lang_<code>.js`.
+- [ ] When setting up the listing (`store/STORE.md`): add the main listing and the 9 translations from
+  `store/listings/`, the phone screenshots from `store/screenshots/`, the tablet screenshots from `store/tablet/`, the
+  feature graphic and the icon.
+- [ ] Upload `store/video/eggstillion-gameplay.webm` to the studio's YouTube channel (Unlisted or Public, ads off) and
+  paste its link in the listing. Spudillion's video goes on the same channel.
 - [ ] After the first upload to a testing track: read the **pre-launch report** and watch **Android vitals**.
 
 ## Decided
