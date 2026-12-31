@@ -90,3 +90,4 @@ Send Kiro anything that looks wrong, with the phone model.
 ## Coin balance (1 Jan)
 - [ ] Tap coops until a golden egg pays cash instead of coins (after 20 golden-egg coins in a day; quicker with the Golden Touch skills). One message explains it, later golden eggs just show "+$". The next day they pay coins again.
 - [ ] A daily challenge never pays more than 12 coins, even with a long streak and Daily Dozen.
+- [ ] Store: six skill coin packs, 55 / 120 / 350 / 760 / 1650 / 4500 coins, at A$1.49 / 2.99 / 7.99 / 15.99 / 32.99 / 79.99 (each 10% off the first time), with the Play prices shown on the buttons.

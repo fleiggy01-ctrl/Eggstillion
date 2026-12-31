@@ -545,14 +545,18 @@ export const SKILLS = [
 export const skillCost = (s, lvl) => Math.ceil(TIER_COST[s.tier] * Math.pow(1.24, lvl)) + lvl;
 
 // ---- Skill coin packs (in-app purchases, consumable). Prices in Australian cents, as on Spudillion's shop. ----
+// The ladder follows the usual store price points (US$0.99, 1.99, 4.99, 9.99, 19.99, 49.99) and is sized against
+// free play: an engaged free player earns about 60 coins a day (1 Jan), so the A$2.99 pack is two days and the
+// A$7.99 pack about a week. Bigger packs give more coins per dollar.
 // `first` is the price of the matching `<id>_first` product: 10% off, offered until that pack has been bought once.
-// `bonus` is the extra coins compared with the 100-coin pack, shown as a badge.
+// `bonus` is how many % more coins per dollar than the A$2.99 pack, shown as a badge.
 export const COIN_PACKS = [
-  { id: 'coins_100',  coins: 100,  price: 499,  first: 449,  bonus: 0 },
-  { id: 'coins_210',  coins: 210,  price: 999,  first: 899,  bonus: 5 },
-  { id: 'coins_440',  coins: 440,  price: 1999, first: 1799, bonus: 10 },
-  { id: 'coins_600',  coins: 600,  price: 2499, first: 2249, bonus: 20 },
-  { id: 'coins_1500', coins: 1500, price: 4999, first: 4499, bonus: 50 },
+  { id: 'coins_55',   coins: 55,   price: 149,  first: 134,  bonus: 0 },
+  { id: 'coins_120',  coins: 120,  price: 299,  first: 269,  bonus: 0 },
+  { id: 'coins_350',  coins: 350,  price: 799,  first: 719,  bonus: 9 },
+  { id: 'coins_760',  coins: 760,  price: 1599, first: 1439, bonus: 18 },
+  { id: 'coins_1650', coins: 1650, price: 3299, first: 2969, bonus: 25 },
+  { id: 'coins_4500', coins: 4500, price: 7999, first: 7199, bonus: 40 },
 ];
 export const firstId = (id) => `${id}_first`;
 

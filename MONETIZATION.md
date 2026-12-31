@@ -13,16 +13,18 @@ Regenerate this table with `node tools/products.mjs`.
 
 | Product ID | Type in Play Console | Price (AUD) | Gives |
 |---|---|---|---|
-| `coins_100` | Consumable | A$4.99 | 100 Skill Coins |
-| `coins_100_first` | Consumable | A$4.49 | 100 Skill Coins, first purchase only |
-| `coins_210` | Consumable | A$9.99 | 210 Skill Coins (+5%) |
-| `coins_210_first` | Consumable | A$8.99 | 210 Skill Coins, first purchase only |
-| `coins_440` | Consumable | A$19.99 | 440 Skill Coins (+10%) |
-| `coins_440_first` | Consumable | A$17.99 | 440 Skill Coins, first purchase only |
-| `coins_600` | Consumable | A$24.99 | 600 Skill Coins (+20%) |
-| `coins_600_first` | Consumable | A$22.49 | 600 Skill Coins, first purchase only |
-| `coins_1500` | Consumable | A$49.99 | 1500 Skill Coins (+50%) |
-| `coins_1500_first` | Consumable | A$44.99 | 1500 Skill Coins, first purchase only |
+| `coins_55` | Consumable | A$1.49 | 55 Skill Coins |
+| `coins_55_first` | Consumable | A$1.34 | 55 Skill Coins, first purchase only |
+| `coins_120` | Consumable | A$2.99 | 120 Skill Coins |
+| `coins_120_first` | Consumable | A$2.69 | 120 Skill Coins, first purchase only |
+| `coins_350` | Consumable | A$7.99 | 350 Skill Coins (+9%) |
+| `coins_350_first` | Consumable | A$7.19 | 350 Skill Coins, first purchase only |
+| `coins_760` | Consumable | A$15.99 | 760 Skill Coins (+18%) |
+| `coins_760_first` | Consumable | A$14.39 | 760 Skill Coins, first purchase only |
+| `coins_1650` | Consumable | A$32.99 | 1650 Skill Coins (+25%) |
+| `coins_1650_first` | Consumable | A$29.69 | 1650 Skill Coins, first purchase only |
+| `coins_4500` | Consumable | A$79.99 | 4500 Skill Coins (+40%) |
+| `coins_4500_first` | Consumable | A$71.99 | 4500 Skill Coins, first purchase only |
 | `starter_pack` | Non-consumable | A$4.99 | Starter Pack: egg cash x2 forever, plus the Golden Straw Hat |
 | `egg_jar` | Consumable | A$2.99 | Egg Jar: opens the jar of skill coins saved up while playing (needs 60) |
 | `pro_farmer` | Non-consumable | A$7.99 | Pro Farmer: ad rewards without the ads, double earnings while away |
@@ -120,7 +122,7 @@ Australia, and Google's own local price for every other country), then puts it o
 4. **Store the key in GitHub, not anywhere else:** this repository > *Settings > Secrets and variables > Actions >
    New repository secret*, name `PLAY_SERVICE_ACCOUNT_JSON`, paste the whole key file.
 5. **Create the products:** *Actions > Play products > Run workflow*. Run it once with *apply* off to see the list,
-   then again with *apply* on. Leave the product box empty for all of them (69), or type e.g. `starter_pack,egg_jar`.
+   then again with *apply* on. Leave the product box empty for all of them (71), or type e.g. `starter_pack,egg_jar`.
    (On a computer: `node tools/play-products.mjs --apply` with the key in `PLAY_SERVICE_ACCOUNT_FILE`.)
 6. **RevenueCat:** add the app (Google Play, with Play service credentials), import the products, and mark each one:
    coin packs, their `_first` versions and `egg_jar` are **consumable** with no entitlement; `starter_pack`, `pro_farmer`, every

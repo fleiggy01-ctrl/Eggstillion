@@ -760,7 +760,7 @@ function storeRow(slotId, it, refresh) {
 function packRow(pack, refresh) {
   const row = el('div', 'row');
   row.appendChild(el('div', 'ic', ico('coin')));
-  const info = el('div', 'info', `<b>${fmt(pack.coins)} skill coins${pack.bonus ? ` <span class="bonus">+${pack.bonus}% bonus</span>` : ''}</b><small class="offer"></small>`);
+  const info = el('div', 'info', `<b>${pack.coins} skill coins${pack.bonus ? ` <span class="bonus">+${pack.bonus}% bonus</span>` : ''}</b><small class="offer"></small>`);
   row.appendChild(info);
   const btn = el('button', 'buy coin', '');
   row.appendChild(btn);
@@ -768,7 +768,7 @@ function packRow(pack, refresh) {
     if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
     const offer = packOffer(pack);
     const r = await buyProduct({ id: offer.id });
-    if (r.ok) { sfx.unlock(); toast(`+${fmt(pack.coins)} skill coins!`); save(); refresh(); }
+    if (r.ok) { sfx.unlock(); toast(`+${pack.coins} skill coins!`); save(); refresh(); }
     else if (r.message) toast(r.message);
   };
   return { row, btn, offer: info.querySelector('.offer') };

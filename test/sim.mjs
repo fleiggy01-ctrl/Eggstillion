@@ -110,14 +110,14 @@ for (const it of D.ITEMS.acc) assert.ok(it.id === 'none' ? it.src === 'free' : i
 assert.equal(D.ITEMS.feather.filter((f) => f.src === 'free').length, 5, 'five starting feather colours');
 // coin packs pay out once per transaction; the first-purchase discount is used up by any purchase of that pack
 {
-  const pack = D.COIN_PACKS[0], c0 = G.s.coins;
+  const pack = D.COIN_PACKS.find((p) => p.id === 'coins_120'), c0 = G.s.coins;
   assert.ok(firstOfferAvailable(pack));
-  assert.equal(creditCoinPack('coins_100_first', 'tx1'), 100);
-  assert.equal(creditCoinPack('coins_100_first', 'tx1'), 0, 'same transaction is not paid twice');
+  assert.equal(creditCoinPack('coins_120_first', 'tx1'), 120);
+  assert.equal(creditCoinPack('coins_120_first', 'tx1'), 0, 'same transaction is not paid twice');
   assert.equal(firstOfferAvailable(pack), false, 'first-purchase offer used up');
-  assert.equal(creditCoinPack('coins_100', 'tx2'), 100); assert.equal(creditCoinPack('coins_nothing', 'tx3'), 0);
-  assert.equal(G.s.coins, c0 + 200);
-  assert.equal(firstOfferAvailable(D.COIN_PACKS[1]), true, 'other packs keep their offer');
+  assert.equal(creditCoinPack('coins_120', 'tx2'), 120); assert.equal(creditCoinPack('coins_nothing', 'tx3'), 0);
+  assert.equal(G.s.coins, c0 + 240);
+  assert.equal(firstOfferAvailable(D.COIN_PACKS.find((p) => p.id === 'coins_350')), true, 'other packs keep their offer');
   for (const p of D.COIN_PACKS) assert.equal(p.first, Math.round(p.price * 0.9), `${p.id} first price is 10% off`);
 }
 // rewarded ads: a fixed number a day, each worth a few coins
@@ -201,10 +201,10 @@ fresh(); assert.equal(G.s.tut, 0);
   const { mergePurchases, decide, parseCloud } = await import('../js/cloud.js');
   const prod = D.PRODUCTS[0];
   const phone = { ...newState(), purchases: { [prod.id]: 1 }, credited: { tx1: 1 }, firstUsed: {} };
-  const cloudSave = { ...newState(), total: 5000, purchases: {}, credited: { tx2: 1 }, firstUsed: { coins_100: 1 } };
+  const cloudSave = { ...newState(), total: 5000, purchases: {}, credited: { tx2: 1 }, firstUsed: { coins_120: 1 } };
   const m = mergePurchases(cloudSave, phone);
   assert.ok(m.purchases[prod.id] && m.owned[`${prod.slot}:${prod.item}`], 'bought item kept');
-  assert.ok(m.credited.tx1 && m.credited.tx2 && m.firstUsed.coins_100, 'orders and discounts combined');
+  assert.ok(m.credited.tx1 && m.credited.tx2 && m.firstUsed.coins_120, 'orders and discounts combined');
   assert.equal(m.total, 5000, 'progress comes from the chosen save');
   fresh(); assert.equal(decide(parseCloud(JSON.stringify({ save: cloudSave })), false), 'restore');
   G.s.total = 100; G.s.hatched = 5; assert.equal(decide(parseCloud(JSON.stringify({ save: cloudSave })), true), 'ask');
@@ -389,6 +389,12 @@ fresh(); assert.equal(G.s.tut, 0);
   assert.ok(cash > 0, 'after that they pay cash');
   assert.ok(S2.dailyReward({ base: 99 }) === D.DAILY_MAX_COINS, 'a daily challenge pays at most the cap');
 }
+// coin packs: the bonus badge matches the coins per dollar against the A$2.99 pack, and bigger packs never give less
+{ const base = D.COIN_PACKS.find((p) => p.price === 299); let last = 0;
+  for (const p of D.COIN_PACKS) { const rate = p.coins / p.price, b = (rate / (base.coins / base.price) - 1) * 100;
+    assert.ok(p.bonus === 0 ? b < 1 : Math.abs(b - p.bonus) < 1, `${p.id} bonus ${p.bonus}% (really ${b.toFixed(1)}%)`);
+    if (p.price >= 299) { assert.ok(rate >= last, `${p.id} gives at least as much per dollar as smaller packs`); last = rate; }
+    assert.equal(p.first, Math.floor(p.price * 0.9), `${p.id} first purchase is 10% off`); } }
 console.log('rules OK');
 
 // ---- economy bot ----
