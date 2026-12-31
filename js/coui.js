@@ -69,10 +69,12 @@ export function coTick(now = Date.now()) {
   if (r.settled) {
     save();
     const s = r.settled;
-    modal(s.won
+    modal(s.won && !s.helped
+      ? `<h3>Your Collective did it!</h3><p>Together you collected ${ico('egg')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} eggs last week.</p><p>You farmed on the Collective farm for less than ${CO.minPlay / 60} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!</p>`
+      : s.won
       ? `<h3>Your Collective did it!</h3><p>Together you collected ${ico('egg')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} eggs last week.</p><p>You won a DNA Boost: pick a lasting bonus for your own farms. You have won ${G.s.coWins} weeks.</p>`
       : `<h3>A new Collective week</h3><p>Last week the Collective collected ${ico('egg')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} eggs, not quite enough.</p><p>Your Collective farm starts over at level 1. Good luck this week!</p>`,
-    s.won ? 'Pick my DNA Boost' : 'OK', () => { if (G.s.co && G.s.co.picks > 0) pickModal(); });
+    s.won && s.helped ? 'Pick my DNA Boost' : 'OK', () => { if (G.s.co && G.s.co.picks > 0) pickModal(); });
     for (const o of grantOutfits()) toast(`You earned the ${o.name}!`, 'star');
   }
   for (const g of r.gifts) toast(`${g.from} sent you a Laying Frenzy! Use it on the Collective farm.`, 'flock');
@@ -86,7 +88,7 @@ function render(force) {
   const key = !coUnlocked() ? 'locked' : !inCollective() ? 'join' : 'in';
   // what's on screen, rounded the way it is shown: only rebuild when it would look different
   const c = G.s.co, look = key !== 'in' ? '' : [fmt(groupEggs(now)), fmt(c.eggs), daysLeft(weekLeft(now)), onCoFarm(), c.gifts.frenzy, c.gifts.crate, Math.ceil(frenzyLeft(now) / 60), c.picks, G.s.coWins,
-    members(now).map((m) => m.id + fmt(counted(memberEggs(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.farms : c.other.farms].join('|');
+    members(now).map((m) => m.id + fmt(counted(memberEggs(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.farms : c.other.farms, Math.ceil((CO.minPlay - (c.playT || 0)) / 60)].join('|');
   if (force || key !== built || look !== sig) {
     sig = look;
     // rebuild in place, keeping the scroll position
@@ -157,6 +159,8 @@ function memberView(p, now) {
   };
   farm.append(go);
   p.append(farm);
+  const needMin = Math.ceil((CO.minPlay - (c.playT || 0)) / 60);
+  if (needMin > 0) p.append(el('div', 'note', `Farm on the Collective farm for ${needMin} more minutes this week to share the prize.`));
   // boosts sent to the player
   const fl = frenzyLeft(now);
   if (c.gifts.frenzy > 0 || c.gifts.crate > 0 || fl > 0) {

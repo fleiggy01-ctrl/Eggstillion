@@ -59,8 +59,11 @@ export function mergePurchases(keep, other) {
 //  'restore' - this phone has no game yet: load the cloud save straight away
 //  'ask'     - the cloud save is further along than this phone: let the player choose
 //  'keep'    - this phone is up to date (or ahead): keep it and upload it later
+//  After "Reset all progress" on this phone, an older cloud save is never brought back: this phone's
+//  fresh farm is kept and replaces it.
 export function decide(cloudSave, hadLocalSave) {
   if (!cloudSave) return 'keep';
+  if (G.s.resetAt && !(cloudSave.at > G.s.resetAt)) return 'keep';
   if (!hadLocalSave || (G.s.total === 0 && G.s.hatched === 0)) return cloudSave.total > 0 ? 'restore' : 'keep';
   return cloudSave.total > G.s.total ? 'ask' : 'keep';
 }

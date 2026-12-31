@@ -4,7 +4,7 @@ import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, curr
 import { gameNames } from './names.js';
 import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
-  ensureDaily, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
+  ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
 } from './state.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } from './sprites.js';
 import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice, techOf, techLvlOf } from './ui.js';
@@ -553,8 +553,8 @@ function startGame() {
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
   whatsNew();
   // daily gift: offer it once a day, but not during the guided start
-  if (calReady() && !tutorialActive() && G.s.giftOffered !== dayKey()) {
-    G.s.giftOffered = dayKey(); save();
+  if (calReady() && !tutorialActive() && G.s.giftOffered !== today()) {
+    G.s.giftOffered = today(); save();
     choice(`<h3>${ico('star')} Your daily gift is ready!</h3><p>Open it in the Daily tab. A new gift every day you play.</p>`,
       [{ text: 'Open it', onClick: () => openTab('daily') }, { text: 'Later', alt: true, cancel: true, onClick: () => {} }]);
   }

@@ -994,6 +994,8 @@ export const LANG_ZH = {
   "Tap the button at the left of the bar above your farm to join.": "点击农场上方栏左侧的按钮即可加入。",
   "Show me": "带我去看",
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "你到达了第 {0} 个农场，现在可以加入<0>合作社</0>：和其他农夫组队完成每周鸡蛋目标，为你的农场赢得永久加成。",
+  "Farm on the Collective farm for {0} more minutes this week to share the prize.": "本周再在合作社农场经营 {0} 分钟，就能分享奖励。",
+  "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "你在合作社农场经营不到 {0} 分钟，所以这次没有你的DNA强化。本周来帮忙，一起分享下一次奖励吧！",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },

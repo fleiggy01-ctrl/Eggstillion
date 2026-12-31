@@ -89,7 +89,8 @@ const shown = (g, now) => g.members.filter((m) => m.joined <= now);
 export function joinCollective(now = Date.now()) {
   if (G.s.co || !coUnlocked()) return false;
   const g = service.join(now);
-  G.s.co = { group: g, active: false, other: freshCoFarm(), otherSeen: now, eggs: 0, week: weekOf(now), joined: now, frenzyUntil: 0, picks: 0, inbox: [], gifts: { frenzy: 0, crate: 0 }, sent: { day: 0, free: 0, paid: 0 }, voted: [] };
+  G.s.co = { group: g, active: false, other: freshCoFarm(), otherSeen: now, eggs: 0, week: weekOf(now), joined: now, frenzyUntil: 0, picks: G.s.coPicks || 0, playT: 0, inbox: [], gifts: { frenzy: 0, crate: 0 }, sent: { day: 0, free: 0, paid: 0 }, voted: [] };
+  G.s.coPicks = 0;
   return true;
 }
 // Switch between the player's own farm and the Collective farm. The farm being left keeps its time:
@@ -103,14 +104,15 @@ export function coSwap(now = Date.now()) {
   c.otherSeen = now;
   G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
   recalc();
-  const last = s.lastSeen; s.lastSeen = seen;
-  const off = applyOffline(now);
+  const last = s.lastSeen;
+  const off = applyOffline(now, seen);
   s.lastSeen = last > now ? last : now;
   return off;
 }
 export function leaveCollective() {
   if (!G.s.co) return;
   if (onCoFarm()) coSwap();
+  G.s.coPicks = G.s.co.picks || 0;   // DNA Boosts won but not picked yet wait for the next Collective
   G.s.co = null;
   recalc();
 }
@@ -131,13 +133,14 @@ export function coCheck(now = Date.now()) {
   if (!c) return null;
   const out = { gifts: [], settled: null, joinedNew: [] };
   const w = weekOf(now);
-  if (w !== c.week) {
+  // Only a later week settles: a phone clock set back must not settle the week early (or twice).
+  if (w > c.week) {
     const end = weekStart(c.week + 1) - 1, total = counted(c.eggs) + shown(c.group, end).reduce((a, m) => a + counted(memberEggs(m, end, c.week)), 0);
-    const won = total >= CO.target;
-    out.settled = { won, total, week: c.week, eggs: c.eggs };
-    if (won) { G.s.coWins = (G.s.coWins || 0) + 1; c.picks += 1; }
+    const won = total >= CO.target, helped = (c.playT || 0) >= CO.minPlay;
+    out.settled = { won, helped, total, week: c.week, eggs: c.eggs };
+    if (won && helped) { G.s.coWins = (G.s.coWins || 0) + 1; c.picks += 1; }
     if (c.active) coSwap(now);
-    c.other = freshCoFarm(); c.eggs = 0; c.week = w; c.voted = []; c.frenzyUntil = 0;
+    c.other = freshCoFarm(); c.eggs = 0; c.playT = 0; c.week = w; c.voted = []; c.frenzyUntil = 0;
     for (const m of c.group.members) { m.joined = Math.min(m.joined, weekStart(w)); m.bonus = 0; }
     c.group.members = c.group.members.filter((m) => m.joined <= now);
     while (c.group.members.length < CO.maxMembers - 1) { const m = service.newcomer(c.group, weekStart(w)); c.group.members.push(m); }

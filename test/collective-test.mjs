@@ -77,8 +77,19 @@ assert.equal(C.vote(idle.id, thu).r, v.r === 'out' ? 'closed' : 'already');
 G.s.co.eggs = D.CO.target;   // one player alone only counts up to the share cap
 assert.equal(C.counted(G.s.co.eggs), D.CO.target * D.CO.shareCap);
 for (const x of G.s.co.group.members) x.bonus = D.CO.target;   // everyone did well
+// a phone clock set back to the week before settles nothing
+assert.equal(C.coCheck(new RealDate(2027, 0, 3, 9).getTime()).settled, null, 'a clock set back does not settle a week');
+// the player has to farm on the Collective farm to share the prize
+G.s.co.playT = D.CO.minPlay - 1;
+const wk = G.s.co.week;
+{ const snap = JSON.stringify(G.s.co), w0 = G.s.coWins;
+  const r0 = C.coCheck(new RealDate(2027, 0, 18, 9).getTime());
+  assert.ok(r0.settled.won && !r0.settled.helped && G.s.coWins === w0 && G.s.co.picks === 0, 'no prize without farming on the Collective farm');
+  G.s.co = JSON.parse(snap); }
+G.s.co.playT = D.CO.minPlay;
 now = new RealDate(2027, 0, 18, 9).getTime();   // next Monday
 const r = C.coCheck(now);
+assert.equal(G.s.co.week, wk + 1); assert.equal(G.s.co.playT, 0, 'play time starts over each week');
 assert.ok(r.settled && r.settled.won, 'won the week');
 assert.equal(G.s.coWins, 1); assert.equal(G.s.co.picks, 1);
 assert.equal(G.s.co.eggs, 0); assert.equal(G.s.co.other.farms, 0, 'the Collective farm starts over');
@@ -86,6 +97,8 @@ assert.equal(G.s.co.group.members.length, 5, 'the group is topped up to six');
 const val = G.st.valueMult;
 assert.ok(C.pickDNA('value')); assert.equal(G.s.dna.value, 1); assert.ok(Math.abs(G.st.valueMult / val - 1.025) < 1e-9, 'egg value +2.5%');
 assert.equal(C.pickDNA('lay'), false, 'one pick per win');
+// a pick not used yet survives leaving and comes back with the next Collective
+{ const snap = JSON.stringify(G.s.co); G.s.co.picks = 2; C.leaveCollective(); assert.equal(G.s.coPicks, 2); C.joinCollective(now); assert.equal(G.s.co.picks, 2); assert.equal(G.s.coPicks, 0); G.s.co = JSON.parse(snap); G.s.co.picks = 0; S.recalc(); }
 // DNA never touches skill coins
 assert.ok(D.DNA.every((d) => !/coin/i.test(d.id + d.desc)));
 assert.ok(D.DNA.length >= 5);

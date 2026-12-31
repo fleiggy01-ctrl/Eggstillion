@@ -994,6 +994,8 @@ export const LANG_DE = {
   "Tap the button at the left of the bar above your farm to join.": "Tippe auf den Knopf links in der Leiste über deinem Hof, um beizutreten.",
   "Show me": "Zeig es mir",
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "Du hast Hof {0} erreicht und kannst jetzt einem <0>Kollektiv</0> beitreten: Tu dich mit anderen Farmern für ein Eierziel pro Woche zusammen und gewinne dauerhafte Boni für deine Höfe.",
+  "Farm on the Collective farm for {0} more minutes this week to share the prize.": "Bewirtschafte diese Woche noch {0} Minuten den Kollektiv-Hof, um den Preis zu teilen.",
+  "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "Du warst weniger als {0} Minuten auf dem Kollektiv-Hof, deshalb gibt es diesmal keinen DNA-Boost für dich. Hilf diese Woche mit, dann teilst du den nächsten!",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },

@@ -451,6 +451,9 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 .pairrow .chip, .creator .opts .chip { margin: 0; }
 .row .btns { display: flex; gap: 6px; flex: none; }
 .row .btns .buy { min-width: 64px; }
+/* the coop cards' two upgrade buttons share the card's width (on a 320 px phone they ran past the edge) */
+.row.coop .btns { flex: 1 1 100%; min-width: 0; }
+.row.coop .btns .buy { min-width: 0; overflow-wrap: anywhere; }
 
 /* ---------- Collective: the button at the left of the farm bar and the panel that slides down under it ---------- */
 #cobtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 0; }
@@ -1592,6 +1595,8 @@ const LANG_ES = {
   "Tap the button at the left of the bar above your farm to join.": "Toca el botón a la izquierda de la barra sobre tu granja para unirte.",
   "Show me": "Muéstramelo",
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "Llegaste a la granja {0}, así que ya puedes unirte a un <0>colectivo</0>: forma equipo con otros granjeros para una meta semanal de huevos y gana bonos permanentes para tus granjas.",
+  "Farm on the Collective farm for {0} more minutes this week to share the prize.": "Juega {0} minutos más en la granja colectiva esta semana para compartir el premio.",
+  "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "Jugaste menos de {0} minutos en la granja colectiva, así que esta vez no hay Mejora de ADN para ti. ¡Ayuda esta semana para compartir la próxima!",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -2614,6 +2619,8 @@ const LANG_PT = {
   "Tap the button at the left of the bar above your farm to join.": "Toque no botão à esquerda da barra acima da sua fazenda para entrar.",
   "Show me": "Mostrar",
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "Você chegou à fazenda {0} e já pode entrar em um <0>coletivo</0>: junte-se a outros fazendeiros para uma meta semanal de ovos e ganhe bônus permanentes para suas fazendas.",
+  "Farm on the Collective farm for {0} more minutes this week to share the prize.": "Jogue mais {0} minutos na fazenda coletiva esta semana para dividir o prêmio.",
+  "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "Você jogou menos de {0} minutos na fazenda coletiva, então desta vez não há Bônus de DNA para você. Ajude esta semana para dividir o próximo!",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -3637,6 +3644,8 @@ const LANG_DE = {
   "Tap the button at the left of the bar above your farm to join.": "Tippe auf den Knopf links in der Leiste über deinem Hof, um beizutreten.",
   "Show me": "Zeig es mir",
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "Du hast Hof {0} erreicht und kannst jetzt einem <0>Kollektiv</0> beitreten: Tu dich mit anderen Farmern für ein Eierziel pro Woche zusammen und gewinne dauerhafte Boni für deine Höfe.",
+  "Farm on the Collective farm for {0} more minutes this week to share the prize.": "Bewirtschafte diese Woche noch {0} Minuten den Kollektiv-Hof, um den Preis zu teilen.",
+  "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "Du warst weniger als {0} Minuten auf dem Kollektiv-Hof, deshalb gibt es diesmal keinen DNA-Boost für dich. Hilf diese Woche mit, dann teilst du den nächsten!",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -4644,6 +4653,8 @@ const LANG_ID = {
   "Tap the button at the left of the bar above your farm to join.": "Ketuk tombol di kiri bilah di atas ladangmu untuk bergabung.",
   "Show me": "Tunjukkan",
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "Kamu mencapai ladang {0}, jadi sekarang bisa gabung <0>Kolektif</0>: bekerja sama dengan peternak lain untuk target telur mingguan dan menangkan bonus permanen untuk ladangmu.",
+  "Farm on the Collective farm for {0} more minutes this week to share the prize.": "Bertani di ladang Kolektif {0} menit lagi minggu ini untuk ikut mendapat hadiah.",
+  "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "Kamu bertani di ladang Kolektif kurang dari {0} menit, jadi kali ini tidak ada Boost DNA untukmu. Bantu minggu ini supaya ikut mendapat yang berikutnya!",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -5656,6 +5667,8 @@ const LANG_RU = {
   "Tap the button at the left of the bar above your farm to join.": "Нажми кнопку слева на полосе над фермой, чтобы вступить.",
   "Show me": "Покажи",
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "Ты добрался до фермы {0} и теперь можешь вступить в <0>Коллектив</0>: объединись с другими фермерами ради недельной цели по яйцам и получай постоянные бонусы для своих ферм.",
+  "Farm on the Collective farm for {0} more minutes this week to share the prize.": "Поиграй на ферме Коллектива ещё {0} мин. на этой неделе, чтобы получить приз.",
+  "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "Ты играл на ферме Коллектива меньше {0} мин., поэтому в этот раз ДНК-бонуса нет. Помоги на этой неделе, чтобы получить следующий!",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -6688,6 +6701,8 @@ const LANG_HI = {
   "Tap the button at the left of the bar above your farm to join.": "जुड़ने के लिए अपने फ़ार्म के ऊपर वाली पट्टी के बाईं ओर का बटन दबाएँ।",
   "Show me": "दिखाएँ",
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "आप फ़ार्म {0} तक पहुँच गए, इसलिए अब आप <0>कलेक्टिव</0> से जुड़ सकते हैं: हफ़्ते के अंडा लक्ष्य के लिए दूसरे किसानों के साथ टीम बनाएँ और अपने फ़ार्म के लिए स्थायी बोनस जीतें।",
+  "Farm on the Collective farm for {0} more minutes this week to share the prize.": "इनाम में हिस्सा पाने के लिए इस हफ़्ते कलेक्टिव फ़ार्म पर {0} मिनट और खेती करें।",
+  "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "आपने कलेक्टिव फ़ार्म पर {0} मिनट से कम खेती की, इसलिए इस बार आपको DNA बूस्ट नहीं मिला। अगला पाने के लिए इस हफ़्ते मदद करें!",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -7719,6 +7734,8 @@ const LANG_JA = {
   "Tap the button at the left of the bar above your farm to join.": "参加するには、農場の上のバーの左にあるボタンをタップ。",
   "Show me": "見てみる",
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "農場 {0} に到達したので、<0>コレクティブ</0>に参加できるようになりました。ほかの農家と組んで毎週のたまご目標に挑み、農場にずっと効くボーナスを手に入れよう。",
+  "Farm on the Collective farm for {0} more minutes this week to share the prize.": "賞品をもらうには、今週あと {0} 分コレクティブ農場で育てよう。",
+  "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "コレクティブ農場で育てた時間が {0} 分未満だったので、今回はDNAブーストはありません。今週は手伝って次をもらおう!",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -8732,6 +8749,8 @@ const LANG_KO = {
   "Tap the button at the left of the bar above your farm to join.": "참가하려면 농장 위 막대 왼쪽의 버튼을 누르세요.",
   "Show me": "보여 주세요",
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "농장 {0}에 도착해서 이제 <0>컬렉티브</0>에 참가할 수 있어요. 다른 농부와 팀을 이뤄 주간 달걀 목표에 도전하고, 농장에 계속 적용되는 보너스를 얻어요.",
+  "Farm on the Collective farm for {0} more minutes this week to share the prize.": "보상을 함께 받으려면 이번 주에 컬렉티브 농장에서 {0}분 더 농사지으세요.",
+  "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "컬렉티브 농장에서 농사지은 시간이 {0}분 미만이라 이번에는 DNA 부스트가 없어요. 이번 주에 도와서 다음 보상을 함께 받아요!",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -9737,6 +9756,8 @@ const LANG_ZH = {
   "Tap the button at the left of the bar above your farm to join.": "点击农场上方栏左侧的按钮即可加入。",
   "Show me": "带我去看",
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "你到达了第 {0} 个农场，现在可以加入<0>合作社</0>：和其他农夫组队完成每周鸡蛋目标，为你的农场赢得永久加成。",
+  "Farm on the Collective farm for {0} more minutes this week to share the prize.": "本周再在合作社农场经营 {0} 分钟，就能分享奖励。",
+  "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "你在合作社农场经营不到 {0} 分钟，所以这次没有你的DNA强化。本周来帮忙，一起分享下一次奖励吧！",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -10620,6 +10641,7 @@ const CO = {
   target: 4.5e9,           // eggs the whole group needs in a week: 5 casual players' week (12 min a day, test/collective-sim.mjs)
   shareCap: 0.4,           // one player's eggs count up to 40% of the target, so it takes at least three players
   voteAfterDays: 2,        // votes open on day 3 of the week
+  minPlay: 20 * 60,        // seconds on the Collective farm in a week to share the prize (about 3 minutes a day)
   freePerDay: 1, paidPerDay: 5,
 };
 // Boosts players send each other (bought with skill coins; one free Laying Frenzy a day)
@@ -10919,6 +10941,7 @@ function collectAll() {
 function tick(dt) {
   if ((G.st.boost > 1 && (G.s.boostUntil || 0) <= Date.now()) || (G.st.rush > 1 && (G.s.rushUntil || 0) <= Date.now()) || (G.st.frenzy > 1 && (G.s.co.frenzyUntil || 0) <= Date.now())) recalc(); // a boost ended
   const s = G.s;
+  if (s.co && s.co.active) s.co.playT = (s.co.playT || 0) + dt;   // time played on the Collective farm this week
   if (G.hatchCd > 0) G.hatchCd = Math.max(0, G.hatchCd - dt);
   s.coops.forEach((c, i) => {
     if (!c.own || c.chickens <= 0) return;
@@ -10937,7 +10960,7 @@ function tick(dt) {
   if (G.st.autoHatch && G.hatchCd <= 0) hatch(false);
   // Warn once when the selected coop is full, so the player can send chickens to the next one.
   if (coopFull(s.sel) && G.alerted !== s.sel) { G.alerted = s.sel; emit('coopfull', { coop: s.sel }); }
-  s.lastSeen = Date.now();
+  s.lastSeen = Date.now(); seenNow(s.lastSeen);
 }
 
 // ---------- purchases ----------
@@ -11105,10 +11128,21 @@ function creditCoinPack(productId, txId) {
   G.s.coins += pack.coins;
   return pack.coins;
 }
+// ---------- the phone clock ----------
+// The latest time this save has seen. Setting the phone clock back does not move it back, so the
+// daily challenges, the gift calendar, the ad limit and time away only ever move forward.
+// (A clock that was more than 30 days ahead is taken as a mistake that has been fixed.)
+function seenNow(now = Date.now()) {
+  const s = G.s;
+  if (!(s.maxNow > now) || s.maxNow - now > 30 * 86400e3) s.maxNow = now;
+  return s.maxNow;
+}
+const today = () => dayKey(new Date(seenNow()));
+
 // Rewarded ads: ADS.perDay a day (local time), ADS.coins each.
 function adsLeftToday() {
   const a = G.s.ads;
-  return a.day === dayKey() ? Math.max(0, ADS.perDay - a.count) : ADS.perDay;
+  return a.day === today() ? Math.max(0, ADS.perDay - a.count) : ADS.perDay;
 }
 // kind: 'coins' (ADS.coins skill coins), 'boost' (cash x2 for BOOST.hours), 'double' (doubles the cash in `off`,
 // the welcome-back summary) or 'skip' (ADS.skipHours hours of earnings straight away). Returns what was given (0 when nothing could be).
@@ -11120,8 +11154,8 @@ function creditAdReward(kind = 'coins', off = null) {
   else if (kind === 'double') got = creditOfflineDouble(off);
   else if (kind === 'skip') { got = incomePerSec() * 3600 * ADS.skipHours; G.s.cash += got; }
   if (!got) return 0;
-  const a = G.s.ads, today = dayKey();
-  if (a.day !== today) { a.day = today; a.count = 0; }
+  const a = G.s.ads, day = today();
+  if (a.day !== day) { a.day = day; a.count = 0; }
   a.count++;
   return got;
 }
@@ -11173,7 +11207,7 @@ const ownsPro = () => !!G.s.purchases[PRO.id];
 function grantPro() { G.s.purchases[PRO.id] = 1; recalc(); return true; }
 
 // ---------- daily gift calendar ----------
-const calReady = () => (G.s.cal || {}).day !== dayKey();
+const calReady = () => (G.s.cal || {}).day !== today();
 const calIndex = () => ((G.s.cal && G.s.cal.n) || 0) % CALENDAR.length;
 function claimCal() {
   if (!calReady()) return null;
@@ -11181,7 +11215,7 @@ function claimCal() {
   if (g.coins) { s.coins += g.coins; fillJar(g.coins); }
   if (g.cash) { out.cashAmt = incomePerSec() * 60 * g.cash; s.cash += out.cashAmt; }
   if (g.boost) addBoost(Date.now(), g.boost);
-  s.cal = { day: dayKey(), n: ((s.cal && s.cal.n) || 0) + 1 };
+  s.cal = { day: today(), n: ((s.cal && s.cal.n) || 0) + 1 };
   return out;
 }
 
@@ -11239,7 +11273,7 @@ function prevDay(key) {
   return dayKey(new Date(y, m - 1, d - 1));
 }
 function ensureDaily() {
-  const s = G.s, key = dayKey();
+  const s = G.s, key = today();
   if (s.daily.day === key) return false;
   const old = s.daily;
   const streak = old.day === prevDay(key) && old.tasks.some((t) => t.claimed) ? old.streak : 0;
@@ -11275,18 +11309,42 @@ function claimDaily(i) {
 // ---------- offline progress ----------
 // Hens keep laying while you are away. With the Egg Collector the cash comes in at half rate; without it,
 // eggs wait in the nests until they are full.
-function applyOffline(now = Date.now()) {
-  const s = G.s;
-  const elapsed = Math.min((now - s.lastSeen) / 1000, G.st.awayCap || OFFLINE_CAP_SEC);
-  if (elapsed < 60 || G.st.cashRate <= 0) return null;
+// How much a timed boost adds on average between from and to (ms): boosts is a list of [until, mult].
+// Boosts that overlap multiply, exactly as they do while playing.
+function boostShare(from, to, boosts) {
+  if (!(to > from)) return 1;
+  const cuts = [...new Set([from, to, ...boosts.map((b) => b[0]).filter((u) => u > from && u < to)])].sort((a, b) => a - b);
+  let sum = 0;
+  for (let k = 0; k + 1 < cuts.length; k++) sum += (cuts[k + 1] - cuts[k]) * boosts.reduce((m, [u, x]) => (u > cuts[k] ? m * x : m), 1);
+  return sum / (to - from);
+}
+// Hens keep laying while you are away. With the Egg Collector the cash comes in at half rate; without it,
+// eggs wait in the nests until they are full. Timed boosts only count for the part of the time away
+// they were still running, and the time away is paid once (lastSeen moves on).
+// since: when the time away started (the Collective swap passes the other farm's own time).
+function applyOffline(now = Date.now(), since = null) {
+  const s = G.s, from = since !== null ? since : Math.max(Number(s.lastSeen) || now, s.maxNow || 0);
+  s.lastSeen = now;
+  const elapsed = Math.min((now - from) / 1000, G.st.awayCap || OFFLINE_CAP_SEC);
+  // the farm at its normal rates: the multipliers in G.st may belong to boosts that ended while away
+  const keep = [s.boostUntil, s.rushUntil, s.co && s.co.frenzyUntil];
+  s.boostUntil = 0; s.rushUntil = 0; if (s.co) s.co.frenzyUntil = 0;
+  recalc();
+  const to = from + elapsed * 1000;
+  const valueShare = boostShare(from, to, [[keep[0] || 0, BOOST.mult], [keep[1] || 0, COIN_BOOSTS[0].mult]]);
+  const laying = onCoFarm() ? boostShare(from, to, [[keep[2] || 0, CO_BOOSTS[0].mult]]) : 1;
   let eggs = 0, cash = 0;
-  s.coops.forEach((c, i) => {
-    const q = G.st.coop[i];
-    if (!c.own || q.eggRate <= 0) return;
-    const made = q.eggRate * elapsed * G.st.offlineEff * (ownsPro() ? PRO.awayMult : 1);   // Pro Farmer: time away counts double
-    if (G.st.autoCollect) { eggs += made; cash += made * q.value; s.total += made; if (onCoFarm()) s.co.eggs += made; }
-    else { const add = Math.min(q.eggCap - c.eggs, made); if (add > 0) { c.eggs += add; eggs += add; } }
-  });
+  if (elapsed >= 60 && G.st.cashRate > 0) {
+    s.coops.forEach((c, i) => {
+      const q = G.st.coop[i];
+      if (!c.own || q.eggRate <= 0) return;
+      const made = q.eggRate * laying * elapsed * G.st.offlineEff * (ownsPro() ? PRO.awayMult : 1);   // Pro Farmer: time away counts double
+      if (G.st.autoCollect) { eggs += made; cash += made * q.value * valueShare; s.total += made; if (onCoFarm()) s.co.eggs += made; }
+      else { const add = Math.min(q.eggCap - c.eggs, made); if (add > 0) { c.eggs += add; eggs += add; } }
+    });
+  }
+  s.boostUntil = keep[0]; s.rushUntil = keep[1]; if (s.co) s.co.frenzyUntil = keep[2];
+  recalc();
   s.cash += cash;
   if (eggs < 1) return null;
   return { elapsed, eggs, cash, collected: G.st.autoCollect };
@@ -11297,7 +11355,7 @@ let saving = true; // false once another tab took over, or a save is being repla
 function save() {
   if (!saving) return;
   try {
-    G.s.lastSeen = Date.now();
+    G.s.lastSeen = Date.now(); seenNow(G.s.lastSeen);
     const json = JSON.stringify(G.s);
     localStorage.setItem(SAVE_KEY, json);
     keepAutosave(json);
@@ -11378,13 +11436,17 @@ function load() {
   grantFarmRewards();
   sanitizeLook();
   recalc();
+  // Skills, DNA and gadgets make coops bigger than their Coop Space level, so the flock is checked
+  // against the real sizes only now (checking earlier cut the extra chickens and eggs on every start).
+  G.s.coops.forEach((c, i) => { const q = G.st.coop[i]; c.chickens = Math.min(c.chickens, q.cap); c.eggs = Math.min(c.eggs, q.eggCap); });
   G.alerted = coopFull(G.s.sel) ? G.s.sel : -1;
   return !!raw;
 }
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
-  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut', 'boostUntil', 'rushUntil', 'jar', 'jarLevel']) s[k] = fix(s[k]);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut', 'boostUntil', 'rushUntil', 'jar', 'jarLevel', 'maxNow', 'coPicks', 'resetAt']) s[k] = fix(s[k]);
+  s.coPicks = Math.floor(Math.min(s.coPicks, 52));
   s.boostInv = { rush: Math.floor(fix((s.boostInv || {}).rush, 0, 999)), warp: Math.floor(fix((s.boostInv || {}).warp, 0, 999)) };
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
   s.coops.forEach((c, i) => {
@@ -11392,8 +11454,6 @@ function sanitizeNumbers() {
     c.cap = Math.floor(fix(c.cap, 0, 30)); c.speed = Math.floor(fix(c.speed, 0, 30));
     c.own = !!c.own && (i === 0 || s.coops[i - 1].own);
     if (!c.own) { c.chickens = 0; c.eggs = 0; }
-    c.chickens = Math.min(c.chickens, capAt(c.cap));
-    c.eggs = Math.min(c.eggs, eggCapAt(c.cap));
   });
   if (!s.hu || typeof s.hu !== 'object') s.hu = {};
   for (const u of HOUSE_UPG) s.hu[u.id] = Math.floor(fix(s.hu[u.id], 0, u.max));
@@ -11433,7 +11493,7 @@ function sanitizeCo() {
   c.other = farm(c.other);
   c.active = !!c.active;
   if (c.active) s.farms = Math.floor(Math.min(s.farms, CO.maxLevel));
-  for (const k of ['eggs', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined']) c[k] = fix(c[k]);
+  for (const k of ['eggs', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined', 'playT']) c[k] = fix(c[k]);
   c.picks = Math.floor(Math.min(c.picks, 52));
   if (!Array.isArray(c.inbox)) c.inbox = [];
   if (!c.sent || typeof c.sent !== 'object') c.sent = { day: '', free: 0, paid: 0 };
@@ -11441,7 +11501,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-const RESET_KEEPS = ['co', 'dna', 'coWins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
+const RESET_KEEPS = ['co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
 function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
@@ -11458,7 +11518,7 @@ function resetSave() {
   sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
 })();
 const M_collective = (() => {
 // Collectives: 4 to 6 players share a weekly egg goal. Each plays a Collective farm that starts at level 1
@@ -11552,7 +11612,8 @@ const shown = (g, now) => g.members.filter((m) => m.joined <= now);
 function joinCollective(now = Date.now()) {
   if (G.s.co || !coUnlocked()) return false;
   const g = service.join(now);
-  G.s.co = { group: g, active: false, other: freshCoFarm(), otherSeen: now, eggs: 0, week: weekOf(now), joined: now, frenzyUntil: 0, picks: 0, inbox: [], gifts: { frenzy: 0, crate: 0 }, sent: { day: 0, free: 0, paid: 0 }, voted: [] };
+  G.s.co = { group: g, active: false, other: freshCoFarm(), otherSeen: now, eggs: 0, week: weekOf(now), joined: now, frenzyUntil: 0, picks: G.s.coPicks || 0, playT: 0, inbox: [], gifts: { frenzy: 0, crate: 0 }, sent: { day: 0, free: 0, paid: 0 }, voted: [] };
+  G.s.coPicks = 0;
   return true;
 }
 // Switch between the player's own farm and the Collective farm. The farm being left keeps its time:
@@ -11566,14 +11627,15 @@ function coSwap(now = Date.now()) {
   c.otherSeen = now;
   G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
   recalc();
-  const last = s.lastSeen; s.lastSeen = seen;
-  const off = applyOffline(now);
+  const last = s.lastSeen;
+  const off = applyOffline(now, seen);
   s.lastSeen = last > now ? last : now;
   return off;
 }
 function leaveCollective() {
   if (!G.s.co) return;
   if (onCoFarm()) coSwap();
+  G.s.coPicks = G.s.co.picks || 0;   // DNA Boosts won but not picked yet wait for the next Collective
   G.s.co = null;
   recalc();
 }
@@ -11594,13 +11656,14 @@ function coCheck(now = Date.now()) {
   if (!c) return null;
   const out = { gifts: [], settled: null, joinedNew: [] };
   const w = weekOf(now);
-  if (w !== c.week) {
+  // Only a later week settles: a phone clock set back must not settle the week early (or twice).
+  if (w > c.week) {
     const end = weekStart(c.week + 1) - 1, total = counted(c.eggs) + shown(c.group, end).reduce((a, m) => a + counted(memberEggs(m, end, c.week)), 0);
-    const won = total >= CO.target;
-    out.settled = { won, total, week: c.week, eggs: c.eggs };
-    if (won) { G.s.coWins = (G.s.coWins || 0) + 1; c.picks += 1; }
+    const won = total >= CO.target, helped = (c.playT || 0) >= CO.minPlay;
+    out.settled = { won, helped, total, week: c.week, eggs: c.eggs };
+    if (won && helped) { G.s.coWins = (G.s.coWins || 0) + 1; c.picks += 1; }
     if (c.active) coSwap(now);
-    c.other = freshCoFarm(); c.eggs = 0; c.week = w; c.voted = []; c.frenzyUntil = 0;
+    c.other = freshCoFarm(); c.eggs = 0; c.playT = 0; c.week = w; c.voted = []; c.frenzyUntil = 0;
     for (const m of c.group.members) { m.joined = Math.min(m.joined, weekStart(w)); m.bonus = 0; }
     c.group.members = c.group.members.filter((m) => m.joined <= now);
     while (c.group.members.length < CO.maxMembers - 1) { const m = service.newcomer(c.group, weekStart(w)); c.group.members.push(m); }
@@ -12656,8 +12719,11 @@ function mergePurchases(keep, other) {
 //  'restore' - this phone has no game yet: load the cloud save straight away
 //  'ask'     - the cloud save is further along than this phone: let the player choose
 //  'keep'    - this phone is up to date (or ahead): keep it and upload it later
+//  After "Reset all progress" on this phone, an older cloud save is never brought back: this phone's
+//  fresh farm is kept and replaces it.
 function decide(cloudSave, hadLocalSave) {
   if (!cloudSave) return 'keep';
+  if (G.s.resetAt && !(cloudSave.at > G.s.resetAt)) return 'keep';
   if (!hadLocalSave || (G.s.total === 0 && G.s.hatched === 0)) return cloudSave.total > 0 ? 'restore' : 'keep';
   return cloudSave.total > G.s.total ? 'ask' : 'keep';
 }
@@ -13721,7 +13787,8 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 // the achievement trophy waits until no panel, popup or message is showing
-setTrophyGate(() => !current && !modalOpen && !$('toasts').children.length);
+// also waits while the team menu is open or a member's farm is being visited
+setTrophyGate(() => !current && !modalOpen && !$('toasts').children.length && !document.querySelector('#copanel.open') && !$('app').classList.contains('visiting'));
 // Skill coins fly to the counter, which then rolls up (fx.js)
 setCoinRefresh(() => { const e = $('coins'); if (e) statText(e, fmt(coinDisplay(G.s.coins))); });
 let buyMode = 1;
@@ -15079,7 +15146,11 @@ function buildSettings(card, done) {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
       + '<p><b>You keep:</b> things bought in the Store, achievements and their rewards, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
-    [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
+    [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
+      // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
+      resetSave(); G.s.resetAt = Date.now(); save();
+      Promise.race([uploadNow(true), new Promise((r) => setTimeout(r, 4000))]).finally(() => location.reload());
+    } }]);
   };
   // Collective account: leaves the group and deletes what is stored online about this player
   const da = el('button', 'chip', 'Delete online account');
@@ -15472,10 +15543,12 @@ function coTick(now = Date.now()) {
   if (r.settled) {
     save();
     const s = r.settled;
-    modal(s.won
+    modal(s.won && !s.helped
+      ? `<h3>Your Collective did it!</h3><p>Together you collected ${ico('egg')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} eggs last week.</p><p>You farmed on the Collective farm for less than ${CO.minPlay / 60} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!</p>`
+      : s.won
       ? `<h3>Your Collective did it!</h3><p>Together you collected ${ico('egg')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} eggs last week.</p><p>You won a DNA Boost: pick a lasting bonus for your own farms. You have won ${G.s.coWins} weeks.</p>`
       : `<h3>A new Collective week</h3><p>Last week the Collective collected ${ico('egg')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} eggs, not quite enough.</p><p>Your Collective farm starts over at level 1. Good luck this week!</p>`,
-    s.won ? 'Pick my DNA Boost' : 'OK', () => { if (G.s.co && G.s.co.picks > 0) pickModal(); });
+    s.won && s.helped ? 'Pick my DNA Boost' : 'OK', () => { if (G.s.co && G.s.co.picks > 0) pickModal(); });
     for (const o of grantOutfits()) toast(`You earned the ${o.name}!`, 'star');
   }
   for (const g of r.gifts) toast(`${g.from} sent you a Laying Frenzy! Use it on the Collective farm.`, 'flock');
@@ -15489,7 +15562,7 @@ function render(force) {
   const key = !coUnlocked() ? 'locked' : !inCollective() ? 'join' : 'in';
   // what's on screen, rounded the way it is shown: only rebuild when it would look different
   const c = G.s.co, look = key !== 'in' ? '' : [fmt(groupEggs(now)), fmt(c.eggs), daysLeft(weekLeft(now)), onCoFarm(), c.gifts.frenzy, c.gifts.crate, Math.ceil(frenzyLeft(now) / 60), c.picks, G.s.coWins,
-    members(now).map((m) => m.id + fmt(counted(memberEggs(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.farms : c.other.farms].join('|');
+    members(now).map((m) => m.id + fmt(counted(memberEggs(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.farms : c.other.farms, Math.ceil((CO.minPlay - (c.playT || 0)) / 60)].join('|');
   if (force || key !== built || look !== sig) {
     sig = look;
     // rebuild in place, keeping the scroll position
@@ -15560,6 +15633,8 @@ function memberView(p, now) {
   };
   farm.append(go);
   p.append(farm);
+  const needMin = Math.ceil((CO.minPlay - (c.playT || 0)) / 60);
+  if (needMin > 0) p.append(el('div', 'note', `Farm on the Collective farm for ${needMin} more minutes this week to share the prize.`));
   // boosts sent to the player
   const fl = frenzyLeft(now);
   if (c.gifts.frenzy > 0 || c.gifts.crate > 0 || fl > 0) {
@@ -15716,7 +15791,7 @@ const { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, curre
 
 const { gameNames } = M_names;
 
-const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, ensureDaily, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC, } = M_state;
+const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC, } = M_state;
 
 const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } = M_sprites;
 
@@ -16280,8 +16355,8 @@ function startGame() {
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
   whatsNew();
   // daily gift: offer it once a day, but not during the guided start
-  if (calReady() && !tutorialActive() && G.s.giftOffered !== dayKey()) {
-    G.s.giftOffered = dayKey(); save();
+  if (calReady() && !tutorialActive() && G.s.giftOffered !== today()) {
+    G.s.giftOffered = today(); save();
     choice(`<h3>${ico('star')} Your daily gift is ready!</h3><p>Open it in the Daily tab. A new gift every day you play.</p>`,
       [{ text: 'Open it', onClick: () => openTab('daily') }, { text: 'Later', alt: true, cancel: true, onClick: () => {} }]);
   }

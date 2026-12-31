@@ -31,7 +31,8 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 // the achievement trophy waits until no panel, popup or message is showing
-setTrophyGate(() => !current && !modalOpen && !$('toasts').children.length);
+// also waits while the team menu is open or a member's farm is being visited
+setTrophyGate(() => !current && !modalOpen && !$('toasts').children.length && !document.querySelector('#copanel.open') && !$('app').classList.contains('visiting'));
 // Skill coins fly to the counter, which then rolls up (fx.js)
 setCoinRefresh(() => { const e = $('coins'); if (e) statText(e, fmt(coinDisplay(G.s.coins))); });
 let buyMode = 1;
@@ -1389,7 +1390,11 @@ function buildSettings(card, done) {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
       + '<p><b>You keep:</b> things bought in the Store, achievements and their rewards, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
-    [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
+    [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
+      // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
+      resetSave(); G.s.resetAt = Date.now(); save();
+      Promise.race([uploadNow(true), new Promise((r) => setTimeout(r, 4000))]).finally(() => location.reload());
+    } }]);
   };
   // Collective account: leaves the group and deletes what is stored online about this player
   const da = el('button', 'chip', 'Delete online account');

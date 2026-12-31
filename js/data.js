@@ -601,6 +601,7 @@ export const CO = {
   target: 4.5e9,           // eggs the whole group needs in a week: 5 casual players' week (12 min a day, test/collective-sim.mjs)
   shareCap: 0.4,           // one player's eggs count up to 40% of the target, so it takes at least three players
   voteAfterDays: 2,        // votes open on day 3 of the week
+  minPlay: 20 * 60,        // seconds on the Collective farm in a week to share the prize (about 3 minutes a day)
   freePerDay: 1, paidPerDay: 5,
 };
 // Boosts players send each other (bought with skill coins; one free Laying Frenzy a day)
