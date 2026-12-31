@@ -203,7 +203,71 @@ export function drawCoop(c, x, y, tier, theme, o = {}) {
   for (let k = 0; k < 40; k += 2) R(c, x + 4 + k, y + 4 + Math.floor(k * 0.16), 2, 1, rl);
   if (tier >= 2) { R(c, x + 23, y + 12, 1, 3, '#555'); R(c, x + 21, y + 15, 5, 3, '#ffe070'); R(c, x + 22, y + 18, 3, 1, 'rgba(255,224,112,.5)'); }
   if (tier >= 3) { R(c, x + 14, y - 1, 1, 6, '#444'); R(c, x + 12, y - 1, 5, 2, '#d0301f'); R(c, x + 11, y + 1, 1, 1, '#444'); }
+  if (o.tech) drawCoopTech(c, x, y, o.tech);
 }
+// Coop gadgets (Me > Coops). tech: { id: level }; level 2 (Mk II) is gold. Each sits in its own spot on the 48 x 40 coop.
+export function drawCoopTech(c, x, y, tech) {
+  const metal = (l) => (l >= 2 ? ['#f0c838', '#b08818', '#fff3a0'] : ['#b4bcc4', '#6e7882', '#e4eaee']);
+  const water = '#6ac4f0', spark = (sx, sy) => R(c, sx, sy, 1, 1, '#fff');
+  let l;
+  if ((l = tech.turbine)) {        // wind turbine on a pole at the left end
+    const [m, d, h] = metal(l);
+    R(c, x + 1, y + 3, 1, 31, d);
+    R(c, x - 2, y + 1, 7, 1, h); R(c, x + 1, y - 2, 1, 7, h); R(c, x, y, 3, 3, m); R(c, x + 1, y + 1, 1, 1, d);
+    if (l >= 2) spark(x + 4, y - 2);
+  }
+  if ((l = tech.trough)) {         // water trough on the ground, left of the stilts
+    const [m, d] = metal(l);
+    R(c, x, y + 34, 8, 1, m); R(c, x, y + 35, 8, 3, d); R(c, x + 1, y + 34, 6, 1, water);
+    R(c, x + 1, y + 38, 1, 2, d); R(c, x + 6, y + 38, 1, 2, d);
+    if (l >= 2) spark(x + 7, y + 35);
+  }
+  if ((l = tech.counter)) {        // egg counter on the left wall
+    const [m] = metal(l);
+    R(c, x + 8, y + 22, 7, 6, m); R(c, x + 9, y + 23, 5, 4, '#1c2420');
+    for (const k of [0, 2, 4]) R(c, x + 9 + k, y + 24, 1, 2, '#6cf07a');
+  }
+  if ((l = tech.hopper)) {         // feed hopper on the wall, right of the door
+    const [m, d, h] = metal(l);
+    R(c, x + 28, y + 20, 5, 4, m); R(c, x + 28, y + 20, 5, 1, h); R(c, x + 29, y + 24, 3, 2, d); R(c, x + 30, y + 26, 1, 2, d);
+    R(c, x + 28, y + 28, 5, 1, d); R(c, x + 29, y + 27, 3, 1, '#e8c870');
+    if (l >= 2) spark(x + 32, y + 20);
+  }
+  if ((l = tech.radio)) {          // little radio high on the wall, with an aerial
+    const [m] = metal(l);
+    R(c, x + 34, y + 14, 6, 4, l >= 2 ? m : '#c0392b'); R(c, x + 35, y + 15, 2, 2, '#2a2a2a'); R(c, x + 38, y + 15, 1, 1, '#f4f4f4');
+    R(c, x + 39, y + 11, 1, 3, '#3a3a3a');
+  }
+  if ((l = tech.solar)) {          // solar panel on the roof
+    const [m] = metal(l);
+    R(c, x + 18, y + 2, 10, 4, '#24427e'); R(c, x + 18, y + 3, 10, 1, '#4a6ab0'); R(c, x + 22, y + 2, 1, 4, '#7c9ad0');
+    R(c, x + 18, y + 6, 10, 1, m); R(c, x + 19, y + 1, 8, 1, m);
+    if (l >= 2) { R(c, x + 27, y + 2, 1, 4, '#4a6ab0'); spark(x + 20, y + 2); }
+  }
+  if ((l = tech.dish)) {           // satellite dish on the roof
+    const [m, d, h] = metal(l);
+    R(c, x + 32, y + 4, 1, 4, d);
+    R(c, x + 29, y + 1, 1, 2, m); R(c, x + 30, y + 3, 5, 1, m); R(c, x + 35, y + 1, 1, 2, m); R(c, x + 30, y + 2, 5, 1, h);
+    R(c, x + 32, y - 1, 1, 2, '#3a3a3a');
+  }
+  if ((l = tech.chute)) {          // egg chute from the nest box down to a basket
+    const [m, d] = metal(l);
+    for (let k = 0; k < 6; k++) { R(c, x + 43 + (k >> 1), y + 30 + k, 3, 1, m); R(c, x + 43 + (k >> 1), y + 31 + k, 3, 1, d); }
+    R(c, x + 44, y + 36, 5, 4, '#a8722e'); R(c, x + 44, y + 36, 5, 1, '#c88e44'); R(c, x + 45, y + 35, 2, 2, '#fff4dc');
+  }
+  if ((l = tech.barrel)) {         // rain barrel by the right stilt
+    const [, d] = metal(l);
+    R(c, x + 37, y + 31, 5, 8, '#8a5a2a'); R(c, x + 38, y + 31, 3, 8, '#9e6a34');
+    R(c, x + 37, y + 33, 5, 1, d); R(c, x + 37, y + 37, 5, 1, d); R(c, x + 38, y + 31, 3, 1, water);
+  }
+  if ((l = tech.robot)) {          // a tiny egg robot by the ramp
+    const [m, d] = metal(l);
+    R(c, x + 28, y + 35, 5, 4, m); R(c, x + 29, y + 32, 3, 3, m); R(c, x + 30, y + 33, 1, 1, l >= 2 ? '#40e0ff' : '#ff4a3a');
+    R(c, x + 30, y + 31, 1, 1, d); R(c, x + 29, y + 36, 3, 2, d); R(c, x + 30, y + 36, 1, 1, '#fff4dc');
+    R(c, x + 28, y + 39, 1, 1, '#2a2a2a'); R(c, x + 32, y + 39, 1, 1, '#2a2a2a');
+  }
+}
+
 
 // ---------- farmhouse ----------
 // parts: what the farmhouse has (see houseParts in data.js); without it, the automatic house for `tier`.

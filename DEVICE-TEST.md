@@ -53,6 +53,12 @@ speed. This list takes about 15 minutes.
 - [ ] Parts you haven't reached show a lock and their farm number. Tapping one says which farm unlocks it.
 - [ ] At night, a lit window or lantern you switched off doesn't glow.
 
+## Coop tech
+- [ ] After buying your 5th farm, a trophy says "Coop tech: Water Trough" and every coop gets a little water trough. Tapping the trophy opens Me > Coops.
+- [ ] Me > Coops: tap Shown on a gadget and it disappears from every coop, but its bonus (shown under its name) stays.
+- [ ] Gadgets you haven't unlocked say Locked and which farm unlocks them.
+- [ ] With lots of gadgets on, the coops still look tidy and you can still tap them to collect eggs.
+
 ## Speed on an older phone
 - [ ] Play for 5 minutes with six coops full of hens: the farm stays smooth and the phone doesn't get hot.
 - [ ] Settings > Battery saver: on still looks smooth.

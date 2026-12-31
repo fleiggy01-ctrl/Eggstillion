@@ -366,10 +366,26 @@ export const ACHIEVEMENTS = [
   { id: 'coops_3',   name: 'Growing Flock',    stat: 'maxCoops', goal: 3,    reward: { slot: 'costume', id: 'overalls' } },
   { id: 'coops_6',   name: 'Full House',       stat: 'maxCoops', goal: 6,    reward: { slot: 'costume', id: 'sweater' } },
   { id: 'farms_1',   name: 'Fresh Start',      stat: 'farms',   goal: 1,     reward: { slot: 'comb', id: 'rose' } },
-  { id: 'farms_5',   name: 'Land Owner',       stat: 'farms',   goal: 5,     reward: { slot: 'costume', id: 'hoodie' } },
-  { id: 'farms_15',  name: 'Rural Mogul',      stat: 'farms',   goal: 15,    reward: { slot: 'theme', id: 'spring' } },
-  { id: 'farms_40',  name: 'Agri Baron',       stat: 'farms',   goal: 40,    reward: { slot: 'theme', id: 'autumn' } },
-  { id: 'farms_99',  name: 'Egg Empire',       stat: 'farms',   goal: 99,    reward: { slot: 'theme', id: 'winter' } },
+  { id: 'farms_5',   name: 'Land Owner',       stat: 'farms',   goal: 5,     reward: { slot: 'costume', id: 'hoodie', tech: 'trough' } },
+  { id: 'tech_10',   name: 'Well Fed',         stat: 'farms',   goal: 10,    reward: { tech: 'hopper' } },
+  { id: 'farms_15',  name: 'Rural Mogul',      stat: 'farms',   goal: 15,    reward: { slot: 'theme', id: 'spring', tech: 'solar' } },
+  { id: 'tech_20',   name: 'Egg Slide',        stat: 'farms',   goal: 20,    reward: { tech: 'chute' } },
+  { id: 'tech_25',   name: 'Coop Tunes',       stat: 'farms',   goal: 25,    reward: { tech: 'radio' } },
+  { id: 'tech_30',   name: 'Rainy Day',        stat: 'farms',   goal: 30,    reward: { tech: 'barrel' } },
+  { id: 'tech_35',   name: 'Tuned In',         stat: 'farms',   goal: 35,    reward: { tech: 'dish' } },
+  { id: 'farms_40',  name: 'Agri Baron',       stat: 'farms',   goal: 40,    reward: { slot: 'theme', id: 'autumn', tech: 'counter' } },
+  { id: 'tech_45',   name: 'Breezy',           stat: 'farms',   goal: 45,    reward: { tech: 'turbine' } },
+  { id: 'tech_50',   name: 'Beep Boop Bawk',   stat: 'farms',   goal: 50,    reward: { tech: 'robot' } },
+  { id: 'tech_55',   name: 'Fresh Water',      stat: 'farms',   goal: 55,    reward: { tech: 'trough' } },
+  { id: 'tech_60',   name: 'Bottomless Bowl',  stat: 'farms',   goal: 60,    reward: { tech: 'hopper' } },
+  { id: 'tech_65',   name: 'Sunny Side Up',    stat: 'farms',   goal: 65,    reward: { tech: 'solar' } },
+  { id: 'tech_70',   name: 'Express Lane',     stat: 'farms',   goal: 70,    reward: { tech: 'chute' } },
+  { id: 'tech_75',   name: 'Top of the Pops',  stat: 'farms',   goal: 75,    reward: { tech: 'radio' } },
+  { id: 'tech_80',   name: 'Rain Maker',       stat: 'farms',   goal: 80,    reward: { tech: 'barrel' } },
+  { id: 'tech_85',   name: 'Space Hens',       stat: 'farms',   goal: 85,    reward: { tech: 'dish' } },
+  { id: 'tech_90',   name: 'Egg Accountant',   stat: 'farms',   goal: 90,    reward: { tech: 'counter' } },
+  { id: 'tech_95',   name: 'Wind Farm',        stat: 'farms',   goal: 95,    reward: { tech: 'turbine' } },
+  { id: 'farms_99',  name: 'Egg Empire',       stat: 'farms',   goal: 99,    reward: { slot: 'theme', id: 'winter', tech: 'robot' } },
   { id: 'gold_1',    name: 'Shiny!',           stat: 'goldens', goal: 1,     reward: { slot: 'acc', id: 'bandana' } },
   { id: 'gold_25',   name: 'Gold Digger',      stat: 'goldens', goal: 25,    reward: { slot: 'acc', id: 'shades' } },
   { id: 'daily_7',   name: 'Regular',          stat: 'claims',  goal: 7,     reward: { slot: 'acc', id: 'scarf' } },
@@ -380,6 +396,42 @@ export const ACHIEVEMENTS = [
   { id: 'skill_25',  name: 'Quick Learner',    stat: 'skills',  goal: 25,    reward: { coins: 25 } },
   { id: 'skill_100', name: 'Wise Old Rooster', stat: 'skills',  goal: 100,   reward: { coins: 60 } },
 ];
+// ---- Coop tech: every 5 farms bought unlocks a gadget for every coop (an achievement reward) ----
+// Ten gadgets; the second time one comes up (farms 55-99) it becomes Mk II: twice the effect and a golden finish.
+// fx: lay (hens lay faster), value (eggs worth more), nest (nests hold more), disc (coop upgrades cheaper),
+// cap / speed / both (new coops start with free Coop Space and/or Laying Speed levels). v: the effect per level.
+export const COOP_TECH = [
+  { id: 'trough',  name: 'Water Trough',   fx: 'lay',   v: 0.05 },
+  { id: 'hopper',  name: 'Feed Hopper',    fx: 'cap',   v: 1 },
+  { id: 'solar',   name: 'Solar Panel',    fx: 'value', v: 0.1 },
+  { id: 'chute',   name: 'Egg Chute',      fx: 'nest',  v: 0.25 },
+  { id: 'radio',   name: 'Coop Radio',     fx: 'lay',   v: 0.05 },
+  { id: 'barrel',  name: 'Rain Barrel',    fx: 'speed', v: 1 },
+  { id: 'dish',    name: 'Satellite Dish', fx: 'value', v: 0.1 },
+  { id: 'counter', name: 'Egg Counter',    fx: 'disc',  v: 0.05 },
+  { id: 'turbine', name: 'Wind Turbine',   fx: 'lay',   v: 0.05 },
+  { id: 'robot',   name: 'Egg Robot',      fx: 'both',  v: 1 },
+];
+export const TECH_ACH = ACHIEVEMENTS.filter((a) => a.reward.tech);
+// the farms-bought goals that unlock a gadget (Mk I, Mk II)
+export const techGoals = (id) => TECH_ACH.filter((a) => a.reward.tech === id).map((a) => a.goal);
+export const techLevel = (ach, id) => TECH_ACH.filter((a) => a.reward.tech === id && ach[a.id]).length;
+export const techName = (t, lvl) => (lvl >= 2 ? `${t.name} Mk II` : t.name);
+// Everything the gadgets do together.
+export function techFx(ach) {
+  const f = { lay: 0, value: 0, nest: 0, disc: 0, cap: 0, speed: 0 };
+  for (const t of COOP_TECH) {
+    const n = techLevel(ach, t.id) * t.v;
+    if (t.fx === 'both') { f.cap += n; f.speed += n; } else f[t.fx] += n;
+  }
+  return f;
+}
+// The gadgets drawn on the coops: unlocked ones the player hasn't hidden. { id: level }
+export function techShown(ach, hide) {
+  const out = {};
+  for (const t of COOP_TECH) { const l = techLevel(ach, t.id); if (l && !(hide || []).includes(t.id)) out[t.id] = l; }
+  return out;
+}
 export const STAT_TEXT = {
   total: 'Collect {n} eggs', hatched: 'Hatch {n} chickens', maxCoops: 'Own {n} coops at once', farms: 'Buy {n} farm{s}',
   goldens: 'Find {n} golden egg{s}', claims: 'Claim {n} daily challenge{s}', taps: 'Collect eggs by tapping {n} times',

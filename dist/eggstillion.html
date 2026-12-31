@@ -433,6 +433,10 @@ a.chip { display: block; box-sizing: border-box; color: var(--ink); text-decorat
 /* ---------- Me tab: sub-pages and the farmhouse picker ---------- */
 .seg.metabs { flex-wrap: wrap; }
 .seg.metabs button { flex: 1 1 30%; }
+.seg.metabs.seven button { flex: 1 1 22%; }
+canvas.preview.coop { width: 168px; height: 138px; image-rendering: pixelated; align-self: center; }
+.row .pv.coop { width: 44px; height: 36px; object-fit: contain; image-rendering: pixelated; }
+.techrow .buy.on { background: var(--good, #3f8f3a); }
 canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; align-self: center; }
 .housepairs { display: grid; gap: 4px; margin: 6px 0; }
 .pairrow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; align-items: center; }
@@ -1278,6 +1282,60 @@ const LANG_ES = {
   "Reach farm {0} to unlock this.": "Llega a la granja {0} para desbloquearlo.",
   "Farm themes change the colours of your whole farm.": "Los temas de granja cambian los colores de toda tu granja.",
   "Automatic: your farmhouse gets nicer as you upgrade it and buy new farms. Tap any part to switch it on or off and make the farmhouse your own.": "Automático: tu casa de granja se vuelve más bonita al mejorarla y al comprar granjas nuevas. Toca cualquier parte para activarla o quitarla y hacer la casa a tu gusto.",
+  "Every {0} farms you buy unlocks a gadget for all your coops, with a bonus that stays even after a farm reset. Gadgets go on by themselves. Hiding one only changes the look: its bonus keeps working.": "Cada {0} granjas que compras desbloquea un aparato para todos tus corrales, con un bonus que se mantiene incluso después de reiniciar la granja. Los aparatos se activan solos. Ocultar uno solo cambia el aspecto: su bonus sigue funcionando.",
+  "Show all": "Mostrar todos",
+  "Hide all": "Ocultar todos",
+  "{0} Mk II": "{0} Mk II",
+  "Shown": "Visible",
+  "[i0] Shown": "[i0] Visible",
+  "Tap to hide": "Toca para ocultar",
+  "Hidden": "Oculto",
+  "Tap to show": "Toca para mostrar",
+  "New coops start with {0} free {1} levels": "Los corrales nuevos empiezan con {0} niveles gratis de {1}",
+  "New coops start with a free {0} level": "Los corrales nuevos empiezan con un nivel gratis de {0}",
+  "New coops start with a free {0} and {1} level": "Los corrales nuevos empiezan con un nivel gratis de {0} y de {1}",
+  "New coops start with {0} free {1} and {2} levels": "Los corrales nuevos empiezan con {0} niveles gratis de {1} y de {2}",
+  "Eggs are worth {0} more": "Los huevos valen {0} más",
+  "Mk II after buying {0} farms: twice the bonus and a golden finish.": "Mk II tras comprar {0} granjas: el doble de bonus y un acabado dorado.",
+  "Nests hold {0} more eggs": "Los nidos guardan {0} más de huevos",
+  "Coop upgrades cost {0} less": "Las mejoras del corral cuestan {0} menos",
+  "Unlocks after buying {0} farms.": "Se desbloquea tras comprar {0} granjas.",
+  "[i0] Locked": "[i0] Bloqueado",
+  "Buy {0} farms to unlock this.": "Compra {0} granjas para desbloquearlo.",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2}": "Compra {0} granjas. Recompensa: {1} + Tecnología del corral: {2}",
+  "Buy {0} farms. Reward: Coop tech: {1}": "Compra {0} granjas. Recompensa: Tecnología del corral: {1}",
+  "Buy {0} farms. Reward: Coop tech: {1} Mk II": "Compra {0} granjas. Recompensa: Tecnología del corral: {1} Mk II",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2} Mk II": "Compra {0} granjas. Recompensa: {1} + Tecnología del corral: {2} Mk II",
+  "Coop tech: {0}": "Tecnología del corral: {0}",
+  "Coop tech: {0} Mk II": "Tecnología del corral: {0} Mk II",
+  "New look: {0} · Coop tech: {1}": "Nuevo look: {0} · Tecnología del corral: {1}",
+  "New look: {0} · Coop tech: {1} Mk II": "Nuevo look: {0} · Tecnología del corral: {1} Mk II",
+  "Water Trough": "Bebedero",
+  "Feed Hopper": "Tolva de pienso",
+  "Solar Panel": "Panel solar",
+  "Egg Chute": "Rampa de huevos",
+  "Coop Radio": "Radio del corral",
+  "Rain Barrel": "Barril de lluvia",
+  "Satellite Dish": "Antena parabólica",
+  "Egg Counter": "Contahuevos",
+  "Wind Turbine": "Turbina eólica",
+  "Egg Robot": "Robot ponedor",
+  "Well Fed": "Pancita llena",
+  "Egg Slide": "Huevo tobogán",
+  "Coop Tunes": "Corral Musical",
+  "Rainy Day": "Día de lluvia",
+  "Tuned In": "Sintonizadas",
+  "Breezy": "Brisita",
+  "Beep Boop Bawk": "Bip Bop Cacareo",
+  "Fresh Water": "Agüita fresca",
+  "Bottomless Bowl": "Comedero sin fondo",
+  "Sunny Side Up": "Huevo al sol",
+  "Express Lane": "Carril exprés",
+  "Top of the Pops": "Gallinas de éxito",
+  "Rain Maker": "Lluvia a lo grande",
+  "Space Hens": "Gallinas espaciales",
+  "Egg Accountant": "Contable de huevos",
+  "Wind Farm": "Granja de viento",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -2035,6 +2093,60 @@ const LANG_PT = {
   "Reach farm {0} to unlock this.": "Chegue à fazenda {0} para liberar isto.",
   "Farm themes change the colours of your whole farm.": "Os temas de fazenda mudam as cores da fazenda inteira.",
   "Automatic: your farmhouse gets nicer as you upgrade it and buy new farms. Tap any part to switch it on or off and make the farmhouse your own.": "Automático: sua casa da fazenda fica mais bonita conforme você a melhora e compra novas fazendas. Toque em qualquer parte para ligar ou desligar e deixar a casa do seu jeito.",
+  "Every {0} farms you buy unlocks a gadget for all your coops, with a bonus that stays even after a farm reset. Gadgets go on by themselves. Hiding one only changes the look: its bonus keeps working.": "A cada {0} fazendas que você compra, um gadget é liberado para todos os seus galinheiros, com um bônus que continua mesmo depois de zerar a fazenda. Os gadgets ligam sozinhos. Esconder um só muda o visual: o bônus dele continua funcionando.",
+  "Show all": "Mostrar todos",
+  "Hide all": "Ocultar todos",
+  "{0} Mk II": "{0} Mk II",
+  "Shown": "Visível",
+  "[i0] Shown": "[i0] Visível",
+  "Tap to hide": "Toque para ocultar",
+  "Hidden": "Oculto",
+  "Tap to show": "Toque para mostrar",
+  "New coops start with {0} free {1} levels": "Galinheiros novos começam com {0} níveis grátis de {1}",
+  "New coops start with a free {0} level": "Galinheiros novos começam com um nível grátis de {0}",
+  "New coops start with a free {0} and {1} level": "Galinheiros novos começam com um nível grátis de {0} e de {1}",
+  "New coops start with {0} free {1} and {2} levels": "Galinheiros novos começam com {0} níveis grátis de {1} e de {2}",
+  "Eggs are worth {0} more": "Os ovos valem {0} a mais",
+  "Mk II after buying {0} farms: twice the bonus and a golden finish.": "Mk II após comprar {0} fazendas: o dobro do bônus e um acabamento dourado.",
+  "Nests hold {0} more eggs": "Os ninhos guardam {0} a mais de ovos",
+  "Coop upgrades cost {0} less": "As melhorias do galinheiro custam {0} a menos",
+  "Unlocks after buying {0} farms.": "Libera após comprar {0} fazendas.",
+  "[i0] Locked": "[i0] Bloqueado",
+  "Buy {0} farms to unlock this.": "Compre {0} fazendas para liberar isto.",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2}": "Compre {0} fazendas. Recompensa: {1} + Tecnologia do Galinheiro: {2}",
+  "Buy {0} farms. Reward: Coop tech: {1}": "Compre {0} fazendas. Recompensa: Tecnologia do Galinheiro: {1}",
+  "Buy {0} farms. Reward: Coop tech: {1} Mk II": "Compre {0} fazendas. Recompensa: Tecnologia do Galinheiro: {1} Mk II",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2} Mk II": "Compre {0} fazendas. Recompensa: {1} + Tecnologia do Galinheiro: {2} Mk II",
+  "Coop tech: {0}": "Tecnologia do Galinheiro: {0}",
+  "Coop tech: {0} Mk II": "Tecnologia do Galinheiro: {0} Mk II",
+  "New look: {0} · Coop tech: {1}": "Novo visual: {0} · Tecnologia do Galinheiro: {1}",
+  "New look: {0} · Coop tech: {1} Mk II": "Novo visual: {0} · Tecnologia do Galinheiro: {1} Mk II",
+  "Water Trough": "Bebedouro",
+  "Feed Hopper": "Comedouro automático",
+  "Solar Panel": "Painel solar",
+  "Egg Chute": "Rampa de ovos",
+  "Coop Radio": "Rádio do galinheiro",
+  "Rain Barrel": "Barril de chuva",
+  "Satellite Dish": "Antena parabólica",
+  "Egg Counter": "Contador de ovos",
+  "Wind Turbine": "Turbina eólica",
+  "Egg Robot": "Robô de ovos",
+  "Well Fed": "Barriguinha cheia",
+  "Egg Slide": "Ovo toboágua",
+  "Coop Tunes": "Música no Galinheiro",
+  "Rainy Day": "Dia de chuva",
+  "Tuned In": "Sintonizadas",
+  "Breezy": "Ventinho",
+  "Beep Boop Bawk": "Bip Bop Cacareo",
+  "Fresh Water": "Aguinha fresca",
+  "Bottomless Bowl": "Tigela sem fundo",
+  "Sunny Side Up": "Ovo estalado",
+  "Express Lane": "Pista expressa",
+  "Top of the Pops": "Galinhas de sucesso",
+  "Rain Maker": "Fazedora de chuva",
+  "Space Hens": "Galinhas espaciais",
+  "Egg Accountant": "Ovo-contador",
+  "Wind Farm": "Fazenda dos ventos",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -2793,6 +2905,60 @@ const LANG_DE = {
   "Reach farm {0} to unlock this.": "Erreiche Hof {0}, um das freizuschalten.",
   "Farm themes change the colours of your whole farm.": "Hof-Themen ändern die Farben deines ganzen Hofs.",
   "Automatic: your farmhouse gets nicer as you upgrade it and buy new farms. Tap any part to switch it on or off and make the farmhouse your own.": "Automatisch: Dein Bauernhaus wird schöner, wenn du es verbesserst und neue Höfe kaufst. Tipp auf ein Teil, um es an- oder auszuschalten und das Bauernhaus nach deinem Geschmack zu gestalten.",
+  "Every {0} farms you buy unlocks a gadget for all your coops, with a bonus that stays even after a farm reset. Gadgets go on by themselves. Hiding one only changes the look: its bonus keeps working.": "Für je {0} gekaufte Höfe schaltest du ein Gadget für alle deine Ställe frei, mit einem Bonus, der auch nach einem Hof-Reset bleibt. Gadgets laufen von allein. Wenn du eins versteckst, ändert sich nur das Aussehen: Sein Bonus wirkt weiter.",
+  "Show all": "Alle zeigen",
+  "Hide all": "Alle ausblenden",
+  "{0} Mk II": "{0} Mk II",
+  "Shown": "Sichtbar",
+  "[i0] Shown": "[i0] Sichtbar",
+  "Tap to hide": "Tippen zum Ausblenden",
+  "Hidden": "Versteckt",
+  "Tap to show": "Tippen zum Zeigen",
+  "New coops start with {0} free {1} levels": "Neue Ställe starten mit {0} Gratis-Stufen {1}",
+  "New coops start with a free {0} level": "Neue Ställe starten mit einer Gratis-Stufe {0}",
+  "New coops start with a free {0} and {1} level": "Neue Ställe starten mit einer Gratis-Stufe {0} und {1}",
+  "New coops start with {0} free {1} and {2} levels": "Neue Ställe starten mit je {0} Gratis-Stufen {1} und {2}",
+  "Eggs are worth {0} more": "Eier sind {0} mehr wert",
+  "Mk II after buying {0} farms: twice the bonus and a golden finish.": "Mk II nach dem Kauf von {0} Höfen: doppelter Bonus und goldene Optik.",
+  "Nests hold {0} more eggs": "Nester fassen {0} mehr Eier",
+  "Coop upgrades cost {0} less": "Stall-Upgrades kosten {0} weniger",
+  "Unlocks after buying {0} farms.": "Wird nach dem Kauf von {0} Höfen freigeschaltet.",
+  "[i0] Locked": "[i0] Gesperrt",
+  "Buy {0} farms to unlock this.": "Kaufe {0} Höfe, um das freizuschalten.",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2}": "Kaufe {0} Höfe. Belohnung: {1} + Stall-Technik: {2}",
+  "Buy {0} farms. Reward: Coop tech: {1}": "Kaufe {0} Höfe. Belohnung: Stall-Technik: {1}",
+  "Buy {0} farms. Reward: Coop tech: {1} Mk II": "Kaufe {0} Höfe. Belohnung: Stall-Technik: {1} Mk II",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2} Mk II": "Kaufe {0} Höfe. Belohnung: {1} + Stall-Technik: {2} Mk II",
+  "Coop tech: {0}": "Stall-Technik: {0}",
+  "Coop tech: {0} Mk II": "Stall-Technik: {0} Mk II",
+  "New look: {0} · Coop tech: {1}": "Neuer Look: {0} · Stall-Technik: {1}",
+  "New look: {0} · Coop tech: {1} Mk II": "Neuer Look: {0} · Stall-Technik: {1} Mk II",
+  "Water Trough": "Wassertrog",
+  "Feed Hopper": "Futterautomat",
+  "Solar Panel": "Solarpanel",
+  "Egg Chute": "Eierrutsche",
+  "Coop Radio": "Stallradio",
+  "Rain Barrel": "Regentonne",
+  "Satellite Dish": "Satellitenschüssel",
+  "Egg Counter": "Eierzähler",
+  "Wind Turbine": "Windrad",
+  "Egg Robot": "Ei-Roboter",
+  "Well Fed": "Bauch voll",
+  "Egg Slide": "Eier-Wutsch",
+  "Coop Tunes": "Stall-Hits",
+  "Rainy Day": "Regentag",
+  "Tuned In": "Eingestimmt",
+  "Breezy": "Lüftchen",
+  "Beep Boop Bawk": "Piep Pop Pick",
+  "Fresh Water": "Frisches Wasser",
+  "Bottomless Bowl": "Bodenloser Napf",
+  "Sunny Side Up": "Spiegelei-Glück",
+  "Express Lane": "Überholspur",
+  "Top of the Pops": "Hit-Hühner",
+  "Rain Maker": "Regenmacher",
+  "Space Hens": "Weltraumhühner",
+  "Egg Accountant": "Eier-Buchhalter",
+  "Wind Farm": "Windpark",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -3535,6 +3701,60 @@ const LANG_ID = {
   "Reach farm {0} to unlock this.": "Capai ladang {0} untuk membuka ini.",
   "Farm themes change the colours of your whole farm.": "Tema ladang mengubah warna seluruh ladangmu.",
   "Automatic: your farmhouse gets nicer as you upgrade it and buy new farms. Tap any part to switch it on or off and make the farmhouse your own.": "Otomatis: rumah ladangmu jadi makin bagus saat kamu meningkatkannya dan membeli ladang baru. Ketuk bagian mana saja untuk menyalakan atau mematikannya dan membuat rumah sesuai seleramu.",
+  "Every {0} farms you buy unlocks a gadget for all your coops, with a bonus that stays even after a farm reset. Gadgets go on by themselves. Hiding one only changes the look: its bonus keeps working.": "Setiap {0} ladang yang kamu beli membuka satu gadget untuk semua kandangmu, dengan bonus yang tetap ada meski ladang diatur ulang. Gadget terpasang sendiri. Menyembunyikannya hanya mengubah tampilan: bonusnya tetap bekerja.",
+  "Show all": "Tampilkan semua",
+  "Hide all": "Sembunyikan semua",
+  "{0} Mk II": "{0} Mk II",
+  "Shown": "Tampil",
+  "[i0] Shown": "[i0] Tampil",
+  "Tap to hide": "Ketuk untuk sembunyikan",
+  "Hidden": "Sembunyi",
+  "Tap to show": "Ketuk untuk tampilkan",
+  "New coops start with {0} free {1} levels": "Kandang baru mulai dengan {0} level {1} gratis",
+  "New coops start with a free {0} level": "Kandang baru mulai dengan satu level {0} gratis",
+  "New coops start with a free {0} and {1} level": "Kandang baru mulai dengan satu level {0} dan {1} gratis",
+  "New coops start with {0} free {1} and {2} levels": "Kandang baru mulai dengan {0} level {1} dan {2} gratis",
+  "Eggs are worth {0} more": "Telur bernilai {0} lebih banyak",
+  "Mk II after buying {0} farms: twice the bonus and a golden finish.": "Mk II setelah membeli {0} ladang: bonus dua kali lipat dan tampilan emas.",
+  "Nests hold {0} more eggs": "Sarang menampung {0} telur lebih banyak",
+  "Coop upgrades cost {0} less": "Upgrade kandang {0} lebih murah",
+  "Unlocks after buying {0} farms.": "Terbuka setelah membeli {0} ladang.",
+  "[i0] Locked": "[i0] Terkunci",
+  "Buy {0} farms to unlock this.": "Beli {0} ladang untuk membukanya.",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2}": "Beli {0} ladang. Hadiah: {1} + Teknologi Kandang: {2}",
+  "Buy {0} farms. Reward: Coop tech: {1}": "Beli {0} ladang. Hadiah: Teknologi Kandang: {1}",
+  "Buy {0} farms. Reward: Coop tech: {1} Mk II": "Beli {0} ladang. Hadiah: Teknologi Kandang: {1} Mk II",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2} Mk II": "Beli {0} ladang. Hadiah: {1} + Teknologi Kandang: {2} Mk II",
+  "Coop tech: {0}": "Teknologi Kandang: {0}",
+  "Coop tech: {0} Mk II": "Teknologi Kandang: {0} Mk II",
+  "New look: {0} · Coop tech: {1}": "Penampilan baru: {0} · Teknologi Kandang: {1}",
+  "New look: {0} · Coop tech: {1} Mk II": "Penampilan baru: {0} · Teknologi Kandang: {1} Mk II",
+  "Water Trough": "Palung Air",
+  "Feed Hopper": "Wadah Pakan",
+  "Solar Panel": "Panel Surya",
+  "Egg Chute": "Saluran Telur",
+  "Coop Radio": "Radio Kandang",
+  "Rain Barrel": "Tong Hujan",
+  "Satellite Dish": "Antena Parabola",
+  "Egg Counter": "Penghitung Telur",
+  "Wind Turbine": "Turbin Angin",
+  "Egg Robot": "Robot Telur",
+  "Well Fed": "Kenyang Banget",
+  "Egg Slide": "Seluncur Telur",
+  "Coop Tunes": "Lagu Kandang",
+  "Rainy Day": "Hari Hujan",
+  "Tuned In": "Pas Gelombang",
+  "Breezy": "Semilir",
+  "Beep Boop Bawk": "Bip Bup Kok",
+  "Fresh Water": "Air Segar",
+  "Bottomless Bowl": "Mangkuk Ajaib",
+  "Sunny Side Up": "Mata Sapi Ceria",
+  "Express Lane": "Jalur Kilat",
+  "Top of the Pops": "Tangga Lagu Ayam",
+  "Rain Maker": "Pawang Hujan",
+  "Space Hens": "Ayam Antariksa",
+  "Egg Accountant": "Akuntan Telur",
+  "Wind Farm": "Ladang Angin",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -4282,6 +4502,60 @@ const LANG_RU = {
   "Reach farm {0} to unlock this.": "Дойди до фермы {0}, чтобы открыть это.",
   "Farm themes change the colours of your whole farm.": "Темы ферм меняют цвета всей твоей фермы.",
   "Automatic: your farmhouse gets nicer as you upgrade it and buy new farms. Tap any part to switch it on or off and make the farmhouse your own.": "Авто: дом становится красивее, когда ты его улучшаешь и покупаешь новые фермы. Нажми на любую часть, чтобы включить или выключить её и сделать дом по-своему.",
+  "Every {0} farms you buy unlocks a gadget for all your coops, with a bonus that stays even after a farm reset. Gadgets go on by themselves. Hiding one only changes the look: its bonus keeps working.": "За каждые {0} купленных ферм ты получаешь гаджет для всех своих курятников. Его бонус остаётся даже после сброса фермы. Гаджеты включаются сами. Если скрыть гаджет, изменится только вид: бонус продолжит работать.",
+  "Show all": "Показать все",
+  "Hide all": "Скрыть все",
+  "{0} Mk II": "{0} Mk II",
+  "Shown": "Видно",
+  "[i0] Shown": "[i0] Видно",
+  "Tap to hide": "Тап — скрыть",
+  "Hidden": "Скрыто",
+  "Tap to show": "Тап — показать",
+  "New coops start with {0} free {1} levels": "Новые курятники стартуют с бесплатными уровнями «{1}»: {0}",
+  "New coops start with a free {0} level": "Новые курятники стартуют с бесплатным уровнем «{0}»",
+  "New coops start with a free {0} and {1} level": "Новые курятники стартуют с бесплатным уровнем «{0}» и «{1}»",
+  "New coops start with {0} free {1} and {2} levels": "Новые курятники стартуют с бесплатными уровнями «{1}» и «{2}»: по {0}",
+  "Eggs are worth {0} more": "Яйца стоят на {0} больше",
+  "Mk II after buying {0} farms: twice the bonus and a golden finish.": "Mk II после покупки ферм ({0}): бонус вдвое больше и золотой блеск.",
+  "Nests hold {0} more eggs": "Гнёзда вмещают ещё яиц: {0}",
+  "Coop upgrades cost {0} less": "Улучшения курятника дешевле на {0}",
+  "Unlocks after buying {0} farms.": "Откроется после покупки ферм: {0}.",
+  "[i0] Locked": "[i0] Закрыто",
+  "Buy {0} farms to unlock this.": "Купи ферм, чтобы открыть: {0}.",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2}": "Купи ферм: {0}. Награда: {1} + техника курятника: {2}",
+  "Buy {0} farms. Reward: Coop tech: {1}": "Купи ферм: {0}. Награда: техника курятника: {1}",
+  "Buy {0} farms. Reward: Coop tech: {1} Mk II": "Купи ферм: {0}. Награда: техника курятника: {1} Mk II",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2} Mk II": "Купи ферм: {0}. Награда: {1} + техника курятника: {2} Mk II",
+  "Coop tech: {0}": "Техника курятника: {0}",
+  "Coop tech: {0} Mk II": "Техника курятника: {0} Mk II",
+  "New look: {0} · Coop tech: {1}": "Новый наряд: {0} · Техника курятника: {1}",
+  "New look: {0} · Coop tech: {1} Mk II": "Новый наряд: {0} · Техника курятника: {1} Mk II",
+  "Water Trough": "Поилка",
+  "Feed Hopper": "Кормушка",
+  "Solar Panel": "Солнечная панель",
+  "Egg Chute": "Яичный желоб",
+  "Coop Radio": "Радио курятника",
+  "Rain Barrel": "Дождевая бочка",
+  "Satellite Dish": "Спутниковая тарелка",
+  "Egg Counter": "Счётчик яиц",
+  "Wind Turbine": "Ветряк",
+  "Egg Robot": "Яйцеробот",
+  "Well Fed": "Сыты и довольны",
+  "Egg Slide": "Яичная горка",
+  "Coop Tunes": "Песни курятника",
+  "Rainy Day": "Дождливый день",
+  "Tuned In": "На одной волне",
+  "Breezy": "Лёгкий ветерок",
+  "Beep Boop Bawk": "Бип-боп-кудах",
+  "Fresh Water": "Свежая водичка",
+  "Bottomless Bowl": "Миска без дна",
+  "Sunny Side Up": "Яичница-глазунья",
+  "Express Lane": "Яйцо-экспресс",
+  "Top of the Pops": "Хит-парад кур",
+  "Rain Maker": "Повелитель дождя",
+  "Space Hens": "Космические куры",
+  "Egg Accountant": "Яйцебухгалтер",
+  "Wind Farm": "Ветряная ферма",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -5049,6 +5323,60 @@ const LANG_HI = {
   "Reach farm {0} to unlock this.": "इसे खोलने के लिए फ़ार्म {0} तक पहुँचें।",
   "Farm themes change the colours of your whole farm.": "फ़ार्म थीम आपके पूरे फ़ार्म के रंग बदल देती हैं।",
   "Automatic: your farmhouse gets nicer as you upgrade it and buy new farms. Tap any part to switch it on or off and make the farmhouse your own.": "अपने आप: घर को अपग्रेड करने और नए फ़ार्म खरीदने पर आपका फ़ार्म हाउस और सुंदर होता जाता है। किसी भी हिस्से पर टैप करके उसे चालू या बंद करें और घर को अपने हिसाब से सजाएँ।",
+  "Every {0} farms you buy unlocks a gadget for all your coops, with a bonus that stays even after a farm reset. Gadgets go on by themselves. Hiding one only changes the look: its bonus keeps working.": "हर {0} फ़ार्म खरीदने पर आपके सभी दड़बों के लिए एक गैजेट खुलता है, और उसका बोनस फ़ार्म रीसेट के बाद भी बना रहता है। गैजेट अपने आप लग जाते हैं। किसी को छिपाने से सिर्फ़ दिखावट बदलती है: उसका बोनस काम करता रहता है।",
+  "Show all": "सब दिखाएँ",
+  "Hide all": "सब छिपाएँ",
+  "{0} Mk II": "{0} Mk II",
+  "Shown": "दिख रहा",
+  "[i0] Shown": "[i0] दिख रहा",
+  "Tap to hide": "छिपाने के लिए टैप करें",
+  "Hidden": "छिपा",
+  "Tap to show": "दिखाने के लिए टैप करें",
+  "New coops start with {0} free {1} levels": "नए दड़बे {0} मुफ़्त {1} लेवल के साथ शुरू होते हैं",
+  "New coops start with a free {0} level": "नए दड़बे एक मुफ़्त {0} लेवल के साथ शुरू होते हैं",
+  "New coops start with a free {0} and {1} level": "नए दड़बे एक मुफ़्त {0} और {1} लेवल के साथ शुरू होते हैं",
+  "New coops start with {0} free {1} and {2} levels": "नए दड़बे {0} मुफ़्त {1} और {2} लेवल के साथ शुरू होते हैं",
+  "Eggs are worth {0} more": "अंडे {0} ज़्यादा क़ीमती हैं",
+  "Mk II after buying {0} farms: twice the bonus and a golden finish.": "{0} फ़ार्म खरीदने के बाद Mk II: दोगुना बोनस और सुनहरी चमक।",
+  "Nests hold {0} more eggs": "घोंसलों में {0} और अंडे समाते हैं",
+  "Coop upgrades cost {0} less": "दड़बे के अपग्रेड {0} सस्ते हैं",
+  "Unlocks after buying {0} farms.": "{0} फ़ार्म खरीदने के बाद खुलेगा।",
+  "[i0] Locked": "[i0] लॉक",
+  "Buy {0} farms to unlock this.": "इसे खोलने के लिए {0} फ़ार्म खरीदें।",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2}": "{0} फ़ार्म खरीदें। इनाम: {1} + दड़बा टेक: {2}",
+  "Buy {0} farms. Reward: Coop tech: {1}": "{0} फ़ार्म खरीदें। इनाम: दड़बा टेक: {1}",
+  "Buy {0} farms. Reward: Coop tech: {1} Mk II": "{0} फ़ार्म खरीदें। इनाम: दड़बा टेक: {1} Mk II",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2} Mk II": "{0} फ़ार्म खरीदें। इनाम: {1} + दड़बा टेक: {2} Mk II",
+  "Coop tech: {0}": "दड़बा टेक: {0}",
+  "Coop tech: {0} Mk II": "दड़बा टेक: {0} Mk II",
+  "New look: {0} · Coop tech: {1}": "नया लुक: {0} · दड़बा टेक: {1}",
+  "New look: {0} · Coop tech: {1} Mk II": "नया लुक: {0} · दड़बा टेक: {1} Mk II",
+  "Water Trough": "पानी की नाँद",
+  "Feed Hopper": "दाना हॉपर",
+  "Solar Panel": "सोलर पैनल",
+  "Egg Chute": "अंडा ढलान",
+  "Coop Radio": "दड़बा रेडियो",
+  "Rain Barrel": "बारिश का पीपा",
+  "Satellite Dish": "सैटेलाइट डिश",
+  "Egg Counter": "अंडा काउंटर",
+  "Wind Turbine": "पवन टर्बाइन",
+  "Egg Robot": "अंडा रोबोट",
+  "Well Fed": "भरपेट दावत",
+  "Egg Slide": "अंडा फिसलपट्टी",
+  "Coop Tunes": "दड़बे की धुन",
+  "Rainy Day": "बारिश का दिन",
+  "Tuned In": "सुर में सुर",
+  "Breezy": "मस्त हवा",
+  "Beep Boop Bawk": "बीप बूप कुकड़ूँ",
+  "Fresh Water": "ताज़ा पानी",
+  "Bottomless Bowl": "कभी न खाली कटोरा",
+  "Sunny Side Up": "धूप वाला अंडा",
+  "Express Lane": "फटाफट रास्ता",
+  "Top of the Pops": "मुर्गी हिट परेड",
+  "Rain Maker": "बारिश बुलाओ",
+  "Space Hens": "अंतरिक्ष मुर्गियाँ",
+  "Egg Accountant": "अंडा मुनीम",
+  "Wind Farm": "पवन फ़ार्म",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -5815,6 +6143,60 @@ const LANG_JA = {
   "Reach farm {0} to unlock this.": "農場{0}に着くと解放されます。",
   "Farm themes change the colours of your whole farm.": "農場テーマで農場全体の色が変わります。",
   "Automatic: your farmhouse gets nicer as you upgrade it and buy new farms. Tap any part to switch it on or off and make the farmhouse your own.": "自動：家を強化したり新しい農場を買ったりすると、家がだんだん素敵になります。パーツをタップしてオン・オフを切り替え、自分だけの家にしましょう。",
+  "Every {0} farms you buy unlocks a gadget for all your coops, with a bonus that stays even after a farm reset. Gadgets go on by themselves. Hiding one only changes the look: its bonus keeps working.": "農場を {0} 個買うたびに、すべての小屋に使えるガジェットがひとつ解放されます。ボーナスは農場リセットのあとも残ります。ガジェットは自動でつきます。かくしても見た目が変わるだけで、ボーナスはちゃんときいています。",
+  "Show all": "ぜんぶ表示",
+  "Hide all": "ぜんぶかくす",
+  "{0} Mk II": "{0} Mk II",
+  "Shown": "表示中",
+  "[i0] Shown": "[i0] 表示中",
+  "Tap to hide": "タップでかくす",
+  "Hidden": "かくし中",
+  "Tap to show": "タップで表示",
+  "New coops start with {0} free {1} levels": "新しい小屋は {1} レベル {0} 個ぶんがタダでスタート",
+  "New coops start with a free {0} level": "新しい小屋は {0} レベル1つぶんがタダでスタート",
+  "New coops start with a free {0} and {1} level": "新しい小屋は {0} と {1} のレベル1つずつがタダでスタート",
+  "New coops start with {0} free {1} and {2} levels": "新しい小屋は {1} と {2} のレベル {0} ずつがタダでスタート",
+  "Eggs are worth {0} more": "たまごが {0} 高く売れます",
+  "Mk II after buying {0} farms: twice the bonus and a golden finish.": "農場を {0} 個買うと Mk II に。ボーナスが2ばいで、ピカピカの金色になります。",
+  "Nests hold {0} more eggs": "巣に {0} 個多くたまごが入ります",
+  "Coop upgrades cost {0} less": "小屋のアップグレードが {0} 安くなります",
+  "Unlocks after buying {0} farms.": "農場を {0} 個買うと解放されます。",
+  "[i0] Locked": "[i0] 未解放",
+  "Buy {0} farms to unlock this.": "農場を {0} 個買うと解放されます。",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2}": "農場を {0} 個買う。ごほうび: {1} + 小屋ガジェット: {2}",
+  "Buy {0} farms. Reward: Coop tech: {1}": "農場を {0} 個買う。ごほうび: 小屋ガジェット: {1}",
+  "Buy {0} farms. Reward: Coop tech: {1} Mk II": "農場を {0} 個買う。ごほうび: 小屋ガジェット: {1} Mk II",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2} Mk II": "農場を {0} 個買う。ごほうび: {1} + 小屋ガジェット: {2} Mk II",
+  "Coop tech: {0}": "小屋ガジェット: {0}",
+  "Coop tech: {0} Mk II": "小屋ガジェット: {0} Mk II",
+  "New look: {0} · Coop tech: {1}": "新しい見た目: {0} · 小屋ガジェット: {1}",
+  "New look: {0} · Coop tech: {1} Mk II": "新しい見た目: {0} · 小屋ガジェット: {1} Mk II",
+  "Water Trough": "みずのみ場",
+  "Feed Hopper": "エサタンク",
+  "Solar Panel": "ソーラーパネル",
+  "Egg Chute": "たまごすべり台",
+  "Coop Radio": "小屋ラジオ",
+  "Rain Barrel": "雨水タル",
+  "Satellite Dish": "パラボラアンテナ",
+  "Egg Counter": "たまごカウンター",
+  "Wind Turbine": "風力タービン",
+  "Egg Robot": "たまごロボ",
+  "Well Fed": "もりもりごはん",
+  "Egg Slide": "つるつるスライド",
+  "Coop Tunes": "小屋のごきげんソング",
+  "Rainy Day": "あめふりの日",
+  "Tuned In": "ラジオ大好き",
+  "Breezy": "そよそよ",
+  "Beep Boop Bawk": "ピピポポコケッ",
+  "Fresh Water": "おいしいお水",
+  "Bottomless Bowl": "からっぽにならないお皿",
+  "Sunny Side Up": "めだまやき",
+  "Express Lane": "たまごハイウェイ",
+  "Top of the Pops": "大ヒットコケッコー",
+  "Rain Maker": "雨ふらし名人",
+  "Space Hens": "宇宙ニワトリ",
+  "Egg Accountant": "たまご会計士",
+  "Wind Farm": "風車ファーム",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -6563,6 +6945,60 @@ const LANG_KO = {
   "Reach farm {0} to unlock this.": "농장 {0}에 도달하면 열려요.",
   "Farm themes change the colours of your whole farm.": "농장 테마는 농장 전체의 색을 바꿔요.",
   "Automatic: your farmhouse gets nicer as you upgrade it and buy new farms. Tap any part to switch it on or off and make the farmhouse your own.": "자동: 농가를 업그레이드하고 새 농장을 사면 농가가 점점 멋져져요. 원하는 부분을 탭해서 켜거나 끄고 나만의 농가를 꾸며 보세요.",
+  "Every {0} farms you buy unlocks a gadget for all your coops, with a bonus that stays even after a farm reset. Gadgets go on by themselves. Hiding one only changes the look: its bonus keeps working.": "농장을 {0}개 살 때마다 모든 닭장에 쓰는 장치가 하나씩 열려요. 보너스는 농장을 초기화해도 그대로 남아요. 장치는 저절로 달려요. 숨겨도 모습만 바뀌고, 보너스는 계속 적용돼요.",
+  "Show all": "모두 보기",
+  "Hide all": "모두 숨기기",
+  "{0} Mk II": "{0} Mk II",
+  "Shown": "보이는 중",
+  "[i0] Shown": "[i0] 보이는 중",
+  "Tap to hide": "눌러서 숨기기",
+  "Hidden": "숨김",
+  "Tap to show": "눌러서 보기",
+  "New coops start with {0} free {1} levels": "새 닭장은 {1} 레벨 {0}개를 공짜로 가지고 시작해요",
+  "New coops start with a free {0} level": "새 닭장은 {0} 레벨 1개를 공짜로 가지고 시작해요",
+  "New coops start with a free {0} and {1} level": "새 닭장은 {0}과 {1} 레벨을 1개씩 공짜로 가지고 시작해요",
+  "New coops start with {0} free {1} and {2} levels": "새 닭장은 {1}과 {2} 레벨을 {0}개씩 공짜로 가지고 시작해요",
+  "Eggs are worth {0} more": "알이 {0} 더 비싸져요",
+  "Mk II after buying {0} farms: twice the bonus and a golden finish.": "농장을 {0}개 사면 Mk II가 돼요. 보너스가 두 배가 되고 반짝이는 황금빛이 돼요.",
+  "Nests hold {0} more eggs": "둥지에 알이 {0}개 더 들어가요",
+  "Coop upgrades cost {0} less": "닭장 업그레이드가 {0} 싸져요",
+  "Unlocks after buying {0} farms.": "농장을 {0}개 사면 열려요.",
+  "[i0] Locked": "[i0] 잠김",
+  "Buy {0} farms to unlock this.": "이걸 열려면 농장을 {0}개 사요.",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2}": "농장 {0}개 사기. 보상: {1} + 닭장 장치: {2}",
+  "Buy {0} farms. Reward: Coop tech: {1}": "농장 {0}개 사기. 보상: 닭장 장치: {1}",
+  "Buy {0} farms. Reward: Coop tech: {1} Mk II": "농장 {0}개 사기. 보상: 닭장 장치: {1} Mk II",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2} Mk II": "농장 {0}개 사기. 보상: {1} + 닭장 장치: {2} Mk II",
+  "Coop tech: {0}": "닭장 장치: {0}",
+  "Coop tech: {0} Mk II": "닭장 장치: {0} Mk II",
+  "New look: {0} · Coop tech: {1}": "새 모습: {0} · 닭장 장치: {1}",
+  "New look: {0} · Coop tech: {1} Mk II": "새 모습: {0} · 닭장 장치: {1} Mk II",
+  "Water Trough": "물통",
+  "Feed Hopper": "모이통",
+  "Solar Panel": "태양광 패널",
+  "Egg Chute": "알 미끄럼틀",
+  "Coop Radio": "닭장 라디오",
+  "Rain Barrel": "빗물통",
+  "Satellite Dish": "위성 안테나",
+  "Egg Counter": "알 계산기",
+  "Wind Turbine": "풍력 터빈",
+  "Egg Robot": "알 로봇",
+  "Well Fed": "냠냠 배불러",
+  "Egg Slide": "알 쭈르륵",
+  "Coop Tunes": "닭장 노래방",
+  "Rainy Day": "비 오는 날",
+  "Tuned In": "주파수 딱!",
+  "Breezy": "살랑살랑",
+  "Beep Boop Bawk": "삐리뽀꼬꼬",
+  "Fresh Water": "시원한 물 한 모금",
+  "Bottomless Bowl": "마르지 않는 밥그릇",
+  "Sunny Side Up": "해님 반숙",
+  "Express Lane": "알 고속도로",
+  "Top of the Pops": "꼬꼬 인기가요",
+  "Rain Maker": "비 내리는 마법사",
+  "Space Hens": "우주 닭",
+  "Egg Accountant": "알 회계사",
+  "Wind Farm": "바람개비 농장",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -7303,6 +7739,60 @@ const LANG_ZH = {
   "Reach farm {0} to unlock this.": "到达农场 {0} 即可解锁。",
   "Farm themes change the colours of your whole farm.": "农场主题会改变整个农场的颜色。",
   "Automatic: your farmhouse gets nicer as you upgrade it and buy new farms. Tap any part to switch it on or off and make the farmhouse your own.": "自动：升级房子和购买新农场时，你的农舍会越来越漂亮。点按任意部件即可开启或关闭，打造属于你的农舍。",
+  "Every {0} farms you buy unlocks a gadget for all your coops, with a bonus that stays even after a farm reset. Gadgets go on by themselves. Hiding one only changes the look: its bonus keeps working.": "每买 {0} 个农场，就会解锁一个用于所有鸡舍的小装置，它的加成在农场重置后也会保留。装置会自动装上。隐藏它只会改变外观，加成照样有效。",
+  "Show all": "全部显示",
+  "Hide all": "全部隐藏",
+  "{0} Mk II": "{0} Mk II",
+  "Shown": "已显示",
+  "[i0] Shown": "[i0] 已显示",
+  "Tap to hide": "点一下隐藏",
+  "Hidden": "已隐藏",
+  "Tap to show": "点一下显示",
+  "New coops start with {0} free {1} levels": "新鸡舍一开始就有 {0} 级免费的{1}",
+  "New coops start with a free {0} level": "新鸡舍一开始就有 1 级免费的{0}",
+  "New coops start with a free {0} and {1} level": "新鸡舍一开始就有 1 级免费的{0}和{1}",
+  "New coops start with {0} free {1} and {2} levels": "新鸡舍一开始就有 {0} 级免费的{1}和{2}",
+  "Eggs are worth {0} more": "蛋多卖 {0}",
+  "Mk II after buying {0} farms: twice the bonus and a golden finish.": "买够 {0} 个农场后升级为 Mk II：加成翻倍，还会变成金灿灿的外观。",
+  "Nests hold {0} more eggs": "窝里多放 {0} 个蛋",
+  "Coop upgrades cost {0} less": "鸡舍升级便宜 {0}",
+  "Unlocks after buying {0} farms.": "买够 {0} 个农场后解锁。",
+  "[i0] Locked": "[i0] 未解锁",
+  "Buy {0} farms to unlock this.": "买 {0} 个农场就能解锁。",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2}": "购买 {0} 个农场。奖励：{1} + 鸡舍装置：{2}",
+  "Buy {0} farms. Reward: Coop tech: {1}": "购买 {0} 个农场。奖励：鸡舍装置：{1}",
+  "Buy {0} farms. Reward: Coop tech: {1} Mk II": "购买 {0} 个农场。奖励：鸡舍装置：{1} Mk II",
+  "Buy {0} farms. Reward: {1} + Coop tech: {2} Mk II": "购买 {0} 个农场。奖励：{1} + 鸡舍装置：{2} Mk II",
+  "Coop tech: {0}": "鸡舍装置：{0}",
+  "Coop tech: {0} Mk II": "鸡舍装置：{0} Mk II",
+  "New look: {0} · Coop tech: {1}": "新造型：{0} · 鸡舍装置：{1}",
+  "New look: {0} · Coop tech: {1} Mk II": "新造型：{0} · 鸡舍装置：{1} Mk II",
+  "Water Trough": "饮水槽",
+  "Feed Hopper": "喂食器",
+  "Solar Panel": "太阳能板",
+  "Egg Chute": "滑蛋槽",
+  "Coop Radio": "鸡舍收音机",
+  "Rain Barrel": "雨水桶",
+  "Satellite Dish": "卫星天线",
+  "Egg Counter": "数蛋器",
+  "Wind Turbine": "风力发电机",
+  "Egg Robot": "蛋蛋机器人",
+  "Well Fed": "吃得饱饱",
+  "Egg Slide": "滑滑蛋",
+  "Coop Tunes": "鸡舍小曲",
+  "Rainy Day": "下雨天",
+  "Tuned In": "调到好频道",
+  "Breezy": "微风徐徐",
+  "Beep Boop Bawk": "哔哔啵咯咯",
+  "Fresh Water": "清清凉水",
+  "Bottomless Bowl": "吃不完的碗",
+  "Sunny Side Up": "太阳蛋",
+  "Express Lane": "蛋蛋快车道",
+  "Top of the Pops": "咯咯金曲榜",
+  "Rain Maker": "降雨小能手",
+  "Space Hens": "太空母鸡",
+  "Egg Accountant": "蛋蛋会计",
+  "Wind Farm": "风车农场",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -7951,10 +8441,26 @@ const ACHIEVEMENTS = [
   { id: 'coops_3',   name: 'Growing Flock',    stat: 'maxCoops', goal: 3,    reward: { slot: 'costume', id: 'overalls' } },
   { id: 'coops_6',   name: 'Full House',       stat: 'maxCoops', goal: 6,    reward: { slot: 'costume', id: 'sweater' } },
   { id: 'farms_1',   name: 'Fresh Start',      stat: 'farms',   goal: 1,     reward: { slot: 'comb', id: 'rose' } },
-  { id: 'farms_5',   name: 'Land Owner',       stat: 'farms',   goal: 5,     reward: { slot: 'costume', id: 'hoodie' } },
-  { id: 'farms_15',  name: 'Rural Mogul',      stat: 'farms',   goal: 15,    reward: { slot: 'theme', id: 'spring' } },
-  { id: 'farms_40',  name: 'Agri Baron',       stat: 'farms',   goal: 40,    reward: { slot: 'theme', id: 'autumn' } },
-  { id: 'farms_99',  name: 'Egg Empire',       stat: 'farms',   goal: 99,    reward: { slot: 'theme', id: 'winter' } },
+  { id: 'farms_5',   name: 'Land Owner',       stat: 'farms',   goal: 5,     reward: { slot: 'costume', id: 'hoodie', tech: 'trough' } },
+  { id: 'tech_10',   name: 'Well Fed',         stat: 'farms',   goal: 10,    reward: { tech: 'hopper' } },
+  { id: 'farms_15',  name: 'Rural Mogul',      stat: 'farms',   goal: 15,    reward: { slot: 'theme', id: 'spring', tech: 'solar' } },
+  { id: 'tech_20',   name: 'Egg Slide',        stat: 'farms',   goal: 20,    reward: { tech: 'chute' } },
+  { id: 'tech_25',   name: 'Coop Tunes',       stat: 'farms',   goal: 25,    reward: { tech: 'radio' } },
+  { id: 'tech_30',   name: 'Rainy Day',        stat: 'farms',   goal: 30,    reward: { tech: 'barrel' } },
+  { id: 'tech_35',   name: 'Tuned In',         stat: 'farms',   goal: 35,    reward: { tech: 'dish' } },
+  { id: 'farms_40',  name: 'Agri Baron',       stat: 'farms',   goal: 40,    reward: { slot: 'theme', id: 'autumn', tech: 'counter' } },
+  { id: 'tech_45',   name: 'Breezy',           stat: 'farms',   goal: 45,    reward: { tech: 'turbine' } },
+  { id: 'tech_50',   name: 'Beep Boop Bawk',   stat: 'farms',   goal: 50,    reward: { tech: 'robot' } },
+  { id: 'tech_55',   name: 'Fresh Water',      stat: 'farms',   goal: 55,    reward: { tech: 'trough' } },
+  { id: 'tech_60',   name: 'Bottomless Bowl',  stat: 'farms',   goal: 60,    reward: { tech: 'hopper' } },
+  { id: 'tech_65',   name: 'Sunny Side Up',    stat: 'farms',   goal: 65,    reward: { tech: 'solar' } },
+  { id: 'tech_70',   name: 'Express Lane',     stat: 'farms',   goal: 70,    reward: { tech: 'chute' } },
+  { id: 'tech_75',   name: 'Top of the Pops',  stat: 'farms',   goal: 75,    reward: { tech: 'radio' } },
+  { id: 'tech_80',   name: 'Rain Maker',       stat: 'farms',   goal: 80,    reward: { tech: 'barrel' } },
+  { id: 'tech_85',   name: 'Space Hens',       stat: 'farms',   goal: 85,    reward: { tech: 'dish' } },
+  { id: 'tech_90',   name: 'Egg Accountant',   stat: 'farms',   goal: 90,    reward: { tech: 'counter' } },
+  { id: 'tech_95',   name: 'Wind Farm',        stat: 'farms',   goal: 95,    reward: { tech: 'turbine' } },
+  { id: 'farms_99',  name: 'Egg Empire',       stat: 'farms',   goal: 99,    reward: { slot: 'theme', id: 'winter', tech: 'robot' } },
   { id: 'gold_1',    name: 'Shiny!',           stat: 'goldens', goal: 1,     reward: { slot: 'acc', id: 'bandana' } },
   { id: 'gold_25',   name: 'Gold Digger',      stat: 'goldens', goal: 25,    reward: { slot: 'acc', id: 'shades' } },
   { id: 'daily_7',   name: 'Regular',          stat: 'claims',  goal: 7,     reward: { slot: 'acc', id: 'scarf' } },
@@ -7965,6 +8471,42 @@ const ACHIEVEMENTS = [
   { id: 'skill_25',  name: 'Quick Learner',    stat: 'skills',  goal: 25,    reward: { coins: 25 } },
   { id: 'skill_100', name: 'Wise Old Rooster', stat: 'skills',  goal: 100,   reward: { coins: 60 } },
 ];
+// ---- Coop tech: every 5 farms bought unlocks a gadget for every coop (an achievement reward) ----
+// Ten gadgets; the second time one comes up (farms 55-99) it becomes Mk II: twice the effect and a golden finish.
+// fx: lay (hens lay faster), value (eggs worth more), nest (nests hold more), disc (coop upgrades cheaper),
+// cap / speed / both (new coops start with free Coop Space and/or Laying Speed levels). v: the effect per level.
+const COOP_TECH = [
+  { id: 'trough',  name: 'Water Trough',   fx: 'lay',   v: 0.05 },
+  { id: 'hopper',  name: 'Feed Hopper',    fx: 'cap',   v: 1 },
+  { id: 'solar',   name: 'Solar Panel',    fx: 'value', v: 0.1 },
+  { id: 'chute',   name: 'Egg Chute',      fx: 'nest',  v: 0.25 },
+  { id: 'radio',   name: 'Coop Radio',     fx: 'lay',   v: 0.05 },
+  { id: 'barrel',  name: 'Rain Barrel',    fx: 'speed', v: 1 },
+  { id: 'dish',    name: 'Satellite Dish', fx: 'value', v: 0.1 },
+  { id: 'counter', name: 'Egg Counter',    fx: 'disc',  v: 0.05 },
+  { id: 'turbine', name: 'Wind Turbine',   fx: 'lay',   v: 0.05 },
+  { id: 'robot',   name: 'Egg Robot',      fx: 'both',  v: 1 },
+];
+const TECH_ACH = ACHIEVEMENTS.filter((a) => a.reward.tech);
+// the farms-bought goals that unlock a gadget (Mk I, Mk II)
+const techGoals = (id) => TECH_ACH.filter((a) => a.reward.tech === id).map((a) => a.goal);
+const techLevel = (ach, id) => TECH_ACH.filter((a) => a.reward.tech === id && ach[a.id]).length;
+const techName = (t, lvl) => (lvl >= 2 ? `${t.name} Mk II` : t.name);
+// Everything the gadgets do together.
+function techFx(ach) {
+  const f = { lay: 0, value: 0, nest: 0, disc: 0, cap: 0, speed: 0 };
+  for (const t of COOP_TECH) {
+    const n = techLevel(ach, t.id) * t.v;
+    if (t.fx === 'both') { f.cap += n; f.speed += n; } else f[t.fx] += n;
+  }
+  return f;
+}
+// The gadgets drawn on the coops: unlocked ones the player hasn't hidden. { id: level }
+function techShown(ach, hide) {
+  const out = {};
+  for (const t of COOP_TECH) { const l = techLevel(ach, t.id); if (l && !(hide || []).includes(t.id)) out[t.id] = l; }
+  return out;
+}
 const STAT_TEXT = {
   total: 'Collect {n} eggs', hatched: 'Hatch {n} chickens', maxCoops: 'Own {n} coops at once', farms: 'Buy {n} farm{s}',
   goldens: 'Find {n} golden egg{s}', claims: 'Claim {n} daily challenge{s}', taps: 'Collect eggs by tapping {n} times',
@@ -8072,17 +8614,17 @@ function eventNow(now = Date.now()) {
   return { id, ...EVENTS[id], ends: sat + 2 * 86400e3 };
 }
 
-return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,FARM_REWARDS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,STARTER,JAR,CALENDAR,VISITOR,EVENTS,eventNow};
+return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,FARM_REWARDS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,STARTER,JAR,CALENDAR,VISITOR,EVENTS,eventNow};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences (upgrades, skills, achievements, looks, farms), so the
 // translator can swap each one in as a single piece: "Unlocks Golden Comb" and "Unlocks Top Hat" share one key.
-const { COOP_UPG, HOUSE_UPG, SKILLS, ACHIEVEMENTS, ITEMS, farmName } = M_data;
+const { COOP_UPG, HOUSE_UPG, SKILLS, ACHIEVEMENTS, ITEMS, farmName, COOP_TECH } = M_data;
 
 function gameNames() {
   const out = [];
   // (branch names like "Hens" or "Market" are left out: they are everyday words inside sentences)
-  for (const x of [...COOP_UPG, ...HOUSE_UPG, ...SKILLS, ...ACHIEVEMENTS]) out.push(x.name);
+  for (const x of [...COOP_UPG, ...HOUSE_UPG, ...SKILLS, ...ACHIEVEMENTS, ...COOP_TECH]) out.push(x.name);
   for (const list of Object.values(ITEMS)) for (const it of list) out.push(it.name);
   out.push(farmName(0));
   return out;
@@ -8092,7 +8634,7 @@ return {gameNames};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, } = M_data;
+const { MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, } = M_data;
 
 const { rng, dayKey, setNumberStyle } = M_util;
 
@@ -8135,6 +8677,7 @@ function newState() {
     giftOffered: '',          // the day the "your gift is ready" popup was shown
     eventSeen: 0,             // the weekend event already announced (its end time)
     house: null,              // Me > House: the farmhouse parts picked by the player, or null for automatic
+    techHide: [],             // Me > Coops: coop gadgets the player hid (their bonus still counts)
     tut: 0,                   // guided start step (99 = done)
     playTime: 0,              // seconds played with the game open (Me > My stats)
     seenBuild: 0,             // newest build whose "What's new" the player has seen
@@ -8170,6 +8713,7 @@ function recalc() {
   }
   st.fx = { add, mul };
   const A = (k) => add[k] || 0, M = (k) => mul[k] || 1;
+  const tf = st.tech = techFx(s.ach);   // coop gadgets (Me > Coops)
   st.batch = 1 + hu('batch') + A('batch');
   st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch'));
   st.autoMul = M('auto');
@@ -8180,7 +8724,7 @@ function recalc() {
   st.farmMult = Math.pow(1 + FARM_BONUS + A('farmb'), s.farms);
   st.boost = (s.boostUntil || 0) > Date.now() ? BOOST.mult : 1;
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter;
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * (1 + tf.value);
   st.tapBonus = 1 + A('tap');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
@@ -8190,15 +8734,21 @@ function recalc() {
   st.coopDisc = Math.min(0.9, A('coopdisc'));
   st.farmDisc = Math.min(0.9, A('farmdisc'));
   st.coop = s.coops.map((c, i) => {
-    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay')), value = eggValue(i) * st.valueMult;
+    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay)), value = eggValue(i) * st.valueMult;
     const cap = capAt(c.cap) + A('cap');
     const eggRate = c.own ? c.chickens / interval : 0;
-    return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest')) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
+    return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest') + tf.nest) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
   });
   st.cashRate = st.coop.reduce((a, c) => a + c.cashRate, 0);
 }
 // Prices with the Builders skills applied.
-const coopUpgradeCost = (id, coop, l) => Math.ceil(coopUpgCost(id, coop, l) * (1 - G.st.discount));
+const coopUpgradeCost = (id, coop, l) => Math.ceil(coopUpgCost(id, coop, l) * (1 - G.st.discount) * (1 - ((G.st.tech && G.st.tech.disc) || 0)));
+// Coop gadgets that give free levels: a coop starts with at least this much Coop Space and Laying Speed.
+function techStart(c) {
+  const f = techFx(G.s.ach);
+  c.cap = Math.max(c.cap, Math.min(COOP_UPG[0].max, f.cap));
+  c.speed = Math.max(c.speed, Math.min(COOP_UPG[1].max, f.speed));
+}
 const houseUpgradeCost = (u, l) => Math.ceil(houseUpgCost(u, l) * (1 - G.st.discount));
 const ownedCount = () => G.s.coops.filter((c) => c.own).length;
 const coopFull = (i) => G.s.coops[i].chickens >= G.st.coop[i].cap;
@@ -8336,6 +8886,7 @@ function buyCoop() {
   if (n >= MAX_COOPS || s.cash < coopBuildCost(n)) return false;
   s.cash -= coopBuildCost(n);
   s.coops[n].own = true;
+  techStart(s.coops[n]);
   s.maxCoops = Math.max(s.maxCoops, n + 1);
   s.upgrades++;
   dailyAdd('buy', 1);
@@ -8403,6 +8954,7 @@ function buyFarm() {
   fillJar(gain);
   s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
   s.coops = freshCoops();
+  techStart(s.coops[0]);
   s.hu = {};
   s.sel = 0;
   G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
@@ -8437,7 +8989,9 @@ function checkAchievements() {
     if (s.ach[a.id] || statValue(a.stat) < a.goal) continue;
     s.ach[a.id] = 1;
     if (a.reward.coins) { s.coins += a.reward.coins; fillJar(a.reward.coins); }
-    else s.owned[`${a.reward.slot}:${a.reward.id}`] = 1;
+    if (a.reward.slot) s.owned[`${a.reward.slot}:${a.reward.id}`] = 1;
+    // a new coop gadget: its free levels go to the coops you own now too
+    if (a.reward.tech) { s.coops.forEach((c) => { if (c.own) techStart(c); }); recalc(); }
     fresh.push(a);
     emit('achievement', { a });
   }
@@ -8696,6 +9250,7 @@ function load() {
   }
   sanitizeNumbers();
   // farmhouse picks: only known parts
+  G.s.techHide = Array.isArray(G.s.techHide) ? [...new Set(G.s.techHide.filter((id) => COOP_TECH.some((t) => t.id === id)))] : [];
   if (Array.isArray(G.s.house)) G.s.house = [...new Set(G.s.house.filter((p) => typeof p === 'string' && isFinite(housePartFarm(p))))]; else G.s.house = null;
   G.s.settings.daynight = G.s.settings.daynight !== false; G.s.settings.contrast = !!G.s.settings.contrast;
   setNumberStyle(G.s.settings.numbers);
@@ -8741,7 +9296,7 @@ function sanitizeNumbers() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal'];
+const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
 function resetSave() {
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
@@ -8752,11 +9307,12 @@ function resetSave() {
     ...ACHIEVEMENTS.filter((a) => G.s.ach[a.id] && a.reward.slot).map((a) => `${a.reward.slot}:${a.reward.id}`)]);
   for (const k of Object.keys((old && old.owned) || {})) if (keep.has(k)) G.s.owned[k] = 1;
   G.s.look = { ...(old ? old.look : G.s.look) };
+  techStart(G.s.coops[0]);
   G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
   sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -9034,7 +9590,71 @@ function drawCoop(c, x, y, tier, theme, o = {}) {
   for (let k = 0; k < 40; k += 2) R(c, x + 4 + k, y + 4 + Math.floor(k * 0.16), 2, 1, rl);
   if (tier >= 2) { R(c, x + 23, y + 12, 1, 3, '#555'); R(c, x + 21, y + 15, 5, 3, '#ffe070'); R(c, x + 22, y + 18, 3, 1, 'rgba(255,224,112,.5)'); }
   if (tier >= 3) { R(c, x + 14, y - 1, 1, 6, '#444'); R(c, x + 12, y - 1, 5, 2, '#d0301f'); R(c, x + 11, y + 1, 1, 1, '#444'); }
+  if (o.tech) drawCoopTech(c, x, y, o.tech);
 }
+// Coop gadgets (Me > Coops). tech: { id: level }; level 2 (Mk II) is gold. Each sits in its own spot on the 48 x 40 coop.
+function drawCoopTech(c, x, y, tech) {
+  const metal = (l) => (l >= 2 ? ['#f0c838', '#b08818', '#fff3a0'] : ['#b4bcc4', '#6e7882', '#e4eaee']);
+  const water = '#6ac4f0', spark = (sx, sy) => R(c, sx, sy, 1, 1, '#fff');
+  let l;
+  if ((l = tech.turbine)) {        // wind turbine on a pole at the left end
+    const [m, d, h] = metal(l);
+    R(c, x + 1, y + 3, 1, 31, d);
+    R(c, x - 2, y + 1, 7, 1, h); R(c, x + 1, y - 2, 1, 7, h); R(c, x, y, 3, 3, m); R(c, x + 1, y + 1, 1, 1, d);
+    if (l >= 2) spark(x + 4, y - 2);
+  }
+  if ((l = tech.trough)) {         // water trough on the ground, left of the stilts
+    const [m, d] = metal(l);
+    R(c, x, y + 34, 8, 1, m); R(c, x, y + 35, 8, 3, d); R(c, x + 1, y + 34, 6, 1, water);
+    R(c, x + 1, y + 38, 1, 2, d); R(c, x + 6, y + 38, 1, 2, d);
+    if (l >= 2) spark(x + 7, y + 35);
+  }
+  if ((l = tech.counter)) {        // egg counter on the left wall
+    const [m] = metal(l);
+    R(c, x + 8, y + 22, 7, 6, m); R(c, x + 9, y + 23, 5, 4, '#1c2420');
+    for (const k of [0, 2, 4]) R(c, x + 9 + k, y + 24, 1, 2, '#6cf07a');
+  }
+  if ((l = tech.hopper)) {         // feed hopper on the wall, right of the door
+    const [m, d, h] = metal(l);
+    R(c, x + 28, y + 20, 5, 4, m); R(c, x + 28, y + 20, 5, 1, h); R(c, x + 29, y + 24, 3, 2, d); R(c, x + 30, y + 26, 1, 2, d);
+    R(c, x + 28, y + 28, 5, 1, d); R(c, x + 29, y + 27, 3, 1, '#e8c870');
+    if (l >= 2) spark(x + 32, y + 20);
+  }
+  if ((l = tech.radio)) {          // little radio high on the wall, with an aerial
+    const [m] = metal(l);
+    R(c, x + 34, y + 14, 6, 4, l >= 2 ? m : '#c0392b'); R(c, x + 35, y + 15, 2, 2, '#2a2a2a'); R(c, x + 38, y + 15, 1, 1, '#f4f4f4');
+    R(c, x + 39, y + 11, 1, 3, '#3a3a3a');
+  }
+  if ((l = tech.solar)) {          // solar panel on the roof
+    const [m] = metal(l);
+    R(c, x + 18, y + 2, 10, 4, '#24427e'); R(c, x + 18, y + 3, 10, 1, '#4a6ab0'); R(c, x + 22, y + 2, 1, 4, '#7c9ad0');
+    R(c, x + 18, y + 6, 10, 1, m); R(c, x + 19, y + 1, 8, 1, m);
+    if (l >= 2) { R(c, x + 27, y + 2, 1, 4, '#4a6ab0'); spark(x + 20, y + 2); }
+  }
+  if ((l = tech.dish)) {           // satellite dish on the roof
+    const [m, d, h] = metal(l);
+    R(c, x + 32, y + 4, 1, 4, d);
+    R(c, x + 29, y + 1, 1, 2, m); R(c, x + 30, y + 3, 5, 1, m); R(c, x + 35, y + 1, 1, 2, m); R(c, x + 30, y + 2, 5, 1, h);
+    R(c, x + 32, y - 1, 1, 2, '#3a3a3a');
+  }
+  if ((l = tech.chute)) {          // egg chute from the nest box down to a basket
+    const [m, d] = metal(l);
+    for (let k = 0; k < 6; k++) { R(c, x + 43 + (k >> 1), y + 30 + k, 3, 1, m); R(c, x + 43 + (k >> 1), y + 31 + k, 3, 1, d); }
+    R(c, x + 44, y + 36, 5, 4, '#a8722e'); R(c, x + 44, y + 36, 5, 1, '#c88e44'); R(c, x + 45, y + 35, 2, 2, '#fff4dc');
+  }
+  if ((l = tech.barrel)) {         // rain barrel by the right stilt
+    const [, d] = metal(l);
+    R(c, x + 37, y + 31, 5, 8, '#8a5a2a'); R(c, x + 38, y + 31, 3, 8, '#9e6a34');
+    R(c, x + 37, y + 33, 5, 1, d); R(c, x + 37, y + 37, 5, 1, d); R(c, x + 38, y + 31, 3, 1, water);
+  }
+  if ((l = tech.robot)) {          // a tiny egg robot by the ramp
+    const [m, d] = metal(l);
+    R(c, x + 28, y + 35, 5, 4, m); R(c, x + 29, y + 32, 3, 3, m); R(c, x + 30, y + 33, 1, 1, l >= 2 ? '#40e0ff' : '#ff4a3a');
+    R(c, x + 30, y + 31, 1, 1, d); R(c, x + 29, y + 36, 3, 2, d); R(c, x + 30, y + 36, 1, 1, '#fff4dc');
+    R(c, x + 28, y + 39, 1, 1, '#2a2a2a'); R(c, x + 32, y + 39, 1, 1, '#2a2a2a');
+  }
+}
+
 
 // ---------- farmhouse ----------
 // parts: what the farmhouse has (see houseParts in data.js); without it, the automatic house for `tier`.
@@ -9229,7 +9849,7 @@ function iconURL(id) {
 }
 const ico = (id) => `<img class="pi" src="${iconURL(id)}" alt="">`;
 
-return {shade,ROOSTER_BOX,drawRooster,HEN_COLORS,drawHen,drawEgg,drawCoin,drawCoop,drawHouse,renderBg,drawSheep,iconURL,ico};
+return {shade,ROOSTER_BOX,drawRooster,HEN_COLORS,drawHen,drawEgg,drawCoin,drawCoop,drawCoopTech,drawHouse,renderBg,drawSheep,iconURL,ico};
 })();
 const M_daynight = (() => {
 // Day and night by the phone's clock: a warm tint at dawn and dusk, a soft blue night with lit
@@ -10655,13 +11275,13 @@ return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,pur
 })();
 const M_ui = (() => {
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
-const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS: REWARDS, } = M_data;
+const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS: REWARDS, } = M_data;
 
 const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex, } = M_state;
 
 const { fmt, fmtTime, setNumberStyle } = M_util;
 
-const { drawRooster, drawHouse, ico } = M_sprites;
+const { drawRooster, drawHouse, drawCoop, ico } = M_sprites;
 
 const { loadBoard } = M_leaderboard;
 
@@ -11999,7 +12619,10 @@ function nextGoal() {
   return best;
 }
 const achText = (a) => STAT_TEXT[a.stat].replace('{n}', fmt(a.goal)).replace('{s}', a.goal === 1 ? '' : 's');
-const rewardText = (r) => (r.coins ? `${r.coins} skill coins` : itemOf(r.slot, r.id).name);
+// the gadget level an achievement gives (1 = first time, 2 = Mk II)
+const techLvlOf = (a) => TECH_ACH.filter((x) => x.reward.tech === a.reward.tech && x.goal <= a.goal).length;
+const techOf = (id) => COOP_TECH.find((t) => t.id === id);
+const rewardText = (r, a) => [r.coins ? `${r.coins} skill coins` : '', r.slot ? itemOf(r.slot, r.id).name : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(a))}` : ''].filter(Boolean).join(' + ');
 function panelAchievements() {
   const root = el('div');
   const head = el('div', 'note');
@@ -12011,10 +12634,11 @@ function panelAchievements() {
       row.appendChild(a.reward.slot === 'theme' ? el('div', 'swatch') : roosterCanvas({ ...G.s.look, [a.reward.slot]: a.reward.id }, 2, null, 24, 30));
       if (a.reward.slot !== 'theme') row.lastChild.className = 'pv';
       else { const t = itemOf('theme', a.reward.id); row.lastChild.style.background = `linear-gradient(${t.sky[0]} 0 28%, ${t.g1} 28% 70%, ${t.path} 70%)`; }
-    } else row.appendChild(el('div', 'ic', ico('coin')));
+    } else if (a.reward.tech) { row.appendChild(coopCanvas({ [a.reward.tech]: techLvlOf(a) }, 0)); row.lastChild.className = 'pv coop'; }
+    else row.appendChild(el('div', 'ic', ico('coin')));
     row.appendChild(el('div', 'info', `<b></b><small class="ds"></small><div class="bar"><i></i><em></em></div>`));
     row.querySelector('b').textContent = a.name;
-    row.querySelector('.ds').textContent = `${achText(a)}. Reward: ${rewardText(a.reward)}`;
+    row.querySelector('.ds').textContent = `${achText(a)}. Reward: ${rewardText(a.reward, a)}`;
     const tag = el('div', 'tag', '');
     row.appendChild(tag);
     rows.push(() => {
@@ -12030,13 +12654,13 @@ function panelAchievements() {
   return { el: root, update };
 }
 // Me tab: sub-pages for the rooster, clothes, farm themes and the farmhouse, like Spudillion's
-const ME_VIEWS = [['rooster', 'Rooster'], ['clothes', 'Clothes'], ['themes', 'Themes'], ['house', 'House'], ['book', 'Collection'], ['ach', 'Achievements']];
+const ME_VIEWS = [['rooster', 'Rooster'], ['clothes', 'Clothes'], ['themes', 'Themes'], ['house', 'House'], ['coops', 'Coops'], ['book', 'Collection'], ['ach', 'Achievements']];
 let meView = 'rooster';
 function panelMe(opts = {}) {
   if (opts.view) meView = opts.view;
   if (!ME_VIEWS.some(([id]) => id === meView)) meView = 'rooster';
   const root = el('div');
-  const seg = el('div', 'seg metabs');
+  const seg = el('div', 'seg metabs seven');
   const body = el('div');
   root.append(seg, body);
   let sub = null;
@@ -12049,7 +12673,7 @@ function panelMe(opts = {}) {
       seg.appendChild(b);
     });
     body.innerHTML = '';
-    sub = v === 'ach' ? panelAchievements() : v === 'book' ? panelCollection() : v === 'house' ? panelHouseLook() : panelWardrobe(v);
+    sub = v === 'ach' ? panelAchievements() : v === 'book' ? panelCollection() : v === 'house' ? panelHouseLook() : v === 'coops' ? panelCoopTech() : panelWardrobe(v);
     body.appendChild(sub.el);
     fadeIn(sub.el);
     if (sub.update) sub.update();
@@ -12089,6 +12713,76 @@ function panelWardrobe(view = 'rooster') {
     set.onclick = openSettings;
     root.appendChild(set);
   }
+  return { el: root };
+}
+
+// A coop drawn with the given gadgets ({ id: level }), for Me > Coops and the achievement list.
+function coopCanvas(tech, tier) {
+  const cv = el('canvas', 'preview coop');
+  cv.width = 56; cv.height = 46;
+  const g = cv.getContext('2d'), th = themeDef(G.s.look.theme);
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = th.sky[1]; g.fillRect(0, 0, 56, 18);
+  g.fillStyle = th.g1; g.fillRect(0, 18, 56, 28);
+  drawCoop(g, 4, 5, tier, th, { eggs: 2, tech });
+  return cv;
+}
+const techEffect = (t, l) => {
+  const n = t.v * Math.max(1, l), p = Math.round(n * 100);
+  switch (t.fx) {
+    case 'lay': return `Hens lay ${p}% faster`;
+    case 'value': return `Eggs are worth ${p}% more`;
+    case 'nest': return `Nests hold ${p}% more eggs`;
+    case 'disc': return `Coop upgrades cost ${p}% less`;
+    case 'cap': return n === 1 ? 'New coops start with a free Coop Space level' : `New coops start with ${n} free Coop Space levels`;
+    case 'speed': return n === 1 ? 'New coops start with a free Laying Speed level' : `New coops start with ${n} free Laying Speed levels`;
+    default: return n === 1 ? 'New coops start with a free Coop Space and Laying Speed level' : `New coops start with ${n} free Coop Space and Laying Speed levels`;
+  }
+};
+// Me > Coops: gadgets unlocked every 5 farms. They go on every coop by themselves; hiding one keeps its bonus.
+function panelCoopTech() {
+  const s = G.s, root = el('div', 'creator');
+  const tier = () => coopTier(s.coops[0]);
+  const prevBox = el('div');
+  prevBox.style.alignSelf = 'center';
+  root.appendChild(prevBox);
+  root.appendChild(el('div', 'note', 'Every 5 farms you buy unlocks a gadget for all your coops, with a bonus that stays even after a farm reset. Gadgets go on by themselves. Hiding one only changes the look: its bonus keeps working.'));
+  const all = el('div', 'opts');
+  const showAll = el('button', 'chip', 'Show all'), hideAll = el('button', 'chip', 'Hide all');
+  showAll.onclick = () => { s.techHide = []; buzz('tick'); save(); refresh(); };
+  hideAll.onclick = () => { s.techHide = COOP_TECH.map((t) => t.id); buzz('tick'); save(); refresh(); };
+  all.append(showAll, hideAll);
+  root.appendChild(all);
+  const rows = COOP_TECH.map((t) => {
+    const row = el('div', 'row techrow');
+    row.innerHTML = '<div class="info"><b></b><small class="fx"></small><small class="when"></small></div>';
+    const btn = el('button', 'buy', '');
+    btn.onclick = () => {
+      if (!techLevel(s.ach, t.id)) { buzz('denied'); toast(`Buy ${techGoals(t.id)[0]} farms to unlock this.`, 'lock'); return; }
+      s.techHide = s.techHide.includes(t.id) ? s.techHide.filter((x) => x !== t.id) : [...s.techHide, t.id];
+      buzz('tick'); save(); refresh();
+    };
+    row.appendChild(btn);
+    root.appendChild(row);
+    return () => {
+      const l = techLevel(s.ach, t.id), goals = techGoals(t.id), hidden = s.techHide.includes(t.id);
+      row.querySelector('b').textContent = techName(t, l);
+      row.querySelector('.fx').textContent = techEffect(t, l);
+      row.querySelector('.when').textContent = l === 0 ? `Unlocks after buying ${goals[0]} farms.` : l === 1 ? `Mk II after buying ${goals[1]} farms: twice the bonus and a golden finish.` : 'Fully upgraded.';
+      row.classList.toggle('locked', !l);
+      btn.classList.toggle('no', !l);
+      btn.classList.toggle('on', !!l && !hidden);
+      btn.innerHTML = !l ? `${ico('lock')} Locked` : hidden ? 'Hidden<small>Tap to show</small>' : `${ico('check')} Shown<small>Tap to hide</small>`;
+    };
+  });
+  const refresh = () => {
+    prevBox.innerHTML = '';
+    prevBox.appendChild(coopCanvas(techShown(s.ach, s.techHide), tier()));
+    const any = COOP_TECH.some((t) => techLevel(s.ach, t.id));
+    all.hidden = !any;
+    rows.forEach((f) => f());
+  };
+  refresh();
   return { el: root };
 }
 
@@ -12157,11 +12851,11 @@ function panelHouseLook() {
   return { el: root };
 }
 
-return {readTime,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTabName,openTab,fadeIn,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,applyContrast,openSettings,achText};
+return {readTime,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTabName,openTab,fadeIn,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,applyContrast,openSettings,achText,techLvlOf,techOf};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
-const { GAME, BUILD, WHATS_NEW, VISITOR, eventNow, houseParts, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } = M_data;
+const { techShown, techName, GAME, BUILD, WHATS_NEW, VISITOR, eventNow, houseParts, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } = M_data;
 
 const { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } = M_i18n;
 
@@ -12171,7 +12865,7 @@ const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, owne
 
 const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } = M_sprites;
 
-const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice } = M_ui;
+const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice, techOf, techLvlOf } = M_ui;
 
 const { initCloud, uploadNow } = M_cloud;
 
@@ -12368,7 +13062,8 @@ on((type, d) => {
     sfx.unlock(); save();
     // a gold trophy card slides down from the top; tap it to see the achievements
     const r = d.a.reward;
-    trophy(d.a.name, r.coins ? `+${r.coins} coins` : `New look: ${itemOf(r.slot, r.id).name}`, () => openTab('me', { view: 'ach' }));
+    const what = [r.coins ? `+${r.coins} coins` : '', r.slot ? `New look: ${itemOf(r.slot, r.id).name}` : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(d.a))}` : ''].filter(Boolean).join(' · ');
+    trophy(d.a.name, what, () => openTab('me', { view: r.tech ? 'coops' : 'ach' }));
   } else if (type === 'daily') {
     if (!tutorialActive() && G.s.hatched > 0) toast('New daily challenges are ready!'); // not on a brand-new farm
   }
@@ -12470,7 +13165,7 @@ function drawSlot(i, isNext, th) {
   const q = G.st.coop[i], full = coopFull(i);
   const eggs = Math.floor(c.eggs);
   const sel = s.sel === i;
-  drawCoop(ctx, x, y, coopTier(c), th, { eggs });
+  drawCoop(ctx, x, y, coopTier(c), th, { eggs, tech: techShown(s.ach, s.techHide) });
   // pen: a roomy yard for the flock to wander in
   ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sl.pen.x, sl.pen.y, sl.pen.w, sl.pen.h);
   ctx.fillStyle = th.fence;

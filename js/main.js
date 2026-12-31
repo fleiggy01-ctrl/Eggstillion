@@ -1,5 +1,5 @@
 // Boot, game loop, canvas rendering and input.
-import { GAME, BUILD, WHATS_NEW, VISITOR, eventNow, houseParts, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } from './data.js';
+import { techShown, techName, GAME, BUILD, WHATS_NEW, VISITOR, eventNow, houseParts, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } from './data.js';
 import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js';
 import { gameNames } from './names.js';
 import {
@@ -7,7 +7,7 @@ import {
   ensureDaily, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
 } from './state.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } from './sprites.js';
-import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice } from './ui.js';
+import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice, techOf, techLvlOf } from './ui.js';
 import { initCloud, uploadNow } from './cloud.js';
 import { scheduleReminders, cancelReminders } from './notify.js';
 import { tickTutorial, onTutorialDone, tutorialActive, setFarmPoint } from './tutorial.js';
@@ -191,7 +191,8 @@ on((type, d) => {
     sfx.unlock(); save();
     // a gold trophy card slides down from the top; tap it to see the achievements
     const r = d.a.reward;
-    trophy(d.a.name, r.coins ? `+${r.coins} coins` : `New look: ${itemOf(r.slot, r.id).name}`, () => openTab('me', { view: 'ach' }));
+    const what = [r.coins ? `+${r.coins} coins` : '', r.slot ? `New look: ${itemOf(r.slot, r.id).name}` : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(d.a))}` : ''].filter(Boolean).join(' · ');
+    trophy(d.a.name, what, () => openTab('me', { view: r.tech ? 'coops' : 'ach' }));
   } else if (type === 'daily') {
     if (!tutorialActive() && G.s.hatched > 0) toast('New daily challenges are ready!'); // not on a brand-new farm
   }
@@ -293,7 +294,7 @@ function drawSlot(i, isNext, th) {
   const q = G.st.coop[i], full = coopFull(i);
   const eggs = Math.floor(c.eggs);
   const sel = s.sel === i;
-  drawCoop(ctx, x, y, coopTier(c), th, { eggs });
+  drawCoop(ctx, x, y, coopTier(c), th, { eggs, tech: techShown(s.ach, s.techHide) });
   // pen: a roomy yard for the flock to wander in
   ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sl.pen.x, sl.pen.y, sl.pen.w, sl.pen.h);
   ctx.fillStyle = th.fence;

@@ -422,6 +422,10 @@ a.chip { display: block; box-sizing: border-box; color: var(--ink); text-decorat
 /* ---------- Me tab: sub-pages and the farmhouse picker ---------- */
 .seg.metabs { flex-wrap: wrap; }
 .seg.metabs button { flex: 1 1 30%; }
+.seg.metabs.seven button { flex: 1 1 22%; }
+canvas.preview.coop { width: 168px; height: 138px; image-rendering: pixelated; align-self: center; }
+.row .pv.coop { width: 44px; height: 36px; object-fit: contain; image-rendering: pixelated; }
+.techrow .buy.on { background: var(--good, #3f8f3a); }
 canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; align-self: center; }
 .housepairs { display: grid; gap: 4px; margin: 6px 0; }
 .pairrow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; align-items: center; }
