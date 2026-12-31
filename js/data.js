@@ -598,7 +598,7 @@ export const CO = {
   minMembers: 4, maxMembers: 6,
   maxLevel: 99,            // levels 1..100 (farms bought 0..99)
   levelCost: 1.6,          // each Collective level costs this much more than the same normal farm, compounding
-  target: 4.5e7,           // eggs the whole group needs in a week: 5 casual players' week (test/collective-sim.mjs)
+  target: 4.5e9,           // eggs the whole group needs in a week: 5 casual players' week (12 min a day, test/collective-sim.mjs)
   shareCap: 0.4,           // one player's eggs count up to 40% of the target, so it takes at least three players
   voteAfterDays: 2,        // votes open on day 3 of the week
   freePerDay: 1, paidPerDay: 5,
@@ -637,5 +637,5 @@ export const weekStart = (w) => (w * 7 - 3) * 86400e3 - 10 * 3600e3;
 export const WEEK_MS = 7 * 86400e3;
 // Stage 1 members: eggs a week on the Collective farm for each play style, and how a week's eggs build up
 // day by day (share of the week's eggs collected by the end of day 0..7). From test/collective-sim.mjs.
-export const CO_PROFILES = { idle: 9e5, casual: 9e6, regular: 4.6e9, hardcore: 6.6e9 };
-export const CO_CURVE = [0, 0.05, 0.14, 0.25, 0.36, 0.52, 0.8, 1];
+export const CO_PROFILES = { idle: 2.2e7, casual: 9.1e8, regular: 4.6e9, hardcore: 6.6e9 };
+export const CO_CURVE = [0, 0.03, 0.17, 0.32, 0.49, 0.63, 0.83, 1];

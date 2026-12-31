@@ -68,3 +68,11 @@ speed. This list takes about 15 minutes.
 - [ ] Help & questions opens the help page in the browser. Send feedback opens the email app with the version and phone filled in.
 
 Send Kiro anything that looks wrong, with the phone model.
+
+## Collectives (about 3 minutes, needs farm 5)
+- [ ] Tap the button at the left of the bar above the farm. The panel slides down and the farm moves down, so nothing covers it. Tap it again and the panel closes.
+- [ ] Join a Collective. Four players show, and the week's goal bar fills as the members' eggs come in.
+- [ ] **Go there**. The bar above the farm turns blue and the farm starts at 1. Collect some eggs: "your eggs this week" goes up. **Back to my farm** brings your own farm back exactly as you left it.
+- [ ] **Boost** a member: the free boost works once, then it asks for skill coins.
+- [ ] **Visit** a member: their rooster and farm show, tapping the farm does nothing, and **Back** (or the phone's back button) returns.
+- [ ] Settings → Danger zone → **Delete online account**: after you confirm, you are out of the Collective and your farms are unchanged.

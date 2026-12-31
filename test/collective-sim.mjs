@@ -30,6 +30,7 @@ const PROFILES = {
   'hardcore-no-house-taps': { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], react: 0.2, tapsPerSec: 2, houseTaps: 0, moveDelay: 0.5, shop: 'smart', shopEvery: 5, skills: true, dailies: true },
   'regular-pro': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], react: 0.8, tapsPerSec: 1, houseTaps: 1, moveDelay: 3, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, pro: true },
   'regular-buys-boosts': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], react: 0.8, tapsPerSec: 1, houseTaps: 1, moveDelay: 3, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, boosts: true },
+  'casual-cheapest': { sessions: [[8, 3], [13, 4], [20, 5]], react: 2, tapsPerSec: 0.6, houseTaps: 0.5, moveDelay: 8, shop: 'cheapest', shopEvery: 45, skills: true, dailies: true },
   idler:    { sessions: [[8, 2], [20, 2]], react: 4, tapsPerSec: 0.2, houseTaps: 0, moveDelay: 20, shop: 'cheapest', shopEvery: 30, skills: true, dailies: false },
   'idler-pro': { sessions: [[8, 2], [20, 2]], react: 4, tapsPerSec: 0.2, houseTaps: 0, moveDelay: 20, shop: 'cheapest', shopEvery: 30, skills: true, dailies: false, pro: true },
 };

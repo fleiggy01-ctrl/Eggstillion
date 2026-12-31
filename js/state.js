@@ -405,7 +405,9 @@ export function checkAchievements() {
 }
 
 // ---------- cosmetics (bought with coins in the Store) ----------
-export const owns = (slot, id) => isFree(slot, id) || !!G.s.owned[`${slot}:${id}`];
+// Collective outfits belong to whoever has won enough weeks
+const coWon = (slot, id) => { const it = itemOf(slot, id); return !!it && it.src === 'co' && (G.s.coWins || 0) >= it.wins; };
+export const owns = (slot, id) => isFree(slot, id) || !!G.s.owned[`${slot}:${id}`] || coWon(slot, id);
 // Pays out a coin pack once per store transaction. Either the normal or the first-purchase product id works.
 // Returns the coins added (0 if already paid or unknown).
 export const packOf = (productId) => COIN_PACKS.find((p) => p.id === productId || firstId(p.id) === productId);
