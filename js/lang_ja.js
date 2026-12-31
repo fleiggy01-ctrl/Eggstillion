@@ -695,6 +695,16 @@ export const LANG_JA = {
   "Watch an ad: double it ({0})": "広告を見る: 2倍にする ({0})",
   "{0} cash!": "{0} の現金!",
   "The balloon dropped {0} skill coins!": "気球がスキルコインを {0} 落としました!",
+  "Reminders: on": "通知: オン",
+  "Reminders: off": "通知: オフ",
+  "Reminders on: when your farm is full, and for your daily gift. Never at night.": "通知オン: 農場がいっぱいになったときと、毎日のプレゼントのときにお知らせします。夜はお知らせしません。",
+  "Android did not allow notifications. You can allow them in your phone's settings.": "Androidで通知が許可されませんでした。スマホの設定で許可できます。",
+  "Your hens have been busy!": "めんどりたちが大活躍!",
+  "Your farm has been earning for {0} hours. Come back and spend it.": "農場が{0}時間かせぎ続けています。もどって使いましょう。",
+  "Your nests are full": "巣がいっぱいです",
+  "Your hens have stopped laying. Tap your coops to collect the eggs.": "めんどりがたまごを産むのをやめました。小屋をタップしてたまごをあつめましょう。",
+  "Your daily gift is ready": "毎日のプレゼントが届きました",
+  "A new gift is waiting in the Daily tab.": "新しいプレゼントが「毎日」タブで待っています。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",

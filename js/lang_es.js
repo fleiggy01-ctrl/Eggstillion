@@ -695,6 +695,16 @@ export const LANG_ES = {
   "Watch an ad: double it ({0})": "Mira un anuncio: duplícalo ({0})",
   "{0} cash!": "¡{0} de dinero!",
   "The balloon dropped {0} skill coins!": "¡El globo soltó {0} monedas de talento!",
+  "Reminders: on": "Recordatorios: sí",
+  "Reminders: off": "Recordatorios: no",
+  "Reminders on: when your farm is full, and for your daily gift. Never at night.": "Recordatorios activados: cuando tu granja esté llena y para tu regalo diario. Nunca de noche.",
+  "Android did not allow notifications. You can allow them in your phone's settings.": "Android no permitió las notificaciones. Puedes permitirlas en los ajustes de tu teléfono.",
+  "Your hens have been busy!": "¡Tus gallinas han trabajado!",
+  "Your farm has been earning for {0} hours. Come back and spend it.": "Tu granja lleva {0} horas ganando. Vuelve y gástalo.",
+  "Your nests are full": "Tus nidos están llenos",
+  "Your hens have stopped laying. Tap your coops to collect the eggs.": "Tus gallinas dejaron de poner. Toca tus corrales para recoger los huevos.",
+  "Your daily gift is ready": "Tu regalo diario está listo",
+  "A new gift is waiting in the Daily tab.": "Un regalo nuevo te espera en la pestaña Diario.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {

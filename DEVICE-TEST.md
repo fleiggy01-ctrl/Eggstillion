@@ -42,6 +42,11 @@ speed. This list takes about 15 minutes.
 ## TalkBack (Android's screen reader, Settings > Accessibility)
 - [ ] The mute, settings and close (X) buttons are read out by name, in the game's language.
 
+## Reminders (Settings > Reminders)
+- [ ] Turning them on asks Android for permission. Saying no leaves them off with a message.
+- [ ] With them on and no Egg Collector, leave the game: a "Your nests are full" reminder arrives about when the nests fill (never between 21:00 and 8:00). Opening the game clears any waiting reminders.
+- [ ] The reminder's small icon in the status bar is the hen's outline.
+
 ## Speed on an older phone
 - [ ] Play for 5 minutes with six coops full of hens: the farm stays smooth and the phone doesn't get hot.
 - [ ] Settings > Battery saver: on still looks smooth.
