@@ -27,8 +27,10 @@ At the start of a session, briefly remind the owner of open items, and move item
 - [ ] Upload `store/video/eggstillion-gameplay.webm` to the studio's YouTube channel (Unlisted or Public, ads off) and
   paste its link in the listing. Spudillion's video goes on the same channel.
 - [ ] After the first upload to a testing track: read the **pre-launch report** and watch **Android vitals**.
+- [ ] Firebase for Collectives (Stage 2, before launch): after the organisation Play account exists, create one Firebase project (Blaze plan with an A$10 budget alert, Firestore in `australia-southeast1`, Play Games + Anonymous sign-in, App Check), add both apps and send Kiro the `google-services.json` files. Kiro then builds the online `service` from `FIREBASE.md`. Then update the Data safety form with the Collectives rows and the account-deletion link in `store/PLAY-FORMS.md`.
 
 ## Decided
+- Collectives (Jan 2027): open on farm 5. Teams of 4 to 6 with mixed farm levels. A fresh Collective farm every Monday (AEST), levels 1 to 100. Skills and DNA Boosts work there (Spudillion: Seed Potatoes don't). Weekly goal = 5 sensible casual players' week. Each player counts up to 40% of the goal. 1 free boost a day plus up to 5 paid (skill coins). Votes from Wednesday, majority of the others. Prize: a DNA Boost pick (6 kinds, +2.5% each, or +5% away earnings, up to 10 picks each, none touch skill coins). Full outfits at 25 and 50 wins. Delete online account in Settings → Danger zone. Stage 1 = practice members on the phone. Stage 2 = Firebase.
 - Reminders (Settings > Reminders) are off by default and scheduled on the phone; no Play Console setup needed.
 - Rebuilt on Spudillion's engine (`.kiro/steering/rebuild-plan.md`). Tagline: "No thoughts. Just eggs."
 - 10 languages, opt-in rewarded ads only, 13+ audience, minimal data (same privacy setup as Spudillion).

@@ -33,6 +33,7 @@ export function drawRooster(c, look, px, py, o = {}) {
 
   // cape sits behind the body
   const cos = itemOf('costume', look.costume), cosKind = (cos && cos.kind) || look.costume;
+  if (cosKind === 'robe') { R(c, 2, 13 + bob, 7, 13, '#5a2a8a'); R(c, 1, 22 + bob, 3, 4, '#5a2a8a'); R(c, 1, 25 + bob, 3, 1, '#f4f0e6'); R(c, 3, 14 + bob, 2, 10, '#3e1a62'); }
   if (cosKind === 'cape') { const m = (cos && cos.tint && cos.tint.a) || '#c0392b'; R(c, 2, 13 + bob, 7, 13, m); R(c, 1, 22 + bob, 3, 4, m); R(c, 3, 14 + bob, 2, 10, shade(m, -28)); }
 
   // tail
@@ -87,6 +88,8 @@ function drawCostume(c, kind, b, v) {
     case 'cape': R(c, 11, 13 + b, 5, 2, '#ffd84a'); break;
     case 'pirate': R(c, 5, 15 + b, 12, 8, '#7a1f1f'); R(c, 5, 21 + b, 12, 1, '#222'); R(c, 14, 16 + b, 1, 1, '#ffd84a'); R(c, 14, 18 + b, 1, 1, '#ffd84a'); R(c, 12, 15 + b, 5, 1, '#e8d8a8'); break;
     case 'armor': R(c, 5, 15 + b, 12, 8, '#9aa4b0'); R(c, 5, 18 + b, 12, 1, '#6c7480'); R(c, 5, 21 + b, 12, 1, '#6c7480'); R(c, 13, 13 + b, 5, 3, '#9aa4b0'); R(c, 7, 16 + b, 3, 1, '#d8e0e8'); R(c, 12, 15 + b, 1, 8, '#6c7480'); break;
+    case 'sash': { R(c, 5, 15 + b, 12, 8, '#2a4a8a'); R(c, 5, 22 + b, 12, 1, '#1a2a5a'); for (let i = 0; i < 8; i++) R(c, 6 + i, 15 + b + i, 2, 1, '#ffd84a'); R(c, 13, 13 + b, 5, 2, '#2a4a8a'); R(c, 14, 13 + b, 2, 1, '#ffd84a'); break; }
+    case 'robe': { R(c, 5, 14 + b, 12, 9, '#5a2a8a'); R(c, 5, 14 + b, 12, 2, '#f4f0e6'); R(c, 5, 22 + b, 12, 1, '#f4f0e6'); [[7, 14], [11, 15], [15, 14], [9, 22], [14, 22]].forEach(([x, yy]) => R(c, x, yy + b, 1, 1, '#222')); R(c, 13, 12 + b, 5, 2, '#f4f0e6'); R(c, 10, 17 + b, 1, 5, '#ffd84a'); break; }
     default: break;
   }
 }
@@ -106,6 +109,8 @@ function drawAcc(c, kind, y, v) {
     case 'bell': R(c, 13, 12 + y, 6, 1, T(v, 'a', '#d0301f')); R(c, 15, 13 + y, 3, 3, '#ffd84a'); R(c, 16, 15 + y, 1, 1, '#a8841a'); break;
     case 'pearls': [[13, 13], [14, 14], [15, 15], [17, 15], [18, 14], [19, 13]].forEach(([x, yy]) => R(c, x, yy + y, 1, 1, '#fff8f0')); break;
     case 'goggles': R(c, 14, 4 + y, 8, 1, '#555'); R(c, 16, 5 + y, 5, 1, '#555'); R(c, 16, 9 + y, 5, 1, '#555'); R(c, 16, 5 + y, 1, 5, '#555'); R(c, 20, 5 + y, 1, 5, '#555'); R(c, 17, 6 + y, 3, 3, '#9ae0f8'); break;
+    case 'rosette': R(c, 13, 15 + y, 4, 4, '#3a6ea5'); R(c, 14, 16 + y, 2, 2, '#ffd84a'); R(c, 13, 19 + y, 1, 3, '#3a6ea5'); R(c, 16, 19 + y, 1, 3, '#3a6ea5'); R(c, 12, 16 + y, 1, 2, '#2a4a8a'); R(c, 17, 16 + y, 1, 2, '#2a4a8a'); break;
+    case 'chain': R(c, 12, 13 + y, 8, 1, '#ffd84a'); R(c, 13, 14 + y, 1, 1, '#ffd84a'); R(c, 18, 14 + y, 1, 1, '#ffd84a'); R(c, 14, 15 + y, 1, 1, '#ffd84a'); R(c, 17, 15 + y, 1, 1, '#ffd84a'); R(c, 15, 16 + y, 2, 2, '#ffd84a'); R(c, 15, 16 + y, 1, 1, '#fff6c0'); R(c, 16, 17 + y, 1, 1, '#c08a10'); break;
     default: break;
   }
 }
@@ -129,6 +134,9 @@ function drawHat(c, kind, y, v) {
     case 'sailor': R(c, 14, 1 + y, 7, 3, '#fff'); R(c, 13, 3 + y, 9, 2, '#fff'); R(c, 13, 4 + y, 9, 1, '#3b6fb5'); R(c, 17, 0 + y, 2, 1, '#d0301f'); break;
     case 'santa': R(c, 14, 1 + y, 7, 3, '#d0301f'); R(c, 13, 3 + y, 9, 2, '#fff'); R(c, 20, 0 + y, 2, 2, '#fff'); R(c, 21, 1 + y, 2, 3, '#d0301f'); R(c, 22, 3 + y, 2, 2, '#fff'); break;
     case 'bunny': { const m = T(v, 'a', '#f4f0e6'); R(c, 15, 0 + y, 2, 4, m); R(c, 18, 0 + y, 2, 4, m); R(c, 16, 1 + y, 1, 2, '#f8b0c0'); R(c, 19, 1 + y, 1, 2, '#f8b0c0'); R(c, 14, 4 + y, 7, 1, shade(m, -20)); break; }
+    // Collective outfits
+    case 'laurel': { const g = '#3a8a2a', l = '#6ac04a'; R(c, 13, 4 + y, 2, 2, g); R(c, 12, 2 + y, 2, 2, l); R(c, 14, 1 + y, 2, 1, g); R(c, 16, 0 + y, 3, 1, l); R(c, 19, 1 + y, 2, 1, g); R(c, 21, 2 + y, 2, 2, l); R(c, 21, 4 + y, 2, 2, g); R(c, 17, 1 + y, 1, 1, '#ffd84a'); R(c, 13, 3 + y, 1, 1, '#ffd84a'); R(c, 22, 3 + y, 1, 1, '#ffd84a'); break; }
+    case 'starcrown': { const s = '#d8e0e8'; R(c, 14, 2 + y, 7, 3, s); R(c, 14, 0 + y, 1, 2, s); R(c, 20, 0 + y, 1, 2, s); R(c, 14, 4 + y, 7, 1, '#9aa4b0'); R(c, 17, -1 + y, 1, 3, '#ffd84a'); R(c, 16, 0 + y, 3, 1, '#ffd84a'); R(c, 15, 3 + y, 1, 1, '#3a6ea5'); R(c, 19, 3 + y, 1, 1, '#d0301f'); R(c, 17, 3 + y, 1, 1, '#6ac04a'); break; }
     default: break;
   }
 }
@@ -437,6 +445,7 @@ const ICONS = {
   daily: ['..e....e..', 'rrrrrrrrrr', 'rrrrrrrrrr', 'wwwwwwwwww', 'wkwwkkwwkw', 'wwwwwwwwww', 'wkkwwkwwkw', 'wwwwwwwwww', 'wkwwkkwkkw', 'wwwwwwwwww'],
   ranks: ['yyyyyyyyyy', 'yyyyyyyyyy', 'y.yyyyyy.y', 'y.yyyyyy.y', '..yyyyyy..', '...yyyy...', '....yy....', '....yy....', '...YYYY...', '..YYYYYY..'],
   me: ['...r.r....', '..rrrrr...', '..ccccc...', '.ccwkcc...', '.cccckcoo.', '.ccccccoo.', '.ccccccr..', '..cccccr..', '...ccc....', '....oo....'],
+  flock: ['..rr....rr..', '.wwww..wwww.', '.wkwwowkwwoo', 'wwwww.wwwww.', 'wwwwwwwwwww.', 'wwwwwwwwwww.', '.wwwwwwwwww.', '..o.o..o.o..'],
   hen: ['...rr.....', '..wwwwr...', '..wkwwoo..', 'sswwwww...', 'swwwwwww..', 'swwwwwww..', '.wwwwww...', '..wwwws...', '...o.o....', '...o.o....'],
 };
 const iconCache = {};

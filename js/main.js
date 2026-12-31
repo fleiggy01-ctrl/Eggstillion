@@ -22,6 +22,7 @@ import { fmt, fmtTime, clamp, dayKey } from './util.js';
 import { dayPhase, houseLights, drawDayNight } from './daynight.js';
 
 const $ = (id) => document.getElementById(id);
+import { initCollective, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js';
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
@@ -199,7 +200,14 @@ on((type, d) => {
 });
 
 // ---------- rendering ----------
+// Visiting a Collective member: their farm is drawn instead (read-only), then the player's own comes back.
 function render() {
+  if (!G.visit) { renderFarm(); return; }
+  const s0 = G.s, st0 = G.st, cd0 = G.hatchCd;
+  G.s = G.visit.s; G.st = G.visit.st; G.hatchCd = 0;
+  try { renderFarm(); } finally { G.s = s0; G.st = st0; G.hatchCd = cd0; }
+}
+function renderFarm() {
   const s = G.s, th = themeDef(s.look.theme);
   if (bgTheme !== th.id) { bg = renderBg(th.id, view.w, view.h, view.ox, view.oy); bgTheme = th.id; $('canvaswrap').style.background = th.g1; }
   // a golden egg gives the farm a short shake
@@ -226,7 +234,7 @@ function render() {
 
   // chickens walking to their coop
   for (const w of walkers) {
-    if (w.delay > 0) continue;
+    if (w.delay > 0 || G.visit) continue;
     drawHen(ctx, w.x - 5, w.y - 9, { kind: w.kind, walk: true, t: time + w.kind, facing: w.facing });
   }
   // time of day by the phone's clock (Settings > Day and night)
@@ -417,6 +425,7 @@ const inBox = (p, b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
+  if (G.visit) return;   // someone else's farm: look, don't touch
   const p = toGame(e);
   if (p.x < -view.ox || p.y < -view.oy || p.x > W + view.ox || p.y > H + view.oy) return;
   for (const c of critters) {
@@ -574,6 +583,9 @@ function boot() {
   const off = had ? applyOffline() : null;
   ensureDaily();
   initTabs();
+  initCollective();
+  coTick();
+  setInterval(() => { if (titleEl.classList.contains('hide')) coTick(); }, 5000);
   initShop();
   initAds();
   save();
@@ -638,6 +650,9 @@ document.addEventListener('visibilitychange', () => {
 initNative({
   onBack: () => {
     if (document.querySelector('.fullscreen')) return true; // first-run rooster screen: stay put
+    if (!$('modal').hidden) return backPressed();
+    if (endVisit()) return true;
+    if (coPanelOpen()) { toggleCo(false); return true; }
     return backPressed();
   },
   onPause: () => { save(); uploadNow(); suspendAudio(); remind(); },

@@ -588,3 +588,54 @@ export function eventNow(now = Date.now()) {
   const id = week % 2 ? 'farms' : 'golden';
   return { id, ...EVENTS[id], ends: sat + 2 * 86400e3 };
 }
+
+// ---- Collectives: 4 to 6 players farm a shared weekly egg goal on a fresh Collective farm ----
+// Opens on farm 5. Each player's Collective farm starts at level 1 every week and can go to level 100,
+// with the player's skills and DNA Boosts working on it. The group wins when all its eggs together reach
+// the target. levelCost makes Collective levels dearer than normal farms, so level 100 stays out of reach.
+export const CO = {
+  unlockFarms: 4,          // farms bought before the Collective opens (farm 5)
+  minMembers: 4, maxMembers: 6,
+  maxLevel: 99,            // levels 1..100 (farms bought 0..99)
+  levelCost: 1.6,          // each Collective level costs this much more than the same normal farm, compounding
+  target: 4.5e9,           // eggs the whole group needs in a week: 5 casual players' week (12 min a day, test/collective-sim.mjs)
+  shareCap: 0.4,           // one player's eggs count up to 40% of the target, so it takes at least three players
+  voteAfterDays: 2,        // votes open on day 3 of the week
+  freePerDay: 1, paidPerDay: 5,
+};
+// Boosts players send each other (bought with skill coins; one free Laying Frenzy a day)
+export const CO_BOOSTS = [
+  { id: 'frenzy', name: 'Laying Frenzy', coins: 10, mult: 2, mins: 30 },
+  { id: 'crate', name: 'Egg Crate', coins: 20, hours: 1 },
+];
+// DNA Boosts: one pick per weekly win, each up to 10 picks. None of them touch skill coins.
+export const DNA = [
+  { id: 'value', name: 'Egg value', per: 0.025, desc: 'Eggs sell for 2.5% more' },
+  { id: 'lay', name: 'Laying speed', per: 0.025, desc: 'Hens lay 2.5% faster' },
+  { id: 'hatch', name: 'Quick hatch', per: 0.025, desc: 'The farmhouse hatches 2.5% faster' },
+  { id: 'cap', name: 'Roomy coops', per: 0.025, desc: 'Coops hold 2.5% more chickens' },
+  { id: 'farm', name: 'Land deal', per: 0.025, desc: 'New farms cost 2.5% less' },
+  { id: 'away', name: 'Night shift', per: 0.05, desc: 'Time away earns 5% more' },
+];
+export const DNA_MAX = 10;
+// Full outfits for 25 and 50 weekly wins
+export const CO_OUTFITS = [
+  { wins: 25, name: 'Champion outfit', items: [['hat', 'laurel'], ['costume', 'sash'], ['acc', 'rosette']] },
+  { wins: 50, name: 'Legend outfit', items: [['hat', 'starcrown'], ['costume', 'robe'], ['acc', 'chain']] },
+];
+// (src 'co': won in Collectives, never sold)
+HATS.push({ id: 'laurel', name: 'Laurel Wreath', icon: '', src: 'co', wins: 25 }, { id: 'starcrown', name: 'Star Crown', icon: '', src: 'co', wins: 50 });
+COSTUMES.push({ id: 'sash', name: 'Champion Sash', icon: '', src: 'co', wins: 25 }, { id: 'robe', name: 'Legend Robe', icon: '', src: 'co', wins: 50 });
+ACCS.push({ id: 'rosette', name: 'Winner Rosette', icon: '', src: 'co', wins: 25 }, { id: 'chain', name: 'Gold Chain', icon: '', src: 'co', wins: 50 });
+// Names other players see. Never typed in, so nothing unkind can show up in someone else's game.
+export const CO_ADJ = ['Sunny', 'Plucky', 'Brave', 'Jolly', 'Speckled', 'Golden', 'Fluffy', 'Clever', 'Happy', 'Lucky', 'Merry', 'Swift', 'Quiet', 'Bold', 'Cozy', 'Dusty'];
+export const CO_NAMES = ['Nugget', 'Biscuit', 'Pepper', 'Clucky', 'Waffles', 'Pip', 'Daisy', 'Maple', 'Pickles', 'Sprout', 'Noodle', 'Peanut', 'Tofu', 'Buttons', 'Ginger', 'Mochi', 'Pudding', 'Hazel', 'Rusty', 'Olive'];
+export const CO_GROUP = ['Roost', 'Flock', 'Coop', 'Nest', 'Brood', 'Clutch'];
+// Weeks run Monday to Sunday, Australian Eastern time (like the daily challenges)
+export const weekOf = (now = Date.now()) => Math.floor((aestDay(now) + 3) / 7);
+export const weekStart = (w) => (w * 7 - 3) * 86400e3 - 10 * 3600e3;
+export const WEEK_MS = 7 * 86400e3;
+// Stage 1 members: eggs a week on the Collective farm for each play style, and how a week's eggs build up
+// day by day (share of the week's eggs collected by the end of day 0..7). From test/collective-sim.mjs.
+export const CO_PROFILES = { idle: 2.2e7, casual: 9.1e8, regular: 4.6e9, hardcore: 6.6e9 };
+export const CO_CURVE = [0, 0.03, 0.17, 0.32, 0.49, 0.63, 0.83, 1];

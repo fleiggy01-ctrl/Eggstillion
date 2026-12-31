@@ -451,6 +451,39 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 .pairrow .chip, .creator .opts .chip { margin: 0; }
 .row .btns { display: flex; gap: 6px; flex: none; }
 .row .btns .buy { min-width: 64px; }
+
+/* ---------- Collective: the button at the left of the farm bar and the panel that slides down under it ---------- */
+#cobtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 0; }
+#cobtn .ico, #cobtn img { width: 20px; height: 20px; }
+#cobtn.on { border-color: var(--accent); background: #6d5030; }
+#copanel { flex: none; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--panel); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; border-bottom: 0 solid var(--line); }
+#copanel.open { max-height: 44vh; padding: 6px 8px 8px; border-bottom-width: 3px; }
+#copanel .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--panel); padding: 4px 0; z-index: 1; }
+#copanel .cohead b { font-size: 16px; }
+#copanel .cohead small { color: var(--dim); flex: 1; }
+#copanel .cox { margin-left: auto; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); display: grid; place-items: center; }
+#copanel .big { width: 100%; margin: 6px 0; font-size: 17px; padding: 10px; }
+#copanel .cogoal .bar { height: 22px; margin: 4px 0; }
+#copanel .cogoal .bar em { font-size: 13px; line-height: 21px; }
+#copanel .row canvas.pv { width: 36px; height: 45px; }
+#copanel .row.mine { border-color: var(--accent); }
+#copanel .who { font-weight: 800; }
+#copanel .row { padding: 4px 6px; margin-bottom: 4px; }
+#copanel .btns { display: flex; flex-direction: row; gap: 4px; flex: none; flex-wrap: nowrap; align-items: center; margin: 0; }
+#copanel .btns .buy, #copanel .row > .buy { flex: none; min-width: 0; height: auto; margin: 0; padding: 6px 8px; font-size: 12px; line-height: 1.1; }
+#copanel .chip { margin: 6px 0; }
+/* the Collective farm: the farm bar turns blue so it is clear which farm this is */
+#app.cofarm #farmbar { background: rgba(40, 90, 160, .55); }
+/* visiting another member's farm */
+#visitbar { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 3; display: flex; align-items: center; gap: 8px; background: rgba(30, 20, 12, .85); border: 2px solid var(--accent); border-radius: 10px; padding: 6px 8px; font-weight: 800; }
+#visitbar span { flex: 1; }
+#visitbar button { border: 2px solid #3b7a2c; background: #4a9a38; border-radius: 8px; padding: 6px 14px; font-weight: 800; }
+#app.visiting #coopbar, #app.visiting #alert { visibility: hidden; }
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 620px) {
+  #copanel { position: absolute; z-index: 4; right: 0; top: 34px; width: min(420px, 40%); bottom: 0; max-height: none; transform: translateX(100%); transition: transform .25s ease; padding: 6px 8px; border-left: 3px solid var(--line); }
+  #copanel.open { transform: none; max-height: none; }
+}
+#copanel .dnalist { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 </style>
 </head>
 <body>
@@ -465,11 +498,13 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 
     <main id="stage">
       <div id="farmbar">
+        <button id="cobtn" type="button" aria-label="Collective" title="Collective"></button>
         <span id="farmname">Humble Henhouse Farm</span>
         <div class="bar"><i id="farmfill"></i><em id="farmpct"></em></div>
         <button id="boostchip" type="button" hidden aria-label="Cash boost"></button>
       </div>
-      <div id="canvaswrap"><canvas id="labels" aria-hidden="true"></canvas><canvas id="game" width="192" height="300" role="img" aria-label="Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs."></canvas></div>
+      <section id="copanel" aria-label="Collective" aria-hidden="true"></section>
+      <div id="canvaswrap"><div id="visitbar" hidden></div><canvas id="labels" aria-hidden="true"></canvas><canvas id="game" width="192" height="300" role="img" aria-label="Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs."></canvas></div>
       <div id="coopbar" aria-label="Choose which coop new chickens walk to"></div>
       <div id="alert"><span id="alerttext"></span></div>
       <div id="toasts" aria-live="polite"></div>
@@ -1415,6 +1450,142 @@ const LANG_ES = {
   "That is all the ad rewards for today.": "Esos son todos los premios por anuncios de hoy.",
   "Opens after buying {0} farms": "Se abre tras comprar {0} granjas",
   "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Guárdalo para cuando quieras. Se suma al impulso de los anuncios. Tienes {0}.",
+  "Collective": "Colectivo",
+  "Collectives": "Colectivos",
+  "Collectives open on farm {0}. You are on farm {1}.": "Los colectivos se abren en la granja {0}. Estás en la granja {1}.",
+  "In a Collective, {0} to {1} farmers share a weekly egg goal. Everyone farms a fresh Collective farm, sends each other boosts, and the whole group wins a DNA Boost for their own farms.": "En un colectivo, de {0} a {1} granjeros comparten una meta semanal de huevos. Cada uno cuida una granja colectiva nueva, se envían mejoras y todo el grupo gana una Mejora de ADN para sus propias granjas.",
+  "Join a Collective": "Unirse a un colectivo",
+  "Team up with {0} to {1} other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level {2} that can grow to level {3}. Your skills and DNA Boosts work there too.": "Únete a {0} a {1} granjeros más para una meta semanal de huevos. Cada uno recibe una granja colectiva nueva en el nivel {2} que puede crecer hasta el nivel {3}. Tus talentos y Mejoras de ADN también funcionan allí.",
+  "When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.": "Si los huevos del grupo llegan a la meta antes del domingo por la noche, todos ganan una Mejora de ADN: un bono permanente para sus propias granjas. Envíense una mejora gratis al día, o más con monedas de talento. Además ganas un atuendo completo para tu gallo con {0} y {1} victorias.",
+  "Other players will see you as": "Los demás jugadores te verán como",
+  "Week ends in {0} {1}": "La semana termina en {0} {1}",
+  "Week ends in {0}": "La semana termina en {0}",
+  "Each farmer's eggs count up to {0}, so it takes the whole group.": "Los huevos de cada granjero cuentan hasta {0}, así que hace falta todo el grupo.",
+  "Your Collective farm": "Tu granja colectiva",
+  "Level {0} of {1} · your eggs this week {2}": "Nivel {0} de {1} · tus huevos esta semana {2}",
+  "Go there": "Ir allí",
+  "Members ({0} of {1})": "Miembros ({0} de {1})",
+  "You ·": "Tú ·",
+  "Farm {0} · [i0] {1} this week": "Granja {0} · [i0] {1} esta semana",
+  "Visit": "Visitar",
+  "Boost": "Mejora",
+  "Vote": "Votar",
+  "Your DNA Boosts": "Tus Mejoras de ADN",
+  "None yet. Win a Collective week to pick your first.": "Aún ninguna. Gana una semana con tu colectivo para elegir la primera.",
+  "Weeks won: {0}. {1} at {2} wins.": "Semanas ganadas: {0}. {1} con {2} victorias.",
+  "For now the other members are practice farmers on your phone. Online Collectives with real players arrive with the full launch.": "Por ahora, los demás miembros son granjeros de práctica en tu teléfono. Los colectivos en línea con jugadores reales llegarán con el lanzamiento completo.",
+  "Leave this Collective": "Salir de este colectivo",
+  "Boosts from your group": "Mejoras de tu grupo",
+  "Laying Frenzy on: hens lay twice as fast for {0} {1}.": "Frenesí de puesta activo: las gallinas ponen el doble de rápido durante {0} {1}.",
+  "Laying Frenzy {0}": "Frenesí de puesta {0}",
+  "Hens lay {0} for {1} minutes on the Collective farm": "Las gallinas ponen {0} durante {1} minutos en la granja colectiva",
+  "Egg Crate {0}": "Caja de huevos {0}",
+  "{0} hour of the Collective farm's eggs and cash, now": "{0} hora de huevos y dinero de la granja colectiva, ya",
+  "Pick your DNA Boost ({0})": "Elige tu Mejora de ADN ({0})",
+  "Collective farm ({0}/{1})": "Granja colectiva ({0}/{1})",
+  "Next level [i0] {0}": "Siguiente nivel [i0] {0}",
+  "Welcome to the Collective farm! Eggs here count for the group.": "¡Bienvenido a la granja colectiva! Los huevos de aquí cuentan para el grupo.",
+  "You are on the Collective farm": "Estás en la granja colectiva",
+  "Back to my farm": "Volver a mi granja",
+  "Laying Frenzy for {0} {1}!": "¡Frenesí de puesta durante {0} {1}!",
+  "Send a boost": "Enviar una mejora",
+  "<0>Laying Frenzy:</0> their hens lay {0} for {1} minutes on the Collective farm.[i1]<2>Egg Crate:</2> {2} hour of their Collective farm's eggs and cash, at once.": "<0>Frenesí de puesta:</0> sus gallinas ponen {0} durante {1} minutos en la granja colectiva.[i1]<2>Caja de huevos:</2> {2} hora de huevos y dinero de su granja colectiva, al instante.",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "Mejoras gratis que quedan hoy: {0}. Mejoras compradas que quedan hoy: {1}.",
+  "Free Laying Frenzy": "Frenesí de puesta gratis",
+  "Laying Frenzy · [i0] {0}": "Frenesí de puesta · [i0] {0}",
+  "Egg Crate · [i0] {0}": "Caja de huevos · [i0] {0}",
+  "You sent {0} a Laying Frenzy!": "¡Le enviaste a {0} un Frenesí de puesta!",
+  "You sent {0} an Egg Crate!": "¡Le enviaste a {0} una Caja de huevos!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their eggs this week: {0}.": "Si la mayoría del grupo está de acuerdo, alguien nuevo ocupa su lugar el resto de la semana. Sus huevos esta semana: {0}.",
+  "Vote to replace": "Votar para reemplazar",
+  "Vote to replace this member?": "¿Votar para reemplazar a este miembro?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{0} de {1} votaron que sí. {2} sigue en el grupo.",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{0} de {1} votaron que sí. {2} fue reemplazado y se unió un granjero nuevo.",
+  "It lasts for good and works on all your farms, the Collective farm too. Each can be picked up to {0} times.": "Es permanente y funciona en todas tus granjas, también en la colectiva. Cada una se puede elegir hasta {0} veces.",
+  "Egg value": "Valor del huevo",
+  "Laying speed": "Velocidad de puesta",
+  "Quick hatch": "Incubación rápida",
+  "Roomy coops": "Corrales amplios",
+  "Land deal": "Ganga de tierras",
+  "Night shift": "Turno de noche",
+  "Eggs sell for {0} more · now {1}": "Los huevos se venden un {0} más caros · ahora {1}",
+  "Hens lay {0} faster · now {1}": "Las gallinas ponen un {0} más rápido · ahora {1}",
+  "The farmhouse hatches {0} faster · now {1}": "La casa incuba un {0} más rápido · ahora {1}",
+  "Coops hold {0} more chickens · now {1}": "Los corrales caben un {0} más de gallinas · ahora {1}",
+  "New farms cost {0} less · now {1}": "Las granjas nuevas cuestan un {0} menos · ahora {1}",
+  "Time away earns {0} more · now {1}": "El tiempo fuera rinde un {0} más · ahora {1}",
+  "Pick a DNA Boost": "Elige una Mejora de ADN",
+  "Your Collective farm and this week's eggs are lost. You keep your DNA Boosts, wins and outfits, and can join a new Collective any time.": "Pierdes tu granja colectiva y los huevos de esta semana. Conservas tus Mejoras de ADN, victorias y atuendos, y puedes unirte a otro colectivo cuando quieras.",
+  "Stay": "Quedarme",
+  "Leave": "Salir",
+  "Leave this Collective?": "¿Salir de este colectivo?",
+  "Visiting": "Visitando a",
+  "· Farm {0}": "· Granja {0}",
+  "Back": "Volver",
+  "Collective farm · level {0} of {1}": "Granja colectiva · nivel {0} de {1}",
+  "Eggs pay {0}.": "Los huevos pagan {0}.",
+  "This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level {0} each Monday. Your own farm waits for you, and keeps earning while you are away.": "Esta es tu granja colectiva de la semana. Cada huevo que recojas aquí cuenta para el grupo. Vuelve a empezar en el nivel {0} cada lunes. Tu propia granja te espera y sigue ganando mientras no estás.",
+  "You need more cash for the next level.": "Necesitas más dinero para el siguiente nivel.",
+  "Back on your own farm.": "De vuelta en tu granja.",
+  "Delete online account": "Eliminar cuenta en línea",
+  "This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm's look and your eggs this week. It can't be undone.": "Esto te saca de tu colectivo y elimina todo lo guardado en línea para los colectivos: tu nombre público, el aspecto de tu granja y tus huevos de esta semana. No se puede deshacer.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.": "<0>Conservas:</0> tus granjas, Mejoras de ADN, victorias de colectivo y atuendos en este teléfono. Más adelante puedes unirte a otro colectivo con una cuenta nueva.",
+  "Keep my account": "Conservar mi cuenta",
+  "Delete my account": "Eliminar mi cuenta",
+  "Delete your online account?": "¿Eliminar tu cuenta en línea?",
+  "A new Collective week": "Una nueva semana de colectivo",
+  "Last week the Collective collected [i0] <1>{0}</1> of {1} eggs, not quite enough.": "La semana pasada el colectivo reunió [i0] <1>{0}</1> de {1} huevos, no fue suficiente.",
+  "Your Collective farm starts over at level {0}. Good luck this week!": "Tu granja colectiva vuelve a empezar en el nivel {0}. ¡Suerte esta semana!",
+  "Your online account was deleted.": "Tu cuenta en línea se eliminó.",
+  "{0} Collective wins": "{0} victorias de colectivo",
+  "Win {0} Collective weeks": "Gana {0} semanas de colectivo",
+  "Win {0} weeks with your Collective to unlock {1}.": "Gana {0} semanas con tu colectivo para desbloquear {1}.",
+  "Laurel Wreath": "Corona de laurel",
+  "Star Crown": "Corona estelar",
+  "Champion Sash": "Banda de campeón",
+  "Legend Robe": "Túnica de leyenda",
+  "Winner Rosette": "Escarapela de ganador",
+  "Gold Chain": "Cadena de oro",
+  "Champion outfit": "Atuendo de campeón",
+  "Legend outfit": "Atuendo de leyenda",
+  "You earned the {0}!": "¡Ganaste el {0}!",
+  "{0} joined your Collective.": "{0} se unió a tu colectivo.",
+  "{0} sent you a Laying Frenzy! Use it on the Collective farm.": "¡{0} te envió un Frenesí de puesta! Úsalo en la granja colectiva.",
+  "Top level!": "¡Nivel máximo!",
+  "Next level": "Siguiente nivel",
+  "Laying Frenzy": "Frenesí de puesta",
+  "Egg Crate": "Caja de huevos",
+  "Go to the Collective farm to use it.": "Ve a la granja colectiva para usarlo.",
+  "Every DNA Boost is full": "Todas las Mejoras de ADN están al máximo",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "Las tienes todas al máximo. Tus victorias siguen contando para los atuendos.",
+  "Your Collective did it!": "¡Tu colectivo lo logró!",
+  "Together you collected [i0] <1>{0}</1> of {1} eggs last week.": "Juntos reunieron [i0] <1>{0}</1> de {1} huevos la semana pasada.",
+  "You won a DNA Boost: pick a lasting bonus for your own farms. You have won {0} weeks.": "Ganaste una Mejora de ADN: elige un bono permanente para tus propias granjas. Llevas {0} semanas ganadas.",
+  "Pick my DNA Boost": "Elegir mi Mejora de ADN",
+  "Not enough skill coins.": "No tienes suficientes monedas de talento.",
+  "You can send {0} bought boosts a day. More tomorrow!": "Puedes enviar {0} mejoras compradas al día. ¡Más mañana!",
+  "Your free boost for today is used.": "Ya usaste tu mejora gratis de hoy.",
+  "+{0} eggs for the group!": "¡+{0} huevos para el grupo!",
+  "While you were away: {0} eggs, {1} cash.": "Mientras no estabas: {0} huevos, {1} de dinero.",
+  "While you were away: {0} eggs in the nests.": "Mientras no estabas: {0} huevos en los nidos.",
+  "From Wednesday you can vote to replace a member who is far behind.": "Desde el miércoles puedes votar para reemplazar a un miembro que va muy atrás.",
+  "Weeks won: {0}. You have both Collective outfits!": "Semanas ganadas: {0}. ¡Tienes los dos atuendos de colectivo!",
+  "Goal reached! Everyone wins a DNA Boost when the week ends.": "¡Meta alcanzada! Todos ganan una Mejora de ADN al terminar la semana.",
+  "Top level reached": "Nivel máximo alcanzado",
+  "Go to level {0}?": "¿Pasar al nivel {0}?",
+  "The Collective farm starts over with one coop, and its eggs pay {0} more. Collective levels don't give skill coins or looks.": "La granja colectiva vuelve a empezar con un corral y sus huevos pagan {0} más. Los niveles de colectivo no dan monedas de talento ni aspectos.",
+  "Egg value is now {0}!": "¡Valor del huevo: ahora {0}!",
+  "Egg value {0}": "Valor del huevo {0}",
+  "Laying speed is now {0}!": "¡Velocidad de puesta: ahora {0}!",
+  "Laying speed {0}": "Velocidad de puesta {0}",
+  "Quick hatch is now {0}!": "¡Incubación rápida: ahora {0}!",
+  "Quick hatch {0}": "Incubación rápida {0}",
+  "Roomy coops is now {0}!": "¡Corrales amplios: ahora {0}!",
+  "Roomy coops {0}": "Corrales amplios {0}",
+  "Land deal is now {0}!": "¡Ganga de tierras: ahora {0}!",
+  "Land deal {0}": "Ganga de tierras {0}",
+  "Night shift is now {0}!": "¡Turno de noche: ahora {0}!",
+  "Night shift {0}": "Turno de noche {0}",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -2296,6 +2467,142 @@ const LANG_PT = {
   "That is all the ad rewards for today.": "Esses são todos os prêmios de anúncios de hoje.",
   "Opens after buying {0} farms": "Abre depois de comprar {0} fazendas",
   "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Guarde para quando quiser. Funciona junto com o bônus dos anúncios. Você tem {0}.",
+  "Collective": "Coletivo",
+  "Collectives": "Coletivos",
+  "Collectives open on farm {0}. You are on farm {1}.": "Os coletivos abrem na fazenda {0}. Você está na fazenda {1}.",
+  "In a Collective, {0} to {1} farmers share a weekly egg goal. Everyone farms a fresh Collective farm, sends each other boosts, and the whole group wins a DNA Boost for their own farms.": "Em um coletivo, de {0} a {1} fazendeiros dividem uma meta semanal de ovos. Cada um cuida de uma fazenda coletiva nova, vocês trocam bônus e o grupo todo ganha um Bônus de DNA para as próprias fazendas.",
+  "Join a Collective": "Entrar em um coletivo",
+  "Team up with {0} to {1} other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level {2} that can grow to level {3}. Your skills and DNA Boosts work there too.": "Junte-se a {0} a {1} outros fazendeiros para uma meta semanal de ovos. Cada um recebe uma fazenda coletiva nova no nível {2}, que pode crescer até o nível {3}. Suas habilidades e Bônus de DNA também valem lá.",
+  "When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.": "Se os ovos do grupo chegarem à meta até domingo à noite, todos ganham um Bônus de DNA: um bônus permanente para as próprias fazendas. Mandem um bônus grátis por dia, ou mais com Moedas de Habilidade. Você também ganha uma roupa completa para o seu galo com {0} e {1} vitórias.",
+  "Other players will see you as": "Os outros jogadores verão você como",
+  "Week ends in {0} {1}": "A semana termina em {0} {1}",
+  "Week ends in {0}": "A semana termina em {0}",
+  "Each farmer's eggs count up to {0}, so it takes the whole group.": "Os ovos de cada fazendeiro contam até {0}, então é preciso o grupo todo.",
+  "Your Collective farm": "Sua fazenda coletiva",
+  "Level {0} of {1} · your eggs this week {2}": "Nível {0} de {1} · seus ovos nesta semana {2}",
+  "Go there": "Ir para lá",
+  "Members ({0} of {1})": "Membros ({0} de {1})",
+  "You ·": "Você ·",
+  "Farm {0} · [i0] {1} this week": "Fazenda {0} · [i0] {1} nesta semana",
+  "Visit": "Visitar",
+  "Boost": "Bônus",
+  "Vote": "Votar",
+  "Your DNA Boosts": "Seus Bônus de DNA",
+  "None yet. Win a Collective week to pick your first.": "Nenhum ainda. Vença uma semana do coletivo para escolher o primeiro.",
+  "Weeks won: {0}. {1} at {2} wins.": "Semanas vencidas: {0}. {1} com {2} vitórias.",
+  "For now the other members are practice farmers on your phone. Online Collectives with real players arrive with the full launch.": "Por enquanto, os outros membros são fazendeiros de treino no seu celular. Coletivos online com jogadores reais chegam no lançamento completo.",
+  "Leave this Collective": "Sair deste coletivo",
+  "Boosts from your group": "Bônus do seu grupo",
+  "Laying Frenzy on: hens lay twice as fast for {0} {1}.": "Frenesi de postura ativo: as galinhas botam duas vezes mais rápido por {0} {1}.",
+  "Laying Frenzy {0}": "Frenesi de postura {0}",
+  "Hens lay {0} for {1} minutes on the Collective farm": "As galinhas botam {0} por {1} minutos na fazenda coletiva",
+  "Egg Crate {0}": "Caixa de ovos {0}",
+  "{0} hour of the Collective farm's eggs and cash, now": "{0} hora de ovos e dinheiro da fazenda coletiva, agora",
+  "Pick your DNA Boost ({0})": "Escolha seu Bônus de DNA ({0})",
+  "Collective farm ({0}/{1})": "Fazenda coletiva ({0}/{1})",
+  "Next level [i0] {0}": "Próximo nível [i0] {0}",
+  "Welcome to the Collective farm! Eggs here count for the group.": "Bem-vindo à fazenda coletiva! Os ovos daqui contam para o grupo.",
+  "You are on the Collective farm": "Você está na fazenda coletiva",
+  "Back to my farm": "Voltar para minha fazenda",
+  "Laying Frenzy for {0} {1}!": "Frenesi de postura por {0} {1}!",
+  "Send a boost": "Enviar um bônus",
+  "<0>Laying Frenzy:</0> their hens lay {0} for {1} minutes on the Collective farm.[i1]<2>Egg Crate:</2> {2} hour of their Collective farm's eggs and cash, at once.": "<0>Frenesi de postura:</0> as galinhas da pessoa botam {0} por {1} minutos na fazenda coletiva.[i1]<2>Caixa de ovos:</2> {2} hora de ovos e dinheiro da fazenda coletiva dela, na hora.",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "Bônus grátis restantes hoje: {0}. Bônus comprados restantes hoje: {1}.",
+  "Free Laying Frenzy": "Frenesi de postura grátis",
+  "Laying Frenzy · [i0] {0}": "Frenesi de postura · [i0] {0}",
+  "Egg Crate · [i0] {0}": "Caixa de ovos · [i0] {0}",
+  "You sent {0} a Laying Frenzy!": "Você enviou um Frenesi de postura para {0}!",
+  "You sent {0} an Egg Crate!": "Você enviou uma Caixa de ovos para {0}!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their eggs this week: {0}.": "Se a maioria do grupo concordar, alguém novo assume o lugar pelo resto da semana. Ovos desta pessoa na semana: {0}.",
+  "Vote to replace": "Votar para substituir",
+  "Vote to replace this member?": "Votar para substituir este membro?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{0} de {1} votaram sim. {2} continua no grupo.",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{0} de {1} votaram sim. {2} foi substituído e um novo fazendeiro entrou.",
+  "It lasts for good and works on all your farms, the Collective farm too. Each can be picked up to {0} times.": "É permanente e vale em todas as suas fazendas, inclusive na coletiva. Cada um pode ser escolhido até {0} vezes.",
+  "Egg value": "Valor dos ovos",
+  "Laying speed": "Velocidade de postura",
+  "Quick hatch": "Choco rápido",
+  "Roomy coops": "Aviários espaçosos",
+  "Land deal": "Pechincha de terras",
+  "Night shift": "Turno da noite",
+  "Eggs sell for {0} more · now {1}": "Os ovos valem {0} a mais · agora {1}",
+  "Hens lay {0} faster · now {1}": "As galinhas botam {0} mais rápido · agora {1}",
+  "The farmhouse hatches {0} faster · now {1}": "A casa choca {0} mais rápido · agora {1}",
+  "Coops hold {0} more chickens · now {1}": "Os aviários cabem {0} mais galinhas · agora {1}",
+  "New farms cost {0} less · now {1}": "Fazendas novas custam {0} menos · agora {1}",
+  "Time away earns {0} more · now {1}": "O tempo fora rende {0} a mais · agora {1}",
+  "Pick a DNA Boost": "Escolha um Bônus de DNA",
+  "Your Collective farm and this week's eggs are lost. You keep your DNA Boosts, wins and outfits, and can join a new Collective any time.": "Você perde a fazenda coletiva e os ovos desta semana. Mantém seus Bônus de DNA, vitórias e roupas, e pode entrar em outro coletivo quando quiser.",
+  "Stay": "Ficar",
+  "Leave": "Sair",
+  "Leave this Collective?": "Sair deste coletivo?",
+  "Visiting": "Visitando",
+  "· Farm {0}": "· Fazenda {0}",
+  "Back": "Voltar",
+  "Collective farm · level {0} of {1}": "Fazenda coletiva · nível {0} de {1}",
+  "Eggs pay {0}.": "Os ovos rendem {0}.",
+  "This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level {0} each Monday. Your own farm waits for you, and keeps earning while you are away.": "Esta é a sua fazenda coletiva da semana. Cada ovo que você coletar aqui conta para o grupo. Ela recomeça no nível {0} toda segunda. Sua própria fazenda espera por você e continua rendendo enquanto você está fora.",
+  "You need more cash for the next level.": "Você precisa de mais dinheiro para o próximo nível.",
+  "Back on your own farm.": "De volta à sua fazenda.",
+  "Delete online account": "Excluir conta online",
+  "This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm's look and your eggs this week. It can't be undone.": "Isso tira você do seu coletivo e apaga tudo o que fica salvo online para os coletivos: seu nome público, a aparência da sua fazenda e seus ovos desta semana. Não dá para desfazer.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.": "<0>Você mantém:</0> suas fazendas, Bônus de DNA, vitórias de coletivo e roupas neste celular. Depois você pode entrar em outro coletivo com uma conta nova.",
+  "Keep my account": "Manter minha conta",
+  "Delete my account": "Excluir minha conta",
+  "Delete your online account?": "Excluir sua conta online?",
+  "A new Collective week": "Uma nova semana do coletivo",
+  "Last week the Collective collected [i0] <1>{0}</1> of {1} eggs, not quite enough.": "Na semana passada o coletivo juntou [i0] <1>{0}</1> de {1} ovos, não foi o bastante.",
+  "Your Collective farm starts over at level {0}. Good luck this week!": "Sua fazenda coletiva recomeça no nível {0}. Boa sorte nesta semana!",
+  "Your online account was deleted.": "Sua conta online foi excluída.",
+  "{0} Collective wins": "{0} vitórias de coletivo",
+  "Win {0} Collective weeks": "Vença {0} semanas de coletivo",
+  "Win {0} weeks with your Collective to unlock {1}.": "Vença {0} semanas com seu coletivo para desbloquear {1}.",
+  "Laurel Wreath": "Coroa de louros",
+  "Star Crown": "Coroa Estelar",
+  "Champion Sash": "Faixa de Campeão",
+  "Legend Robe": "Manto de Lenda",
+  "Winner Rosette": "Roseta de Vencedor",
+  "Gold Chain": "Corrente de Ouro",
+  "Champion outfit": "Roupa de Campeão",
+  "Legend outfit": "Roupa de Lenda",
+  "You earned the {0}!": "Você ganhou a {0}!",
+  "{0} joined your Collective.": "{0} entrou no seu coletivo.",
+  "{0} sent you a Laying Frenzy! Use it on the Collective farm.": "{0} enviou um Frenesi de postura para você! Use na fazenda coletiva.",
+  "Top level!": "Nível máximo!",
+  "Next level": "Próximo nível",
+  "Laying Frenzy": "Frenesi de postura",
+  "Egg Crate": "Caixa de ovos",
+  "Go to the Collective farm to use it.": "Vá para a fazenda coletiva para usar.",
+  "Every DNA Boost is full": "Todos os Bônus de DNA estão no máximo",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "Você tem todos no nível máximo. Suas vitórias continuam contando para as roupas.",
+  "Your Collective did it!": "Seu coletivo conseguiu!",
+  "Together you collected [i0] <1>{0}</1> of {1} eggs last week.": "Juntos vocês coletaram [i0] <1>{0}</1> de {1} ovos na semana passada.",
+  "You won a DNA Boost: pick a lasting bonus for your own farms. You have won {0} weeks.": "Você ganhou um Bônus de DNA: escolha um bônus permanente para suas próprias fazendas. Você já venceu {0} semanas.",
+  "Pick my DNA Boost": "Escolher meu Bônus de DNA",
+  "Not enough skill coins.": "Moedas de Habilidade insuficientes.",
+  "You can send {0} bought boosts a day. More tomorrow!": "Você pode enviar {0} bônus comprados por dia. Mais amanhã!",
+  "Your free boost for today is used.": "Você já usou seu bônus grátis de hoje.",
+  "+{0} eggs for the group!": "+{0} ovos para o grupo!",
+  "While you were away: {0} eggs, {1} cash.": "Enquanto você esteve fora: {0} ovos, {1} de dinheiro.",
+  "While you were away: {0} eggs in the nests.": "Enquanto você esteve fora: {0} ovos nos ninhos.",
+  "From Wednesday you can vote to replace a member who is far behind.": "A partir de quarta você pode votar para substituir um membro que está muito atrás.",
+  "Weeks won: {0}. You have both Collective outfits!": "Semanas vencidas: {0}. Você tem as duas roupas do coletivo!",
+  "Goal reached! Everyone wins a DNA Boost when the week ends.": "Meta alcançada! Todos ganam um Bônus de DNA quando a semana acabar.",
+  "Top level reached": "Nível máximo alcançado",
+  "Go to level {0}?": "Ir para o nível {0}?",
+  "The Collective farm starts over with one coop, and its eggs pay {0} more. Collective levels don't give skill coins or looks.": "A fazenda coletiva recomeça com um aviário, e os ovos rendem {0} a mais. Níveis do coletivo não dão Moedas de Habilidade nem visuais.",
+  "Egg value is now {0}!": "Valor dos ovos: agora {0}!",
+  "Egg value {0}": "Valor dos ovos {0}",
+  "Laying speed is now {0}!": "Velocidade de postura: agora {0}!",
+  "Laying speed {0}": "Velocidade de postura {0}",
+  "Quick hatch is now {0}!": "Choco rápido: agora {0}!",
+  "Quick hatch {0}": "Choco rápido {0}",
+  "Roomy coops is now {0}!": "Aviários espaçosos: agora {0}!",
+  "Roomy coops {0}": "Aviários espaçosos {0}",
+  "Land deal is now {0}!": "Pechincha de terras: agora {0}!",
+  "Land deal {0}": "Pechincha de terras {0}",
+  "Night shift is now {0}!": "Turno da noite: agora {0}!",
+  "Night shift {0}": "Turno da noite {0}",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -3178,6 +3485,142 @@ const LANG_DE = {
   "That is all the ad rewards for today.": "Das waren alle Werbe-Belohnungen für heute.",
   "Opens after buying {0} farms": "Öffnet sich nach dem Kauf von {0} Höfen",
   "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Heb es dir auf, bis du es brauchst. Wirkt zusätzlich zum Werbe-Boost. Du hast {0}.",
+  "Collective": "Kollektiv",
+  "Collectives": "Kollektive",
+  "Collectives open on farm {0}. You are on farm {1}.": "Kollektive öffnen auf Hof {0}. Du bist auf Hof {1}.",
+  "In a Collective, {0} to {1} farmers share a weekly egg goal. Everyone farms a fresh Collective farm, sends each other boosts, and the whole group wins a DNA Boost for their own farms.": "In einem Kollektiv teilen sich {0} bis {1} Farmer ein Eierziel pro Woche. Jeder bewirtschaftet einen frischen Kollektiv-Hof, ihr schickt euch Boosts, und die ganze Gruppe gewinnt einen DNA-Boost für die eigenen Höfe.",
+  "Join a Collective": "Einem Kollektiv beitreten",
+  "Team up with {0} to {1} other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level {2} that can grow to level {3}. Your skills and DNA Boosts work there too.": "Tu dich mit {0} bis {1} anderen Farmern für ein Eierziel pro Woche zusammen. Jeder bekommt einen frischen Kollektiv-Hof auf Stufe {2}, der bis Stufe {3} wachsen kann. Deine Skills und DNA-Boosts wirken dort auch.",
+  "When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.": "Erreichen die Eier der Gruppe bis Sonntagnacht das Ziel, gewinnt jeder einen DNA-Boost: einen dauerhaften Bonus für die eigenen Höfe. Schickt euch täglich einen kostenlosen Boost oder mehr mit Skill-Münzen. Bei {0} und {1} Siegen gewinnst du außerdem ein komplettes Outfit für deinen Hahn.",
+  "Other players will see you as": "Andere Spieler sehen dich als",
+  "Week ends in {0} {1}": "Woche endet in {0} {1}",
+  "Week ends in {0}": "Woche endet in {0}",
+  "Each farmer's eggs count up to {0}, so it takes the whole group.": "Die Eier jedes Farmers zählen bis {0}, also braucht es die ganze Gruppe.",
+  "Your Collective farm": "Dein Kollektiv-Hof",
+  "Level {0} of {1} · your eggs this week {2}": "Stufe {0} von {1} · deine Eier diese Woche {2}",
+  "Go there": "Hingehen",
+  "Members ({0} of {1})": "Mitglieder ({0} von {1})",
+  "You ·": "Du ·",
+  "Farm {0} · [i0] {1} this week": "Hof {0} · [i0] {1} diese Woche",
+  "Visit": "Besuchen",
+  "Boost": "Boost",
+  "Vote": "Abstimmen",
+  "Your DNA Boosts": "Deine DNA-Boosts",
+  "None yet. Win a Collective week to pick your first.": "Noch keine. Gewinne eine Kollektiv-Woche, um deinen ersten zu wählen.",
+  "Weeks won: {0}. {1} at {2} wins.": "Gewonnene Wochen: {0}. {1} bei {2} Siegen.",
+  "For now the other members are practice farmers on your phone. Online Collectives with real players arrive with the full launch.": "Vorerst sind die anderen Mitglieder Übungs-Farmer auf deinem Handy. Online-Kollektive mit echten Spielern kommen mit dem vollen Start.",
+  "Leave this Collective": "Dieses Kollektiv verlassen",
+  "Boosts from your group": "Boosts aus deiner Gruppe",
+  "Laying Frenzy on: hens lay twice as fast for {0} {1}.": "Legerausch aktiv: Hennen legen {0} {1} lang doppelt so schnell.",
+  "Laying Frenzy {0}": "Legerausch {0}",
+  "Hens lay {0} for {1} minutes on the Collective farm": "Hennen legen {0} für {1} Minuten auf dem Kollektiv-Hof",
+  "Egg Crate {0}": "Eierkiste {0}",
+  "{0} hour of the Collective farm's eggs and cash, now": "{0} Stunde Eier und Geld des Kollektiv-Hofs, sofort",
+  "Pick your DNA Boost ({0})": "Wähle deinen DNA-Boost ({0})",
+  "Collective farm ({0}/{1})": "Kollektiv-Hof ({0}/{1})",
+  "Next level [i0] {0}": "Nächste Stufe [i0] {0}",
+  "Welcome to the Collective farm! Eggs here count for the group.": "Willkommen auf dem Kollektiv-Hof! Eier hier zählen für die Gruppe.",
+  "You are on the Collective farm": "Du bist auf dem Kollektiv-Hof",
+  "Back to my farm": "Zurück zu meinem Hof",
+  "Laying Frenzy for {0} {1}!": "Legerausch für {0} {1}!",
+  "Send a boost": "Einen Boost schicken",
+  "<0>Laying Frenzy:</0> their hens lay {0} for {1} minutes on the Collective farm.[i1]<2>Egg Crate:</2> {2} hour of their Collective farm's eggs and cash, at once.": "<0>Legerausch:</0> ihre Hennen legen {0} für {1} Minuten auf dem Kollektiv-Hof.[i1]<2>Eierkiste:</2> {2} Stunde Eier und Geld ihres Kollektiv-Hofs, sofort.",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "Kostenlose Boosts heute übrig: {0}. Gekaufte Boosts heute übrig: {1}.",
+  "Free Laying Frenzy": "Kostenloser Legerausch",
+  "Laying Frenzy · [i0] {0}": "Legerausch · [i0] {0}",
+  "Egg Crate · [i0] {0}": "Eierkiste · [i0] {0}",
+  "You sent {0} a Laying Frenzy!": "Du hast {0} einen Legerausch geschickt!",
+  "You sent {0} an Egg Crate!": "Du hast {0} eine Eierkiste geschickt!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their eggs this week: {0}.": "Wenn die Mehrheit der Gruppe zustimmt, übernimmt jemand Neues den Platz für den Rest der Woche. Eier diese Woche: {0}.",
+  "Vote to replace": "Für Ersatz stimmen",
+  "Vote to replace this member?": "Für den Ersatz dieses Mitglieds stimmen?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{0} von {1} stimmten dafür. {2} bleibt in der Gruppe.",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{0} von {1} stimmten dafür. {2} wurde ersetzt, und ein neuer Farmer ist beigetreten.",
+  "It lasts for good and works on all your farms, the Collective farm too. Each can be picked up to {0} times.": "Er bleibt für immer und wirkt auf all deinen Höfen, auch auf dem Kollektiv-Hof. Jeder kann bis zu {0}-mal gewählt werden.",
+  "Egg value": "Eierwert",
+  "Laying speed": "Legetempo",
+  "Quick hatch": "Schnelles Brüten",
+  "Roomy coops": "Geräumige Ställe",
+  "Land deal": "Landschnäppchen",
+  "Night shift": "Nachtschicht",
+  "Eggs sell for {0} more · now {1}": "Eier bringen {0} mehr · jetzt {1}",
+  "Hens lay {0} faster · now {1}": "Hennen legen {0} schneller · jetzt {1}",
+  "The farmhouse hatches {0} faster · now {1}": "Das Bauernhaus brütet {0} schneller · jetzt {1}",
+  "Coops hold {0} more chickens · now {1}": "Ställe fassen {0} mehr Hühner · jetzt {1}",
+  "New farms cost {0} less · now {1}": "Neue Höfe kosten {0} weniger · jetzt {1}",
+  "Time away earns {0} more · now {1}": "Abwesenheit bringt {0} mehr · jetzt {1}",
+  "Pick a DNA Boost": "Wähle einen DNA-Boost",
+  "Your Collective farm and this week's eggs are lost. You keep your DNA Boosts, wins and outfits, and can join a new Collective any time.": "Dein Kollektiv-Hof und die Eier dieser Woche gehen verloren. DNA-Boosts, Siege und Outfits bleiben, und du kannst jederzeit einem neuen Kollektiv beitreten.",
+  "Stay": "Bleiben",
+  "Leave": "Verlassen",
+  "Leave this Collective?": "Dieses Kollektiv verlassen?",
+  "Visiting": "Zu Besuch bei",
+  "· Farm {0}": "· Hof {0}",
+  "Back": "Zurück",
+  "Collective farm · level {0} of {1}": "Kollektiv-Hof · Stufe {0} von {1}",
+  "Eggs pay {0}.": "Eier bringen {0}.",
+  "This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level {0} each Monday. Your own farm waits for you, and keeps earning while you are away.": "Das ist dein Kollektiv-Hof für diese Woche. Jedes Ei, das du hier sammelst, zählt für die Gruppe. Jeden Montag beginnt er wieder auf Stufe {0}. Dein eigener Hof wartet auf dich und verdient weiter, während du weg bist.",
+  "You need more cash for the next level.": "Du brauchst mehr Geld für die nächste Stufe.",
+  "Back on your own farm.": "Wieder auf deinem eigenen Hof.",
+  "Delete online account": "Online-Konto löschen",
+  "This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm's look and your eggs this week. It can't be undone.": "Damit verlässt du dein Kollektiv, und alles, was online für Kollektive gespeichert ist, wird gelöscht: dein öffentlicher Name, das Aussehen deines Hofs und deine Eier dieser Woche. Das kann nicht rückgängig gemacht werden.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.": "<0>Du behältst:</0> deine Höfe, DNA-Boosts, Kollektiv-Siege und Outfits auf diesem Handy. Später kannst du mit einem neuen Konto einem neuen Kollektiv beitreten.",
+  "Keep my account": "Konto behalten",
+  "Delete my account": "Mein Konto löschen",
+  "Delete your online account?": "Dein Online-Konto löschen?",
+  "A new Collective week": "Eine neue Kollektiv-Woche",
+  "Last week the Collective collected [i0] <1>{0}</1> of {1} eggs, not quite enough.": "Letzte Woche hat das Kollektiv [i0] <1>{0}</1> von {1} Eiern gesammelt, nicht ganz genug.",
+  "Your Collective farm starts over at level {0}. Good luck this week!": "Dein Kollektiv-Hof beginnt wieder auf Stufe {0}. Viel Glück diese Woche!",
+  "Your online account was deleted.": "Dein Online-Konto wurde gelöscht.",
+  "{0} Collective wins": "{0} Kollektiv-Siege",
+  "Win {0} Collective weeks": "Gewinne {0} Kollektiv-Wochen",
+  "Win {0} weeks with your Collective to unlock {1}.": "Gewinne {0} Wochen mit deinem Kollektiv, um {1} freizuschalten.",
+  "Laurel Wreath": "Lorbeerkranz",
+  "Star Crown": "Sternenkrone",
+  "Champion Sash": "Siegerschärpe",
+  "Legend Robe": "Legendenrobe",
+  "Winner Rosette": "Siegerrosette",
+  "Gold Chain": "Goldkette",
+  "Champion outfit": "Champion-Outfit",
+  "Legend outfit": "Legenden-Outfit",
+  "You earned the {0}!": "Du hast das {0} verdient!",
+  "{0} joined your Collective.": "{0} ist deinem Kollektiv beigetreten.",
+  "{0} sent you a Laying Frenzy! Use it on the Collective farm.": "{0} hat dir einen Legerausch geschickt! Nutze ihn auf dem Kollektiv-Hof.",
+  "Top level!": "Höchste Stufe!",
+  "Next level": "Nächste Stufe",
+  "Laying Frenzy": "Legerausch",
+  "Egg Crate": "Eierkiste",
+  "Go to the Collective farm to use it.": "Geh auf den Kollektiv-Hof, um ihn zu nutzen.",
+  "Every DNA Boost is full": "Jeder DNA-Boost ist voll",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "Du hast alle auf der höchsten Stufe. Deine Siege zählen weiter für die Outfits.",
+  "Your Collective did it!": "Dein Kollektiv hat es geschafft!",
+  "Together you collected [i0] <1>{0}</1> of {1} eggs last week.": "Zusammen habt ihr letzte Woche [i0] <1>{0}</1> von {1} Eiern gesammelt.",
+  "You won a DNA Boost: pick a lasting bonus for your own farms. You have won {0} weeks.": "Du hast einen DNA-Boost gewonnen: Wähle einen dauerhaften Bonus für deine eigenen Höfe. Du hast {0} Wochen gewonnen.",
+  "Pick my DNA Boost": "Meinen DNA-Boost wählen",
+  "Not enough skill coins.": "Nicht genug Skill-Münzen.",
+  "You can send {0} bought boosts a day. More tomorrow!": "Du kannst {0} gekaufte Boosts pro Tag schicken. Morgen mehr!",
+  "Your free boost for today is used.": "Dein kostenloser Boost für heute ist verbraucht.",
+  "+{0} eggs for the group!": "+{0} Eier für die Gruppe!",
+  "While you were away: {0} eggs, {1} cash.": "Während du weg warst: {0} Eier, {1} Geld.",
+  "While you were away: {0} eggs in the nests.": "Während du weg warst: {0} Eier in den Nestern.",
+  "From Wednesday you can vote to replace a member who is far behind.": "Ab Mittwoch kannst du dafür stimmen, ein Mitglied zu ersetzen, das weit zurückliegt.",
+  "Weeks won: {0}. You have both Collective outfits!": "Gewonnene Wochen: {0}. Du hast beide Kollektiv-Outfits!",
+  "Goal reached! Everyone wins a DNA Boost when the week ends.": "Ziel erreicht! Am Ende der Woche gewinnt jeder einen DNA-Boost.",
+  "Top level reached": "Höchste Stufe erreicht",
+  "Go to level {0}?": "Auf Stufe {0} gehen?",
+  "The Collective farm starts over with one coop, and its eggs pay {0} more. Collective levels don't give skill coins or looks.": "Der Kollektiv-Hof beginnt neu mit einem Stall, und seine Eier bringen {0} mehr. Kollektiv-Stufen geben keine Skill-Münzen oder Looks.",
+  "Egg value is now {0}!": "Eierwert ist jetzt {0}!",
+  "Egg value {0}": "Eierwert {0}",
+  "Laying speed is now {0}!": "Legetempo ist jetzt {0}!",
+  "Laying speed {0}": "Legetempo {0}",
+  "Quick hatch is now {0}!": "Schnelles Brüten ist jetzt {0}!",
+  "Quick hatch {0}": "Schnelles Brüten {0}",
+  "Roomy coops is now {0}!": "Geräumige Ställe ist jetzt {0}!",
+  "Roomy coops {0}": "Geräumige Ställe {0}",
+  "Land deal is now {0}!": "Landschnäppchen ist jetzt {0}!",
+  "Land deal {0}": "Landschnäppchen {0}",
+  "Night shift is now {0}!": "Nachtschicht ist jetzt {0}!",
+  "Night shift {0}": "Nachtschicht {0}",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -4044,6 +4487,142 @@ const LANG_ID = {
   "That is all the ad rewards for today.": "Itu semua hadiah iklan untuk hari ini.",
   "Opens after buying {0} farms": "Terbuka setelah membeli {0} ladang",
   "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Simpan untuk kapan saja. Bekerja bersama boost iklan. Kamu punya {0}.",
+  "Collective": "Kolektif",
+  "Collectives": "Kolektif",
+  "Collectives open on farm {0}. You are on farm {1}.": "Kolektif terbuka di ladang {0}. Kamu di ladang {1}.",
+  "In a Collective, {0} to {1} farmers share a weekly egg goal. Everyone farms a fresh Collective farm, sends each other boosts, and the whole group wins a DNA Boost for their own farms.": "Dalam Kolektif, {0} sampai {1} peternak berbagi target telur mingguan. Semua mengurus ladang Kolektif baru, saling kirim boost, dan seluruh grup memenangkan Boost DNA untuk ladang masing-masing.",
+  "Join a Collective": "Gabung Kolektif",
+  "Team up with {0} to {1} other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level {2} that can grow to level {3}. Your skills and DNA Boosts work there too.": "Bekerja sama dengan {0} sampai {1} peternak lain untuk target telur mingguan. Masing-masing mendapat ladang Kolektif baru di level {2} yang bisa tumbuh sampai level {3}. Skill dan Boost DNA-mu juga berlaku di sana.",
+  "When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.": "Jika telur grup mencapai target sebelum Minggu malam, semua mendapat Boost DNA: bonus permanen untuk ladang masing-masing. Saling kirim satu boost gratis per hari, atau lebih dengan Koin Skill. Kamu juga mendapat setelan lengkap untuk jagomu di {0} dan {1} kemenangan.",
+  "Other players will see you as": "Pemain lain akan melihatmu sebagai",
+  "Week ends in {0} {1}": "Minggu berakhir dalam {0} {1}",
+  "Week ends in {0}": "Minggu berakhir dalam {0}",
+  "Each farmer's eggs count up to {0}, so it takes the whole group.": "Telur tiap peternak dihitung sampai {0}, jadi butuh seluruh grup.",
+  "Your Collective farm": "Ladang Kolektifmu",
+  "Level {0} of {1} · your eggs this week {2}": "Level {0} dari {1} · telurmu minggu ini {2}",
+  "Go there": "Ke sana",
+  "Members ({0} of {1})": "Anggota ({0} dari {1})",
+  "You ·": "Kamu ·",
+  "Farm {0} · [i0] {1} this week": "Ladang {0} · [i0] {1} minggu ini",
+  "Visit": "Kunjungi",
+  "Boost": "Boost",
+  "Vote": "Pilih",
+  "Your DNA Boosts": "Boost DNA-mu",
+  "None yet. Win a Collective week to pick your first.": "Belum ada. Menangkan satu minggu Kolektif untuk memilih yang pertama.",
+  "Weeks won: {0}. {1} at {2} wins.": "Minggu menang: {0}. {1} di {2} kemenangan.",
+  "For now the other members are practice farmers on your phone. Online Collectives with real players arrive with the full launch.": "Untuk sekarang, anggota lain adalah peternak latihan di ponselmu. Kolektif online dengan pemain sungguhan hadir saat peluncuran penuh.",
+  "Leave this Collective": "Keluar dari Kolektif ini",
+  "Boosts from your group": "Boost dari grupmu",
+  "Laying Frenzy on: hens lay twice as fast for {0} {1}.": "Bertelur Gila aktif: ayam bertelur dua kali lebih cepat selama {0} {1}.",
+  "Laying Frenzy {0}": "Bertelur Gila {0}",
+  "Hens lay {0} for {1} minutes on the Collective farm": "Ayam bertelur {0} selama {1} menit di ladang Kolektif",
+  "Egg Crate {0}": "Peti Telur {0}",
+  "{0} hour of the Collective farm's eggs and cash, now": "{0} jam telur dan uang ladang Kolektif, sekarang",
+  "Pick your DNA Boost ({0})": "Pilih Boost DNA-mu ({0})",
+  "Collective farm ({0}/{1})": "Ladang Kolektif ({0}/{1})",
+  "Next level [i0] {0}": "Level berikut [i0] {0}",
+  "Welcome to the Collective farm! Eggs here count for the group.": "Selamat datang di ladang Kolektif! Telur di sini dihitung untuk grup.",
+  "You are on the Collective farm": "Kamu di ladang Kolektif",
+  "Back to my farm": "Kembali ke ladangku",
+  "Laying Frenzy for {0} {1}!": "Bertelur Gila selama {0} {1}!",
+  "Send a boost": "Kirim boost",
+  "<0>Laying Frenzy:</0> their hens lay {0} for {1} minutes on the Collective farm.[i1]<2>Egg Crate:</2> {2} hour of their Collective farm's eggs and cash, at once.": "<0>Bertelur Gila:</0> ayam mereka bertelur {0} selama {1} menit di ladang Kolektif.[i1]<2>Peti Telur:</2> {2} jam telur dan uang ladang Kolektif mereka, langsung.",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "Boost gratis tersisa hari ini: {0}. Boost beli tersisa hari ini: {1}.",
+  "Free Laying Frenzy": "Bertelur Gila gratis",
+  "Laying Frenzy · [i0] {0}": "Bertelur Gila · [i0] {0}",
+  "Egg Crate · [i0] {0}": "Peti Telur · [i0] {0}",
+  "You sent {0} a Laying Frenzy!": "Kamu mengirim Bertelur Gila ke {0}!",
+  "You sent {0} an Egg Crate!": "Kamu mengirim Peti Telur ke {0}!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their eggs this week: {0}.": "Jika sebagian besar grup setuju, orang baru menggantikannya sampai akhir minggu. Telurnya minggu ini: {0}.",
+  "Vote to replace": "Pilih untuk ganti",
+  "Vote to replace this member?": "Pilih untuk mengganti anggota ini?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{0} dari {1} setuju. {2} tetap di grup.",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{0} dari {1} setuju. {2} diganti, dan peternak baru bergabung.",
+  "It lasts for good and works on all your farms, the Collective farm too. Each can be picked up to {0} times.": "Berlaku selamanya di semua ladangmu, termasuk ladang Kolektif. Masing-masing bisa dipilih sampai {0} kali.",
+  "Egg value": "Nilai telur",
+  "Laying speed": "Kecepatan bertelur",
+  "Quick hatch": "Tetas cepat",
+  "Roomy coops": "Kandang luas",
+  "Land deal": "Diskon tanah",
+  "Night shift": "Sif malam",
+  "Eggs sell for {0} more · now {1}": "Telur terjual {0} lebih mahal · sekarang {1}",
+  "Hens lay {0} faster · now {1}": "Ayam bertelur {0} lebih cepat · sekarang {1}",
+  "The farmhouse hatches {0} faster · now {1}": "Rumah menetaskan {0} lebih cepat · sekarang {1}",
+  "Coops hold {0} more chickens · now {1}": "Kandang muat {0} lebih banyak ayam · sekarang {1}",
+  "New farms cost {0} less · now {1}": "Ladang baru {0} lebih murah · sekarang {1}",
+  "Time away earns {0} more · now {1}": "Waktu pergi menghasilkan {0} lebih banyak · sekarang {1}",
+  "Pick a DNA Boost": "Pilih Boost DNA",
+  "Your Collective farm and this week's eggs are lost. You keep your DNA Boosts, wins and outfits, and can join a new Collective any time.": "Ladang Kolektif dan telur minggu ini hilang. Boost DNA, kemenangan, dan setelanmu tetap ada, dan kamu bisa gabung Kolektif baru kapan saja.",
+  "Stay": "Tetap",
+  "Leave": "Keluar",
+  "Leave this Collective?": "Keluar dari Kolektif ini?",
+  "Visiting": "Mengunjungi",
+  "· Farm {0}": "· Ladang {0}",
+  "Back": "Kembali",
+  "Collective farm · level {0} of {1}": "Ladang Kolektif · level {0} dari {1}",
+  "Eggs pay {0}.": "Telur dibayar {0}.",
+  "This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level {0} each Monday. Your own farm waits for you, and keeps earning while you are away.": "Ini ladang Kolektifmu untuk minggu ini. Setiap telur yang kamu kumpulkan di sini dihitung untuk grup. Ladang ini mulai ulang di level {0} setiap Senin. Ladangmu sendiri menunggu dan terus menghasilkan saat kamu pergi.",
+  "You need more cash for the next level.": "Kamu butuh lebih banyak uang untuk level berikutnya.",
+  "Back on your own farm.": "Kembali ke ladangmu sendiri.",
+  "Delete online account": "Hapus akun online",
+  "This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm's look and your eggs this week. It can't be undone.": "Ini mengeluarkanmu dari Kolektif dan menghapus semua yang disimpan online untuk Kolektif: nama publikmu, tampilan ladangmu, dan telurmu minggu ini. Tidak bisa dibatalkan.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.": "<0>Tetap tersimpan:</0> ladang, Boost DNA, kemenangan Kolektif, dan setelanmu di ponsel ini. Nanti kamu bisa gabung Kolektif baru dengan akun baru.",
+  "Keep my account": "Simpan akunku",
+  "Delete my account": "Hapus akunku",
+  "Delete your online account?": "Hapus akun online-mu?",
+  "A new Collective week": "Minggu Kolektif baru",
+  "Last week the Collective collected [i0] <1>{0}</1> of {1} eggs, not quite enough.": "Minggu lalu Kolektif mengumpulkan [i0] <1>{0}</1> dari {1} telur, belum cukup.",
+  "Your Collective farm starts over at level {0}. Good luck this week!": "Ladang Kolektifmu mulai lagi dari level {0}. Semoga sukses minggu ini!",
+  "Your online account was deleted.": "Akun online-mu sudah dihapus.",
+  "{0} Collective wins": "{0} kemenangan Kolektif",
+  "Win {0} Collective weeks": "Menangkan {0} minggu Kolektif",
+  "Win {0} weeks with your Collective to unlock {1}.": "Menangkan {0} minggu bersama Kolektifmu untuk membuka {1}.",
+  "Laurel Wreath": "Mahkota Daun Salam",
+  "Star Crown": "Mahkota Bintang",
+  "Champion Sash": "Selempang Juara",
+  "Legend Robe": "Jubah Legenda",
+  "Winner Rosette": "Roset Pemenang",
+  "Gold Chain": "Kalung Emas",
+  "Champion outfit": "Setelan Juara",
+  "Legend outfit": "Setelan Legenda",
+  "You earned the {0}!": "Kamu mendapat {0}!",
+  "{0} joined your Collective.": "{0} bergabung dengan Kolektifmu.",
+  "{0} sent you a Laying Frenzy! Use it on the Collective farm.": "{0} mengirimimu Bertelur Gila! Gunakan di ladang Kolektif.",
+  "Top level!": "Level tertinggi!",
+  "Next level": "Level berikut",
+  "Laying Frenzy": "Bertelur Gila",
+  "Egg Crate": "Peti Telur",
+  "Go to the Collective farm to use it.": "Pergi ke ladang Kolektif untuk memakainya.",
+  "Every DNA Boost is full": "Semua Boost DNA sudah penuh",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "Semuanya sudah di level tertinggi. Kemenanganmu tetap dihitung untuk setelan.",
+  "Your Collective did it!": "Kolektifmu berhasil!",
+  "Together you collected [i0] <1>{0}</1> of {1} eggs last week.": "Bersama kalian mengumpulkan [i0] <1>{0}</1> dari {1} telur minggu lalu.",
+  "You won a DNA Boost: pick a lasting bonus for your own farms. You have won {0} weeks.": "Kamu memenangkan Boost DNA: pilih bonus permanen untuk ladangmu sendiri. Kamu sudah menang {0} minggu.",
+  "Pick my DNA Boost": "Pilih Boost DNA-ku",
+  "Not enough skill coins.": "Koin Skill tidak cukup.",
+  "You can send {0} bought boosts a day. More tomorrow!": "Kamu bisa kirim {0} boost beli per hari. Besok lagi!",
+  "Your free boost for today is used.": "Boost gratismu hari ini sudah dipakai.",
+  "+{0} eggs for the group!": "+{0} telur untuk grup!",
+  "While you were away: {0} eggs, {1} cash.": "Saat kamu pergi: {0} telur, {1} uang.",
+  "While you were away: {0} eggs in the nests.": "Saat kamu pergi: {0} telur di sarang.",
+  "From Wednesday you can vote to replace a member who is far behind.": "Mulai Rabu kamu bisa memilih untuk mengganti anggota yang jauh tertinggal.",
+  "Weeks won: {0}. You have both Collective outfits!": "Minggu menang: {0}. Kamu punya kedua setelan Kolektif!",
+  "Goal reached! Everyone wins a DNA Boost when the week ends.": "Target tercapai! Semua mendapat Boost DNA saat minggu berakhir.",
+  "Top level reached": "Level tertinggi tercapai",
+  "Go to level {0}?": "Naik ke level {0}?",
+  "The Collective farm starts over with one coop, and its eggs pay {0} more. Collective levels don't give skill coins or looks.": "Ladang Kolektif mulai ulang dengan satu kandang, dan telurnya dibayar {0} lebih. Level Kolektif tidak memberi Koin Skill atau tampilan.",
+  "Egg value is now {0}!": "Nilai telur sekarang {0}!",
+  "Egg value {0}": "Nilai telur {0}",
+  "Laying speed is now {0}!": "Kecepatan bertelur sekarang {0}!",
+  "Laying speed {0}": "Kecepatan bertelur {0}",
+  "Quick hatch is now {0}!": "Tetas cepat sekarang {0}!",
+  "Quick hatch {0}": "Tetas cepat {0}",
+  "Roomy coops is now {0}!": "Kandang luas sekarang {0}!",
+  "Roomy coops {0}": "Kandang luas {0}",
+  "Land deal is now {0}!": "Diskon tanah sekarang {0}!",
+  "Land deal {0}": "Diskon tanah {0}",
+  "Night shift is now {0}!": "Sif malam sekarang {0}!",
+  "Night shift {0}": "Sif malam {0}",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -4915,6 +5494,142 @@ const LANG_RU = {
   "That is all the ad rewards for today.": "На сегодня награды за рекламу закончились.",
   "Opens after buying {0} farms": "Откроется после покупки ферм: {0}",
   "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Прибереги на потом. Работает вместе с бустом за рекламу. У тебя: {0}.",
+  "Collective": "Коллектив",
+  "Collectives": "Коллективы",
+  "Collectives open on farm {0}. You are on farm {1}.": "Коллективы откроются на ферме {0}. Сейчас у тебя ферма {1}.",
+  "In a Collective, {0} to {1} farmers share a weekly egg goal. Everyone farms a fresh Collective farm, sends each other boosts, and the whole group wins a DNA Boost for their own farms.": "В Коллективе от {0} до {1} фермеров вместе идут к недельной цели по яйцам. У каждого новая ферма Коллектива, все шлют друг другу бонусы, а вся группа получает ДНК-бонус для своих ферм.",
+  "Join a Collective": "Вступить в Коллектив",
+  "Team up with {0} to {1} other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level {2} that can grow to level {3}. Your skills and DNA Boosts work there too.": "Объединись с {0}–{1} другими фермерами ради недельной цели по яйцам. Каждый получает новую ферму Коллектива с уровнем {2}, которую можно развить до уровня {3}. Твои навыки и ДНК-бонусы работают и там.",
+  "When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.": "Если к вечеру воскресенья яйца группы достигнут цели, каждый получит ДНК-бонус — постоянную прибавку для своих ферм. Шлите друг другу один бесплатный бонус в день или больше за монеты навыков. За {0} и {1} побед петух получит полный наряд.",
+  "Other players will see you as": "Другие игроки увидят тебя как",
+  "Week ends in {0} {1}": "Неделя закончится через {0} {1}",
+  "Week ends in {0}": "Неделя закончится через {0}",
+  "Each farmer's eggs count up to {0}, so it takes the whole group.": "Яйца каждого фермера засчитываются до {0}, так что нужна вся группа.",
+  "Your Collective farm": "Твоя ферма Коллектива",
+  "Level {0} of {1} · your eggs this week {2}": "Уровень {0} из {1} · твои яйца за неделю {2}",
+  "Go there": "Перейти",
+  "Members ({0} of {1})": "Участники ({0} из {1})",
+  "You ·": "Ты ·",
+  "Farm {0} · [i0] {1} this week": "Ферма {0} · [i0] {1} за неделю",
+  "Visit": "В гости",
+  "Boost": "Бонус",
+  "Vote": "Голос",
+  "Your DNA Boosts": "Твои ДНК-бонусы",
+  "None yet. Win a Collective week to pick your first.": "Пока нет. Выиграй неделю в Коллективе, чтобы выбрать первый.",
+  "Weeks won: {0}. {1} at {2} wins.": "Выиграно недель: {0}. {1} — за {2} побед.",
+  "For now the other members are practice farmers on your phone. Online Collectives with real players arrive with the full launch.": "Пока что другие участники — тренировочные фермеры на твоём телефоне. Онлайн-Коллективы с живыми игроками появятся с полным запуском.",
+  "Leave this Collective": "Покинуть Коллектив",
+  "Boosts from your group": "Бонусы от группы",
+  "Laying Frenzy on: hens lay twice as fast for {0} {1}.": "Кладочная лихорадка: куры несутся вдвое быстрее ещё {0} {1}.",
+  "Laying Frenzy {0}": "Кладочная лихорадка {0}",
+  "Hens lay {0} for {1} minutes on the Collective farm": "Куры несутся {0} в течение {1} мин на ферме Коллектива",
+  "Egg Crate {0}": "Ящик яиц {0}",
+  "{0} hour of the Collective farm's eggs and cash, now": "{0} ч яиц и денег фермы Коллектива сразу",
+  "Pick your DNA Boost ({0})": "Выбери ДНК-бонус ({0})",
+  "Collective farm ({0}/{1})": "Ферма Коллектива ({0}/{1})",
+  "Next level [i0] {0}": "Следующий уровень [i0] {0}",
+  "Welcome to the Collective farm! Eggs here count for the group.": "Добро пожаловать на ферму Коллектива! Яйца здесь идут в зачёт группы.",
+  "You are on the Collective farm": "Ты на ферме Коллектива",
+  "Back to my farm": "Назад на мою ферму",
+  "Laying Frenzy for {0} {1}!": "Кладочная лихорадка на {0} {1}!",
+  "Send a boost": "Отправить бонус",
+  "<0>Laying Frenzy:</0> their hens lay {0} for {1} minutes on the Collective farm.[i1]<2>Egg Crate:</2> {2} hour of their Collective farm's eggs and cash, at once.": "<0>Кладочная лихорадка:</0> их куры несутся {0} в течение {1} мин на ферме Коллектива.[i1]<2>Ящик яиц:</2> {2} ч яиц и денег их фермы Коллектива сразу.",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "Бесплатных бонусов сегодня: {0}. Покупных бонусов сегодня: {1}.",
+  "Free Laying Frenzy": "Бесплатная кладочная лихорадка",
+  "Laying Frenzy · [i0] {0}": "Кладочная лихорадка · [i0] {0}",
+  "Egg Crate · [i0] {0}": "Ящик яиц · [i0] {0}",
+  "You sent {0} a Laying Frenzy!": "Ты отправил {0} кладочную лихорадку!",
+  "You sent {0} an Egg Crate!": "Ты отправил {0} ящик яиц!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their eggs this week: {0}.": "Если большинство группы согласится, место до конца недели займёт новичок. Яиц за неделю: {0}.",
+  "Vote to replace": "Голосовать за замену",
+  "Vote to replace this member?": "Голосовать за замену участника?",
+  "{0} of {1} voted yes. {2} stays in the group.": "«За» — {0} из {1}. {2} остаётся в группе.",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "«За» — {0} из {1}. {2} заменён, пришёл новый фермер.",
+  "It lasts for good and works on all your farms, the Collective farm too. Each can be picked up to {0} times.": "Действует навсегда на всех твоих фермах, и на ферме Коллектива тоже. Каждый можно выбрать до {0} раз.",
+  "Egg value": "Цена яиц",
+  "Laying speed": "Скорость кладки",
+  "Quick hatch": "Быстрое высиживание",
+  "Roomy coops": "Просторные курятники",
+  "Land deal": "Выгодная земля",
+  "Night shift": "Ночная смена",
+  "Eggs sell for {0} more · now {1}": "Яйца дороже на {0} · сейчас {1}",
+  "Hens lay {0} faster · now {1}": "Куры несутся на {0} быстрее · сейчас {1}",
+  "The farmhouse hatches {0} faster · now {1}": "Дом выводит цыплят на {0} быстрее · сейчас {1}",
+  "Coops hold {0} more chickens · now {1}": "В курятники влезает на {0} больше кур · сейчас {1}",
+  "New farms cost {0} less · now {1}": "Новые фермы дешевле на {0} · сейчас {1}",
+  "Time away earns {0} more · now {1}": "Время вдали приносит на {0} больше · сейчас {1}",
+  "Pick a DNA Boost": "Выбери ДНК-бонус",
+  "Your Collective farm and this week's eggs are lost. You keep your DNA Boosts, wins and outfits, and can join a new Collective any time.": "Ферма Коллектива и яйца этой недели пропадут. ДНК-бонусы, победы и наряды останутся, а в новый Коллектив можно вступить в любой момент.",
+  "Stay": "Остаться",
+  "Leave": "Покинуть",
+  "Leave this Collective?": "Покинуть Коллектив?",
+  "Visiting": "В гостях у",
+  "· Farm {0}": "· Ферма {0}",
+  "Back": "Назад",
+  "Collective farm · level {0} of {1}": "Ферма Коллектива · уровень {0} из {1}",
+  "Eggs pay {0}.": "Яйца приносят {0}.",
+  "This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level {0} each Monday. Your own farm waits for you, and keeps earning while you are away.": "Это твоя ферма Коллектива на неделю. Каждое собранное здесь яйцо идёт в зачёт группы. Каждый понедельник она начинается заново с уровня {0}. Твоя ферма ждёт тебя и продолжает зарабатывать, пока тебя нет.",
+  "You need more cash for the next level.": "Для следующего уровня нужно больше денег.",
+  "Back on your own farm.": "Ты снова на своей ферме.",
+  "Delete online account": "Удалить онлайн-аккаунт",
+  "This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm's look and your eggs this week. It can't be undone.": "Ты выйдешь из Коллектива, и всё, что хранится онлайн для Коллективов, будет удалено: публичное имя, вид фермы и яйца этой недели. Отменить нельзя.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.": "<0>Останется:</0> твои фермы, ДНК-бонусы, победы в Коллективах и наряды на этом телефоне. Позже можно вступить в новый Коллектив с новым аккаунтом.",
+  "Keep my account": "Оставить аккаунт",
+  "Delete my account": "Удалить мой аккаунт",
+  "Delete your online account?": "Удалить онлайн-аккаунт?",
+  "A new Collective week": "Новая неделя Коллектива",
+  "Last week the Collective collected [i0] <1>{0}</1> of {1} eggs, not quite enough.": "На прошлой неделе Коллектив собрал [i0] <1>{0}</1> из {1} яиц — чуть-чуть не хватило.",
+  "Your Collective farm starts over at level {0}. Good luck this week!": "Ферма Коллектива снова начинается с уровня {0}. Удачи на этой неделе!",
+  "Your online account was deleted.": "Онлайн-аккаунт удалён.",
+  "{0} Collective wins": "Победы в Коллективе: {0}",
+  "Win {0} Collective weeks": "Выиграй {0} недель в Коллективе",
+  "Win {0} weeks with your Collective to unlock {1}.": "Выиграй {0} недель с Коллективом, чтобы открыть: {1}.",
+  "Laurel Wreath": "Лавровый венок",
+  "Star Crown": "Звёздная корона",
+  "Champion Sash": "Лента чемпиона",
+  "Legend Robe": "Мантия легенды",
+  "Winner Rosette": "Розетка победителя",
+  "Gold Chain": "Золотая цепь",
+  "Champion outfit": "Наряд чемпиона",
+  "Legend outfit": "Наряд легенды",
+  "You earned the {0}!": "Ты получил: {0}!",
+  "{0} joined your Collective.": "{0} вступил(а) в твой Коллектив.",
+  "{0} sent you a Laying Frenzy! Use it on the Collective farm.": "{0} прислал(а) тебе кладочную лихорадку! Используй её на ферме Коллектива.",
+  "Top level!": "Высший уровень!",
+  "Next level": "Следующий уровень",
+  "Laying Frenzy": "Кладочная лихорадка",
+  "Egg Crate": "Ящик яиц",
+  "Go to the Collective farm to use it.": "Перейди на ферму Коллектива, чтобы использовать.",
+  "Every DNA Boost is full": "Все ДНК-бонусы на максимуме",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "Все уже на высшем уровне. Победы по-прежнему идут в зачёт нарядов.",
+  "Your Collective did it!": "Твой Коллектив справился!",
+  "Together you collected [i0] <1>{0}</1> of {1} eggs last week.": "Вместе вы собрали [i0] <1>{0}</1> из {1} яиц за прошлую неделю.",
+  "You won a DNA Boost: pick a lasting bonus for your own farms. You have won {0} weeks.": "Ты выиграл ДНК-бонус: выбери постоянную прибавку для своих ферм. Выиграно недель: {0}.",
+  "Pick my DNA Boost": "Выбрать ДНК-бонус",
+  "Not enough skill coins.": "Не хватает монет навыков.",
+  "You can send {0} bought boosts a day. More tomorrow!": "В день можно отправить {0} покупных бонусов. Завтра ещё!",
+  "Your free boost for today is used.": "Бесплатный бонус на сегодня уже отправлен.",
+  "+{0} eggs for the group!": "+{0} яиц для группы!",
+  "While you were away: {0} eggs, {1} cash.": "Пока тебя не было: {0} яиц, {1} денег.",
+  "While you were away: {0} eggs in the nests.": "Пока тебя не было: {0} яиц в гнёздах.",
+  "From Wednesday you can vote to replace a member who is far behind.": "Со среды можно голосовать за замену сильно отстающего участника.",
+  "Weeks won: {0}. You have both Collective outfits!": "Выиграно недель: {0}. У тебя оба наряда Коллектива!",
+  "Goal reached! Everyone wins a DNA Boost when the week ends.": "Цель достигнута! В конце недели каждый получит ДНК-бонус.",
+  "Top level reached": "Высший уровень достигнут",
+  "Go to level {0}?": "Перейти на уровень {0}?",
+  "The Collective farm starts over with one coop, and its eggs pay {0} more. Collective levels don't give skill coins or looks.": "Ферма Коллектива начнётся заново с одного курятника, а яйца станут дороже в {0}. Уровни Коллектива не дают монет навыков и обликов.",
+  "Egg value is now {0}!": "Цена яиц: теперь {0}!",
+  "Egg value {0}": "Цена яиц {0}",
+  "Laying speed is now {0}!": "Скорость кладки: теперь {0}!",
+  "Laying speed {0}": "Скорость кладки {0}",
+  "Quick hatch is now {0}!": "Быстрое высиживание: теперь {0}!",
+  "Quick hatch {0}": "Быстрое высиживание {0}",
+  "Roomy coops is now {0}!": "Просторные курятники: теперь {0}!",
+  "Roomy coops {0}": "Просторные курятники {0}",
+  "Land deal is now {0}!": "Выгодная земля: теперь {0}!",
+  "Land deal {0}": "Выгодная земля {0}",
+  "Night shift is now {0}!": "Ночная смена: теперь {0}!",
+  "Night shift {0}": "Ночная смена {0}",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -5806,6 +6521,142 @@ const LANG_HI = {
   "That is all the ad rewards for today.": "आज के विज्ञापन इनाम बस इतने ही हैं।",
   "Opens after buying {0} farms": "{0} फ़ार्म खरीदने के बाद खुलता है",
   "Keep it for when you like. Works on top of the ad boost. You have {0}.": "जब मन करे तब इस्तेमाल करें। विज्ञापन बूस्ट के साथ भी काम करता है। आपके पास {0} हैं।",
+  "Collective": "कलेक्टिव",
+  "Collectives": "कलेक्टिव",
+  "Collectives open on farm {0}. You are on farm {1}.": "कलेक्टिव फ़ार्म {0} पर खुलते हैं। आप फ़ार्म {1} पर हैं।",
+  "In a Collective, {0} to {1} farmers share a weekly egg goal. Everyone farms a fresh Collective farm, sends each other boosts, and the whole group wins a DNA Boost for their own farms.": "कलेक्टिव में {0} से {1} किसान मिलकर हफ़्ते का अंडा लक्ष्य पूरा करते हैं। सब एक नया कलेक्टिव फ़ार्म चलाते हैं, एक-दूसरे को बूस्ट भेजते हैं, और पूरा समूह अपने फ़ार्म के लिए DNA बूस्ट जीतता है।",
+  "Join a Collective": "कलेक्टिव से जुड़ें",
+  "Team up with {0} to {1} other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level {2} that can grow to level {3}. Your skills and DNA Boosts work there too.": "हफ़्ते के अंडा लक्ष्य के लिए {0} से {1} दूसरे किसानों के साथ टीम बनाएँ। हर किसी को लेवल {2} पर नया कलेक्टिव फ़ार्म मिलता है जो लेवल {3} तक बढ़ सकता है। आपके हुनर और DNA बूस्ट वहाँ भी काम करते हैं।",
+  "When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.": "अगर रविवार रात तक समूह के अंडे लक्ष्य तक पहुँच जाएँ, तो हर किसी को DNA बूस्ट मिलता है: अपने फ़ार्म के लिए स्थायी बोनस। रोज़ एक मुफ़्त बूस्ट भेजें, या हुनर सिक्कों से और। {0} और {1} जीत पर आपके मुर्गे को पूरी पोशाक भी मिलती है।",
+  "Other players will see you as": "दूसरे खिलाड़ी आपको इस नाम से देखेंगे:",
+  "Week ends in {0} {1}": "हफ़्ता {0} {1} में ख़त्म",
+  "Week ends in {0}": "हफ़्ता {0} में ख़त्म",
+  "Each farmer's eggs count up to {0}, so it takes the whole group.": "हर किसान के अंडे {0} तक गिने जाते हैं, इसलिए पूरे समूह की ज़रूरत है।",
+  "Your Collective farm": "आपका कलेक्टिव फ़ार्म",
+  "Level {0} of {1} · your eggs this week {2}": "लेवल {0}/{1} · इस हफ़्ते आपके अंडे {2}",
+  "Go there": "वहाँ जाएँ",
+  "Members ({0} of {1})": "सदस्य ({0}/{1})",
+  "You ·": "आप ·",
+  "Farm {0} · [i0] {1} this week": "फ़ार्म {0} · इस हफ़्ते [i0] {1}",
+  "Visit": "घूमें",
+  "Boost": "बूस्ट",
+  "Vote": "वोट",
+  "Your DNA Boosts": "आपके DNA बूस्ट",
+  "None yet. Win a Collective week to pick your first.": "अभी कोई नहीं। पहला चुनने के लिए एक कलेक्टिव हफ़्ता जीतें।",
+  "Weeks won: {0}. {1} at {2} wins.": "जीते हफ़्ते: {0}। {2} जीत पर {1}।",
+  "For now the other members are practice farmers on your phone. Online Collectives with real players arrive with the full launch.": "अभी दूसरे सदस्य आपके फ़ोन पर अभ्यास वाले किसान हैं। असली खिलाड़ियों वाले ऑनलाइन कलेक्टिव पूरे लॉन्च के साथ आएँगे।",
+  "Leave this Collective": "यह कलेक्टिव छोड़ें",
+  "Boosts from your group": "आपके समूह से बूस्ट",
+  "Laying Frenzy on: hens lay twice as fast for {0} {1}.": "अंडा बौछार चालू: {0} {1} तक मुर्गियाँ दोगुनी तेज़ी से अंडे देंगी।",
+  "Laying Frenzy {0}": "अंडा बौछार {0}",
+  "Hens lay {0} for {1} minutes on the Collective farm": "कलेक्टिव फ़ार्म पर {1} मिनट तक मुर्गियाँ {0} अंडे देती हैं",
+  "Egg Crate {0}": "अंडों का क्रेट {0}",
+  "{0} hour of the Collective farm's eggs and cash, now": "कलेक्टिव फ़ार्म के {0} घंटे के अंडे और कैश, अभी",
+  "Pick your DNA Boost ({0})": "अपना DNA बूस्ट चुनें ({0})",
+  "Collective farm ({0}/{1})": "कलेक्टिव फ़ार्म ({0}/{1})",
+  "Next level [i0] {0}": "अगला लेवल [i0] {0}",
+  "Welcome to the Collective farm! Eggs here count for the group.": "कलेक्टिव फ़ार्म पर स्वागत है! यहाँ के अंडे समूह के लिए गिने जाते हैं।",
+  "You are on the Collective farm": "आप कलेक्टिव फ़ार्म पर हैं",
+  "Back to my farm": "अपने फ़ार्म पर वापस",
+  "Laying Frenzy for {0} {1}!": "{0} {1} के लिए अंडा बौछार!",
+  "Send a boost": "बूस्ट भेजें",
+  "<0>Laying Frenzy:</0> their hens lay {0} for {1} minutes on the Collective farm.[i1]<2>Egg Crate:</2> {2} hour of their Collective farm's eggs and cash, at once.": "<0>अंडा बौछार:</0> कलेक्टिव फ़ार्म पर {1} मिनट तक उनकी मुर्गियाँ {0} अंडे देती हैं।[i1]<2>अंडों का क्रेट:</2> उनके कलेक्टिव फ़ार्म के {2} घंटे के अंडे और कैश, एक साथ।",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "आज बचे मुफ़्त बूस्ट: {0}। आज बचे ख़रीदे बूस्ट: {1}।",
+  "Free Laying Frenzy": "मुफ़्त अंडा बौछार",
+  "Laying Frenzy · [i0] {0}": "अंडा बौछार · [i0] {0}",
+  "Egg Crate · [i0] {0}": "अंडों का क्रेट · [i0] {0}",
+  "You sent {0} a Laying Frenzy!": "आपने {0} को अंडा बौछार भेजी!",
+  "You sent {0} an Egg Crate!": "आपने {0} को अंडों का क्रेट भेजा!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their eggs this week: {0}.": "अगर ज़्यादातर समूह सहमत हो, तो हफ़्ते के बाकी दिनों के लिए कोई नया उनकी जगह लेगा। इस हफ़्ते उनके अंडे: {0}।",
+  "Vote to replace": "बदलने के लिए वोट",
+  "Vote to replace this member?": "इस सदस्य को बदलने के लिए वोट करें?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{1} में से {0} ने हाँ कहा। {2} समूह में रहेंगे।",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{1} में से {0} ने हाँ कहा। {2} को बदल दिया गया, और एक नया किसान जुड़ा।",
+  "It lasts for good and works on all your farms, the Collective farm too. Each can be picked up to {0} times.": "यह हमेशा रहता है और आपके सभी फ़ार्म पर काम करता है, कलेक्टिव फ़ार्म पर भी। हर एक को {0} बार तक चुना जा सकता है।",
+  "Egg value": "अंडे का मूल्य",
+  "Laying speed": "अंडे देने की रफ़्तार",
+  "Quick hatch": "तेज़ हैच",
+  "Roomy coops": "खुले दड़बे",
+  "Land deal": "ज़मीन का सौदा",
+  "Night shift": "रात की पाली",
+  "Eggs sell for {0} more · now {1}": "अंडे {0} ज़्यादा में बिकते हैं · अभी {1}",
+  "Hens lay {0} faster · now {1}": "मुर्गियाँ {0} तेज़ अंडे देती हैं · अभी {1}",
+  "The farmhouse hatches {0} faster · now {1}": "फ़ार्महाउस {0} तेज़ हैच करता है · अभी {1}",
+  "Coops hold {0} more chickens · now {1}": "दड़बों में {0} ज़्यादा मुर्गियाँ आती हैं · अभी {1}",
+  "New farms cost {0} less · now {1}": "नए फ़ार्म {0} सस्ते · अभी {1}",
+  "Time away earns {0} more · now {1}": "दूर रहने पर {0} ज़्यादा कमाई · अभी {1}",
+  "Pick a DNA Boost": "एक DNA बूस्ट चुनें",
+  "Your Collective farm and this week's eggs are lost. You keep your DNA Boosts, wins and outfits, and can join a new Collective any time.": "आपका कलेक्टिव फ़ार्म और इस हफ़्ते के अंडे चले जाएँगे। DNA बूस्ट, जीत और पोशाकें आपके पास रहेंगी, और आप कभी भी नए कलेक्टिव से जुड़ सकते हैं।",
+  "Stay": "रहें",
+  "Leave": "छोड़ें",
+  "Leave this Collective?": "यह कलेक्टिव छोड़ें?",
+  "Visiting": "घूम रहे हैं:",
+  "· Farm {0}": "· फ़ार्म {0}",
+  "Back": "वापस",
+  "Collective farm · level {0} of {1}": "कलेक्टिव फ़ार्म · लेवल {0}/{1}",
+  "Eggs pay {0}.": "अंडों से {0} मिलता है।",
+  "This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level {0} each Monday. Your own farm waits for you, and keeps earning while you are away.": "यह इस हफ़्ते का आपका कलेक्टिव फ़ार्म है। यहाँ इकट्ठा किया हर अंडा समूह के लिए गिना जाता है। हर सोमवार यह लेवल {0} से फिर शुरू होता है। आपका अपना फ़ार्म आपका इंतज़ार करता है और आपके दूर रहने पर भी कमाता रहता है।",
+  "You need more cash for the next level.": "अगले लेवल के लिए और कैश चाहिए।",
+  "Back on your own farm.": "अपने फ़ार्म पर वापस।",
+  "Delete online account": "ऑनलाइन खाता मिटाएँ",
+  "This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm's look and your eggs this week. It can't be undone.": "इससे आप अपने कलेक्टिव से हट जाएँगे और कलेक्टिव के लिए ऑनलाइन रखी हर चीज़ मिट जाएगी: आपका सार्वजनिक नाम, आपके फ़ार्म का रूप और इस हफ़्ते के अंडे। इसे वापस नहीं किया जा सकता।",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.": "<0>आपके पास रहेगा:</0> इस फ़ोन पर आपके फ़ार्म, DNA बूस्ट, कलेक्टिव जीत और पोशाकें। बाद में आप नए खाते से नए कलेक्टिव से जुड़ सकते हैं।",
+  "Keep my account": "मेरा खाता रखें",
+  "Delete my account": "मेरा खाता मिटाएँ",
+  "Delete your online account?": "अपना ऑनलाइन खाता मिटाएँ?",
+  "A new Collective week": "नया कलेक्टिव हफ़्ता",
+  "Last week the Collective collected [i0] <1>{0}</1> of {1} eggs, not quite enough.": "पिछले हफ़्ते कलेक्टिव ने {1} में से [i0] <1>{0}</1> अंडे इकट्ठा किए, पूरे नहीं हुए।",
+  "Your Collective farm starts over at level {0}. Good luck this week!": "आपका कलेक्टिव फ़ार्म लेवल {0} से फिर शुरू होता है। इस हफ़्ते शुभकामनाएँ!",
+  "Your online account was deleted.": "आपका ऑनलाइन खाता मिटा दिया गया।",
+  "{0} Collective wins": "{0} कलेक्टिव जीत",
+  "Win {0} Collective weeks": "{0} कलेक्टिव हफ़्ते जीतें",
+  "Win {0} weeks with your Collective to unlock {1}.": "{1} पाने के लिए अपने कलेक्टिव के साथ {0} हफ़्ते जीतें।",
+  "Laurel Wreath": "जीत की माला",
+  "Star Crown": "तारा मुकुट",
+  "Champion Sash": "चैंपियन पट्टा",
+  "Legend Robe": "लेजेंड चोगा",
+  "Winner Rosette": "विजेता रोज़ेट",
+  "Gold Chain": "सोने की चेन",
+  "Champion outfit": "चैंपियन पोशाक",
+  "Legend outfit": "लेजेंड पोशाक",
+  "You earned the {0}!": "आपको {0} मिली!",
+  "{0} joined your Collective.": "{0} आपके कलेक्टिव से जुड़े।",
+  "{0} sent you a Laying Frenzy! Use it on the Collective farm.": "{0} ने आपको अंडा बौछार भेजी! इसे कलेक्टिव फ़ार्म पर इस्तेमाल करें।",
+  "Top level!": "सबसे ऊँचा लेवल!",
+  "Next level": "अगला लेवल",
+  "Laying Frenzy": "अंडा बौछार",
+  "Egg Crate": "अंडों का क्रेट",
+  "Go to the Collective farm to use it.": "इस्तेमाल करने के लिए कलेक्टिव फ़ार्म पर जाएँ।",
+  "Every DNA Boost is full": "हर DNA बूस्ट पूरा है",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "आपके पास सब सबसे ऊँचे लेवल पर हैं। आपकी जीत अब भी पोशाकों के लिए गिनी जाती है।",
+  "Your Collective did it!": "आपके कलेक्टिव ने कर दिखाया!",
+  "Together you collected [i0] <1>{0}</1> of {1} eggs last week.": "पिछले हफ़्ते आप सबने मिलकर {1} में से [i0] <1>{0}</1> अंडे इकट्ठा किए।",
+  "You won a DNA Boost: pick a lasting bonus for your own farms. You have won {0} weeks.": "आपने DNA बूस्ट जीता: अपने फ़ार्म के लिए एक स्थायी बोनस चुनें। आप {0} हफ़्ते जीत चुके हैं।",
+  "Pick my DNA Boost": "मेरा DNA बूस्ट चुनें",
+  "Not enough skill coins.": "हुनर सिक्के कम हैं।",
+  "You can send {0} bought boosts a day. More tomorrow!": "आप रोज़ {0} ख़रीदे बूस्ट भेज सकते हैं। कल और!",
+  "Your free boost for today is used.": "आज का आपका मुफ़्त बूस्ट इस्तेमाल हो चुका है।",
+  "+{0} eggs for the group!": "समूह के लिए +{0} अंडे!",
+  "While you were away: {0} eggs, {1} cash.": "आपके दूर रहने पर: {0} अंडे, {1} कैश।",
+  "While you were away: {0} eggs in the nests.": "आपके दूर रहने पर: घोंसलों में {0} अंडे।",
+  "From Wednesday you can vote to replace a member who is far behind.": "बुधवार से आप बहुत पीछे चल रहे सदस्य को बदलने के लिए वोट कर सकते हैं।",
+  "Weeks won: {0}. You have both Collective outfits!": "जीते हफ़्ते: {0}। आपके पास दोनों कलेक्टिव पोशाकें हैं!",
+  "Goal reached! Everyone wins a DNA Boost when the week ends.": "लक्ष्य पूरा! हफ़्ता ख़त्म होने पर सबको DNA बूस्ट मिलेगा।",
+  "Top level reached": "सबसे ऊँचा लेवल पूरा",
+  "Go to level {0}?": "लेवल {0} पर जाएँ?",
+  "The Collective farm starts over with one coop, and its eggs pay {0} more. Collective levels don't give skill coins or looks.": "कलेक्टिव फ़ार्म एक दड़बे के साथ फिर शुरू होता है, और उसके अंडे {0} ज़्यादा देते हैं। कलेक्टिव लेवल से हुनर सिक्के या लुक नहीं मिलते।",
+  "Egg value is now {0}!": "अंडे का मूल्य अब {0}!",
+  "Egg value {0}": "अंडे का मूल्य {0}",
+  "Laying speed is now {0}!": "अंडे देने की रफ़्तार अब {0}!",
+  "Laying speed {0}": "अंडे देने की रफ़्तार {0}",
+  "Quick hatch is now {0}!": "तेज़ हैच अब {0}!",
+  "Quick hatch {0}": "तेज़ हैच {0}",
+  "Roomy coops is now {0}!": "खुले दड़बे अब {0}!",
+  "Roomy coops {0}": "खुले दड़बे {0}",
+  "Land deal is now {0}!": "ज़मीन का सौदा अब {0}!",
+  "Land deal {0}": "ज़मीन का सौदा {0}",
+  "Night shift is now {0}!": "रात की पाली अब {0}!",
+  "Night shift {0}": "रात की पाली {0}",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -6696,6 +7547,142 @@ const LANG_JA = {
   "That is all the ad rewards for today.": "きょうの広告ごほうびはここまでです。",
   "Opens after buying {0} farms": "農場を {0} 個買うと開きます",
   "Keep it for when you like. Works on top of the ad boost. You have {0}.": "好きなときに使えるよう、とっておけます。広告ブーストに重ねて使えます。持っている数: {0}。",
+  "Collective": "コレクティブ",
+  "Collectives": "コレクティブ",
+  "Collectives open on farm {0}. You are on farm {1}.": "コレクティブは農場 {0} で開放されます。いまは農場 {1} です。",
+  "In a Collective, {0} to {1} farmers share a weekly egg goal. Everyone farms a fresh Collective farm, sends each other boosts, and the whole group wins a DNA Boost for their own farms.": "コレクティブでは {0}〜{1} 人の農家が毎週のたまご目標を分け合います。みんな新しいコレクティブ農場を育て、ブーストを送り合い、グループ全員が自分の農場用のDNAブーストを手に入れます。",
+  "Join a Collective": "コレクティブに参加",
+  "Team up with {0} to {1} other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level {2} that can grow to level {3}. Your skills and DNA Boosts work there too.": "ほかの農家 {0}〜{1} 人と組んで毎週のたまご目標に挑もう。全員にレベル {2} の新しいコレクティブ農場が用意され、レベル {3} まで育てられます。スキルとDNAブーストはそこでも効きます。",
+  "When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.": "日曜の夜までにグループのたまごが目標に届けば、全員がDNAブースト(自分の農場にずっと効くボーナス)を獲得。1日1回無料のブーストを送り合え、スキルコインでさらに送れます。{0} 勝と {1} 勝でおんどりの衣装一式ももらえます。",
+  "Other players will see you as": "ほかのプレイヤーにはこの名前で表示されます:",
+  "Week ends in {0} {1}": "週の終わりまで {0} {1}",
+  "Week ends in {0}": "週の終わりまで {0}",
+  "Each farmer's eggs count up to {0}, so it takes the whole group.": "1人のたまごは {0} までカウントされるので、グループ全員の力が必要です。",
+  "Your Collective farm": "あなたのコレクティブ農場",
+  "Level {0} of {1} · your eggs this week {2}": "レベル {0}/{1} · 今週のたまご {2}",
+  "Go there": "行く",
+  "Members ({0} of {1})": "メンバー ({0}/{1})",
+  "You ·": "あなた ·",
+  "Farm {0} · [i0] {1} this week": "農場 {0} · 今週 [i0] {1}",
+  "Visit": "訪問",
+  "Boost": "ブースト",
+  "Vote": "投票",
+  "Your DNA Boosts": "あなたのDNAブースト",
+  "None yet. Win a Collective week to pick your first.": "まだありません。コレクティブで1週勝って最初のひとつを選ぼう。",
+  "Weeks won: {0}. {1} at {2} wins.": "勝った週: {0}。{2} 勝で{1}。",
+  "For now the other members are practice farmers on your phone. Online Collectives with real players arrive with the full launch.": "いまはほかのメンバーはスマホの中の練習用の農家です。本物のプレイヤーとのオンラインのコレクティブは正式リリースで始まります。",
+  "Leave this Collective": "このコレクティブを抜ける",
+  "Boosts from your group": "グループからのブースト",
+  "Laying Frenzy on: hens lay twice as fast for {0} {1}.": "産卵フィーバー中: あと {0} {1} めんどりが2倍の速さで産みます。",
+  "Laying Frenzy {0}": "産卵フィーバー {0}",
+  "Hens lay {0} for {1} minutes on the Collective farm": "コレクティブ農場でめんどりの産卵が {1} 分間 {0}",
+  "Egg Crate {0}": "たまごの箱 {0}",
+  "{0} hour of the Collective farm's eggs and cash, now": "コレクティブ農場の {0} 時間ぶんのたまごと現金を今すぐ",
+  "Pick your DNA Boost ({0})": "DNAブーストを選ぶ ({0})",
+  "Collective farm ({0}/{1})": "コレクティブ農場 ({0}/{1})",
+  "Next level [i0] {0}": "次のレベル [i0] {0}",
+  "Welcome to the Collective farm! Eggs here count for the group.": "コレクティブ農場へようこそ!ここのたまごはグループのぶんになります。",
+  "You are on the Collective farm": "いまはコレクティブ農場です",
+  "Back to my farm": "自分の農場に戻る",
+  "Laying Frenzy for {0} {1}!": "産卵フィーバー {0} {1}!",
+  "Send a boost": "ブーストを送る",
+  "<0>Laying Frenzy:</0> their hens lay {0} for {1} minutes on the Collective farm.[i1]<2>Egg Crate:</2> {2} hour of their Collective farm's eggs and cash, at once.": "<0>産卵フィーバー:</0> 相手のコレクティブ農場でめんどりの産卵が {1} 分間 {0}。[i1]<2>たまごの箱:</2> 相手のコレクティブ農場の {2} 時間ぶんのたまごと現金をすぐに。",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "今日の無料ブースト残り: {0}。今日の購入ブースト残り: {1}。",
+  "Free Laying Frenzy": "無料の産卵フィーバー",
+  "Laying Frenzy · [i0] {0}": "産卵フィーバー · [i0] {0}",
+  "Egg Crate · [i0] {0}": "たまごの箱 · [i0] {0}",
+  "You sent {0} a Laying Frenzy!": "{0} に産卵フィーバーを送りました!",
+  "You sent {0} an Egg Crate!": "{0} にたまごの箱を送りました!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their eggs this week: {0}.": "グループの多くが賛成すると、週の残りは新しい人が入れ替わります。今週のたまご: {0}。",
+  "Vote to replace": "入れ替えに投票",
+  "Vote to replace this member?": "このメンバーの入れ替えに投票する?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{1} 人中 {0} 人が賛成。{2} はグループに残ります。",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{1} 人中 {0} 人が賛成。{2} が入れ替わり、新しい農家が加わりました。",
+  "It lasts for good and works on all your farms, the Collective farm too. Each can be picked up to {0} times.": "ずっと有効で、コレクティブ農場も含むすべての農場に効きます。それぞれ最大 {0} 回まで選べます。",
+  "Egg value": "たまごの価値",
+  "Laying speed": "産卵スピード",
+  "Quick hatch": "はやいふ化",
+  "Roomy coops": "広い小屋",
+  "Land deal": "土地のお買い得",
+  "Night shift": "夜勤",
+  "Eggs sell for {0} more · now {1}": "たまごが {0} 高く売れる · いま {1}",
+  "Hens lay {0} faster · now {1}": "めんどりが {0} 速く産む · いま {1}",
+  "The farmhouse hatches {0} faster · now {1}": "家のふ化が {0} 速い · いま {1}",
+  "Coops hold {0} more chickens · now {1}": "小屋に入るにわとりが {0} 多い · いま {1}",
+  "New farms cost {0} less · now {1}": "新しい農場が {0} 安い · いま {1}",
+  "Time away earns {0} more · now {1}": "離れている間の稼ぎが {0} 多い · いま {1}",
+  "Pick a DNA Boost": "DNAブーストを選ぼう",
+  "Your Collective farm and this week's eggs are lost. You keep your DNA Boosts, wins and outfits, and can join a new Collective any time.": "コレクティブ農場と今週のたまごはなくなります。DNAブースト・勝利数・衣装は残り、いつでも新しいコレクティブに参加できます。",
+  "Stay": "残る",
+  "Leave": "抜ける",
+  "Leave this Collective?": "このコレクティブを抜ける?",
+  "Visiting": "訪問中:",
+  "· Farm {0}": "· 農場 {0}",
+  "Back": "戻る",
+  "Collective farm · level {0} of {1}": "コレクティブ農場 · レベル {0}/{1}",
+  "Eggs pay {0}.": "たまごの価値 {0}。",
+  "This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level {0} each Monday. Your own farm waits for you, and keeps earning while you are away.": "今週のあなたのコレクティブ農場です。ここで集めたたまごはすべてグループのぶんになります。毎週月曜にレベル {0} からやり直し。自分の農場は待っていてくれて、離れている間も稼ぎ続けます。",
+  "You need more cash for the next level.": "次のレベルには現金が足りません。",
+  "Back on your own farm.": "自分の農場に戻りました。",
+  "Delete online account": "オンラインアカウントを削除",
+  "This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm's look and your eggs this week. It can't be undone.": "コレクティブから抜け、コレクティブ用にオンラインで保存されているもの(公開名・農場の見た目・今週のたまご)がすべて削除されます。元に戻せません。",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.": "<0>残るもの:</0> このスマホの農場、DNAブースト、コレクティブの勝利数と衣装。あとで新しいアカウントで新しいコレクティブに参加できます。",
+  "Keep my account": "アカウントを残す",
+  "Delete my account": "アカウントを削除",
+  "Delete your online account?": "オンラインアカウントを削除する?",
+  "A new Collective week": "新しいコレクティブの週",
+  "Last week the Collective collected [i0] <1>{0}</1> of {1} eggs, not quite enough.": "先週コレクティブが集めたたまごは {1} 個中 [i0] <1>{0}</1> 個。あと少しでした。",
+  "Your Collective farm starts over at level {0}. Good luck this week!": "コレクティブ農場はレベル {0} からやり直し。今週もがんばろう!",
+  "Your online account was deleted.": "オンラインアカウントを削除しました。",
+  "{0} Collective wins": "コレクティブ {0} 勝",
+  "Win {0} Collective weeks": "コレクティブで {0} 週勝つ",
+  "Win {0} weeks with your Collective to unlock {1}.": "コレクティブで {0} 週勝つと{1}が手に入ります。",
+  "Laurel Wreath": "月桂冠",
+  "Star Crown": "星の王冠",
+  "Champion Sash": "チャンピオンのたすき",
+  "Legend Robe": "レジェンドのローブ",
+  "Winner Rosette": "優勝ロゼット",
+  "Gold Chain": "金のくさり",
+  "Champion outfit": "チャンピオンの衣装",
+  "Legend outfit": "レジェンドの衣装",
+  "You earned the {0}!": "{0}を手に入れた!",
+  "{0} joined your Collective.": "{0} がコレクティブに参加しました。",
+  "{0} sent you a Laying Frenzy! Use it on the Collective farm.": "{0} から産卵フィーバーが届きました!コレクティブ農場で使おう。",
+  "Top level!": "最高レベル!",
+  "Next level": "次のレベル",
+  "Laying Frenzy": "産卵フィーバー",
+  "Egg Crate": "たまごの箱",
+  "Go to the Collective farm to use it.": "使うにはコレクティブ農場へ行こう。",
+  "Every DNA Boost is full": "DNAブーストはすべて最大です",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "すべて最高レベルです。勝利数は衣装のぶんとして数え続けます。",
+  "Your Collective did it!": "コレクティブが目標を達成!",
+  "Together you collected [i0] <1>{0}</1> of {1} eggs last week.": "先週みんなで {1} 個中 [i0] <1>{0}</1> 個のたまごを集めました。",
+  "You won a DNA Boost: pick a lasting bonus for your own farms. You have won {0} weeks.": "DNAブーストを獲得!自分の農場にずっと効くボーナスを選ぼう。これまでに {0} 週勝ちました。",
+  "Pick my DNA Boost": "DNAブーストを選ぶ",
+  "Not enough skill coins.": "スキルコインが足りません。",
+  "You can send {0} bought boosts a day. More tomorrow!": "購入したブーストは1日 {0} 回まで送れます。また明日!",
+  "Your free boost for today is used.": "今日の無料ブーストは使いました。",
+  "+{0} eggs for the group!": "グループに +{0} 個のたまご!",
+  "While you were away: {0} eggs, {1} cash.": "留守中: たまご {0} 個、現金 {1}。",
+  "While you were away: {0} eggs in the nests.": "留守中: 巣にたまご {0} 個。",
+  "From Wednesday you can vote to replace a member who is far behind.": "水曜日から、大きく遅れているメンバーの入れ替えに投票できます。",
+  "Weeks won: {0}. You have both Collective outfits!": "勝った週: {0}。コレクティブの衣装を両方持っています!",
+  "Goal reached! Everyone wins a DNA Boost when the week ends.": "目標達成!週の終わりに全員がDNAブーストを獲得します。",
+  "Top level reached": "最高レベルに到達",
+  "Go to level {0}?": "レベル {0} に進む?",
+  "The Collective farm starts over with one coop, and its eggs pay {0} more. Collective levels don't give skill coins or looks.": "コレクティブ農場は小屋1つからやり直しになり、たまごの価値が {0} 上がります。コレクティブのレベルではスキルコインや見た目はもらえません。",
+  "Egg value is now {0}!": "たまごの価値 が {0} に!",
+  "Egg value {0}": "たまごの価値 {0}",
+  "Laying speed is now {0}!": "産卵スピード が {0} に!",
+  "Laying speed {0}": "産卵スピード {0}",
+  "Quick hatch is now {0}!": "はやいふ化 が {0} に!",
+  "Quick hatch {0}": "はやいふ化 {0}",
+  "Roomy coops is now {0}!": "広い小屋 が {0} に!",
+  "Roomy coops {0}": "広い小屋 {0}",
+  "Land deal is now {0}!": "土地のお買い得 が {0} に!",
+  "Land deal {0}": "土地のお買い得 {0}",
+  "Night shift is now {0}!": "夜勤 が {0} に!",
+  "Night shift {0}": "夜勤 {0}",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -7568,6 +8555,142 @@ const LANG_KO = {
   "That is all the ad rewards for today.": "오늘 광고 보상은 여기까지예요.",
   "Opens after buying {0} farms": "농장 {0}개를 사면 열려요",
   "Keep it for when you like. Works on top of the ad boost. You have {0}.": "원할 때 쓸 수 있게 보관해 둬요. 광고 부스트와 함께 쓸 수 있어요. 보유: {0}개.",
+  "Collective": "컬렉티브",
+  "Collectives": "컬렉티브",
+  "Collectives open on farm {0}. You are on farm {1}.": "컬렉티브는 농장 {0}에서 열려요. 지금은 농장 {1}이에요.",
+  "In a Collective, {0} to {1} farmers share a weekly egg goal. Everyone farms a fresh Collective farm, sends each other boosts, and the whole group wins a DNA Boost for their own farms.": "컬렉티브에서는 농부 {0}~{1}명이 주간 달걀 목표를 함께해요. 모두 새 컬렉티브 농장을 키우고 서로 부스트를 보내며, 그룹 전체가 자기 농장용 DNA 부스트를 얻어요.",
+  "Join a Collective": "컬렉티브 참가",
+  "Team up with {0} to {1} other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level {2} that can grow to level {3}. Your skills and DNA Boosts work there too.": "다른 농부 {0}~{1}명과 팀을 이뤄 주간 달걀 목표에 도전해요. 모두 레벨 {2}의 새 컬렉티브 농장을 받고, 레벨 {3}까지 키울 수 있어요. 스킬과 DNA 부스트도 거기서 효과가 있어요.",
+  "When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.": "일요일 밤까지 그룹의 달걀이 목표에 닿으면 모두 DNA 부스트를 받아요. 자기 농장에 계속 적용되는 보너스예요. 하루에 한 번 무료 부스트를 보내고, 스킬 코인으로 더 보낼 수 있어요. {0}승과 {1}승에는 수탉 의상 세트도 받아요.",
+  "Other players will see you as": "다른 플레이어에게는 이 이름으로 보여요:",
+  "Week ends in {0} {1}": "주간 종료까지 {0} {1}",
+  "Week ends in {0}": "주간 종료까지 {0}",
+  "Each farmer's eggs count up to {0}, so it takes the whole group.": "농부 한 명의 달걀은 {0}까지만 집계돼서 그룹 모두가 필요해요.",
+  "Your Collective farm": "내 컬렉티브 농장",
+  "Level {0} of {1} · your eggs this week {2}": "레벨 {0}/{1} · 이번 주 내 달걀 {2}",
+  "Go there": "가기",
+  "Members ({0} of {1})": "멤버 ({0}/{1})",
+  "You ·": "나 ·",
+  "Farm {0} · [i0] {1} this week": "농장 {0} · 이번 주 [i0] {1}",
+  "Visit": "방문",
+  "Boost": "부스트",
+  "Vote": "투표",
+  "Your DNA Boosts": "내 DNA 부스트",
+  "None yet. Win a Collective week to pick your first.": "아직 없어요. 컬렉티브 한 주를 이기면 첫 번째를 고를 수 있어요.",
+  "Weeks won: {0}. {1} at {2} wins.": "이긴 주: {0}. {2}승에 {1}.",
+  "For now the other members are practice farmers on your phone. Online Collectives with real players arrive with the full launch.": "지금은 다른 멤버가 휴대폰 안의 연습용 농부예요. 실제 플레이어와 함께하는 온라인 컬렉티브는 정식 출시 때 열려요.",
+  "Leave this Collective": "이 컬렉티브 나가기",
+  "Boosts from your group": "그룹에서 온 부스트",
+  "Laying Frenzy on: hens lay twice as fast for {0} {1}.": "산란 열풍 중: {0} {1} 동안 암탉이 두 배 빨리 알을 낳아요.",
+  "Laying Frenzy {0}": "산란 열풍 {0}",
+  "Hens lay {0} for {1} minutes on the Collective farm": "컬렉티브 농장에서 {1}분 동안 암탉 산란 {0}",
+  "Egg Crate {0}": "달걀 상자 {0}",
+  "{0} hour of the Collective farm's eggs and cash, now": "컬렉티브 농장의 {0}시간치 달걀과 현금을 지금",
+  "Pick your DNA Boost ({0})": "DNA 부스트 고르기 ({0})",
+  "Collective farm ({0}/{1})": "컬렉티브 농장 ({0}/{1})",
+  "Next level [i0] {0}": "다음 레벨 [i0] {0}",
+  "Welcome to the Collective farm! Eggs here count for the group.": "컬렉티브 농장에 오신 걸 환영해요! 여기 달걀은 그룹 몫으로 집계돼요.",
+  "You are on the Collective farm": "지금 컬렉티브 농장에 있어요",
+  "Back to my farm": "내 농장으로",
+  "Laying Frenzy for {0} {1}!": "산란 열풍 {0} {1}!",
+  "Send a boost": "부스트 보내기",
+  "<0>Laying Frenzy:</0> their hens lay {0} for {1} minutes on the Collective farm.[i1]<2>Egg Crate:</2> {2} hour of their Collective farm's eggs and cash, at once.": "<0>산란 열풍:</0> 상대의 컬렉티브 농장에서 {1}분 동안 암탉 산란 {0}.[i1]<2>달걀 상자:</2> 상대 컬렉티브 농장의 {2}시간치 달걀과 현금을 바로.",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "오늘 남은 무료 부스트: {0}. 오늘 남은 구매 부스트: {1}.",
+  "Free Laying Frenzy": "무료 산란 열풍",
+  "Laying Frenzy · [i0] {0}": "산란 열풍 · [i0] {0}",
+  "Egg Crate · [i0] {0}": "달걀 상자 · [i0] {0}",
+  "You sent {0} a Laying Frenzy!": "{0}에게 산란 열풍을 보냈어요!",
+  "You sent {0} an Egg Crate!": "{0}에게 달걀 상자를 보냈어요!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their eggs this week: {0}.": "그룹 대부분이 동의하면 남은 한 주 동안 새로운 사람이 자리를 이어받아요. 이번 주 달걀: {0}.",
+  "Vote to replace": "교체 투표",
+  "Vote to replace this member?": "이 멤버 교체에 투표할까요?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{1}명 중 {0}명이 찬성했어요. {2}은(는) 그룹에 남아요.",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{1}명 중 {0}명이 찬성했어요. {2}이(가) 교체되고 새 농부가 들어왔어요.",
+  "It lasts for good and works on all your farms, the Collective farm too. Each can be picked up to {0} times.": "영구적이고 컬렉티브 농장을 포함한 모든 농장에 적용돼요. 각각 최대 {0}번까지 고를 수 있어요.",
+  "Egg value": "달걀 가치",
+  "Laying speed": "산란 속도",
+  "Quick hatch": "빠른 부화",
+  "Roomy coops": "넓은 닭장",
+  "Land deal": "땅 할인",
+  "Night shift": "야간 근무",
+  "Eggs sell for {0} more · now {1}": "달걀이 {0} 더 비싸게 팔려요 · 지금 {1}",
+  "Hens lay {0} faster · now {1}": "암탉이 {0} 더 빨리 낳아요 · 지금 {1}",
+  "The farmhouse hatches {0} faster · now {1}": "집의 부화가 {0} 빨라요 · 지금 {1}",
+  "Coops hold {0} more chickens · now {1}": "닭장에 닭이 {0} 더 들어가요 · 지금 {1}",
+  "New farms cost {0} less · now {1}": "새 농장이 {0} 저렴해요 · 지금 {1}",
+  "Time away earns {0} more · now {1}": "자리를 비운 동안 {0} 더 벌어요 · 지금 {1}",
+  "Pick a DNA Boost": "DNA 부스트를 고르세요",
+  "Your Collective farm and this week's eggs are lost. You keep your DNA Boosts, wins and outfits, and can join a new Collective any time.": "컬렉티브 농장과 이번 주 달걀은 사라져요. DNA 부스트, 승리, 의상은 남고, 언제든 새 컬렉티브에 들어갈 수 있어요.",
+  "Stay": "남기",
+  "Leave": "나가기",
+  "Leave this Collective?": "이 컬렉티브를 나갈까요?",
+  "Visiting": "방문 중:",
+  "· Farm {0}": "· 농장 {0}",
+  "Back": "돌아가기",
+  "Collective farm · level {0} of {1}": "컬렉티브 농장 · 레벨 {0}/{1}",
+  "Eggs pay {0}.": "달걀 수익 {0}.",
+  "This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level {0} each Monday. Your own farm waits for you, and keeps earning while you are away.": "이번 주 내 컬렉티브 농장이에요. 여기서 모은 달걀은 모두 그룹 몫으로 집계돼요. 매주 월요일 레벨 {0}부터 다시 시작해요. 내 농장은 기다려 주고, 자리를 비운 동안에도 계속 벌어요.",
+  "You need more cash for the next level.": "다음 레벨에는 현금이 더 필요해요.",
+  "Back on your own farm.": "내 농장으로 돌아왔어요.",
+  "Delete online account": "온라인 계정 삭제",
+  "This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm's look and your eggs this week. It can't be undone.": "컬렉티브에서 나가고, 컬렉티브용으로 온라인에 저장된 모든 것(공개 이름, 농장 모습, 이번 주 달걀)이 삭제돼요. 되돌릴 수 없어요.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.": "<0>남는 것:</0> 이 휴대폰의 농장, DNA 부스트, 컬렉티브 승리와 의상. 나중에 새 계정으로 새 컬렉티브에 들어갈 수 있어요.",
+  "Keep my account": "계정 유지",
+  "Delete my account": "계정 삭제",
+  "Delete your online account?": "온라인 계정을 삭제할까요?",
+  "A new Collective week": "새로운 컬렉티브 주간",
+  "Last week the Collective collected [i0] <1>{0}</1> of {1} eggs, not quite enough.": "지난주 컬렉티브는 달걀 {1}개 중 [i0] <1>{0}</1>개를 모았어요. 조금 모자랐어요.",
+  "Your Collective farm starts over at level {0}. Good luck this week!": "컬렉티브 농장은 레벨 {0}부터 다시 시작해요. 이번 주도 행운을 빌어요!",
+  "Your online account was deleted.": "온라인 계정을 삭제했어요.",
+  "{0} Collective wins": "컬렉티브 {0}승",
+  "Win {0} Collective weeks": "컬렉티브 {0}주 승리",
+  "Win {0} weeks with your Collective to unlock {1}.": "컬렉티브와 {0}주를 이기면 {1}을(를) 얻어요.",
+  "Laurel Wreath": "월계관",
+  "Star Crown": "별 왕관",
+  "Champion Sash": "챔피언 띠",
+  "Legend Robe": "전설의 로브",
+  "Winner Rosette": "우승 로제트",
+  "Gold Chain": "금목걸이",
+  "Champion outfit": "챔피언 의상",
+  "Legend outfit": "전설 의상",
+  "You earned the {0}!": "{0}을(를) 얻었어요!",
+  "{0} joined your Collective.": "{0}이(가) 컬렉티브에 들어왔어요.",
+  "{0} sent you a Laying Frenzy! Use it on the Collective farm.": "{0}이(가) 산란 열풍을 보냈어요! 컬렉티브 농장에서 쓰세요.",
+  "Top level!": "최고 레벨!",
+  "Next level": "다음 레벨",
+  "Laying Frenzy": "산란 열풍",
+  "Egg Crate": "달걀 상자",
+  "Go to the Collective farm to use it.": "사용하려면 컬렉티브 농장으로 가세요.",
+  "Every DNA Boost is full": "DNA 부스트가 모두 최대예요",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "모두 최고 레벨이에요. 승리는 계속 의상을 위해 집계돼요.",
+  "Your Collective did it!": "컬렉티브가 해냈어요!",
+  "Together you collected [i0] <1>{0}</1> of {1} eggs last week.": "지난주 함께 달걀 {1}개 중 [i0] <1>{0}</1>개를 모았어요.",
+  "You won a DNA Boost: pick a lasting bonus for your own farms. You have won {0} weeks.": "DNA 부스트를 얻었어요! 내 농장에 계속 적용되는 보너스를 고르세요. 지금까지 {0}주 이겼어요.",
+  "Pick my DNA Boost": "DNA 부스트 고르기",
+  "Not enough skill coins.": "스킬 코인이 부족해요.",
+  "You can send {0} bought boosts a day. More tomorrow!": "구매 부스트는 하루 {0}번까지 보낼 수 있어요. 내일 또!",
+  "Your free boost for today is used.": "오늘의 무료 부스트는 이미 썼어요.",
+  "+{0} eggs for the group!": "그룹에 달걀 +{0}!",
+  "While you were away: {0} eggs, {1} cash.": "자리를 비운 동안: 달걀 {0}개, 현금 {1}.",
+  "While you were away: {0} eggs in the nests.": "자리를 비운 동안: 둥지에 달걀 {0}개.",
+  "From Wednesday you can vote to replace a member who is far behind.": "수요일부터 많이 뒤처진 멤버의 교체에 투표할 수 있어요.",
+  "Weeks won: {0}. You have both Collective outfits!": "이긴 주: {0}. 컬렉티브 의상을 둘 다 가졌어요!",
+  "Goal reached! Everyone wins a DNA Boost when the week ends.": "목표 달성! 주가 끝나면 모두 DNA 부스트를 받아요.",
+  "Top level reached": "최고 레벨 도달",
+  "Go to level {0}?": "레벨 {0}(으)로 갈까요?",
+  "The Collective farm starts over with one coop, and its eggs pay {0} more. Collective levels don't give skill coins or looks.": "컬렉티브 농장은 닭장 하나로 다시 시작하고, 달걀 수익이 {0} 늘어요. 컬렉티브 레벨로는 스킬 코인이나 외형을 얻지 않아요.",
+  "Egg value is now {0}!": "달걀 가치 이제 {0}!",
+  "Egg value {0}": "달걀 가치 {0}",
+  "Laying speed is now {0}!": "산란 속도 이제 {0}!",
+  "Laying speed {0}": "산란 속도 {0}",
+  "Quick hatch is now {0}!": "빠른 부화 이제 {0}!",
+  "Quick hatch {0}": "빠른 부화 {0}",
+  "Roomy coops is now {0}!": "넓은 닭장 이제 {0}!",
+  "Roomy coops {0}": "넓은 닭장 {0}",
+  "Land deal is now {0}!": "땅 할인 이제 {0}!",
+  "Land deal {0}": "땅 할인 {0}",
+  "Night shift is now {0}!": "야간 근무 이제 {0}!",
+  "Night shift {0}": "야간 근무 {0}",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -8432,6 +9555,142 @@ const LANG_ZH = {
   "That is all the ad rewards for today.": "今天的广告奖励都领完啦。",
   "Opens after buying {0} farms": "买下 {0} 个农场后开启",
   "Keep it for when you like. Works on top of the ad boost. You have {0}.": "想用的时候再用。可叠加在广告加成上。你有 {0} 个。",
+  "Collective": "合作社",
+  "Collectives": "合作社",
+  "Collectives open on farm {0}. You are on farm {1}.": "合作社在第 {0} 个农场开放。你现在在第 {1} 个农场。",
+  "In a Collective, {0} to {1} farmers share a weekly egg goal. Everyone farms a fresh Collective farm, sends each other boosts, and the whole group wins a DNA Boost for their own farms.": "在合作社里，{0} 到 {1} 位农夫共享每周的鸡蛋目标。每人经营一个全新的合作社农场，互送加成，全组都能为自己的农场赢得DNA强化。",
+  "Join a Collective": "加入合作社",
+  "Team up with {0} to {1} other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level {2} that can grow to level {3}. Your skills and DNA Boosts work there too.": "与另外 {0} 到 {1} 位农夫组队，完成每周鸡蛋目标。每人获得一个从第 {2} 级开始、最高可升到第 {3} 级的新合作社农场。你的技能和DNA强化在那里同样有效。",
+  "When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.": "如果全组的鸡蛋在周日晚上前达成目标，每人都能获得DNA强化：对自己农场永久有效的加成。每天可以免费互送一次加成，用技能币还能送更多。达到 {0} 胜和 {1} 胜时，你的公鸡还会获得一整套服装。",
+  "Other players will see you as": "其他玩家看到的你的名字是",
+  "Week ends in {0} {1}": "本周还剩 {0} {1}",
+  "Week ends in {0}": "本周还剩 {0}",
+  "Each farmer's eggs count up to {0}, so it takes the whole group.": "每位农夫的鸡蛋最多计入 {0}，所以需要全组一起努力。",
+  "Your Collective farm": "你的合作社农场",
+  "Level {0} of {1} · your eggs this week {2}": "等级 {0}/{1} · 你本周的鸡蛋 {2}",
+  "Go there": "前往",
+  "Members ({0} of {1})": "成员 ({0}/{1})",
+  "You ·": "你 ·",
+  "Farm {0} · [i0] {1} this week": "农场 {0} · 本周 [i0] {1}",
+  "Visit": "拜访",
+  "Boost": "加成",
+  "Vote": "投票",
+  "Your DNA Boosts": "你的DNA强化",
+  "None yet. Win a Collective week to pick your first.": "还没有。赢下一周合作社挑战就能选择第一个。",
+  "Weeks won: {0}. {1} at {2} wins.": "获胜周数：{0}。{2} 胜时获得{1}。",
+  "For now the other members are practice farmers on your phone. Online Collectives with real players arrive with the full launch.": "目前其他成员是你手机上的练习农夫。与真实玩家一起的在线合作社将在正式上线时推出。",
+  "Leave this Collective": "退出这个合作社",
+  "Boosts from your group": "来自小组的加成",
+  "Laying Frenzy on: hens lay twice as fast for {0} {1}.": "下蛋狂潮进行中：母鸡下蛋速度翻倍，还剩 {0} {1}。",
+  "Laying Frenzy {0}": "下蛋狂潮 {0}",
+  "Hens lay {0} for {1} minutes on the Collective farm": "合作社农场上母鸡下蛋 {0}，持续 {1} 分钟",
+  "Egg Crate {0}": "鸡蛋箱 {0}",
+  "{0} hour of the Collective farm's eggs and cash, now": "立即获得合作社农场 {0} 小时的鸡蛋和现金",
+  "Pick your DNA Boost ({0})": "选择你的DNA强化 ({0})",
+  "Collective farm ({0}/{1})": "合作社农场 ({0}/{1})",
+  "Next level [i0] {0}": "下一级 [i0] {0}",
+  "Welcome to the Collective farm! Eggs here count for the group.": "欢迎来到合作社农场！这里的鸡蛋都计入小组。",
+  "You are on the Collective farm": "你在合作社农场",
+  "Back to my farm": "回到我的农场",
+  "Laying Frenzy for {0} {1}!": "下蛋狂潮 {0} {1}！",
+  "Send a boost": "赠送加成",
+  "<0>Laying Frenzy:</0> their hens lay {0} for {1} minutes on the Collective farm.[i1]<2>Egg Crate:</2> {2} hour of their Collective farm's eggs and cash, at once.": "<0>下蛋狂潮：</0>对方合作社农场的母鸡下蛋 {0}，持续 {1} 分钟。[i1]<2>鸡蛋箱：</2>立即获得对方合作社农场 {2} 小时的鸡蛋和现金。",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "今天剩余免费加成：{0}。今天剩余购买加成：{1}。",
+  "Free Laying Frenzy": "免费下蛋狂潮",
+  "Laying Frenzy · [i0] {0}": "下蛋狂潮 · [i0] {0}",
+  "Egg Crate · [i0] {0}": "鸡蛋箱 · [i0] {0}",
+  "You sent {0} a Laying Frenzy!": "你给 {0} 送了下蛋狂潮！",
+  "You sent {0} an Egg Crate!": "你给 {0} 送了鸡蛋箱！",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their eggs this week: {0}.": "如果小组多数人同意，本周剩下的时间将由新人接替。对方本周的鸡蛋：{0}。",
+  "Vote to replace": "投票替换",
+  "Vote to replace this member?": "投票替换这位成员？",
+  "{0} of {1} voted yes. {2} stays in the group.": "{1} 人中 {0} 人赞成。{2} 留在小组中。",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{1} 人中 {0} 人赞成。{2} 被替换，一位新农夫加入了。",
+  "It lasts for good and works on all your farms, the Collective farm too. Each can be picked up to {0} times.": "永久有效，对你所有的农场都生效，包括合作社农场。每种最多可选 {0} 次。",
+  "Egg value": "鸡蛋价值",
+  "Laying speed": "下蛋速度",
+  "Quick hatch": "快速孵化",
+  "Roomy coops": "宽敞鸡舍",
+  "Land deal": "土地优惠",
+  "Night shift": "夜班",
+  "Eggs sell for {0} more · now {1}": "鸡蛋售价提高 {0} · 当前 {1}",
+  "Hens lay {0} faster · now {1}": "母鸡下蛋快 {0} · 当前 {1}",
+  "The farmhouse hatches {0} faster · now {1}": "农舍孵化快 {0} · 当前 {1}",
+  "Coops hold {0} more chickens · now {1}": "鸡舍可多容纳 {0} 的鸡 · 当前 {1}",
+  "New farms cost {0} less · now {1}": "新农场便宜 {0} · 当前 {1}",
+  "Time away earns {0} more · now {1}": "离开期间多赚 {0} · 当前 {1}",
+  "Pick a DNA Boost": "选择一个DNA强化",
+  "Your Collective farm and this week's eggs are lost. You keep your DNA Boosts, wins and outfits, and can join a new Collective any time.": "你的合作社农场和本周的鸡蛋会丢失。DNA强化、胜场和服装会保留，你随时可以加入新的合作社。",
+  "Stay": "留下",
+  "Leave": "退出",
+  "Leave this Collective?": "退出这个合作社？",
+  "Visiting": "正在拜访",
+  "· Farm {0}": "· 农场 {0}",
+  "Back": "返回",
+  "Collective farm · level {0} of {1}": "合作社农场 · 等级 {0}/{1}",
+  "Eggs pay {0}.": "鸡蛋收益 {0}。",
+  "This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level {0} each Monday. Your own farm waits for you, and keeps earning while you are away.": "这是你本周的合作社农场。你在这里收集的每个鸡蛋都计入小组。每周一从第 {0} 级重新开始。你自己的农场会等着你，离开时也会继续赚钱。",
+  "You need more cash for the next level.": "下一级需要更多现金。",
+  "Back on your own farm.": "回到了你自己的农场。",
+  "Delete online account": "删除在线账号",
+  "This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm's look and your eggs this week. It can't be undone.": "这会让你退出合作社，并删除为合作社在线保存的所有内容：你的公开名字、农场外观和本周的鸡蛋。此操作无法撤销。",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.": "<0>会保留：</0>这台手机上的农场、DNA强化、合作社胜场和服装。之后你可以用新账号加入新的合作社。",
+  "Keep my account": "保留我的账号",
+  "Delete my account": "删除我的账号",
+  "Delete your online account?": "删除你的在线账号？",
+  "A new Collective week": "新的合作社周",
+  "Last week the Collective collected [i0] <1>{0}</1> of {1} eggs, not quite enough.": "上周合作社收集了 [i0] <1>{0}</1>/{1} 个鸡蛋，差一点点。",
+  "Your Collective farm starts over at level {0}. Good luck this week!": "你的合作社农场从第 {0} 级重新开始。本周好运！",
+  "Your online account was deleted.": "你的在线账号已删除。",
+  "{0} Collective wins": "合作社 {0} 胜",
+  "Win {0} Collective weeks": "赢得 {0} 周合作社挑战",
+  "Win {0} weeks with your Collective to unlock {1}.": "和合作社赢下 {0} 周即可解锁{1}。",
+  "Laurel Wreath": "月桂花环",
+  "Star Crown": "星之王冠",
+  "Champion Sash": "冠军绶带",
+  "Legend Robe": "传奇长袍",
+  "Winner Rosette": "优胜花结",
+  "Gold Chain": "金链子",
+  "Champion outfit": "冠军服装",
+  "Legend outfit": "传奇服装",
+  "You earned the {0}!": "你获得了{0}！",
+  "{0} joined your Collective.": "{0} 加入了你的合作社。",
+  "{0} sent you a Laying Frenzy! Use it on the Collective farm.": "{0} 送了你下蛋狂潮！去合作社农场使用吧。",
+  "Top level!": "最高等级！",
+  "Next level": "下一级",
+  "Laying Frenzy": "下蛋狂潮",
+  "Egg Crate": "鸡蛋箱",
+  "Go to the Collective farm to use it.": "前往合作社农场使用。",
+  "Every DNA Boost is full": "所有DNA强化都已满级",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "你已全部满级。胜场仍会计入服装进度。",
+  "Your Collective did it!": "你的合作社成功了！",
+  "Together you collected [i0] <1>{0}</1> of {1} eggs last week.": "上周大家一起收集了 [i0] <1>{0}</1>/{1} 个鸡蛋。",
+  "You won a DNA Boost: pick a lasting bonus for your own farms. You have won {0} weeks.": "你赢得了DNA强化：为自己的农场选择一个永久加成。你已赢得 {0} 周。",
+  "Pick my DNA Boost": "选择我的DNA强化",
+  "Not enough skill coins.": "技能币不足。",
+  "You can send {0} bought boosts a day. More tomorrow!": "每天最多可送 {0} 个购买的加成。明天再来！",
+  "Your free boost for today is used.": "今天的免费加成已用完。",
+  "+{0} eggs for the group!": "为小组增加 +{0} 个鸡蛋！",
+  "While you were away: {0} eggs, {1} cash.": "你离开期间：{0} 个鸡蛋，{1} 现金。",
+  "While you were away: {0} eggs in the nests.": "你离开期间：窝里有 {0} 个鸡蛋。",
+  "From Wednesday you can vote to replace a member who is far behind.": "从周三起，你可以投票替换远远落后的成员。",
+  "Weeks won: {0}. You have both Collective outfits!": "获胜周数：{0}。你已拥有两套合作社服装！",
+  "Goal reached! Everyone wins a DNA Boost when the week ends.": "目标达成！本周结束时每人都能获得DNA强化。",
+  "Top level reached": "已达最高等级",
+  "Go to level {0}?": "升到第 {0} 级？",
+  "The Collective farm starts over with one coop, and its eggs pay {0} more. Collective levels don't give skill coins or looks.": "合作社农场会从一个鸡舍重新开始，鸡蛋收益提高 {0}。合作社等级不会给技能币或外观。",
+  "Egg value is now {0}!": "鸡蛋价值现在是 {0}！",
+  "Egg value {0}": "鸡蛋价值 {0}",
+  "Laying speed is now {0}!": "下蛋速度现在是 {0}！",
+  "Laying speed {0}": "下蛋速度 {0}",
+  "Quick hatch is now {0}!": "快速孵化现在是 {0}！",
+  "Quick hatch {0}": "快速孵化 {0}",
+  "Roomy coops is now {0}!": "宽敞鸡舍现在是 {0}！",
+  "Roomy coops {0}": "宽敞鸡舍 {0}",
+  "Land deal is now {0}!": "土地优惠现在是 {0}！",
+  "Land deal {0}": "土地优惠 {0}",
+  "Night shift is now {0}!": "夜班现在是 {0}！",
+  "Night shift {0}": "夜班 {0}",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -9303,12 +10562,63 @@ function eventNow(now = Date.now()) {
   return { id, ...EVENTS[id], ends: sat + 2 * 86400e3 };
 }
 
-return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,JAR,CALENDAR,VISITOR,EVENTS,eventNow};
+// ---- Collectives: 4 to 6 players farm a shared weekly egg goal on a fresh Collective farm ----
+// Opens on farm 5. Each player's Collective farm starts at level 1 every week and can go to level 100,
+// with the player's skills and DNA Boosts working on it. The group wins when all its eggs together reach
+// the target. levelCost makes Collective levels dearer than normal farms, so level 100 stays out of reach.
+const CO = {
+  unlockFarms: 4,          // farms bought before the Collective opens (farm 5)
+  minMembers: 4, maxMembers: 6,
+  maxLevel: 99,            // levels 1..100 (farms bought 0..99)
+  levelCost: 1.6,          // each Collective level costs this much more than the same normal farm, compounding
+  target: 4.5e9,           // eggs the whole group needs in a week: 5 casual players' week (12 min a day, test/collective-sim.mjs)
+  shareCap: 0.4,           // one player's eggs count up to 40% of the target, so it takes at least three players
+  voteAfterDays: 2,        // votes open on day 3 of the week
+  freePerDay: 1, paidPerDay: 5,
+};
+// Boosts players send each other (bought with skill coins; one free Laying Frenzy a day)
+const CO_BOOSTS = [
+  { id: 'frenzy', name: 'Laying Frenzy', coins: 10, mult: 2, mins: 30 },
+  { id: 'crate', name: 'Egg Crate', coins: 20, hours: 1 },
+];
+// DNA Boosts: one pick per weekly win, each up to 10 picks. None of them touch skill coins.
+const DNA = [
+  { id: 'value', name: 'Egg value', per: 0.025, desc: 'Eggs sell for 2.5% more' },
+  { id: 'lay', name: 'Laying speed', per: 0.025, desc: 'Hens lay 2.5% faster' },
+  { id: 'hatch', name: 'Quick hatch', per: 0.025, desc: 'The farmhouse hatches 2.5% faster' },
+  { id: 'cap', name: 'Roomy coops', per: 0.025, desc: 'Coops hold 2.5% more chickens' },
+  { id: 'farm', name: 'Land deal', per: 0.025, desc: 'New farms cost 2.5% less' },
+  { id: 'away', name: 'Night shift', per: 0.05, desc: 'Time away earns 5% more' },
+];
+const DNA_MAX = 10;
+// Full outfits for 25 and 50 weekly wins
+const CO_OUTFITS = [
+  { wins: 25, name: 'Champion outfit', items: [['hat', 'laurel'], ['costume', 'sash'], ['acc', 'rosette']] },
+  { wins: 50, name: 'Legend outfit', items: [['hat', 'starcrown'], ['costume', 'robe'], ['acc', 'chain']] },
+];
+// (src 'co': won in Collectives, never sold)
+HATS.push({ id: 'laurel', name: 'Laurel Wreath', icon: '', src: 'co', wins: 25 }, { id: 'starcrown', name: 'Star Crown', icon: '', src: 'co', wins: 50 });
+COSTUMES.push({ id: 'sash', name: 'Champion Sash', icon: '', src: 'co', wins: 25 }, { id: 'robe', name: 'Legend Robe', icon: '', src: 'co', wins: 50 });
+ACCS.push({ id: 'rosette', name: 'Winner Rosette', icon: '', src: 'co', wins: 25 }, { id: 'chain', name: 'Gold Chain', icon: '', src: 'co', wins: 50 });
+// Names other players see. Never typed in, so nothing unkind can show up in someone else's game.
+const CO_ADJ = ['Sunny', 'Plucky', 'Brave', 'Jolly', 'Speckled', 'Golden', 'Fluffy', 'Clever', 'Happy', 'Lucky', 'Merry', 'Swift', 'Quiet', 'Bold', 'Cozy', 'Dusty'];
+const CO_NAMES = ['Nugget', 'Biscuit', 'Pepper', 'Clucky', 'Waffles', 'Pip', 'Daisy', 'Maple', 'Pickles', 'Sprout', 'Noodle', 'Peanut', 'Tofu', 'Buttons', 'Ginger', 'Mochi', 'Pudding', 'Hazel', 'Rusty', 'Olive'];
+const CO_GROUP = ['Roost', 'Flock', 'Coop', 'Nest', 'Brood', 'Clutch'];
+// Weeks run Monday to Sunday, Australian Eastern time (like the daily challenges)
+const weekOf = (now = Date.now()) => Math.floor((aestDay(now) + 3) / 7);
+const weekStart = (w) => (w * 7 - 3) * 86400e3 - 10 * 3600e3;
+const WEEK_MS = 7 * 86400e3;
+// Stage 1 members: eggs a week on the Collective farm for each play style, and how a week's eggs build up
+// day by day (share of the week's eggs collected by the end of day 0..7). From test/collective-sim.mjs.
+const CO_PROFILES = { idle: 2.2e7, casual: 9.1e8, regular: 4.6e9, hardcore: 6.6e9 };
+const CO_CURVE = [0, 0.03, 0.17, 0.32, 0.49, 0.63, 0.83, 1];
+
+return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,CO_PROFILES,CO_CURVE};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences (upgrades, skills, achievements, looks, farms), so the
 // translator can swap each one in as a single piece: "Unlocks Golden Comb" and "Unlocks Top Hat" share one key.
-const { COOP_UPG, HOUSE_UPG, SKILLS, ACHIEVEMENTS, ITEMS, farmName, COOP_TECH } = M_data;
+const { COOP_UPG, HOUSE_UPG, SKILLS, ACHIEVEMENTS, ITEMS, farmName, COOP_TECH, CO_ADJ, CO_NAMES, CO_GROUP, CO_OUTFITS } = M_data;
 
 function gameNames() {
   const out = [];
@@ -9316,6 +10626,9 @@ function gameNames() {
   for (const x of [...COOP_UPG, ...HOUSE_UPG, ...SKILLS, ...ACHIEVEMENTS, ...COOP_TECH]) out.push(x.name);
   for (const list of Object.values(ITEMS)) for (const it of list) out.push(it.name);
   out.push(farmName(0));
+  // Collective players and groups (made from word lists, so every possible one is known)
+  for (const a of CO_ADJ) { for (const n of CO_NAMES) out.push(`${a} ${n}`); for (const g of CO_GROUP) out.push(`The ${a} ${g}`); }
+  for (const o of CO_OUTFITS) out.push(o.name);
   return out;
 }
 
@@ -9323,7 +10636,7 @@ return {gameNames};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, } = M_data;
+const { BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, } = M_data;
 
 const { rng, dayKey, setNumberStyle } = M_util;
 
@@ -9372,6 +10685,9 @@ function newState() {
     tut: 0,                   // guided start step (99 = done)
     playTime: 0,              // seconds played with the game open (Me > My stats)
     seenBuild: 0,             // newest build whose "What's new" the player has seen
+    co: null,                 // Collective membership and the Collective farm (see collective.js), null until joined
+    dna: {},                  // DNA Boosts won in Collectives: { value: 2 } = picked twice
+    coWins: 0,                // Collective weeks won
   };
 }
 
@@ -9387,6 +10703,15 @@ const G = {
 const on = (fn) => G.listeners.push(fn);
 const emit = (type, data = {}) => { for (const fn of G.listeners) fn(type, data); };
 const lvl = (o, id) => o[id] || 0;
+// ---------- Collective farm ----------
+// While the player is on the Collective farm (G.s.co.active), the farm fields of the save hold the
+// Collective farm and G.s.co.other holds their own farm, so every rule below works on either farm.
+const CO_FIELDS = ['cash', 'coops', 'hu', 'farms', 'sel'];
+const onCoFarm = () => !!(G.s.co && G.s.co.active);
+const mainFarms = () => (onCoFarm() ? G.s.co.other.farms : G.s.farms);
+const dnaLevel = (id) => Math.min(DNA_MAX, lvl(G.s.dna || {}, id));
+const dnaBonus = (id) => dnaLevel(id) * DNA.find((d) => d.id === id).per;
+function freshCoFarm() { const coops = freshCoops(); techStart(coops[0]); return { cash: 0, coops, hu: {}, farms: 0, sel: 0 }; }
 
 // ---------- derived stats ----------
 const skillLevel = (id) => lvl(G.s.skills, id);
@@ -9406,7 +10731,7 @@ function recalc() {
   const A = (k) => add[k] || 0, M = (k) => mul[k] || 1;
   const tf = st.tech = techFx(s.ach);   // coop gadgets (Me > Coops)
   st.batch = 1 + hu('batch') + A('batch');
-  st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch'));
+  st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch') * (1 - dnaBonus('hatch')));
   st.autoMul = M('auto');
   st.twin = A('twin'); st.crow = A('crow');
   st.autoHatch = hu('autohatch') > 0;
@@ -9416,18 +10741,20 @@ function recalc() {
   st.boost = (s.boostUntil || 0) > Date.now() ? BOOST.mult : 1;
   st.rush = (s.rushUntil || 0) > Date.now() ? COIN_BOOSTS[0].mult : 1;
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value);
+  const onCo = onCoFarm();
+  st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Laying Frenzy sent by a Collective member
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value'));
   st.tapBonus = 1 + A('tap');
-  st.offlineEff = Math.min(1.5, 0.5 + A('offline'));
+  st.offlineEff = Math.min(1.5, 0.5 + A('offline')) * (1 + dnaBonus('away'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
   const fest = eventNow() && eventNow().id === 'golden';
   st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1));
   st.discount = Math.min(0.9, A('discount'));
   st.coopDisc = Math.min(0.9, A('coopdisc'));
-  st.farmDisc = Math.min(0.9, A('farmdisc'));
+  st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm'));
   st.coop = s.coops.map((c, i) => {
-    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay)), value = eggValue(i) * st.valueMult;
-    const cap = capAt(c.cap) + A('cap');
+    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay) / (1 + dnaBonus('lay')) / st.frenzy), value = eggValue(i) * st.valueMult;
+    const cap = Math.floor((capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap')));
     const eggRate = c.own ? c.chickens / interval : 0;
     return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest') + tf.nest) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
   });
@@ -9512,6 +10839,7 @@ function collect(i, manual = false) {
   c.eggs -= n;
   G.s.cash += cash;
   G.s.total += n;
+  if (onCoFarm()) G.s.co.eggs += n;   // eggs on the Collective farm count toward the group's weekly goal
   dailyAdd('eggs', n);
   return { n, cash };
 }
@@ -9541,7 +10869,7 @@ function collectAll() {
 }
 
 function tick(dt) {
-  if ((G.st.boost > 1 && (G.s.boostUntil || 0) <= Date.now()) || (G.st.rush > 1 && (G.s.rushUntil || 0) <= Date.now())) recalc(); // a cash boost ended
+  if ((G.st.boost > 1 && (G.s.boostUntil || 0) <= Date.now()) || (G.st.rush > 1 && (G.s.rushUntil || 0) <= Date.now()) || (G.st.frenzy > 1 && (G.s.co.frenzyUntil || 0) <= Date.now())) recalc(); // a boost ended
   const s = G.s;
   if (G.hatchCd > 0) G.hatchCd = Math.max(0, G.hatchCd - dt);
   s.coops.forEach((c, i) => {
@@ -9623,17 +10951,17 @@ function buyHouseUpgrade(id, qty = 1) {
 }
 
 // ---------- prestige: buy a new farm (up to 100) ----------
-const allFarmsOwned = () => G.s.farms >= BUYABLE_FARMS;
+const allFarmsOwned = () => G.s.farms >= (onCoFarm() ? CO.maxLevel : BUYABLE_FARMS);
 // Each farm bought unlocks one more cosmetic (see FARM_REWARDS). Called on purchase and on load so nothing is ever missed.
 function grantFarmRewards() {
   const fresh = [];
-  for (let k = 1; k <= Math.min(G.s.farms, FARM_REWARDS.length); k++) {
+  for (let k = 1; k <= Math.min(mainFarms(), FARM_REWARDS.length); k++) {
     const r = FARM_REWARDS[k - 1], key = `${r.slot}:${r.id}`;
     if (!G.s.owned[key]) { G.s.owned[key] = 1; fresh.push(r); }
   }
   return fresh;
 }
-const nextFarmCost = () => (allFarmsOwned() ? Infinity : Math.ceil(farmCost(G.s.farms) * (1 - G.st.farmDisc)));
+const nextFarmCost = () => (allFarmsOwned() ? Infinity : farmCostAt(G.s.farms));
 // Is there anything the player could buy or claim right now? (for the "saving up" hint)
 function canBuyAnything() {
   const s = G.s;
@@ -9644,11 +10972,21 @@ function canBuyAnything() {
   return s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target);
 }
 const canBuyFarm = () => !allFarmsOwned() && G.s.cash >= nextFarmCost();
-const farmCostAt = (n) => Math.ceil(farmCost(n) * (1 - G.st.farmDisc));
+const farmCostAt = (n) => Math.ceil(farmCost(n) * (onCoFarm() ? Math.pow(CO.levelCost, n + 1) : 1) * (1 - G.st.farmDisc));
 const farmCoinsAt = (n) => farmCoins(n) + (G.st.fx.add.farmcoins || 0);
 function buyFarm() {
   const s = G.s;
   if (!canBuyFarm()) return false;
+  if (onCoFarm()) {   // a new Collective level: no coins or looks, just a fresh farm with a bigger egg bonus
+    s.cash -= nextFarmCost();
+    s.farms++;
+    s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
+    s.coops = freshCoops(); techStart(s.coops[0]); s.hu = {}; s.sel = 0;
+    G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
+    recalc();
+    emit('newfarm', { farms: s.farms, coins: 0, reward: null, co: true });
+    return true;
+  }
   const gain = farmCoinsAt(s.farms) * (eventNow() && eventNow().id === 'farms' ? 2 : 1);
   s.farms++;
   s.coins += gain;
@@ -9685,7 +11023,7 @@ function buySkill(id) {
 }
 
 // ---------- achievements ----------
-const statValue = (stat) => (stat === 'skills' ? skillLevels() : G.s[stat] || 0);
+const statValue = (stat) => (stat === 'skills' ? skillLevels() : stat === 'farms' ? mainFarms() : G.s[stat] || 0);
 function checkAchievements() {
   const s = G.s, fresh = [];
   for (const a of ACHIEVEMENTS) {
@@ -9702,7 +11040,9 @@ function checkAchievements() {
 }
 
 // ---------- cosmetics (bought with coins in the Store) ----------
-const owns = (slot, id) => isFree(slot, id) || !!G.s.owned[`${slot}:${id}`];
+// Collective outfits belong to whoever has won enough weeks
+const coWon = (slot, id) => { const it = itemOf(slot, id); return !!it && it.src === 'co' && (G.s.coWins || 0) >= it.wins; };
+const owns = (slot, id) => isFree(slot, id) || !!G.s.owned[`${slot}:${id}`] || coWon(slot, id);
 // Pays out a coin pack once per store transaction. Either the normal or the first-purchase product id works.
 // Returns the coins added (0 if already paid or unknown).
 const packOf = (productId) => COIN_PACKS.find((p) => p.id === productId || firstId(p.id) === productId);
@@ -9896,7 +11236,7 @@ function applyOffline(now = Date.now()) {
     const q = G.st.coop[i];
     if (!c.own || q.eggRate <= 0) return;
     const made = q.eggRate * elapsed * G.st.offlineEff * (ownsPro() ? PRO.awayMult : 1);   // Pro Farmer: time away counts double
-    if (G.st.autoCollect) { eggs += made; cash += made * q.value; s.total += made; }
+    if (G.st.autoCollect) { eggs += made; cash += made * q.value; s.total += made; if (onCoFarm()) s.co.eggs += made; }
     else { const add = Math.min(q.eggCap - c.eggs, made); if (add > 0) { c.eggs += add; eggs += add; } }
   });
   s.cash += cash;
@@ -9981,6 +11321,7 @@ function load() {
     }
   }
   sanitizeNumbers();
+  sanitizeCo();
   // farmhouse picks: only known parts
   G.s.techHide = Array.isArray(G.s.techHide) ? [...new Set(G.s.techHide.filter((id) => COOP_TECH.some((t) => t.id === id)))] : [];
   if (Array.isArray(G.s.house)) G.s.house = [...new Set(G.s.house.filter((p) => typeof p === 'string' && isFinite(housePartFarm(p))))]; else G.s.house = null;
@@ -10026,11 +11367,35 @@ function sanitizeNumbers() {
   }
   s.maxCoops = Math.max(1, Math.floor(s.maxCoops), s.coops.filter((c) => c.own).length);
 }
+// Collective data from a save: anything odd is dropped rather than trusted.
+function sanitizeCo() {
+  const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
+  const d = s.dna && typeof s.dna === 'object' ? s.dna : {};
+  s.dna = {};
+  for (const k of DNA) if (d[k.id]) s.dna[k.id] = Math.floor(fix(d[k.id], 0, DNA_MAX));
+  s.coWins = Math.floor(fix(s.coWins));
+  const c = s.co;
+  if (!c || typeof c !== 'object' || !c.group || !Array.isArray(c.group.members)) { s.co = null; return; }
+  const farm = (f) => {
+    const b = freshCoFarm();
+    if (!f || typeof f !== 'object') return b;
+    const coops = b.coops.map((x, i) => ({ ...x, ...(Array.isArray(f.coops) && f.coops[i]) }));
+    return { cash: fix(f.cash), coops, hu: f.hu && typeof f.hu === 'object' ? f.hu : {}, farms: Math.floor(fix(f.farms, 0, CO.maxLevel)), sel: Math.floor(fix(f.sel, 0, MAX_COOPS - 1)) };
+  };
+  c.other = farm(c.other);
+  c.active = !!c.active;
+  if (c.active) s.farms = Math.floor(Math.min(s.farms, CO.maxLevel));
+  for (const k of ['eggs', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined']) c[k] = fix(c[k]);
+  c.picks = Math.floor(Math.min(c.picks, 52));
+  if (!Array.isArray(c.inbox)) c.inbox = [];
+  if (!c.sent || typeof c.sent !== 'object') c.sent = { day: '', free: 0, paid: 0 };
+}
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
+const RESET_KEEPS = ['co', 'dna', 'coWins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
 function resetSave() {
+  if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
   G.s = newState();
@@ -10045,7 +11410,250 @@ function resetSave() {
   sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+})();
+const M_collective = (() => {
+// Collectives: 4 to 6 players share a weekly egg goal. Each plays a Collective farm that starts at level 1
+// every week; their skills and DNA Boosts work on it. No DOM here, so it can be tested in Node.
+//
+// Stage 1 (now): the other members are made-up players run on this phone. Each has a play style
+// (how many eggs a week it farms), a look and a home farm, all made from the group's seed, so the
+// group is the same every time the game opens. Everything they do is worked out from the clock.
+// Stage 2 (launch): `service` below is swapped for Firebase (see FIREBASE.md). The calls stay the same:
+// join, members, send, vote, leave, deleteAccount. Only made-up member code lives in this file.
+const { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, DNA, DNA_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, WEEK_MS, aestDay, FEATHERS, HATS, COSTUMES, ACCS, THEMES, COMBS, FARM_REWARDS, MAX_COOPS, } = M_data;
+
+const { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec } = M_state;
+
+const { rng, hashStr } = M_util;
+
+
+const DAY = 86400e3;
+const pick = (r, list) => list[Math.floor(r() * list.length)];
+const coUnlocked = () => mainFarms() >= CO.unlockFarms;
+const inCollective = () => !!G.s.co;
+// The name other players see. Made from word lists, never typed in.
+const publicName = (seed = G.s.seed) => { const h = hashStr('name' + seed); return `${CO_ADJ[h % CO_ADJ.length]} ${CO_NAMES[(h >>> 5) % CO_NAMES.length]}`; };
+
+// ---------- made-up members (Stage 1) ----------
+function makeLook(r, level) {
+  const feathers = [...FEATHERS, ...FARM_REWARDS.slice(0, level).filter((x) => x.slot === 'feather').map((x) => ({ id: x.id }))];
+  const themes = [...THEMES.slice(0, 8), ...FARM_REWARDS.slice(0, level).filter((x) => x.slot === 'theme').map((x) => ({ id: x.id }))];
+  const some = (list, p) => (r() < p ? pick(r, list.filter((x) => x.id !== 'none')).id : 'none');
+  return { feather: pick(r, feathers).id, comb: pick(r, COMBS).id, hat: some(HATS, 0.8), costume: some(COSTUMES, 0.6), acc: some(ACCS, 0.5), theme: pick(r, themes).id };
+}
+// A member: home farm level, play style and how strongly they play it. Levels are spread around the
+// player's so the group mixes new and long-time farmers.
+function makeMember(seed, slotIdx, joined, myLevel) {
+  const r = rng(seed);
+  const spread = [-0.6, 0.5, 1.5, -0.3, 2.5, 0.9][slotIdx % 6];
+  const level = Math.max(CO.unlockFarms + 1, Math.min(100, Math.round(myLevel * (1 + spread * (0.6 + 0.8 * r())) + (r() - 0.5) * 6)));
+  const prof = level > 60 ? pick(r, ['casual', 'regular', 'hardcore']) : level > 25 ? pick(r, ['idle', 'casual', 'casual', 'regular']) : pick(r, ['idle', 'idle', 'casual', 'casual', 'casual', 'casual', 'regular']);
+  const h = hashStr('m' + seed);
+  return { id: 'm' + (h % 1e8), name: `${CO_ADJ[h % CO_ADJ.length]} ${CO_NAMES[(h >>> 5) % CO_NAMES.length]}`, level, prof, form: 0.7 + 0.6 * r(), joined, bonus: 0, look: makeLook(r, level), bot: true };
+}
+// Eggs a made-up member has collected this week by `now`: their play style's week, shaped by how a fresh
+// Collective farm grows (slow at first, faster later), from the time they joined.
+function memberEggs(m, now = Date.now(), week = G.s.co.week) {
+  if (!m.bot) return G.s.co.eggs;
+  const from = Math.max(m.joined, weekStart(week)), t = Math.max(0, Math.min(now, weekStart(week + 1)) - from) / DAY;
+  if (t <= 0) return m.bonus || 0;
+  const d = Math.floor(Math.min(t, 6.999)), f = CO_CURVE[d] + (CO_CURVE[d + 1] - CO_CURVE[d]) * (t - d);
+  return Math.floor(CO_PROFILES[m.prof] * m.form * f + (m.bonus || 0));
+}
+
+// ---------- service: Stage 1 runs on the phone ----------
+function newGroup(now) {
+  const seed = Math.floor(Math.random() * 1e9), r = rng(seed), w = weekOf(now), ws = weekStart(w), lvl = mainFarms() + 1;
+  const members = [];
+  for (let i = 0; i < 3; i++) members.push(makeMember(seed + i * 7919, i, ws, lvl));
+  // two more arrive during the week, until the group has six
+  for (let i = 3; i < 5; i++) members.push(makeMember(seed + i * 7919, i, Math.max(ws + (i === 3 ? 1 : 3) * DAY + r() * DAY * 0.8, now + (i - 2) * 3600e3), lvl));
+  return { id: 'g' + seed, seed, name: `The ${pick(r, CO_ADJ)} ${pick(r, CO_GROUP)}`, members, gifted: aestDay(now) - 1, next: 5 };
+}
+const service = {
+  join(now) { return newGroup(now); },
+  // someone new for a free place (after a vote, or when the week starts with a gap)
+  newcomer(g, now) { const m = makeMember(g.seed + g.next * 7919, g.next, now, mainFarms() + 1); g.next++; return m; },
+  // made-up members send the player a free Laying Frenzy some days, at a random hour
+  gifts(g, now, since) {
+    const out = [], today = aestDay(now);
+    if (!Array.isArray(g.giftSeen)) g.giftSeen = [];
+    for (let d = Math.max(g.gifted + 1, today - 7); d <= today; d++) {
+      for (const m of g.members) {
+        const key = `${d}:${m.id}`, r = rng(`${g.seed}:${key}`), at = d * DAY - 10 * 3600e3 + r() * DAY;
+        const p = { idle: 0.05, casual: 0.35, regular: 0.6, hardcore: 0.8 }[m.prof] || 0.3;
+        if (at > now || g.giftSeen.includes(key)) continue;
+        g.giftSeen.push(key);
+        if (r() < p && m.joined <= at && at >= since) out.push({ from: m.name, kind: 'frenzy', at });
+      }
+      if (d < today) { g.gifted = d; g.giftSeen = g.giftSeen.filter((k) => +k.split(':')[0] > d); }
+    }
+    return out;
+  },
+  // the other members' votes: they agree when the member really is far behind them
+  votes(g, target, now) {
+    const others = shown(g, now).filter((m) => m.id !== target.id), them = memberEggs(target, now);
+    const yes = others.filter((m) => m.bot && memberEggs(m, now) > Math.max(1, them) * 2.5).length + 1;   // + the player
+    return { yes, of: others.length + 1 };
+  },
+};
+const shown = (g, now) => g.members.filter((m) => m.joined <= now);
+
+// ---------- joining, the Collective farm and leaving ----------
+function joinCollective(now = Date.now()) {
+  if (G.s.co || !coUnlocked()) return false;
+  const g = service.join(now);
+  G.s.co = { group: g, active: false, other: freshCoFarm(), otherSeen: now, eggs: 0, week: weekOf(now), joined: now, frenzyUntil: 0, picks: 0, inbox: [], gifts: { frenzy: 0, crate: 0 }, sent: { day: 0, free: 0, paid: 0 }, voted: [] };
+  return true;
+}
+// Switch between the player's own farm and the Collective farm. The farm being left keeps its time:
+// coming back pays its time away like opening the game does.
+function coSwap(now = Date.now()) {
+  const s = G.s, c = s.co;
+  if (!c) return null;
+  const seen = c.otherSeen || now;
+  for (const k of CO_FIELDS) { const v = s[k]; s[k] = c.other[k]; c.other[k] = v; }
+  c.active = !c.active;
+  c.otherSeen = now;
+  G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
+  recalc();
+  const last = s.lastSeen; s.lastSeen = seen;
+  const off = applyOffline(now);
+  s.lastSeen = last > now ? last : now;
+  return off;
+}
+function leaveCollective() {
+  if (!G.s.co) return;
+  if (onCoFarm()) coSwap();
+  G.s.co = null;
+  recalc();
+}
+// Settings > Danger zone. Stage 1 has nothing online, so this leaves the group and forgets it; Stage 2
+// also deletes the account and everything stored with it. DNA Boosts and wins are this phone's progress.
+function deleteAccount() { leaveCollective(); return true; }
+
+// ---------- the week ----------
+const members = (now = Date.now()) => (G.s.co ? shown(G.s.co.group, now) : []);
+// What counts toward the goal: each player's eggs up to their share cap
+const counted = (eggs) => Math.min(eggs, CO.target * CO.shareCap);
+const groupEggs = (now = Date.now()) => (G.s.co ? counted(G.s.co.eggs) + members(now).reduce((a, m) => a + counted(memberEggs(m, now)), 0) : 0);
+const weekLeft = (now = Date.now()) => Math.max(0, (weekStart(weekOf(now) + 1) - now) / 1000);
+const votesOpen = (now = Date.now()) => now >= weekStart(weekOf(now)) + CO.voteAfterDays * DAY;
+// Checked every few seconds and when the game opens: a new week settles the last one; gifts arrive.
+function coCheck(now = Date.now()) {
+  const c = G.s.co;
+  if (!c) return null;
+  const out = { gifts: [], settled: null, joinedNew: [] };
+  const w = weekOf(now);
+  if (w !== c.week) {
+    const end = weekStart(c.week + 1) - 1, total = counted(c.eggs) + shown(c.group, end).reduce((a, m) => a + counted(memberEggs(m, end, c.week)), 0);
+    const won = total >= CO.target;
+    out.settled = { won, total, week: c.week, eggs: c.eggs };
+    if (won) { G.s.coWins = (G.s.coWins || 0) + 1; c.picks += 1; }
+    if (c.active) coSwap(now);
+    c.other = freshCoFarm(); c.eggs = 0; c.week = w; c.voted = []; c.frenzyUntil = 0;
+    for (const m of c.group.members) { m.joined = Math.min(m.joined, weekStart(w)); m.bonus = 0; }
+    c.group.members = c.group.members.filter((m) => m.joined <= now);
+    while (c.group.members.length < CO.maxMembers - 1) { const m = service.newcomer(c.group, weekStart(w)); c.group.members.push(m); }
+    grantOutfits();
+  }
+  for (const m of shown(c.group, now)) if (c.seenAt && m.joined > c.seenAt) out.joinedNew.push(m);
+  c.seenAt = now;
+  for (const gft of service.gifts(c.group, now, c.joined)) { c.gifts[gft.kind] = (c.gifts[gft.kind] || 0) + 1; c.inbox.push(gft); out.gifts.push(gft); }
+  if (c.inbox.length > 20) c.inbox = c.inbox.slice(-20);
+  return out;
+}
+
+// ---------- boosts between members ----------
+const sentToday = (now) => { const c = G.s.co, d = aestDay(now); if (c.sent.day !== d) c.sent = { day: d, free: 0, paid: 0 }; return c.sent; };
+const freeLeft = (now = Date.now()) => (G.s.co ? CO.freePerDay - sentToday(now).free : 0);
+const paidLeft = (now = Date.now()) => (G.s.co ? CO.paidPerDay - sentToday(now).paid : 0);
+// Send a boost to a member: the free Laying Frenzy, or one bought with skill coins.
+function sendBoost(memberId, kind, free = false, now = Date.now()) {
+  const c = G.s.co, b = CO_BOOSTS.find((x) => x.id === kind), m = c && members(now).find((x) => x.id === memberId);
+  if (!m || !b) return { r: 'none' };
+  const sent = sentToday(now);
+  if (free) { if (kind !== 'frenzy' || sent.free >= CO.freePerDay) return { r: 'nofree' }; sent.free++; }
+  else { if (sent.paid >= CO.paidPerDay) return { r: 'limit' }; if (G.s.coins < b.coins) return { r: 'coins' }; G.s.coins -= b.coins; sent.paid++; }
+  // a made-up member gets what the boost is worth to their farm right now
+  const rate = CO_PROFILES[m.prof] * m.form / 7 / 24;   // their eggs an hour, on average
+  m.bonus = (m.bonus || 0) + (kind === 'frenzy' ? rate * 0.5 : rate * b.hours);
+  return { r: 'ok', to: m.name };
+}
+// Use a boost someone sent the player. Only on the Collective farm, where it counts.
+function useGift(kind, now = Date.now()) {
+  const c = G.s.co;
+  if (!c || !onCoFarm() || !(c.gifts[kind] > 0)) return 0;
+  c.gifts[kind]--;
+  if (kind === 'frenzy') {
+    const b = CO_BOOSTS[0];
+    c.frenzyUntil = Math.min(now + 120 * 60e3, Math.max(now, c.frenzyUntil || 0) + b.mins * 60e3);
+    recalc();
+    return c.frenzyUntil - now;
+  }
+  // Egg Crate: an hour of this farm's eggs and cash, now
+  const hours = CO_BOOSTS[1].hours, eggs = G.st.coop.reduce((a, q) => a + q.eggRate, 0) * 3600 * hours;
+  G.s.cash += incomePerSec() * 3600 * hours; G.s.total += eggs; c.eggs += eggs;
+  return eggs;
+}
+const frenzyLeft = (now = Date.now()) => (G.s.co ? Math.max(0, ((G.s.co.frenzyUntil || 0) - now) / 1000) : 0);
+
+// ---------- voting ----------
+// From day 3 of the week the player can ask the group to replace a member who is far behind. Most of the
+// other members have to agree. Someone new takes the place for the rest of the week.
+function vote(memberId, now = Date.now()) {
+  const c = G.s.co, m = c && members(now).find((x) => x.id === memberId);
+  if (!m || !votesOpen(now)) return { r: 'closed' };
+  if (c.voted.includes(memberId)) return { r: 'already' };
+  c.voted.push(memberId);
+  const v = service.votes(c.group, m, now), passed = v.yes * 2 > v.of;
+  if (passed) {
+    c.group.members = c.group.members.filter((x) => x.id !== memberId);
+    c.group.members.push(service.newcomer(c.group, now));
+  }
+  return { r: passed ? 'out' : 'stays', ...v, name: m.name };
+}
+
+// ---------- DNA Boosts and outfits ----------
+const dnaChoices = () => DNA.filter((d) => (G.s.dna[d.id] || 0) < DNA_MAX);
+function pickDNA(id) {
+  const c = G.s.co, d = DNA.find((x) => x.id === id);
+  if (!d || !c || c.picks < 1 || (G.s.dna[id] || 0) >= DNA_MAX) return false;
+  G.s.dna[id] = (G.s.dna[id] || 0) + 1;
+  c.picks--;
+  recalc();
+  return true;
+}
+function grantOutfits() {
+  const fresh = [];
+  for (const o of CO_OUTFITS) {
+    if ((G.s.coWins || 0) < o.wins) continue;
+    for (const [slot, id] of o.items) { const k = `${slot}:${id}`; if (!G.s.owned[k]) { G.s.owned[k] = 1; fresh.push(o); } }
+  }
+  return [...new Set(fresh)];
+}
+
+// ---------- visiting ----------
+// A member's home farm to look at: their rooster, theme and farmhouse. Read-only: nothing here is saved.
+function visitState(m) {
+  const s = newState(), r = rng('visit' + m.id), lv = Math.max(0, m.level - 1);
+  s.look = { ...m.look }; s.name = m.name; s.farms = lv; s.settings = G.s.settings; s.house = null;
+  s.hu = { batch: Math.min(25, 3 + Math.floor(lv / 4)), hatch: Math.min(20, 2 + Math.floor(lv / 5)), market: Math.floor(lv / 3), autohatch: lv > 2 ? 1 : 0, autocollect: lv > 3 ? 1 : 0 };
+  const owned = Math.min(MAX_COOPS, 3 + Math.floor(lv / 3));
+  s.coops = s.coops.map((c, i) => (i < owned ? { own: true, cap: Math.min(30, 4 + Math.floor(lv / 3) + Math.floor(r() * 4)), speed: Math.min(30, 3 + Math.floor(lv / 4)), chickens: 0, eggs: Math.floor(r() * 20), acc: 0 } : c));
+  s.ach = G.s.ach; s.co = null; s.dna = {};
+  const keepS = G.s, keepSt = G.st;
+  G.s = s; G.st = {};
+  recalc();
+  s.coops.forEach((c, i) => { if (c.own) c.chickens = Math.floor(G.st.coop[i].cap * (0.5 + 0.5 * r())); });
+  recalc();
+  const st = G.st;
+  G.s = keepS; G.st = keepSt;
+  return { s, st, member: m };
+}
+
+return {coUnlocked,inCollective,publicName,memberEggs,joinCollective,coSwap,leaveCollective,deleteAccount,members,counted,groupEggs,weekLeft,votesOpen,coCheck,freeLeft,paidLeft,sendBoost,useGift,frenzyLeft,vote,dnaChoices,pickDNA,grantOutfits,visitState};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -10153,6 +11761,7 @@ function drawRooster(c, look, px, py, o = {}) {
 
   // cape sits behind the body
   const cos = itemOf('costume', look.costume), cosKind = (cos && cos.kind) || look.costume;
+  if (cosKind === 'robe') { R(c, 2, 13 + bob, 7, 13, '#5a2a8a'); R(c, 1, 22 + bob, 3, 4, '#5a2a8a'); R(c, 1, 25 + bob, 3, 1, '#f4f0e6'); R(c, 3, 14 + bob, 2, 10, '#3e1a62'); }
   if (cosKind === 'cape') { const m = (cos && cos.tint && cos.tint.a) || '#c0392b'; R(c, 2, 13 + bob, 7, 13, m); R(c, 1, 22 + bob, 3, 4, m); R(c, 3, 14 + bob, 2, 10, shade(m, -28)); }
 
   // tail
@@ -10207,6 +11816,8 @@ function drawCostume(c, kind, b, v) {
     case 'cape': R(c, 11, 13 + b, 5, 2, '#ffd84a'); break;
     case 'pirate': R(c, 5, 15 + b, 12, 8, '#7a1f1f'); R(c, 5, 21 + b, 12, 1, '#222'); R(c, 14, 16 + b, 1, 1, '#ffd84a'); R(c, 14, 18 + b, 1, 1, '#ffd84a'); R(c, 12, 15 + b, 5, 1, '#e8d8a8'); break;
     case 'armor': R(c, 5, 15 + b, 12, 8, '#9aa4b0'); R(c, 5, 18 + b, 12, 1, '#6c7480'); R(c, 5, 21 + b, 12, 1, '#6c7480'); R(c, 13, 13 + b, 5, 3, '#9aa4b0'); R(c, 7, 16 + b, 3, 1, '#d8e0e8'); R(c, 12, 15 + b, 1, 8, '#6c7480'); break;
+    case 'sash': { R(c, 5, 15 + b, 12, 8, '#2a4a8a'); R(c, 5, 22 + b, 12, 1, '#1a2a5a'); for (let i = 0; i < 8; i++) R(c, 6 + i, 15 + b + i, 2, 1, '#ffd84a'); R(c, 13, 13 + b, 5, 2, '#2a4a8a'); R(c, 14, 13 + b, 2, 1, '#ffd84a'); break; }
+    case 'robe': { R(c, 5, 14 + b, 12, 9, '#5a2a8a'); R(c, 5, 14 + b, 12, 2, '#f4f0e6'); R(c, 5, 22 + b, 12, 1, '#f4f0e6'); [[7, 14], [11, 15], [15, 14], [9, 22], [14, 22]].forEach(([x, yy]) => R(c, x, yy + b, 1, 1, '#222')); R(c, 13, 12 + b, 5, 2, '#f4f0e6'); R(c, 10, 17 + b, 1, 5, '#ffd84a'); break; }
     default: break;
   }
 }
@@ -10226,6 +11837,8 @@ function drawAcc(c, kind, y, v) {
     case 'bell': R(c, 13, 12 + y, 6, 1, T(v, 'a', '#d0301f')); R(c, 15, 13 + y, 3, 3, '#ffd84a'); R(c, 16, 15 + y, 1, 1, '#a8841a'); break;
     case 'pearls': [[13, 13], [14, 14], [15, 15], [17, 15], [18, 14], [19, 13]].forEach(([x, yy]) => R(c, x, yy + y, 1, 1, '#fff8f0')); break;
     case 'goggles': R(c, 14, 4 + y, 8, 1, '#555'); R(c, 16, 5 + y, 5, 1, '#555'); R(c, 16, 9 + y, 5, 1, '#555'); R(c, 16, 5 + y, 1, 5, '#555'); R(c, 20, 5 + y, 1, 5, '#555'); R(c, 17, 6 + y, 3, 3, '#9ae0f8'); break;
+    case 'rosette': R(c, 13, 15 + y, 4, 4, '#3a6ea5'); R(c, 14, 16 + y, 2, 2, '#ffd84a'); R(c, 13, 19 + y, 1, 3, '#3a6ea5'); R(c, 16, 19 + y, 1, 3, '#3a6ea5'); R(c, 12, 16 + y, 1, 2, '#2a4a8a'); R(c, 17, 16 + y, 1, 2, '#2a4a8a'); break;
+    case 'chain': R(c, 12, 13 + y, 8, 1, '#ffd84a'); R(c, 13, 14 + y, 1, 1, '#ffd84a'); R(c, 18, 14 + y, 1, 1, '#ffd84a'); R(c, 14, 15 + y, 1, 1, '#ffd84a'); R(c, 17, 15 + y, 1, 1, '#ffd84a'); R(c, 15, 16 + y, 2, 2, '#ffd84a'); R(c, 15, 16 + y, 1, 1, '#fff6c0'); R(c, 16, 17 + y, 1, 1, '#c08a10'); break;
     default: break;
   }
 }
@@ -10249,6 +11862,9 @@ function drawHat(c, kind, y, v) {
     case 'sailor': R(c, 14, 1 + y, 7, 3, '#fff'); R(c, 13, 3 + y, 9, 2, '#fff'); R(c, 13, 4 + y, 9, 1, '#3b6fb5'); R(c, 17, 0 + y, 2, 1, '#d0301f'); break;
     case 'santa': R(c, 14, 1 + y, 7, 3, '#d0301f'); R(c, 13, 3 + y, 9, 2, '#fff'); R(c, 20, 0 + y, 2, 2, '#fff'); R(c, 21, 1 + y, 2, 3, '#d0301f'); R(c, 22, 3 + y, 2, 2, '#fff'); break;
     case 'bunny': { const m = T(v, 'a', '#f4f0e6'); R(c, 15, 0 + y, 2, 4, m); R(c, 18, 0 + y, 2, 4, m); R(c, 16, 1 + y, 1, 2, '#f8b0c0'); R(c, 19, 1 + y, 1, 2, '#f8b0c0'); R(c, 14, 4 + y, 7, 1, shade(m, -20)); break; }
+    // Collective outfits
+    case 'laurel': { const g = '#3a8a2a', l = '#6ac04a'; R(c, 13, 4 + y, 2, 2, g); R(c, 12, 2 + y, 2, 2, l); R(c, 14, 1 + y, 2, 1, g); R(c, 16, 0 + y, 3, 1, l); R(c, 19, 1 + y, 2, 1, g); R(c, 21, 2 + y, 2, 2, l); R(c, 21, 4 + y, 2, 2, g); R(c, 17, 1 + y, 1, 1, '#ffd84a'); R(c, 13, 3 + y, 1, 1, '#ffd84a'); R(c, 22, 3 + y, 1, 1, '#ffd84a'); break; }
+    case 'starcrown': { const s = '#d8e0e8'; R(c, 14, 2 + y, 7, 3, s); R(c, 14, 0 + y, 1, 2, s); R(c, 20, 0 + y, 1, 2, s); R(c, 14, 4 + y, 7, 1, '#9aa4b0'); R(c, 17, -1 + y, 1, 3, '#ffd84a'); R(c, 16, 0 + y, 3, 1, '#ffd84a'); R(c, 15, 3 + y, 1, 1, '#3a6ea5'); R(c, 19, 3 + y, 1, 1, '#d0301f'); R(c, 17, 3 + y, 1, 1, '#6ac04a'); break; }
     default: break;
   }
 }
@@ -10557,6 +12173,7 @@ const ICONS = {
   daily: ['..e....e..', 'rrrrrrrrrr', 'rrrrrrrrrr', 'wwwwwwwwww', 'wkwwkkwwkw', 'wwwwwwwwww', 'wkkwwkwwkw', 'wwwwwwwwww', 'wkwwkkwkkw', 'wwwwwwwwww'],
   ranks: ['yyyyyyyyyy', 'yyyyyyyyyy', 'y.yyyyyy.y', 'y.yyyyyy.y', '..yyyyyy..', '...yyyy...', '....yy....', '....yy....', '...YYYY...', '..YYYYYY..'],
   me: ['...r.r....', '..rrrrr...', '..ccccc...', '.ccwkcc...', '.cccckcoo.', '.ccccccoo.', '.ccccccr..', '..cccccr..', '...ccc....', '....oo....'],
+  flock: ['..rr....rr..', '.wwww..wwww.', '.wkwwowkwwoo', 'wwwww.wwwww.', 'wwwwwwwwwww.', 'wwwwwwwwwww.', '.wwwwwwwwww.', '..o.o..o.o..'],
   hen: ['...rr.....', '..wwwwr...', '..wkwwoo..', 'sswwwww...', 'swwwwwww..', 'swwwwwww..', '.wwwwww...', '..wwwws...', '...o.o....', '...o.o....'],
 };
 const iconCache = {};
@@ -12043,6 +13660,14 @@ const { cloud, signInCloud, uploadNow, onCloudChange } = M_cloud;
 
 const { notifyAvailable, askPermission, cancelReminders } = M_notify;
 
+const { deleteAccount, frenzyLeft } = M_collective;
+
+const { onCoFarm } = M_state;
+
+const { CO } = M_data;
+
+// The Collective menu (coui.js) loads after this file and fills these in
+const coHooks = { close: () => {}, isOpen: () => false };
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -12327,22 +13952,23 @@ function updateHud() {
   const s = G.s, st = G.st;
   const cost = nextFarmCost();
   const pct = allFarmsOwned() ? 100 : Math.min(100, (s.cash / cost) * 100);
-  const key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.farms, pct.toFixed(1)].join('|');
+  const onCo = onCoFarm(), key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.farms, pct.toFixed(1), onCo].join('|');
   if (key !== lastHud) {
     lastHud = key;
     statText($('cash'), fmt(s.cash));
     statText($('coins'), fmt(coinDisplay(s.coins)));
     statText($('total'), fmt(Math.floor(s.total)));
-    $('farmname').textContent = farmName(s.farms) + (s.farms ? ` (${s.farms + 1}/${MAX_FARMS})` : '');
+    $('app').classList.toggle('cofarm', onCo);
+    $('farmname').textContent = onCo ? `Collective farm (${s.farms + 1}/${MAX_FARMS})` : farmName(s.farms) + (s.farms ? ` (${s.farms + 1}/${MAX_FARMS})` : '');
     $('farmfill').style.width = pct + '%';
-    $('farmpct').innerHTML = allFarmsOwned() ? 'All 100 farms owned!' : `Next farm ${ico('cash')} ${fmt(cost)}`;
+    $('farmpct').innerHTML = allFarmsOwned() ? (onCo ? 'Top level!' : 'All 100 farms owned!') : `${onCo ? 'Next level' : 'Next farm'} ${ico('cash')} ${fmt(cost)}`;
   }
   // cash boost: a small chip with the time left (tap it for the Store)
-  const bl = boostLeft(), rl = rushLeft(), chip = $('boostchip'), bkey = `${bl > 0 ? Math.ceil(bl / 60) : 0}|${rl > 0 ? Math.ceil(rl / 60) : 0}`;
+  const bl = boostLeft(), rl = rushLeft(), fl = onCoFarm() ? frenzyLeft() : 0, chip = $('boostchip'), bkey = `${bl > 0 ? Math.ceil(bl / 60) : 0}|${rl > 0 ? Math.ceil(rl / 60) : 0}|${fl > 0 ? Math.ceil(fl / 60) : 0}`;
   if (chip._k !== bkey) {
-    chip._k = bkey; chip.hidden = !bl && !rl;
+    chip._k = bkey; chip.hidden = !bl && !rl && !fl;
     const m = (bl ? BOOST.mult : 1) * (rl ? COIN_BOOSTS[0].mult : 1), left = Math.min(...[bl, rl].filter((x) => x > 0), Infinity);
-    if (bl || rl) chip.innerHTML = `x${m} ${ico('cash')} <span>${fmtTime(left)}</span>`;
+    chip.innerHTML = (bl || rl ? `x${m} ${ico('cash')} <span>${fmtTime(left)}</span>` : '') + (fl ? ` x2 ${ico('egg')} <span>${fmtTime(fl)}</span>` : '');
   }
   // coop chips and the alert banner
   const n = ownedCount();
@@ -12431,6 +14057,7 @@ const memoKey = (tab) => `${tab}:${tab === 'me' ? meView : tab === 'store' ? sto
 function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
 const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
+  coHooks.close();
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   buzz('tick');
   rememberScroll();
@@ -12599,6 +14226,7 @@ function farmThumb(k) {
 }
 const FARM_ROWS = 12;   // how many upcoming farms are listed at once
 function panelFarms() {
+  if (onCoFarm()) return panelCoLevels();
   const root = el('div');
   const card = el('div', 'farmcard');
   card.append(el('h3'), el('div', 'cur'), el('div', 'bar', '<i></i><em></em>'));
@@ -12644,6 +14272,30 @@ function panelFarms() {
     if (first) afford(first, G.s.cash, nextFarmCost(), allFarmsOwned());
     list.querySelectorAll('button:not([data-j="0"])').forEach((b) => b.classList.add('no'));
     info.textContent = 'Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.';
+  };
+  return { el: root, update };
+}
+
+// ---------- the Farms tab on the Collective farm ----------
+function panelCoLevels(el2 = el) {
+  const root = el2('div');
+  const card = el2('div', 'farmcard');
+  card.append(el2('h3'), el2('div', 'cur'), el2('div', 'bar', '<i></i><em></em>'));
+  const b = el2('button', 'big', '');
+  b.onclick = () => {
+    if (!canBuyFarm()) { toast('You need more cash for the next level.'); return; }
+    confirmBox(`<h3>Go to level ${G.s.farms + 2}?</h3><p>The Collective farm starts over with one coop, and its eggs pay x${(1 + FARM_BONUS).toFixed(2)} more. Collective levels don't give skill coins or looks.</p>`,
+      `Buy for ${ico('cash')} ${fmt(farmCostAt(G.s.farms))}`, () => { buyFarm(); closeSheet(); });
+  };
+  root.append(card, b, el2('div', 'note', 'This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level 1 each Monday. Your own farm waits for you, and keeps earning while you are away.'));
+  const update = () => {
+    const s = G.s, cost = nextFarmCost();
+    card.querySelector('h3').textContent = `Collective farm · level ${s.farms + 1} of ${CO.maxLevel + 1}`;
+    card.querySelector('.cur').textContent = `Eggs pay x${G.st.farmMult.toFixed(2)}.`;
+    card.querySelector('.bar i').style.width = (allFarmsOwned() ? 100 : Math.min(100, (s.cash / cost) * 100)) + '%';
+    card.querySelector('.bar em').innerHTML = allFarmsOwned() ? 'Top level!' : `${ico('cash')} ${fmt(s.cash)} / ${fmt(cost)}`;
+    b.innerHTML = allFarmsOwned() ? 'Top level reached' : `Next level ${ico('cash')} ${fmt(cost)}`;
+    b.classList.toggle('no', !canBuyFarm());
   };
   return { el: root, update };
 }
@@ -13116,7 +14768,7 @@ function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) 
     ITEMS[sl.id].forEach((it) => {
       const own = owns(sl.id, it.id);
       if (!own && first) return;
-      const how = it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
+      const how = it.src === 'co' ? `${it.wins} Collective wins` : it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
       const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${how}</small>`);
       if (own) {
         b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
@@ -13126,6 +14778,7 @@ function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) 
       else if (it.src === 'daily') b.onclick = () => openStore('today');
       else if (it.src === 'starter') b.onclick = () => openStore('coins');
       else if (it.src === 'farm') b.onclick = () => toast(`Buy farm ${it.farm + 1} (the ${farmName(it.farm)}) to unlock ${it.name}.`);
+      else if (it.src === 'co') b.onclick = () => toast(`Win ${it.wins} weeks with your Collective to unlock ${it.name}.`);
       else b.onclick = () => { const a = ACHIEVEMENTS.find((x) => x.id === it.ach); toast(`Achievement: ${a.name}. ${achText(a)}.`); };
       if (own) wrap.appendChild(b); else { lockedWrap.appendChild(b); lockedCount++; }
     });
@@ -13380,7 +15033,16 @@ function buildSettings(card, done) {
       + '<p><b>You keep:</b> things bought in the Store, achievements and their rewards, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
     [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
   };
-  danger.append(el('div', 'note', 'Danger zone'), rb);
+  // Collective account: leaves the group and deletes what is stored online about this player
+  const da = el('button', 'chip', 'Delete online account');
+  da.id = 'deleteaccount';
+  da.onclick = () => {
+    done();
+    choice('<h3>Delete your online account?</h3><p>This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm\'s look and your eggs this week. It can\'t be undone.</p>'
+      + '<p><b>You keep:</b> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.</p>',
+    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('Your online account was deleted.'); } }]);
+  };
+  danger.append(el('div', 'note', 'Danger zone'), rb, da);
   card.appendChild(danger);
   const close = el('button', 'big', 'Close');
   close.onclick = done;
@@ -13520,7 +15182,7 @@ function panelCollection() {
   const all = SLOTS.flatMap((sl) => ITEMS[sl.id].map((it) => [sl.id, it]));
   const have = all.filter(([sl, it]) => owns(sl, it.id)).length;
   root.appendChild(el('div', 'note', `You have ${have} of ${all.length} looks. Farms, achievements and the Store unlock the rest.`));
-  const how = (sl, it) => (it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
+  const how = (sl, it) => (it.src === 'co' ? `Win ${it.wins} Collective weeks` : it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
   for (const sl of SLOTS) {
     const list = ITEMS[sl.id], n = list.filter((it) => owns(sl.id, it.id)).length;
     const box = el('div', 'row book');
@@ -13684,7 +15346,300 @@ function panelHouseLook() {
   return { el: root };
 }
 
-return {readTime,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTabName,openTab,fadeIn,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,applyContrast,openSettings,achText,techLvlOf,techOf};
+return {coHooks,readTime,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTabName,openTab,fadeIn,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,applyContrast,openSettings,achText,techLvlOf,techOf};
+})();
+const M_coui = (() => {
+// The Collective menu: a button at the left of the farm bar slides a panel down between the bar and the
+// farm (the farm moves down instead of being covered). Join, the week's goal, members (visit, send a
+// boost, vote), boosts the group sent you, DNA Boosts and the outfits for 25 and 50 wins.
+const { CO, CO_BOOSTS, DNA, DNA_MAX, CO_OUTFITS } = M_data;
+
+const { G, save, onCoFarm, mainFarms } = M_state;
+
+const { coUnlocked, inCollective, joinCollective, coSwap, leaveCollective, members, memberEggs, groupEggs, counted, weekLeft, votesOpen, freeLeft, paidLeft, sendBoost, useGift, frenzyLeft, vote, dnaChoices, pickDNA, visitState, publicName, coCheck, grantOutfits, } = M_collective;
+
+const { toast, choice, customModal, modal, roosterCanvas, closeSheet, updateHud, coHooks } = M_ui;
+
+const { fmt, fmtTime } = M_util;
+
+// "3d 4h" for the time left in the week
+const daysLeft = (sec) => { const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600); return d ? `${d}d ${h}h` : fmtTime(sec); };
+const { ico } = M_sprites;
+
+const { sfx, unlockAudio } = M_audio;
+
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const name = (txt) => { const s = el('span', 'who', ''); s.textContent = txt; s.setAttribute('data-noi18n', ''); return s; };
+let open = false, built = '', touching = false, sig = '';
+
+function initCollective() {
+  coHooks.close = () => { if (open) toggle(false); };
+  coHooks.isOpen = () => open;
+  const b = $('cobtn');
+  b.innerHTML = ico('flock');
+  b.onclick = () => { unlockAudio(); toggle(); };
+  const p = $('copanel');
+  // never rebuild under a finger: a tap that starts on a button must land on the same button
+  p.addEventListener('pointerdown', () => { touching = true; }, true);
+  window.addEventListener('pointerup', () => { setTimeout(() => { touching = false; }, 60); }, true);
+  window.addEventListener('pointercancel', () => { touching = false; }, true);
+  setInterval(() => { if (open && !touching) render(false); }, 1000);
+}
+function toggle(force) {
+  open = force === undefined ? !open : force;
+  const p = $('copanel');
+  p.classList.toggle('open', open);
+  $('cobtn').classList.toggle('on', open);
+  p.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open) { closeSheet(); sfx.cluck(); render(true); } else sfx.cluck();
+}
+const coPanelOpen = () => open;
+
+// ---------- the weekly check (called from the game loop) ----------
+function coTick(now = Date.now()) {
+  if (!G.s.co) return;
+  const r = coCheck(now);
+  if (!r) return;
+  if (r.settled) {
+    save();
+    const s = r.settled;
+    modal(s.won
+      ? `<h3>Your Collective did it!</h3><p>Together you collected ${ico('egg')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} eggs last week.</p><p>You won a DNA Boost: pick a lasting bonus for your own farms. You have won ${G.s.coWins} weeks.</p>`
+      : `<h3>A new Collective week</h3><p>Last week the Collective collected ${ico('egg')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} eggs, not quite enough.</p><p>Your Collective farm starts over at level 1. Good luck this week!</p>`,
+    s.won ? 'Pick my DNA Boost' : 'OK', () => { if (G.s.co && G.s.co.picks > 0) pickModal(); });
+    for (const o of grantOutfits()) toast(`You earned the ${o.name}!`, 'star');
+  }
+  for (const g of r.gifts) toast(`${g.from} sent you a Laying Frenzy! Use it on the Collective farm.`, 'flock');
+  for (const m of r.joinedNew) toast(`${m.name} joined your Collective.`, 'flock');
+  if (r.gifts.length || r.joinedNew.length) { save(); if (open) render(true); }
+}
+
+// ---------- the panel ----------
+function render(force) {
+  const p = $('copanel'), now = Date.now();
+  const key = !coUnlocked() ? 'locked' : !inCollective() ? 'join' : 'in';
+  // what's on screen, rounded the way it is shown: only rebuild when it would look different
+  const c = G.s.co, look = key !== 'in' ? '' : [fmt(groupEggs(now)), fmt(c.eggs), daysLeft(weekLeft(now)), onCoFarm(), c.gifts.frenzy, c.gifts.crate, Math.ceil(frenzyLeft(now) / 60), c.picks, G.s.coWins,
+    members(now).map((m) => m.id + fmt(counted(memberEggs(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.farms : c.other.farms].join('|');
+  if (force || key !== built || look !== sig) {
+    sig = look;
+    // rebuild in place, keeping the scroll position
+    const top = p.scrollTop;
+    p.innerHTML = '';
+    built = key;
+    if (key === 'locked') lockedView(p);
+    else if (key === 'join') joinView(p);
+    else memberView(p, now);
+    p.scrollTop = top;
+  }
+}
+function head(p, title, sub) {
+  const h = el('div', 'cohead');
+  const tb = el('b', '');
+  tb.textContent = title;
+  if (title.startsWith('The ')) tb.setAttribute('data-noi18n', '');   // a group's name stays as it is
+  h.append(tb);
+  if (sub) h.append(el('small', '', sub));
+  const x = el('button', 'cox', ico('close'));
+  x.setAttribute('aria-label', 'Close');
+  x.onclick = () => toggle(false);
+  h.append(x);
+  p.append(h);
+}
+function lockedView(p) {
+  head(p, 'Collectives');
+  p.append(el('p', 'note', `Collectives open on farm ${CO.unlockFarms + 1}. You are on farm ${mainFarms() + 1}.`),
+    el('p', 'note', 'In a Collective, 4 to 6 farmers share a weekly egg goal. Everyone farms a fresh Collective farm, sends each other boosts, and the whole group wins a DNA Boost for their own farms.'));
+}
+function joinView(p) {
+  head(p, 'Join a Collective');
+  p.append(el('p', 'note', 'Team up with 3 to 5 other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level 1 that can grow to level 100. Your skills and DNA Boosts work there too.'),
+    el('p', 'note', `When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at ${CO_OUTFITS[0].wins} and ${CO_OUTFITS[1].wins} wins.`));
+  const who = el('p', 'note', 'Other players will see you as ');
+  who.append(name(publicName()));
+  who.append('.');
+  p.append(who);
+  const b = el('button', 'big', 'Join a Collective');
+  b.onclick = () => {
+    if (!joinCollective()) return;
+    sfx.unlock(); save();
+    toast(`Welcome to ${G.s.co.group.name}!`, 'flock');
+    render(true);
+  };
+  p.append(b);
+}
+function memberView(p, now) {
+  const c = G.s.co, g = c.group;
+  head(p, g.name, `Week ends in ${daysLeft(weekLeft(now))}`);
+  // the goal
+  const got = groupEggs(now), pct = Math.min(100, (got / CO.target) * 100);
+  const goal = el('div', 'cogoal');
+  goal.append(el('div', 'bar', `<i style="width:${pct.toFixed(1)}%"></i><em>${ico('egg')} ${fmt(got)} / ${fmt(CO.target)}</em>`));
+  goal.append(el('small', 'note', got >= CO.target ? 'Goal reached! Everyone wins a DNA Boost when the week ends.' : `Each farmer's eggs count up to ${fmt(CO.target * CO.shareCap)}, so it takes the whole group.`));
+  p.append(goal);
+  // the Collective farm
+  const farm = el('div', 'row corow mine');
+  const lvl = onCoFarm() ? G.s.farms : c.other.farms;
+  farm.append(el('div', 'info', `<b>${onCoFarm() ? 'You are on the Collective farm' : 'Your Collective farm'}</b><small>Level ${lvl + 1} of ${CO.maxLevel + 1} · your eggs this week ${fmt(c.eggs)}</small>`));
+  const go = el('button', 'buy', onCoFarm() ? 'Back to my farm' : 'Go there');
+  go.onclick = () => {
+    const off = coSwap();
+    sfx.cluck(); save(); updateHud();
+    toast(onCoFarm() ? 'Welcome to the Collective farm! Eggs here count for the group.' : 'Back on your own farm.', 'flock');
+    if (off && off.eggs >= 1) toast(`While you were away: ${fmt(off.eggs)} eggs${off.collected ? `, ${fmt(off.cash)} cash` : ' in the nests'}.`, 'egg');
+    render(true);
+  };
+  farm.append(go);
+  p.append(farm);
+  // boosts sent to the player
+  const fl = frenzyLeft(now);
+  if (c.gifts.frenzy > 0 || c.gifts.crate > 0 || fl > 0) {
+    p.append(el('div', 'branch', 'Boosts from your group'));
+    if (fl > 0) p.append(el('div', 'note', `Laying Frenzy on: hens lay twice as fast for ${fmtTime(fl)}.`));
+    for (const b of CO_BOOSTS) {
+      if (!(c.gifts[b.id] > 0)) continue;
+      const row = el('div', 'row corow');
+      row.append(el('div', 'info', `<b>${b.name} x${c.gifts[b.id]}</b><small>${b.id === 'frenzy' ? `Hens lay x${b.mult} for ${b.mins} minutes on the Collective farm` : `${b.hours} hour of the Collective farm's eggs and cash, now`}</small>`));
+      const u = el('button', 'buy', 'Use');
+      u.onclick = () => {
+        if (!onCoFarm()) { toast('Go to the Collective farm to use it.'); return; }
+        const r = useGift(b.id);
+        if (r) { sfx.golden(); save(); toast(b.id === 'frenzy' ? `Laying Frenzy for ${fmtTime(r / 1000)}!` : `+${fmt(r)} eggs for the group!`, 'egg'); render(true); }
+      };
+      row.append(u);
+      p.append(row);
+    }
+  }
+  // DNA Boost to pick
+  if (c.picks > 0) {
+    const b = el('button', 'big', `Pick your DNA Boost (${c.picks})`);
+    b.onclick = pickModal;
+    p.append(b);
+  }
+  // members
+  p.append(el('div', 'branch', `Members (${members(now).length + 1} of ${CO.maxMembers})`));
+  const me = el('div', 'row corow');
+  me.append(roosterCanvas(G.s.look, 1, null, 24, 30));
+  me.lastChild.className = 'pv';
+  const mi = el('div', 'info');
+  const mb = el('b', '', 'You · ');
+  mb.append(name(publicName()));
+  mi.append(mb, el('small', '', `Farm ${mainFarms() + 1} · ${ico('egg')} ${fmt(counted(c.eggs))} this week`));
+  me.append(mi);
+  p.append(me);
+  const open3 = votesOpen(now);
+  for (const m of members(now)) {
+    const row = el('div', 'row corow');
+    row.append(roosterCanvas(m.look, 1, null, 24, 30));
+    row.lastChild.className = 'pv';
+    const info = el('div', 'info');
+    const nb = el('b', '');
+    nb.append(name(m.name));
+    info.append(nb, el('small', '', `Farm ${m.level} · ${ico('egg')} ${fmt(counted(memberEggs(m, now)))} this week`));
+    row.append(info);
+    const btns = el('div', 'btns');
+    const v = el('button', 'buy alt', 'Visit');
+    v.onclick = () => startVisit(m);
+    const s = el('button', 'buy', 'Boost');
+    s.onclick = () => boostMenu(m);
+    btns.append(v, s);
+    if (open3 && !c.voted.includes(m.id)) {
+      const vo = el('button', 'buy alt', 'Vote');
+      vo.onclick = () => voteMenu(m);
+      btns.append(vo);
+    }
+    row.append(btns);
+    p.append(row);
+  }
+  if (!open3) p.append(el('div', 'note', 'From Wednesday you can vote to replace a member who is far behind.'));
+  // DNA and outfits
+  p.append(el('div', 'branch', 'Your DNA Boosts'));
+  const have = DNA.filter((d) => G.s.dna[d.id]);
+  const dn = el('div', 'note dnalist');
+  if (have.length) for (const d of have) dn.append(el('span', '', `${d.name} +${+(d.per * 100 * G.s.dna[d.id]).toFixed(1)}%`));
+  else dn.textContent = 'None yet. Win a Collective week to pick your first.';
+  p.append(dn);
+  const nextO = CO_OUTFITS.find((o) => (G.s.coWins || 0) < o.wins);
+  p.append(el('div', 'note', `Weeks won: ${G.s.coWins || 0}. ${nextO ? `${nextO.name} at ${nextO.wins} wins.` : 'You have both Collective outfits!'}`));
+  const lv = el('button', 'chip', 'Leave this Collective');
+  lv.onclick = () => choice('<h3>Leave this Collective?</h3><p>Your Collective farm and this week\'s eggs are lost. You keep your DNA Boosts, wins and outfits, and can join a new Collective any time.</p>',
+    [{ text: 'Stay', cancel: true, alt: true, onClick: () => {} }, { text: 'Leave', danger: true, onClick: () => { leaveCollective(); save(); updateHud(); render(true); } }]);
+  p.append(el('div', 'note', 'For now the other members are practice farmers on your phone. Online Collectives with real players arrive with the full launch.'), lv);
+}
+
+// ---------- members: boosts, votes, visits ----------
+function boostMenu(m) {
+  const fr = CO_BOOSTS[0], cr = CO_BOOSTS[1], left = paidLeft();
+  const send = (kind, free) => {
+    const r = sendBoost(m.id, kind, free);
+    if (r.r === 'ok') { sfx.golden(); save(); updateHud(); toast(kind === 'frenzy' ? `You sent ${m.name} a Laying Frenzy!` : `You sent ${m.name} an Egg Crate!`, 'flock'); render(true); }
+    else toast(r.r === 'coins' ? 'Not enough skill coins.' : r.r === 'limit' ? `You can send ${CO.paidPerDay} bought boosts a day. More tomorrow!` : 'Your free boost for today is used.');
+  };
+  const buttons = [];
+  if (freeLeft() > 0) buttons.push({ text: `Free ${fr.name}`, onClick: () => send('frenzy', true) });
+  buttons.push({ text: `${fr.name} · ${ico('coin')} ${fr.coins}`, onClick: () => send('frenzy', false) });
+  buttons.push({ text: `${cr.name} · ${ico('coin')} ${cr.coins}`, onClick: () => send('crate', false) });
+  buttons.push({ text: 'Cancel', alt: true, cancel: true, onClick: () => {} });
+  const h = `<h3>Send a boost</h3><p><b>${fr.name}:</b> their hens lay x${fr.mult} for ${fr.mins} minutes on the Collective farm.<br><b>${cr.name}:</b> ${cr.hours} hour of their Collective farm's eggs and cash, at once.</p><p>Free boosts left today: ${Math.max(0, freeLeft())}. Bought boosts left today: ${Math.max(0, left)}.</p>`;
+  choice(h, buttons);
+  nameInModal(m.name);
+}
+function voteMenu(m) {
+  choice(`<h3>Vote to replace this member?</h3><p>If most of the group agrees, someone new takes their place for the rest of the week. Their eggs this week: ${fmt(counted(memberEggs(m)))}.</p>`,
+    [{ text: 'Cancel', alt: true, cancel: true, onClick: () => {} }, { text: 'Vote to replace', danger: true, onClick: () => {
+      const r = vote(m.id);
+      save();
+      if (r.r === 'out') toast(`${r.yes} of ${r.of} voted yes. ${r.name} was replaced, and a new farmer joined.`, 'flock');
+      else if (r.r === 'stays') toast(`${r.yes} of ${r.of} voted yes. ${r.name} stays in the group.`, 'flock');
+      render(true);
+    } }]);
+  nameInModal(m.name);
+}
+// the member's name in a popup, kept as it is (it is not translated)
+function nameInModal(n) { const h = $('modalcard') && $('modalcard').querySelector('h3'); if (h) { h.append(' '); h.append(name(n)); } }
+function pickModal() {
+  const c = G.s.co;
+  if (!c || c.picks < 1) return;
+  const opts = dnaChoices();
+  if (!opts.length) { c.picks = 0; save(); modal('<h3>Every DNA Boost is full</h3><p>You have all of them at the top level. Your wins still count toward the outfits.</p>'); return; }
+  customModal((card, close) => {
+    card.innerHTML = `<h3>Pick a DNA Boost</h3><p>It lasts for good and works on all your farms, the Collective farm too. Each can be picked up to ${DNA_MAX} times.</p>`;
+    for (const d of opts) {
+      const b = el('button', 'big wide alt', `${d.name} <small>${d.desc} · now +${+(d.per * 100 * (G.s.dna[d.id] || 0)).toFixed(1)}%</small>`);
+      b.onclick = () => { if (pickDNA(d.id)) { close(); sfx.unlock(); save(); updateHud(); toast(`${d.name} is now +${+(d.per * 100 * G.s.dna[d.id]).toFixed(1)}%!`, 'star'); if (G.s.co.picks > 0) pickModal(); render(true); } };
+      card.appendChild(b);
+    }
+  });
+}
+// Visiting: the member's farm takes over the screen until Back
+function startVisit(m) {
+  G.visit = visitState(m);
+  toggle(false);
+  document.getElementById('app').classList.add('visiting');
+  const bar = $('visitbar');
+  bar.innerHTML = '';
+  const t = el('span', '', 'Visiting ');
+  t.append(name(m.name));
+  t.append(` · Farm ${m.level}`);
+  const back = el('button', '', 'Back');
+  back.onclick = endVisit;
+  bar.append(t, back);
+  bar.hidden = false;
+  sfx.cluck();
+}
+function endVisit() {
+  if (!G.visit) return false;
+  G.visit = null;
+  document.getElementById('app').classList.remove('visiting');
+  $('visitbar').hidden = true;
+  sfx.cluck();
+  return true;
+}
+
+
+return {initCollective,toggle,coPanelOpen,coTick,pickModal,endVisit};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
@@ -13726,6 +15681,8 @@ const { dayPhase, houseLights, drawDayNight } = M_daynight;
 
 
 const $ = (id) => document.getElementById(id);
+const { initCollective, coTick, endVisit, coPanelOpen, toggle: toggleCo } = M_coui;
+
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
@@ -13903,7 +15860,14 @@ on((type, d) => {
 });
 
 // ---------- rendering ----------
+// Visiting a Collective member: their farm is drawn instead (read-only), then the player's own comes back.
 function render() {
+  if (!G.visit) { renderFarm(); return; }
+  const s0 = G.s, st0 = G.st, cd0 = G.hatchCd;
+  G.s = G.visit.s; G.st = G.visit.st; G.hatchCd = 0;
+  try { renderFarm(); } finally { G.s = s0; G.st = st0; G.hatchCd = cd0; }
+}
+function renderFarm() {
   const s = G.s, th = themeDef(s.look.theme);
   if (bgTheme !== th.id) { bg = renderBg(th.id, view.w, view.h, view.ox, view.oy); bgTheme = th.id; $('canvaswrap').style.background = th.g1; }
   // a golden egg gives the farm a short shake
@@ -13930,7 +15894,7 @@ function render() {
 
   // chickens walking to their coop
   for (const w of walkers) {
-    if (w.delay > 0) continue;
+    if (w.delay > 0 || G.visit) continue;
     drawHen(ctx, w.x - 5, w.y - 9, { kind: w.kind, walk: true, t: time + w.kind, facing: w.facing });
   }
   // time of day by the phone's clock (Settings > Day and night)
@@ -14121,6 +16085,7 @@ const inBox = (p, b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
+  if (G.visit) return;   // someone else's farm: look, don't touch
   const p = toGame(e);
   if (p.x < -view.ox || p.y < -view.oy || p.x > W + view.ox || p.y > H + view.oy) return;
   for (const c of critters) {
@@ -14278,6 +16243,9 @@ function boot() {
   const off = had ? applyOffline() : null;
   ensureDaily();
   initTabs();
+  initCollective();
+  coTick();
+  setInterval(() => { if (titleEl.classList.contains('hide')) coTick(); }, 5000);
   initShop();
   initAds();
   save();
@@ -14342,6 +16310,9 @@ document.addEventListener('visibilitychange', () => {
 initNative({
   onBack: () => {
     if (document.querySelector('.fullscreen')) return true; // first-run rooster screen: stay put
+    if (!$('modal').hidden) return backPressed();
+    if (endVisit()) return true;
+    if (coPanelOpen()) { toggleCo(false); return true; }
     return backPressed();
   },
   onPause: () => { save(); uploadNow(); suspendAudio(); remind(); },
