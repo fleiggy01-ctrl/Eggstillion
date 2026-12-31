@@ -475,10 +475,11 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 /* the Collective farm: the farm bar turns blue so it is clear which farm this is */
 #app.cofarm #farmbar { background: rgba(40, 90, 160, .55); }
 /* visiting another member's farm */
-#visitbar { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 3; display: flex; align-items: center; gap: 8px; background: rgba(30, 20, 12, .85); border: 2px solid var(--accent); border-radius: 10px; padding: 6px 8px; font-weight: 800; }
+#visitbar { margin: 6px 8px 0; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; background: rgba(30, 20, 12, .85); border: 2px solid var(--accent); border-radius: 10px; padding: 6px 8px; font-weight: 800; }
 #visitbar span { flex: 1; }
 #visitbar button { border: 2px solid #3b7a2c; background: #4a9a38; border-radius: 8px; padding: 6px 14px; font-weight: 800; }
-#app.visiting #coopbar, #app.visiting #alert { visibility: hidden; }
+#app.visiting #coopbar, #app.visiting #alert { display: none; }
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 620px) { #visitbar { grid-column: 2; grid-row: 2; align-self: start; margin: 6px 8px 0 4px; flex-wrap: wrap; } }
 #copanel .dnalist { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 #cobtn { position: relative; }
 #cobtn.codot::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e04a3a; box-shadow: 0 0 0 2px #2a1a10; animation: copulse 1.2s ease-in-out infinite; }
@@ -503,7 +504,8 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
         <div class="bar"><i id="farmfill"></i><em id="farmpct"></em></div>
         <button id="boostchip" type="button" hidden aria-label="Cash boost"></button>
       </div>
-      <div id="canvaswrap"><section id="copanel" aria-label="Collective" aria-hidden="true"></section><div id="visitbar" hidden></div><canvas id="labels" aria-hidden="true"></canvas><canvas id="game" width="192" height="300" role="img" aria-label="Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs."></canvas></div>
+      <div id="canvaswrap"><section id="copanel" aria-label="Collective" aria-hidden="true"></section><canvas id="labels" aria-hidden="true"></canvas><canvas id="game" width="192" height="300" role="img" aria-label="Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs."></canvas></div>
+      <div id="visitbar" hidden></div>
       <div id="coopbar" aria-label="Choose which coop new chickens walk to"></div>
       <div id="alert"><span id="alerttext"></span></div>
       <div id="toasts" aria-live="polite"></div>
@@ -15859,7 +15861,9 @@ const walkersTo = (i) => walkers.reduce((a, w) => a + (w.coop === i ? 1 : 0), 0)
 // Text drawn on the farm goes through the translator too (cached: labels are redrawn every frame).
 const tcache = new Map();
 const tt = (s) => { let v = tcache.get(s); if (v === undefined) { if (tcache.size > 400) tcache.clear(); v = t(s); tcache.set(s, v); } return v; };
-function floater(x, y, text, color = '#fff', life = 0.9) { floaters.push({ x, y, text: tt(text), color, life, max: life }); }
+// vis: belongs to the member's farm being visited (animal pats). Each farm only shows its own floating text,
+// so your own farm's "+$" and crows stay off the farm you are visiting.
+function floater(x, y, text, color = '#fff', life = 0.9, vis = false) { floaters.push({ x, y, text: tt(text), color, life, max: life, vis }); }
 function popEggs(x, y, n, gold) {
   for (let i = 0; i < n; i++) pops.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 40, life: 0.7, kind: gold ? 'gold' : 'egg' });
 }
@@ -15868,7 +15872,7 @@ function popEggs(x, y, n, gold) {
 on((type, d) => {
   if (type === 'hatch') {
     crowT = 0.5;
-    sfx.crow();
+    if (!G.visit) sfx.crow();
     const flock = flocks[d.coop], before = G.s.coops[d.coop].chickens - d.n;
     while (flock.length < before) flock.push(defaultKind(d.coop, flock.length));
     flock.length = before;   // anything beyond the hens already in the pen belongs to the new arrivals
@@ -15880,7 +15884,7 @@ on((type, d) => {
     }
     floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.3);
   } else if (type === 'coopfull') {
-    sfx.full();
+    if (!G.visit) sfx.full();
     // the bar under the farm shows "Coop N is full!" with a button, so no extra pop-up (no duplicate messages)
     updateHud(); shakeAlert();
   } else if (type === 'autoadvance') {
@@ -15889,14 +15893,14 @@ on((type, d) => {
     const s = slot(d.coop);
     floater(s.sx + 24, s.y + 14, `+$${fmt(d.cash)}`, '#8fe070', 1.2);
     popEggs(s.sx + 24, s.y + 24, Math.min(5, d.n), false);
-    if (!d.auto) sfx.collect();
+    if (!d.auto && !G.visit) sfx.collect();
     if (d.golden) {
       shakeT = 0.22;
       for (let k = 0; k < 8; k++) pops.push({ x: s.sx + 24 + (Math.random() - 0.5) * 20, y: s.y + 14 + (Math.random() - 0.5) * 14, vx: (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.6, kind: 'spark' });
       popEggs(s.sx + 24, s.y + 20, 1, true);
       floater(s.sx + 24, s.y - 2, `+${d.golden} coins`, '#ffd84a', 1.6);
       toast(`Golden egg! +${d.golden} coins for the Skill Tree`);
-      sfx.golden(); save();
+      if (!G.visit) sfx.golden(); save();
     }
   } else if (type === 'newcoop') {
     sfx.unlock(); save();
@@ -15951,7 +15955,7 @@ function renderFarm() {
   for (let i = 0; i < MAX_COOPS; i++) drawSlot(i, i === next, th);
 
   drawCritters();
-  drawBalloon();
+  if (!G.visit) drawBalloon();
 
   // rooster
   const bob = Math.round(Math.sin(time * 3) * 0.6);
@@ -15975,11 +15979,13 @@ function renderFarm() {
 
   // effects
   for (const p of pops) {
+    if (!!p.vis !== !!G.visit) continue;
     if (p.kind === 'spark') { ctx.fillStyle = Math.floor(p.life * 20) % 2 ? '#ffe46a' : '#ffffff'; const x = Math.round(p.x), y = Math.round(p.y); ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
     else if (p.kind === 'gold') drawCoin(ctx, p.x, p.y);
     else drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
   }
   for (const f of floaters) {   // floating "+$1.2K" and the rooster's crow, on the sharp label layer too
+    if (!!f.vis !== !!G.visit) continue;
     labelAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
     label(f.text, f.x, f.y, f.color, 'center', 11);
   }
@@ -16150,17 +16156,17 @@ const inBox = (p, b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
-  if (G.visit) return;   // someone else's farm: look, don't touch
   const p = toGame(e);
   if (p.x < -view.ox || p.y < -view.oy || p.x > W + view.ox || p.y > H + view.oy) return;
   for (const c of critters) {
     const bx = critterBox(c);
     if (inBox(p, { x: c.x - 3, y: c.y - 3, w: bx.w + 6, h: bx.h + 6 })) {
-      if (c.type === 'sheep') { sfx.baa(); floater(c.x + 8, c.y - 4, 'Baa!', '#fff', 0.9); } else { sfx.cluck(); floater(c.x + 5, c.y - 4, 'Bawk!', '#fff', 0.9); }
+      if (c.type === 'sheep') { sfx.baa(); floater(c.x + 8, c.y - 4, 'Baa!', '#fff', 0.9, !!G.visit); } else { sfx.cluck(); floater(c.x + 5, c.y - 4, 'Bawk!', '#fff', 0.9, !!G.visit); }
       c.wait = 2; c.graze = false;
       return;
     }
   }
+  if (G.visit) return;   // someone else's farm: pat the animals, nothing else
   // the hot-air balloon: tap it for a little cash (and sometimes skill coins)
   if (balloon && Math.abs(p.x - balloon.x) < 10 && p.y > balloon.y - 12 && p.y < balloon.y + 12) {
     const r = creditVisitor();
