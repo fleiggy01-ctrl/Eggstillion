@@ -1,7 +1,7 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
   MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
-  farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS as REWARDS,
+  farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS as REWARDS,
 } from './data.js';
 import {
   G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount,
@@ -11,7 +11,7 @@ import {
   boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex,
 } from './state.js';
 import { fmt, fmtTime, setNumberStyle } from './util.js';
-import { drawRooster, drawHouse, ico } from './sprites.js';
+import { drawRooster, drawHouse, drawCoop, ico } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
 import { sfx, applyVolumes, unlockAudio } from './audio.js';
 import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases, supportId, adPrivacyOptions } from './shop.js';
@@ -1340,7 +1340,10 @@ function nextGoal() {
   return best;
 }
 export const achText = (a) => STAT_TEXT[a.stat].replace('{n}', fmt(a.goal)).replace('{s}', a.goal === 1 ? '' : 's');
-const rewardText = (r) => (r.coins ? `${r.coins} skill coins` : itemOf(r.slot, r.id).name);
+// the gadget level an achievement gives (1 = first time, 2 = Mk II)
+export const techLvlOf = (a) => TECH_ACH.filter((x) => x.reward.tech === a.reward.tech && x.goal <= a.goal).length;
+export const techOf = (id) => COOP_TECH.find((t) => t.id === id);
+const rewardText = (r, a) => [r.coins ? `${r.coins} skill coins` : '', r.slot ? itemOf(r.slot, r.id).name : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(a))}` : ''].filter(Boolean).join(' + ');
 function panelAchievements() {
   const root = el('div');
   const head = el('div', 'note');
@@ -1352,10 +1355,11 @@ function panelAchievements() {
       row.appendChild(a.reward.slot === 'theme' ? el('div', 'swatch') : roosterCanvas({ ...G.s.look, [a.reward.slot]: a.reward.id }, 2, null, 24, 30));
       if (a.reward.slot !== 'theme') row.lastChild.className = 'pv';
       else { const t = itemOf('theme', a.reward.id); row.lastChild.style.background = `linear-gradient(${t.sky[0]} 0 28%, ${t.g1} 28% 70%, ${t.path} 70%)`; }
-    } else row.appendChild(el('div', 'ic', ico('coin')));
+    } else if (a.reward.tech) { row.appendChild(coopCanvas({ [a.reward.tech]: techLvlOf(a) }, 0)); row.lastChild.className = 'pv coop'; }
+    else row.appendChild(el('div', 'ic', ico('coin')));
     row.appendChild(el('div', 'info', `<b></b><small class="ds"></small><div class="bar"><i></i><em></em></div>`));
     row.querySelector('b').textContent = a.name;
-    row.querySelector('.ds').textContent = `${achText(a)}. Reward: ${rewardText(a.reward)}`;
+    row.querySelector('.ds').textContent = `${achText(a)}. Reward: ${rewardText(a.reward, a)}`;
     const tag = el('div', 'tag', '');
     row.appendChild(tag);
     rows.push(() => {
@@ -1371,13 +1375,13 @@ function panelAchievements() {
   return { el: root, update };
 }
 // Me tab: sub-pages for the rooster, clothes, farm themes and the farmhouse, like Spudillion's
-const ME_VIEWS = [['rooster', 'Rooster'], ['clothes', 'Clothes'], ['themes', 'Themes'], ['house', 'House'], ['book', 'Collection'], ['ach', 'Achievements']];
+const ME_VIEWS = [['rooster', 'Rooster'], ['clothes', 'Clothes'], ['themes', 'Themes'], ['house', 'House'], ['coops', 'Coops'], ['book', 'Collection'], ['ach', 'Achievements']];
 let meView = 'rooster';
 function panelMe(opts = {}) {
   if (opts.view) meView = opts.view;
   if (!ME_VIEWS.some(([id]) => id === meView)) meView = 'rooster';
   const root = el('div');
-  const seg = el('div', 'seg metabs');
+  const seg = el('div', 'seg metabs seven');
   const body = el('div');
   root.append(seg, body);
   let sub = null;
@@ -1390,7 +1394,7 @@ function panelMe(opts = {}) {
       seg.appendChild(b);
     });
     body.innerHTML = '';
-    sub = v === 'ach' ? panelAchievements() : v === 'book' ? panelCollection() : v === 'house' ? panelHouseLook() : panelWardrobe(v);
+    sub = v === 'ach' ? panelAchievements() : v === 'book' ? panelCollection() : v === 'house' ? panelHouseLook() : v === 'coops' ? panelCoopTech() : panelWardrobe(v);
     body.appendChild(sub.el);
     fadeIn(sub.el);
     if (sub.update) sub.update();
@@ -1430,6 +1434,76 @@ function panelWardrobe(view = 'rooster') {
     set.onclick = openSettings;
     root.appendChild(set);
   }
+  return { el: root };
+}
+
+// A coop drawn with the given gadgets ({ id: level }), for Me > Coops and the achievement list.
+function coopCanvas(tech, tier) {
+  const cv = el('canvas', 'preview coop');
+  cv.width = 56; cv.height = 46;
+  const g = cv.getContext('2d'), th = themeDef(G.s.look.theme);
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = th.sky[1]; g.fillRect(0, 0, 56, 18);
+  g.fillStyle = th.g1; g.fillRect(0, 18, 56, 28);
+  drawCoop(g, 4, 5, tier, th, { eggs: 2, tech });
+  return cv;
+}
+const techEffect = (t, l) => {
+  const n = t.v * Math.max(1, l), p = Math.round(n * 100);
+  switch (t.fx) {
+    case 'lay': return `Hens lay ${p}% faster`;
+    case 'value': return `Eggs are worth ${p}% more`;
+    case 'nest': return `Nests hold ${p}% more eggs`;
+    case 'disc': return `Coop upgrades cost ${p}% less`;
+    case 'cap': return n === 1 ? 'New coops start with a free Coop Space level' : `New coops start with ${n} free Coop Space levels`;
+    case 'speed': return n === 1 ? 'New coops start with a free Laying Speed level' : `New coops start with ${n} free Laying Speed levels`;
+    default: return n === 1 ? 'New coops start with a free Coop Space and Laying Speed level' : `New coops start with ${n} free Coop Space and Laying Speed levels`;
+  }
+};
+// Me > Coops: gadgets unlocked every 5 farms. They go on every coop by themselves; hiding one keeps its bonus.
+function panelCoopTech() {
+  const s = G.s, root = el('div', 'creator');
+  const tier = () => coopTier(s.coops[0]);
+  const prevBox = el('div');
+  prevBox.style.alignSelf = 'center';
+  root.appendChild(prevBox);
+  root.appendChild(el('div', 'note', 'Every 5 farms you buy unlocks a gadget for all your coops, with a bonus that stays even after a farm reset. Gadgets go on by themselves. Hiding one only changes the look: its bonus keeps working.'));
+  const all = el('div', 'opts');
+  const showAll = el('button', 'chip', 'Show all'), hideAll = el('button', 'chip', 'Hide all');
+  showAll.onclick = () => { s.techHide = []; buzz('tick'); save(); refresh(); };
+  hideAll.onclick = () => { s.techHide = COOP_TECH.map((t) => t.id); buzz('tick'); save(); refresh(); };
+  all.append(showAll, hideAll);
+  root.appendChild(all);
+  const rows = COOP_TECH.map((t) => {
+    const row = el('div', 'row techrow');
+    row.innerHTML = '<div class="info"><b></b><small class="fx"></small><small class="when"></small></div>';
+    const btn = el('button', 'buy', '');
+    btn.onclick = () => {
+      if (!techLevel(s.ach, t.id)) { buzz('denied'); toast(`Buy ${techGoals(t.id)[0]} farms to unlock this.`, 'lock'); return; }
+      s.techHide = s.techHide.includes(t.id) ? s.techHide.filter((x) => x !== t.id) : [...s.techHide, t.id];
+      buzz('tick'); save(); refresh();
+    };
+    row.appendChild(btn);
+    root.appendChild(row);
+    return () => {
+      const l = techLevel(s.ach, t.id), goals = techGoals(t.id), hidden = s.techHide.includes(t.id);
+      row.querySelector('b').textContent = techName(t, l);
+      row.querySelector('.fx').textContent = techEffect(t, l);
+      row.querySelector('.when').textContent = l === 0 ? `Unlocks after buying ${goals[0]} farms.` : l === 1 ? `Mk II after buying ${goals[1]} farms: twice the bonus and a golden finish.` : 'Fully upgraded.';
+      row.classList.toggle('locked', !l);
+      btn.classList.toggle('no', !l);
+      btn.classList.toggle('on', !!l && !hidden);
+      btn.innerHTML = !l ? `${ico('lock')} Locked` : hidden ? 'Hidden<small>Tap to show</small>' : `${ico('check')} Shown<small>Tap to hide</small>`;
+    };
+  });
+  const refresh = () => {
+    prevBox.innerHTML = '';
+    prevBox.appendChild(coopCanvas(techShown(s.ach, s.techHide), tier()));
+    const any = COOP_TECH.some((t) => techLevel(s.ach, t.id));
+    all.hidden = !any;
+    rows.forEach((f) => f());
+  };
+  refresh();
   return { el: root };
 }
 

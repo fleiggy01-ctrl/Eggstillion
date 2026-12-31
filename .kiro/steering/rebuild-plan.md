@@ -55,3 +55,10 @@ No loot boxes, no forced ads, no season passes, nothing that needs a server.
    shutters on either side, plus a weathervane and golden roof, or leave it Automatic. A part unlocks at its farm
    (`housePartFarm`) or once Automatic has earned it through upgrades (`houseOpen`). Saved as `s.house` (null = Automatic).
    Spudillion: bow tie removed (nobody had bought it, the Play Console isn't set up yet); saves wearing it go back to none.
+6. **Coop tech (PR #26):** every 5 farms bought (5, 10 … 95, then 99) is an achievement that unlocks a gadget drawn on
+   every coop: Water Trough, Feed Hopper, Solar Panel, Egg Chute, Coop Radio, Rain Barrel, Satellite Dish, Egg Counter,
+   Wind Turbine, Egg Robot (farms 5-50), then each again as a golden Mk II with twice the bonus (farms 55-99).
+   Bonuses (`techFx` in data.js): lay speed, egg value, nest size, cheaper coop upgrades, free starting levels for new
+   coops. All together at most: hens lay 30% faster, eggs +40%, nests +50%, upgrades -10%, new coops start at Lv 4/4.
+   Bot pace: farm 67 at 6000 min (was 66). Gadgets are tied to achievements, so they stay after a farm reset.
+   Me > Coops shows them; hiding one (`s.techHide`) keeps its bonus. Farm 5, 15, 40 and 99 achievements give a look and a gadget.

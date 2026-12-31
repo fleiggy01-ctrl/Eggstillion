@@ -4,7 +4,7 @@ import * as D from '../js/data.js';
 import {
   G, newState, recalc, tick, tapHouse, tapCoop, selectCoop, nextOpenCoop, coopFull, ownedCount, buyCoop, buyCoopUpgrade,
   buyHouseUpgrade, buyFarm, load, nextFarmCost, canBuyFarm, equip, owns, claimDaily, ensureDaily, applyOffline,
-  buySkill, canBuyAnything, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, skillState, checkAchievements, grantProduct, skillLevels,
+  buySkill, canBuyAnything, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, skillState, checkAchievements, coopUpgradeCost, grantProduct, skillLevels,
 } from '../js/state.js';
 
 const fresh = () => { G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc(); };
@@ -231,6 +231,46 @@ fresh(); assert.equal(G.s.tut, 0);
   const c0 = G.s.cash, got = creditAdReward('skip'); assert.ok(got > 0 && Math.abs(G.s.cash - c0 - G.st.cashRate * 3600 * D.ADS.skipHours) < 1e-6, 'skip pays 2 h');
   fresh();
   assert.equal(creditAdReward('boost') > 0, true); assert.equal(G.s.ads.count, 1, 'every ad kind counts toward the daily limit');
+}
+// Coop tech (Me > Coops): a gadget every 5 farms bought, Mk II from farm 55, bonuses from achievements
+{
+  assert.equal(D.TECH_ACH.length, 20, 'twenty coop tech milestones');
+  assert.deepEqual(D.TECH_ACH.map((a) => a.goal), [...Array.from({ length: 19 }, (_, i) => 5 * (i + 1)), 99], 'every 5 farms, the last at 99');
+  for (const t of D.COOP_TECH) assert.equal(D.techGoals(t.id).length, 2, `${t.id}: Mk I and Mk II`);
+  assert.equal(new Set(D.ACHIEVEMENTS.map((a) => a.id)).size, D.ACHIEVEMENTS.length, 'achievement ids unique');
+  assert.deepEqual(D.techFx({}), { lay: 0, value: 0, nest: 0, disc: 0, cap: 0, speed: 0 });
+  const all = Object.fromEntries(D.TECH_ACH.map((a) => [a.id, 1]));
+  const fx = D.techFx(all);
+  assert.ok(fx.lay <= 0.31 && fx.value <= 0.41 && fx.cap === 4 && fx.speed === 4, 'all gadgets together stay modest');
+  assert.deepEqual(Object.keys(D.techShown(all, ['radio'])).length, 9, 'a hidden gadget is not drawn');
+  assert.equal(D.techShown(all, [])['trough'], 2, 'Mk II is level 2');
+  // earning one: buying the 5th farm gives the Water Trough, and its bonus applies
+  fresh();
+  const base = G.st.coop[0].interval;
+  G.s.farms = 4; G.s.cash = 1e15; G.s.total = 1e15;
+  assert.ok(buyFarm(), 'buy farm 5');
+  checkAchievements();
+  assert.equal(D.techLevel(G.s.ach, 'trough'), 1);
+  recalc();
+  assert.ok(Math.abs(G.st.coop[0].interval - base * 0.95) < 1e-9, 'hens lay 5% faster');
+  G.s.techHide = ['trough']; recalc();
+  assert.ok(Math.abs(G.st.coop[0].interval - base * 0.95) < 1e-9, 'hiding the gadget keeps its bonus');
+  // free levels: the Feed Hopper and the Egg Robot make new coops start with Coop Space / Laying Speed levels
+  fresh();
+  G.s.ach = { tech_10: 1, tech_30: 1, tech_50: 1 }; recalc();
+  G.s.cash = 1e9; buyCoop();
+  assert.equal(G.s.coops[1].cap, 2, 'hopper + robot: 2 free Coop Space levels');
+  assert.equal(G.s.coops[1].speed, 2, 'barrel + robot: 2 free Laying Speed levels');
+  G.s.farms = 9; G.s.cash = 1e15; G.s.total = 1e15; buyFarm();
+  assert.equal(G.s.coops[0].cap, 2, 'the first coop on a new farm gets them too');
+  assert.equal(G.s.coops[1].own, false);
+  // the egg counter makes coop upgrades cheaper
+  fresh(); const c0 = coopUpgradeCost('cap', 0, 3);
+  G.s.ach = { farms_40: 1 }; recalc();
+  assert.equal(coopUpgradeCost('cap', 0, 3), Math.ceil(D.coopUpgCost('cap', 0, 3) * 0.95));
+  assert.ok(coopUpgradeCost('cap', 0, 3) <= c0);
+  // saves: unknown hidden gadgets are dropped on load
+  fresh();
 }
 // Farmhouse parts (Me > House)
 {

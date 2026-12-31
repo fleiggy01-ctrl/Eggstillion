@@ -2,7 +2,7 @@
 import {
   MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
-  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm,
+  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH,
 } from './data.js';
 import { rng, dayKey, setNumberStyle } from './util.js';
 
@@ -44,6 +44,7 @@ export function newState() {
     giftOffered: '',          // the day the "your gift is ready" popup was shown
     eventSeen: 0,             // the weekend event already announced (its end time)
     house: null,              // Me > House: the farmhouse parts picked by the player, or null for automatic
+    techHide: [],             // Me > Coops: coop gadgets the player hid (their bonus still counts)
     tut: 0,                   // guided start step (99 = done)
     playTime: 0,              // seconds played with the game open (Me > My stats)
     seenBuild: 0,             // newest build whose "What's new" the player has seen
@@ -79,6 +80,7 @@ export function recalc() {
   }
   st.fx = { add, mul };
   const A = (k) => add[k] || 0, M = (k) => mul[k] || 1;
+  const tf = st.tech = techFx(s.ach);   // coop gadgets (Me > Coops)
   st.batch = 1 + hu('batch') + A('batch');
   st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch'));
   st.autoMul = M('auto');
@@ -89,7 +91,7 @@ export function recalc() {
   st.farmMult = Math.pow(1 + FARM_BONUS + A('farmb'), s.farms);
   st.boost = (s.boostUntil || 0) > Date.now() ? BOOST.mult : 1;
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter;
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * (1 + tf.value);
   st.tapBonus = 1 + A('tap');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
@@ -99,15 +101,21 @@ export function recalc() {
   st.coopDisc = Math.min(0.9, A('coopdisc'));
   st.farmDisc = Math.min(0.9, A('farmdisc'));
   st.coop = s.coops.map((c, i) => {
-    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay')), value = eggValue(i) * st.valueMult;
+    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay)), value = eggValue(i) * st.valueMult;
     const cap = capAt(c.cap) + A('cap');
     const eggRate = c.own ? c.chickens / interval : 0;
-    return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest')) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
+    return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest') + tf.nest) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
   });
   st.cashRate = st.coop.reduce((a, c) => a + c.cashRate, 0);
 }
 // Prices with the Builders skills applied.
-export const coopUpgradeCost = (id, coop, l) => Math.ceil(coopUpgCost(id, coop, l) * (1 - G.st.discount));
+export const coopUpgradeCost = (id, coop, l) => Math.ceil(coopUpgCost(id, coop, l) * (1 - G.st.discount) * (1 - ((G.st.tech && G.st.tech.disc) || 0)));
+// Coop gadgets that give free levels: a coop starts with at least this much Coop Space and Laying Speed.
+export function techStart(c) {
+  const f = techFx(G.s.ach);
+  c.cap = Math.max(c.cap, Math.min(COOP_UPG[0].max, f.cap));
+  c.speed = Math.max(c.speed, Math.min(COOP_UPG[1].max, f.speed));
+}
 export const houseUpgradeCost = (u, l) => Math.ceil(houseUpgCost(u, l) * (1 - G.st.discount));
 export const ownedCount = () => G.s.coops.filter((c) => c.own).length;
 export const coopFull = (i) => G.s.coops[i].chickens >= G.st.coop[i].cap;
@@ -245,6 +253,7 @@ export function buyCoop() {
   if (n >= MAX_COOPS || s.cash < coopBuildCost(n)) return false;
   s.cash -= coopBuildCost(n);
   s.coops[n].own = true;
+  techStart(s.coops[n]);
   s.maxCoops = Math.max(s.maxCoops, n + 1);
   s.upgrades++;
   dailyAdd('buy', 1);
@@ -312,6 +321,7 @@ export function buyFarm() {
   fillJar(gain);
   s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
   s.coops = freshCoops();
+  techStart(s.coops[0]);
   s.hu = {};
   s.sel = 0;
   G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
@@ -346,7 +356,9 @@ export function checkAchievements() {
     if (s.ach[a.id] || statValue(a.stat) < a.goal) continue;
     s.ach[a.id] = 1;
     if (a.reward.coins) { s.coins += a.reward.coins; fillJar(a.reward.coins); }
-    else s.owned[`${a.reward.slot}:${a.reward.id}`] = 1;
+    if (a.reward.slot) s.owned[`${a.reward.slot}:${a.reward.id}`] = 1;
+    // a new coop gadget: its free levels go to the coops you own now too
+    if (a.reward.tech) { s.coops.forEach((c) => { if (c.own) techStart(c); }); recalc(); }
     fresh.push(a);
     emit('achievement', { a });
   }
@@ -605,6 +617,7 @@ export function load() {
   }
   sanitizeNumbers();
   // farmhouse picks: only known parts
+  G.s.techHide = Array.isArray(G.s.techHide) ? [...new Set(G.s.techHide.filter((id) => COOP_TECH.some((t) => t.id === id)))] : [];
   if (Array.isArray(G.s.house)) G.s.house = [...new Set(G.s.house.filter((p) => typeof p === 'string' && isFinite(housePartFarm(p))))]; else G.s.house = null;
   G.s.settings.daynight = G.s.settings.daynight !== false; G.s.settings.contrast = !!G.s.settings.contrast;
   setNumberStyle(G.s.settings.numbers);
@@ -650,7 +663,7 @@ function sanitizeNumbers() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal'];
+export const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
 export function resetSave() {
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
@@ -661,6 +674,7 @@ export function resetSave() {
     ...ACHIEVEMENTS.filter((a) => G.s.ach[a.id] && a.reward.slot).map((a) => `${a.reward.slot}:${a.reward.id}`)]);
   for (const k of Object.keys((old && old.owned) || {})) if (keep.has(k)) G.s.owned[k] = 1;
   G.s.look = { ...(old ? old.look : G.s.look) };
+  techStart(G.s.coops[0]);
   G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
   sanitizeLook(); recalc();
 }
