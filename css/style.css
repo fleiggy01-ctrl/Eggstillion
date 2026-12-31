@@ -34,7 +34,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 .bar { position: relative; flex: 1; height: 16px; background: rgba(0,0,0,.4); border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
 .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(#8fd46a, #4fa03a); }
 .bar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-size: 11px; line-height: 15px; text-shadow: 0 1px 0 #000; }
-#canvaswrap { flex: 1; min-height: 0; padding: 0; background: #7ec8f0; }
+#canvaswrap { flex: 1; min-height: 0; padding: 0; background: #7ec8f0; position: relative; isolation: isolate; }
+/* coop numbers and counters, drawn at the screen's full resolution on top of the pixel farm so they stay sharp */
+#labels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 #game { width: 100%; height: 100%; object-fit: fill; image-rendering: pixelated; touch-action: none; display: block; border-radius: 0; }
 #farmbar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-weight: 700; font-size: 13px; }
 #farmname { white-space: nowrap; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }

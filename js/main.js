@@ -246,14 +246,11 @@ function render() {
     else if (p.kind === 'gold') drawCoin(ctx, p.x, p.y);
     else drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
   }
-  ctx.font = 'bold 8px monospace';
-  ctx.textAlign = 'center';
-  for (const f of floaters) {
-    ctx.globalAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
-    ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.strokeText(f.text, f.x, f.y);
-    ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+  for (const f of floaters) {   // floating "+$1.2K" and the rooster's crow, on the sharp label layer too
+    labelAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
+    label(f.text, f.x, f.y, f.color, 'center', 11);
   }
-  ctx.globalAlpha = 1;
+  labelAlpha = 1;
   ctx.restore();
   // a new farm fades in from dark
   if (s.farms !== fadeFarm) { if (fadeFarm >= 0) fadeT = FADE; fadeFarm = s.farms; }
@@ -262,17 +259,41 @@ function render() {
     ctx.fillStyle = `rgba(24,16,10,${(fadeT / FADE).toFixed(3)})`;
     ctx.fillRect(0, 0, view.w, view.h);
   }
+  flushLabels(1 - fadeT / FADE);
 }
 let fadeFarm = -1, fadeT = 0, shakeT = 0, dtLast = 0.016;
 let lightsTier = -1, lights = [];
 const FADE = 0.45;
 
-function label(text, x, y, color = '#fff', align = 'left') {
-  ctx.font = 'bold 7px monospace';
-  ctx.textAlign = align;
-  text = tt(text);
-  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(text, x, y);
-  ctx.fillStyle = color; ctx.fillText(text, x, y);
+// Coop numbers and counters. The farm canvas is only a few hundred pixels wide and gets scaled up, so small text on it
+// turns blurry. Labels are queued in farm coordinates and drawn after the farm on a second canvas at the screen's real
+// resolution, in the game's pixel font with a dark outline. maxW (farm pixels) squeezes long numbers into their space.
+const labelCv = $('labels'), labelCtx = labelCv.getContext('2d'), labelQ = [];
+let labelAlpha = 1;
+function label(text, x, y, color = '#fff', align = 'left', size = 10, maxW = 0) {
+  const m = ctx.getTransform();
+  labelQ.push([tt(text), m.a * x + m.e, m.d * y + m.f, color, align, size, maxW, labelAlpha]);
+}
+function flushLabels(fade = 1) {
+  const r = labelCv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (labelCv.width !== w || labelCv.height !== h) { labelCv.width = w; labelCv.height = h; }
+  const c = labelCtx, k = w / canvas.width;   // screen pixels per farm pixel
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, w, h);
+  c.lineJoin = 'round';
+  for (const [t, x, y, col, align, size, maxW, a] of labelQ) {
+    c.globalAlpha = a * fade;
+    const px = Math.max(8, Math.round(size * k));
+    c.font = `${px}px Pixel, "Noto Sans", sans-serif`;
+    c.textAlign = align;
+    c.lineWidth = Math.max(2, Math.round(px * 0.26));
+    c.strokeStyle = 'rgba(30,18,8,.92)';
+    if (maxW) { c.strokeText(t, x * k, y * k, maxW * k); c.fillStyle = col; c.fillText(t, x * k, y * k, maxW * k); }
+    else { c.strokeText(t, x * k, y * k); c.fillStyle = col; c.fillText(t, x * k, y * k); }
+  }
+  c.globalAlpha = 1;
+  labelQ.length = 0;
 }
 
 function drawSlot(i, isNext, th) {
@@ -308,21 +329,22 @@ function drawSlot(i, isNext, th) {
   }
   const nestFull = eggs >= q.eggCap;
   // number badge
-  ctx.fillStyle = sel ? '#ffd84a' : 'rgba(0,0,0,.6)'; ctx.fillRect(sl.x, y + 2, 9, 9);
-  label(String(i + 1), sl.x + 4.5, y + 9.5, sel ? '#3b2a1a' : '#fff', 'center');
+  ctx.fillStyle = sel ? '#ffd84a' : 'rgba(0,0,0,.62)'; ctx.fillRect(sl.x - 1, y + 1, 11, 12);
+  if (sel) { ctx.fillStyle = '#a07818'; ctx.fillRect(sl.x - 1, y + 12, 11, 1); }
+  label(String(i + 1), sl.x + 4.5, y + 11, sel ? '#ffffff' : '#fff', 'center', 11);
   if (sel) {
     const b = Math.round(Math.sin(time * 6) * 1.5);
     ctx.fillStyle = '#ffd84a';
     ctx.fillRect(cx - 2, y - 6 + b, 4, 2); ctx.fillRect(cx - 1, y - 4 + b, 2, 2);
     ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 1; ctx.strokeRect(sl.pen.x + 0.5, sl.pen.y + 0.5, sl.pen.w - 1, sl.pen.h - 1);
   }
-  if (nestFull) { ctx.fillStyle = '#d0301f'; ctx.fillRect(x + 41, y + 2, 7, 9); label('!', x + 44.5, y + 9.5, '#fff', 'center'); }
+  if (nestFull) { ctx.fillStyle = '#d0301f'; ctx.fillRect(x + 40, y + 1, 9, 12); label('!', x + 44.5, y + 11, '#fff', 'center', 11); }
   // status line: hens and eggs
-  const ly = y + 94;
-  drawHen(ctx, sl.x + 2, ly - 8, { kind: 0 });
-  label(`${c.chickens}/${q.cap}`, sl.x + 14, ly, full ? '#ff9a8a' : '#fff');
-  drawEgg(ctx, sl.x + 40, ly - 6, false);
-  label(fmt(eggs), sl.x + 46, ly, nestFull ? '#ff9a8a' : '#fff');
+  const ly = y + 95;
+  drawHen(ctx, sl.x + 1, ly - 9, { kind: 0 });
+  label(`${c.chickens}/${q.cap}`, sl.x + 12, ly, full ? '#ffb0a0' : '#fff', 'left', 10, 24);
+  drawEgg(ctx, sl.x + 38, ly - 7, false);
+  label(fmt(eggs), sl.x + 44, ly, nestFull ? '#ffb0a0' : '#fff', 'left', 10, 16);
 }
 
 function drawFx(th) {
@@ -498,7 +520,7 @@ function frame(ts) {
   const dt = Math.min(0.25, (ts - last) / 1000 || 0);
   last = ts;
   update(dt);
-  if (!titleEl.classList.contains('hide') && !titleEl.classList.contains('fadeout')) return; // the title covers the farm
+  if (!titleEl.classList.contains('hide') && !titleEl.classList.contains('fadeout')) { if (labelCv.width > 1) labelCtx.clearRect(0, 0, labelCv.width, labelCv.height); return; } // the title covers the farm
   render();
   // the top bar is text and bars: 15 updates a second is plenty
   if (ts - lastHud > 66) { lastHud = ts; updateHud(); }
