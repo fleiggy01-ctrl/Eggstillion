@@ -2,7 +2,7 @@
 import {
   MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
-  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf,
+  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow,
 } from './data.js';
 import { rng, dayKey, setNumberStyle } from './util.js';
 
@@ -36,8 +36,13 @@ export function newState() {
     look: { ...DEFAULT_LOOK },
     owned: {},                // purchased cosmetics: { 'hat:crown': 1 }
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, textSize: 1, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
     seenIntro: false,
+    boostUntil: 0,            // ad boost: egg cash x2 until this time (ms)
+    jar: 0, jarLevel: 0,      // Egg Jar
+    cal: { day: '', n: 0 },   // daily gift calendar: last day claimed and gifts claimed so far
+    giftOffered: '',          // the day the "your gift is ready" popup was shown
+    eventSeen: 0,             // the weekend event already announced (its end time)
     tut: 0,                   // guided start step (99 = done)
     playTime: 0,              // seconds played with the game open (Me > My stats)
     seenBuild: 0,             // newest build whose "What's new" the player has seen
@@ -81,10 +86,13 @@ export function recalc() {
   st.autoCollect = hu('autocollect') > 0;
   st.collectEvery = Math.max(0.5, COLLECT_BASE * Math.pow(0.85, hu('collector')) * M('collect'));
   st.farmMult = Math.pow(1 + FARM_BONUS + A('farmb'), s.farms);
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult;
+  st.boost = (s.boostUntil || 0) > Date.now() ? BOOST.mult : 1;
+  st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter;
   st.tapBonus = 1 + A('tap');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline'));
-  st.goldenChance = Math.min(0.15, GOLDEN_CHANCE + A('gold'));
+  const fest = eventNow() && eventNow().id === 'golden';
+  st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1));
   st.discount = Math.min(0.9, A('discount'));
   st.coopDisc = Math.min(0.9, A('coopdisc'));
   st.farmDisc = Math.min(0.9, A('farmdisc'));
@@ -175,6 +183,7 @@ export function tapCoop(i) {
     golden = goldenValue(G.s.farms) + (G.st.fx.add.goldv || 0);
     if (Math.random() < (G.st.fx.add.jackpot || 0)) golden *= 5;
     G.s.coins += golden;
+    fillJar(golden);
     G.s.goldens++;
     dailyAdd('golden', 1);
   }
@@ -188,6 +197,7 @@ function collectAll() {
 }
 
 export function tick(dt) {
+  if (G.st.boost > 1 && (G.s.boostUntil || 0) <= Date.now()) recalc(); // cash boost ended
   const s = G.s;
   if (G.hatchCd > 0) G.hatchCd = Math.max(0, G.hatchCd - dt);
   s.coops.forEach((c, i) => {
@@ -294,9 +304,10 @@ export const farmCoinsAt = (n) => farmCoins(n) + (G.st.fx.add.farmcoins || 0);
 export function buyFarm() {
   const s = G.s;
   if (!canBuyFarm()) return false;
-  const gain = farmCoinsAt(s.farms);
+  const gain = farmCoinsAt(s.farms) * (eventNow() && eventNow().id === 'farms' ? 2 : 1);
   s.farms++;
   s.coins += gain;
+  fillJar(gain);
   s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
   s.coops = freshCoops();
   s.hu = {};
@@ -332,7 +343,7 @@ export function checkAchievements() {
   for (const a of ACHIEVEMENTS) {
     if (s.ach[a.id] || statValue(a.stat) < a.goal) continue;
     s.ach[a.id] = 1;
-    if (a.reward.coins) s.coins += a.reward.coins;
+    if (a.reward.coins) { s.coins += a.reward.coins; fillJar(a.reward.coins); }
     else s.owned[`${a.reward.slot}:${a.reward.id}`] = 1;
     fresh.push(a);
     emit('achievement', { a });
@@ -361,13 +372,78 @@ export function adsLeftToday() {
   const a = G.s.ads;
   return a.day === dayKey() ? Math.max(0, ADS.perDay - a.count) : ADS.perDay;
 }
-export function creditAdReward() {
+// kind: 'coins' (ADS.coins skill coins), 'boost' (cash x2 for BOOST.hours) or 'double' (doubles the cash in `off`,
+// the welcome-back summary). Returns what was given (0 when nothing could be).
+export function creditAdReward(kind = 'coins', off = null) {
   if (adsLeftToday() <= 0) return 0;
+  let got = 0;
+  if (kind === 'coins') { G.s.coins += ADS.coins; got = ADS.coins; }
+  else if (kind === 'boost') got = addBoost();
+  else if (kind === 'double') got = creditOfflineDouble(off);
+  if (!got) return 0;
   const a = G.s.ads, today = dayKey();
   if (a.day !== today) { a.day = today; a.count = 0; }
   a.count++;
-  G.s.coins += ADS.coins;
-  return ADS.coins;
+  return got;
+}
+
+// ---------- cash boost (rewarded ad, daily gift) ----------
+export function addBoost(now = Date.now(), hours = BOOST.hours) {
+  const s = G.s, from = Math.max(now, s.boostUntil || 0);
+  s.boostUntil = Math.min(now + BOOST.maxHours * 3600e3, from + hours * 3600e3);
+  recalc();
+  return s.boostUntil - now;
+}
+export const boostLeft = (now = Date.now()) => Math.max(0, ((G.s.boostUntil || 0) - now) / 1000);
+export const canBoost = (now = Date.now()) => boostLeft(now) < BOOST.maxHours * 3600 - 60;
+// welcome back: an ad doubles the cash earned while away (once)
+export function creditOfflineDouble(off) {
+  if (!off || !(off.cash > 0) || off.doubled) return 0;
+  off.doubled = true; G.s.cash += off.cash; return off.cash;
+}
+// what the farm earns a second, for gifts and the balloon (at least 1)
+export const incomePerSec = () => Math.max(1, G.st.cashRate);
+
+// ---------- daily gift calendar ----------
+export const calReady = () => (G.s.cal || {}).day !== dayKey();
+export const calIndex = () => ((G.s.cal && G.s.cal.n) || 0) % CALENDAR.length;
+export function claimCal() {
+  if (!calReady()) return null;
+  const g = CALENDAR[calIndex()], s = G.s, out = { ...g };
+  if (g.coins) { s.coins += g.coins; fillJar(g.coins); }
+  if (g.cash) { out.cashAmt = incomePerSec() * 60 * g.cash; s.cash += out.cashAmt; }
+  if (g.boost) addBoost(Date.now(), g.boost);
+  s.cal = { day: dayKey(), n: ((s.cal && s.cal.n) || 0) + 1 };
+  return out;
+}
+
+// ---------- the balloon ----------
+export function creditVisitor(rnd = Math.random) {
+  const cash = incomePerSec() * 60 * VISITOR.cashMinutes, coins = rnd() < VISITOR.coinChance ? VISITOR.coins : 0;
+  G.s.cash += cash;
+  if (coins) { G.s.coins += coins; fillJar(coins); }
+  return { cash, coins };
+}
+
+// ---------- Egg Jar and Starter Pack (in-app purchases) ----------
+export const jarCap = () => JAR.cap + JAR.capPerLevel * (G.s.jarLevel || 0);
+export const jarPayout = () => Math.floor((G.s.jar || 0) * (1 + JAR.bonusPerLevel * (G.s.jarLevel || 0)));
+export const jarReady = () => (G.s.jar || 0) >= JAR.min;
+export function fillJar(n) { G.s.jar = Math.min(jarCap(), (G.s.jar || 0) + n); }
+// Egg Jar bought: pay out what's in it (with its level bonus), once per store transaction.
+export function creditJar(txId) {
+  if (!txId || G.s.credited[txId]) return 0;
+  G.s.credited[txId] = 1;
+  const coins = jarPayout();
+  G.s.coins += coins; G.s.jar = 0; G.s.jarLevel = (G.s.jarLevel || 0) + 1;
+  return coins;
+}
+export const ownsStarter = () => !!G.s.purchases[STARTER.id];
+export function grantStarter() {
+  const [slot, id] = STARTER.grants.split(':');
+  G.s.purchases[STARTER.id] = 1; G.s.owned[`${slot}:${id}`] = 1;
+  recalc();
+  return true;
 }
 // Real-money purchases (see shop.js) end up here once the store confirms them.
 export function grantProduct(productId) {
@@ -424,6 +500,7 @@ export function claimDaily(i) {
   G.s.claims++;
   const r = dailyReward(t);
   G.s.coins += r;
+  fillJar(r);
   return r;
 }
 
@@ -535,7 +612,7 @@ export function load() {
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
-  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut']) s[k] = fix(s[k]);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut', 'boostUntil', 'jar', 'jarLevel']) s[k] = fix(s[k]);
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
   s.coops.forEach((c, i) => {
     c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
@@ -568,7 +645,7 @@ function sanitizeNumbers() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked'];
+export const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal'];
 export function resetSave() {
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }

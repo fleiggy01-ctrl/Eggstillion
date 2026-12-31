@@ -92,7 +92,7 @@ assert.ok(buyFarm());
 assert.equal(G.s.farms, 1); assert.equal(ownedCount(), 1); assert.ok(G.s.coins > 0);
 assert.ok(G.st.valueMult > 1, 'farm bonus');
 // cosmetics: every item has exactly one source; achievements and purchases unlock them
-for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap', 'farm'].includes(it.src), `${slot}:${it.id} source`);
+for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap', 'farm', 'starter'].includes(it.src), `${slot}:${it.id} source`);
 for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'ach')) assert.ok(D.ACHIEVEMENTS.some((a) => a.id === it.ach && a.reward.id === it.id), `achievement for ${it.id}`);
 for (const a of D.ACHIEVEMENTS) if (a.reward.slot) assert.equal(D.itemOf(a.reward.slot, a.reward.id).src, 'ach', `${a.id} rewards an achievement item`);
 fresh();
@@ -208,6 +208,23 @@ fresh(); assert.equal(G.s.tut, 0);
   G.s.total = 100; G.s.hatched = 5; assert.equal(decide(parseCloud(JSON.stringify({ save: cloudSave })), true), 'ask');
   G.s.total = 9999; assert.equal(decide(parseCloud(JSON.stringify({ save: cloudSave })), true), 'keep');
   assert.equal(parseCloud('nonsense'), null);
+}
+// extras: cash boost, welcome-back double, calendar, Egg Jar, Starter Pack, balloon
+{
+  const S = await import('../js/state.js');
+  fresh(); G.s.coops[0].chickens = 4; recalc();
+  const base = G.st.coop[0].value;
+  S.addBoost(); assert.equal(G.st.coop[0].value, base * D.BOOST.mult, 'boost doubles egg cash');
+  S.addBoost(); S.addBoost(); assert.ok(S.boostLeft() <= D.BOOST.maxHours * 3600, 'boost stacks only to the cap');
+  G.s.boostUntil = Date.now() - 1; tick(0.1); assert.equal(G.st.coop[0].value, base, 'boost ends');
+  const off = { cash: 500 }; G.s.cash = 0; assert.equal(S.creditOfflineDouble(off), 500); assert.equal(S.creditOfflineDouble(off), 0, 'doubles once');
+  fresh(); const before = G.s.coins; const g = S.claimCal(); assert.ok(g && G.s.coins === before + D.CALENDAR[0].coins); assert.equal(S.claimCal(), null, 'one gift a day');
+  fresh(); G.s.coins = 0; S.fillJar(100); assert.equal(S.creditJar('tx1'), 100); assert.equal(S.creditJar('tx1'), 0, 'jar pays once per order');
+  assert.equal(G.s.jar, 0); assert.equal(G.s.jarLevel, 1); S.fillJar(1e6); assert.equal(G.s.jar, S.jarCap(), 'jar has a cap');
+  fresh(); G.s.coops[0].chickens = 4; recalc(); const v = G.st.coop[0].value; S.grantStarter(); assert.equal(G.st.coop[0].value, v * D.STARTER.cashMult);
+  assert.ok(owns('hat', 'golden_straw'), 'starter hat');
+  fresh(); G.s.coops[0].chickens = 4; recalc(); const r = S.creditVisitor(() => 0); assert.ok(r.cash > 0 && r.coins === D.VISITOR.coins);
+  assert.equal(creditAdReward('boost') > 0, true); assert.equal(G.s.ads.count, 1, 'every ad kind counts toward the daily limit');
 }
 console.log('rules OK');
 

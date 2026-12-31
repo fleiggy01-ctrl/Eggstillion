@@ -41,3 +41,12 @@ Eggstillion. Decided 30 Dec 2026:
 
 Owner to-dos specific to Eggstillion: create an AdMob app for it (the manifest uses Google's sample ID until
 then), RevenueCat project, Play Games project, and the same Play Console steps as Spudillion.
+
+## After the rebuild: improvements from studying top idle games (owner: "action all of these")
+No loot boxes, no forced ads, no season passes, nothing that needs a server.
+1. **Eggstillion catches up with Spudillion** (PR #22): cash boost ad, welcome-back double ad, Starter Pack, Egg Jar,
+   daily gift calendar, weekend events (Golden Egg Festival, Farm Fair), Collection page in Me, a hot-air balloon to tap,
+   text size setting.
+2. **Notifications in both games** (opt-in, scheduled on the phone, no server).
+3. **Both games:** away time that can be upgraded past 8 hours, a "next goals" strip, a time-skip ad.
+4. **Spudillion:** late-game balance pass (farms 22-24).

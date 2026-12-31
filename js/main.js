@@ -1,23 +1,23 @@
 // Boot, game loop, canvas rendering and input.
-import { GAME, BUILD, WHATS_NEW, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } from './data.js';
+import { GAME, BUILD, WHATS_NEW, VISITOR, eventNow, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } from './data.js';
 import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js';
 import { gameNames } from './names.js';
 import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
-  ensureDaily, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned,
+  ensureDaily, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday,
 } from './state.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } from './sprites.js';
-import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, openTabName, choice } from './ui.js';
+import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice } from './ui.js';
 import { initCloud, uploadNow } from './cloud.js';
 import { tickTutorial, onTutorialDone, tutorialActive, setFarmPoint } from './tutorial.js';
 import { celebrate, trophy, countUp } from './fx.js';
 import { sfx, ambient, unlockAudio, suspendAudio, resumeAudio } from './audio.js';
 import { submitScore } from './leaderboard.js';
-import { initShop, initAds } from './shop.js';
+import { initShop, initAds, adsEnabled, watchAd } from './shop.js';
 import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js';
 import { startTitle, stopTitle } from './title.js';
 import { isNative, initNative, buzz, askForReview } from './native.js';
-import { fmt, fmtTime, clamp } from './util.js';
+import { fmt, fmtTime, clamp, dayKey } from './util.js';
 import { dayPhase, houseLights, drawDayNight } from './daynight.js';
 
 const $ = (id) => document.getElementById(id);
@@ -61,6 +61,42 @@ function drawCritters() {
   }
 }
 let time = 0, crowT = 0, ambientT = 5;
+
+// A hot-air balloon drifts across the farm every 8-15 minutes of play. Tap it for 2 minutes of earnings.
+let balloon = null, balloonT = 0;
+const nextBalloon = () => VISITOR.every[0] + Math.random() * (VISITOR.every[1] - VISITOR.every[0]);
+function updateBalloon(dt, playing) {
+  if (balloon) {
+    balloon.x += balloon.vx * dt;
+    balloon.y = balloon.y0 + Math.sin(time * 1.3) * 3;
+    if (balloon.x < -30 || balloon.x > W + 30) balloon = null;
+    return;
+  }
+  if (!playing || tutorialActive()) return;
+  if (!balloonT) balloonT = nextBalloon();
+  if (window.__egg && window.__egg.balloon) { window.__egg.balloon = 0; balloonT = 0.001; } // for testing: window.__egg.balloon = 1
+  balloonT -= dt;
+  if (balloonT <= 0) {
+    balloonT = nextBalloon();
+    const right = Math.random() < 0.5, dist = W + 50;
+    balloon = { x: right ? -20 : W + 20, vx: (right ? 1 : -1) * dist / VISITOR.cross, y0: 82, y: 82 };
+  }
+}
+function drawBalloon() {
+  if (!balloon) return;
+  const bx = Math.round(balloon.x), by = Math.round(balloon.y), R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(bx + x, by + y, w, h); };
+  // envelope: a round balloon in red and yellow stripes with a dark outline
+  for (let dy = -9; dy <= 3; dy++) {
+    const hw = Math.round(6.5 * Math.sqrt(Math.max(0, 1 - ((dy + 3) / 6.8) ** 2)));
+    if (!hw) continue;
+    R(-hw - 1, dy, hw * 2 + 2, 1, '#2a1a10');
+    for (let x = -hw; x < hw; x++) R(x, dy, 1, 1, ((x + 20) >> 1) % 2 ? '#ffd84a' : '#e0402a');
+  }
+  R(-2, -8, 2, 2, 'rgba(255,255,255,.7)');
+  // ropes and the basket
+  R(-3, 4, 1, 4, '#5a3a18'); R(2, 4, 1, 4, '#5a3a18');
+  R(-4, 8, 8, 4, '#2a1a10'); R(-3, 8, 6, 3, '#b8862e'); R(-3, 8, 6, 1, '#deae4c');
+}
 
 // Saving up with nothing to buy for 3 minutes: say how long the next farm will take, once per farm.
 // The playtest bots (test/playtest.mjs) show these waits on later farms.
@@ -179,6 +215,7 @@ function render() {
   for (let i = 0; i < MAX_COOPS; i++) drawSlot(i, i === next, th);
 
   drawCritters();
+  drawBalloon();
 
   // rooster
   const bob = Math.round(Math.sin(time * 3) * 0.6);
@@ -309,6 +346,7 @@ function update(dt) {
   const playing = titleEl.classList.contains('hide') && !document.hidden;
   if (playing) G.s.playTime = (G.s.playTime || 0) + dt;   // Me > My stats
   if (playing) stuckCheck(dt);
+  updateBalloon(dt, playing);
   // background life: birds by day, crickets at night
   ambientT -= dt;
   if (playing && ambientT <= 0) {
@@ -363,6 +401,16 @@ canvas.addEventListener('pointerdown', (e) => {
       c.wait = 2; c.graze = false;
       return;
     }
+  }
+  // the hot-air balloon: tap it for a little cash (and sometimes skill coins)
+  if (balloon && Math.abs(p.x - balloon.x) < 10 && p.y > balloon.y - 12 && p.y < balloon.y + 12) {
+    const r = creditVisitor();
+    sfx.golden(); buzz('medium');
+    floater(balloon.x, balloon.y - 12, `+${fmt(r.cash)}`, '#ffe46a', 1.4);
+    if (r.coins) { floater(balloon.x, balloon.y - 2, `+${r.coins} coins`, '#ffd84a', 1.6); toast(`The balloon dropped ${r.coins} skill coins!`, 'coin'); }
+    for (let i = 0; i < 10; i++) pops.push({ kind: 'spark', x: balloon.x, y: balloon.y, vx: (Math.random() - 0.5) * 50, vy: -20 - Math.random() * 30, life: 0.6 });
+    balloon = null; save();
+    return;
   }
   // rooster: just for fun
   if (inBox(p, { x: HOME.x - 4, y: HOME.y - 12, w: 32, h: 40 })) { crowT = 0.5; sfx.crow(); floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.1); return; }
@@ -461,6 +509,12 @@ function startGame() {
   releaseModals();
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
   whatsNew();
+  // daily gift: offer it once a day, but not during the guided start
+  if (calReady() && !tutorialActive() && G.s.giftOffered !== dayKey()) {
+    G.s.giftOffered = dayKey(); save();
+    choice(`<h3>${ico('star')} Your daily gift is ready!</h3><p>Open it in the Daily tab. A new gift every day you play.</p>`,
+      [{ text: 'Open it', onClick: () => openTab('daily') }, { text: 'Later', alt: true, cancel: true, onClick: () => {} }]);
+  }
   if (G.s.taps === 0 && G.s.hatched === 0 && !tutorialActive()) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
 }
 
@@ -486,6 +540,7 @@ function boot() {
   if (location.protocol === 'file:' && location.hash === '#collect') window.__keys = collectKeys();
   startTranslating();
   applyContrast();
+  applyTextSize();
   const off = had ? applyOffline() : null;
   ensureDaily();
   initTabs();
@@ -536,6 +591,13 @@ function boot() {
 setInterval(save, 10000);
 setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
 setInterval(ensureDaily, 30000);
+// weekend event: say so once per weekend, after Play
+setInterval(() => {
+  const ev = eventNow();
+  if (!ev || !titleEl.classList.contains('hide') || tutorialActive() || G.s.eventSeen === ev.ends) return;
+  G.s.eventSeen = ev.ends; save();
+  toast(`${ev.name}! ${ev.desc}`, 'star', { tip: true });
+}, 3000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { save(); return; }
   // back from the background without a reload: pay out the time away
@@ -559,8 +621,15 @@ initNative({
 
 // Back after a while away: what the hens did, with the numbers counting up.
 function welcomeBack(off) {
-  modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p>`
-    + `<p>Your hens laid <b class="wb-eggs">${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b class="wb-cash">${fmt(off.cash)}</b> cash` : '. They are waiting in the nests: tap a coop to collect'}.</p>`, 'Great');
+  const html = `<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p>`
+    + `<p>Your hens laid <b class="wb-eggs">${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b class="wb-cash">${fmt(off.cash)}</b> cash` : '. They are waiting in the nests: tap a coop to collect'}.</p>`;
+  // an ad (only if the player taps it) doubles the cash earned while away
+  if (off.collected && off.cash > 0 && adsEnabled() && adsLeftToday() > 0) {
+    choice(html, [
+      { text: `Watch an ad: double it (+${fmt(off.cash)})`, onClick: async () => { const r = await watchAd('double', off); if (r.ok) { sfx.golden(); toast(`+${fmt(r.got)} cash!`, 'cash'); save(); } else if (r.message) toast(r.message); } },
+      { text: 'Great', alt: true, cancel: true, onClick: () => {} },
+    ]);
+  } else modal(html, 'Great');
   setTimeout(() => {
     countUp(document.querySelector('#modalinner .wb-eggs'), Math.floor(off.eggs), (v) => fmt(Math.floor(v)));
     if (off.collected) countUp(document.querySelector('#modalinner .wb-cash'), off.cash, fmt);
