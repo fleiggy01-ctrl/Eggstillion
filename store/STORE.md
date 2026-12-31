@@ -31,7 +31,7 @@ Add the translations under **Main store listing → Manage translations → Add 
 | Phone screenshots | `screenshots/<code>-00.png` to `-07.png`, with captions in that language. `00` is the title screen with the tagline | 2 to 8, 1080 x 1920 |
 | 7-inch tablet screenshots | `tablet/<code>-7in-01.png` to `-04.png` | 1200 x 1920 |
 | 10-inch tablet screenshots | `tablet/<code>-10in-01.png` to `-04.png` | 1600 x 2560 |
-| Video | `video/eggstillion-gameplay.webm` (30 seconds, portrait, no sound) | A YouTube link |
+| Video | `video/eggstillion-gameplay.webm` (31 seconds, portrait 1080x1920 at 60 fps, no sound) | A YouTube link |
 
 The video shows the title screen, hatching chickens that walk to their coop, collecting eggs, holding Buy on Coop
 Space, buying the Auto Hatchery, dressing up the rooster, evening turning to night, and buying a new farm. Upload it to
