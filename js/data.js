@@ -373,7 +373,7 @@ export const dailyOnSale = (id, now = Date.now(), owns = () => false) => (dailyT
 // Skill Coins are also sold, so the free ones are kept in proportion (31 Dec playtest: heavy tappers
 // found 64,000 a month). Golden eggs pay Skill Coins up to TAP_COINS_PER_DAY a day; after that a golden
 // egg pays TAP_COIN_CASH_MIN minutes of earnings instead. A daily challenge pays at most DAILY_MAX_COINS.
-export const TAP_COINS_PER_DAY = 30;
+export const TAP_COINS_PER_DAY = 20;
 export const TAP_COIN_CASH_MIN = 10;
 export const DAILY_MAX_COINS = 12;
 export const GOLDEN_CHANCE = 0.0035; // a third of the old 1%, so golden eggs and daily challenges give similar coins (playtest bots)

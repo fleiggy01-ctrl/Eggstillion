@@ -88,5 +88,5 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] On a 320 px wide phone (or the smallest you have), late game: both coop upgrade buttons fit inside each coop card.
 
 ## Coin balance (1 Jan)
-- [ ] Tap coops until a golden egg pays cash instead of coins (after 30 golden-egg coins in a day; quicker with the Golden Touch skills). One message explains it, later golden eggs just show "+$". The next day they pay coins again.
+- [ ] Tap coops until a golden egg pays cash instead of coins (after 20 golden-egg coins in a day; quicker with the Golden Touch skills). One message explains it, later golden eggs just show "+$". The next day they pay coins again.
 - [ ] A daily challenge never pays more than 12 coins, even with a long streak and Daily Dozen.
