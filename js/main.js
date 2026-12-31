@@ -1,5 +1,5 @@
 // Boot, game loop, canvas rendering and input.
-import { techShown, techName, GAME, BUILD, WHATS_NEW, VISITOR, eventNow, houseParts, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } from './data.js';
+import { techShown, techName, GAME, BUILD, WHATS_NEW, VISITOR, eventNow, houseParts, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN } from './data.js';
 import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js';
 import { gameNames } from './names.js';
 import {
@@ -173,6 +173,13 @@ on((type, d) => {
       popEggs(s.sx + 24, s.y + 20, 1, true);
       floater(s.sx + 24, s.y - 2, `+${d.golden} coins`, '#ffd84a', 1.6);
       toast(`Golden egg! +${d.golden} coins for the Skill Tree`);
+      if (!G.visit) sfx.golden(); save();
+    } else if (d.goldenCash) {
+      // today's golden-egg Skill Coins are all found: the egg pays cash instead (said once a day)
+      shakeT = 0.22;
+      for (let k = 0; k < 8; k++) pops.push({ x: s.sx + 24 + (Math.random() - 0.5) * 20, y: s.y + 14 + (Math.random() - 0.5) * 14, vx: (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.6, kind: 'spark' });
+      floater(s.sx + 24, s.y - 2, `+$${fmt(d.goldenCash)}`, '#ffd84a', 1.6);
+      if (!G.s.tapCoins.told) { G.s.tapCoins.told = true; toast(`Golden egg! You found today's ${TAP_COINS_PER_DAY} golden-egg coins, so golden eggs pay ${TAP_COIN_CASH_MIN} minutes of earnings until tomorrow.`); }
       if (!G.visit) sfx.golden(); save();
     }
   } else if (type === 'newcoop') {

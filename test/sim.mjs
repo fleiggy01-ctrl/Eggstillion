@@ -379,6 +379,16 @@ fresh(); assert.equal(G.s.tut, 0);
     assert.ok(S2.calReady(), "the next real day brings the next gift");
   } finally { Date.now = real; }
 }
+
+// ---- coin balance (1 Jan) ----
+{
+  fresh(); G.s.coops[0].chickens = 20; recalc();
+  let coins = 0, cash = 0;
+  for (let k = 0; k < 400; k++) { G.s.coops[0].eggs = 5; G.st.goldenChance = 1; const r = tapCoop(0); coins += r.golden || 0; cash += r.goldenCash || 0; }
+  assert.equal(coins, D.TAP_COINS_PER_DAY, 'golden eggs pay at most the daily Skill Coins');
+  assert.ok(cash > 0, 'after that they pay cash');
+  assert.ok(S2.dailyReward({ base: 99 }) === D.DAILY_MAX_COINS, 'a daily challenge pays at most the cap');
+}
 console.log('rules OK');
 
 // ---- economy bot ----

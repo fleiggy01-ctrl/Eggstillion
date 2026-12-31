@@ -996,6 +996,7 @@ export const LANG_JA = {
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "農場 {0} に到達したので、<0>コレクティブ</0>に参加できるようになりました。ほかの農家と組んで毎週のたまご目標に挑み、農場にずっと効くボーナスを手に入れよう。",
   "Farm on the Collective farm for {0} more minutes this week to share the prize.": "賞品をもらうには、今週あと {0} 分コレクティブ農場で育てよう。",
   "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "コレクティブ農場で育てた時間が {0} 分未満だったので、今回はDNAブーストはありません。今週は手伝って次をもらおう!",
+  "Golden egg! You found today's {0} golden-egg coins, so golden eggs pay {1} minutes of earnings until tomorrow.": "黄金のたまご! 今日の黄金のたまごコイン {0} 枚はもう見つけたので、明日まで黄金のたまごは {1} 分ぶんの稼ぎになります。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",

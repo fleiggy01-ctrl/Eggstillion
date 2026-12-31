@@ -996,6 +996,7 @@ export const LANG_RU = {
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "Ты добрался до фермы {0} и теперь можешь вступить в <0>Коллектив</0>: объединись с другими фермерами ради недельной цели по яйцам и получай постоянные бонусы для своих ферм.",
   "Farm on the Collective farm for {0} more minutes this week to share the prize.": "Поиграй на ферме Коллектива ещё {0} мин. на этой неделе, чтобы получить приз.",
   "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "Ты играл на ферме Коллектива меньше {0} мин., поэтому в этот раз ДНК-бонуса нет. Помоги на этой неделе, чтобы получить следующий!",
+  "Golden egg! You found today's {0} golden-egg coins, so golden eggs pay {1} minutes of earnings until tomorrow.": "Золотое яйцо! Сегодняшние {0} монет из золотых яиц уже найдены, поэтому до завтра золотые яйца дают доход за {1} мин.",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
