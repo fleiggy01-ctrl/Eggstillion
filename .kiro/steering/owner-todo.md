@@ -11,7 +11,7 @@ At the start of a session, briefly remind the owner of open items, and move item
 - [ ] AdMob: add an Eggstillion app and a **Rewarded** ad unit (reward: 2 skill coins), then send Kiro the app ID and
   the unit ID. Until then the manifest uses Google's sample app ID and ads stay off. Add your phone as a test device.
   The publisher line already in `app-ads.txt` on the studio site covers both games.
-- [ ] In-app products (all 69, including `starter_pack`, `egg_jar`, `pro_farmer` and the 36 `daily_*` looks): once the app and a test build are in Play
+- [ ] In-app products (all 71, including `starter_pack`, `egg_jar`, `pro_farmer` and the 36 `daily_*` looks): once the app and a test build are in Play
   Console, follow `MONETIZATION.md` > Setup steps 2-5 (service account, secret `PLAY_SERVICE_ACCOUNT_JSON`, then
   *Actions > Play products > Run workflow*). No CSV import any more: Play Console dropped it in May 2025.
 - [ ] RevenueCat: add Eggstillion as a new app (Google Play), import the products, mark consumables and entitlements as in `MONETIZATION.md` step 6,, and send Kiro
