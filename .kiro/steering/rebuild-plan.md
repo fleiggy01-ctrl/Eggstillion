@@ -26,10 +26,11 @@ Eggstillion. Decided 30 Dec 2026:
    My stats, number style, day and night (js/daynight.js, with birds and crickets), battery saver, accessibility
    (high contrast, labels), foldables (landscape already existed), consistency rules (top of css/style.css).
    BUILD and WHATS_NEW live in js/data.js: bump BUILD with versionCode and add a WHATS_NEW entry for each update.
-5. **Guided start, playtest bots and balance** (PR #16): js/tutorial.js (6 steps, Skip, existing players skip it),
+5. **Guided start, playtest bots and balance** (PR #16, merged; balance in PR #17): js/tutorial.js (6 steps, Skip, existing players skip it),
    test/playtest.mjs (casual, regular, hardcore and idler bots over 14 days: `node test/playtest.mjs 14 [profile]`),
    and a once-per-farm "Saving up?" hint after 3 minutes with nothing to buy. Balance questions for the owner
-   (golden egg coins, how fast the 100 farms go) are in the PR; no numbers were changed yet.
+   decided 1B and 2B: golden egg chances cut to a third (0.35% base, skills +0.1%), farms cost x1.55 each after
+   farm 10 (was x1.5). Coop Space now adds +2, +3, +4 … chickens per level (499 at level 30, was 64).
 6. **Store and launch:** cloud saves, real shop setup notes, privacy policy, Play forms, release notes,
    listings and screenshots in 10 languages, tablet shots, video, help page, website card update.
 

@@ -1,7 +1,7 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
   MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
-  farmName, farmStartCash, goldenValue, themeDef, itemOf, eggValue, priceText, GAME,
+  farmName, farmStartCash, capAt, goldenValue, themeDef, itemOf, eggValue, priceText, GAME,
 } from './data.js';
 import {
   G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount,
@@ -241,7 +241,7 @@ function whatIf(change, coop = -1) {
     ['cap', 'Chicken space', (v) => fmt(v)], ['eggCap', 'Eggs the nests hold', (v) => fmt(v)], ['interval', 'Seconds per egg, per hen', (v) => v.toFixed(2)],
     ['value', 'Cash per egg here', (v) => fmt(v)], ['batch', 'Chickens per hatch', (v) => fmt(v)], ['hatchTime', 'Seconds between hatches', (v) => v.toFixed(2)],
     ['valueMult', 'Egg cash multiplier', (v) => `x${v.toFixed(2)}`], ['collectEvery', 'Seconds between collections', (v) => v.toFixed(1)],
-    ['gold', 'Golden egg chance', (v) => `${(v * 100).toFixed(1)}%`], ['tap', 'Cash when you tap a coop', (v) => `x${v.toFixed(2)}`], ['cashRate', 'Cash per second', (v) => fmt(v)],
+    ['gold', 'Golden egg chance', (v) => `${(v * 100).toFixed(2)}%`], ['tap', 'Cash when you tap a coop', (v) => `x${v.toFixed(2)}`], ['cashRate', 'Cash per second', (v) => fmt(v)],
   ];
   const rows = [];
   for (const [k, label, f] of LINES) {
@@ -471,7 +471,7 @@ function panelCoops() {
         const owned = c[u.id];
         const b = bulkCost((l) => coopUpgradeCost(u.id, i, l), owned, u.max, G.s.cash, buyMode);
         const maxed = owned >= u.max;
-        bs[k].innerHTML = maxed ? `${u.name}<small>MAX</small>` : `${u.name} Lv ${owned}${b.n > 1 ? ' x' + b.n : ''}<small>${u.desc} · ${ico('cash')} ${fmt(b.total)}</small>`;
+        bs[k].innerHTML = maxed ? `${u.name}<small>MAX</small>` : `${u.name} Lv ${owned}${b.n > 1 ? ' x' + b.n : ''}<small>${u.id === 'cap' ? `+${fmt(capAt(owned + Math.max(1, b.n)) - capAt(owned))} chickens` : u.desc} · ${ico('cash')} ${fmt(b.total)}</small>`;
         afford(bs[k], G.s.cash, b.total, maxed);
       });
     });

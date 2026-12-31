@@ -65,7 +65,9 @@ export const coopUpgCost = (id, coop, lvl) => {
   const u = COOP_UPG.find((x) => x.id === id);
   return Math.ceil(u.base * Math.pow(u.growth, lvl) * Math.pow(2.6, coop));
 };
-export const capAt = (lvl) => 4 + 2 * lvl;
+// Coop Space: each level adds one more chicken than the last (+2, +3, +4 …), so space keeps up with bigger hatches.
+// Level 30 holds 499 chickens.
+export const capAt = (lvl) => 4 + 2 * lvl + (lvl * (lvl - 1)) / 2;
 export const eggCapAt = (lvl) => capAt(lvl) * 3;             // eggs a coop holds before the nests are full
 export const intervalAt = (lvl) => Math.max(0.5, 4 * Math.pow(0.9, lvl)); // seconds per egg, per hen
 export const eggValue = (coop) => Math.pow(3, coop);          // later coops lay more valuable eggs
@@ -89,7 +91,13 @@ export const houseTier = (batch, hatch, farms) => Math.min(3, Math.floor((batch 
 // ---- Prestige: buy a new farm (100 farms in all, 99 to buy; each purchase unlocks a cosmetic) ----
 export const MAX_FARMS = 100;                    // farms in all: the one you start on plus 99 to buy
 export const BUYABLE_FARMS = MAX_FARMS - 1;
-export const farmCost = (n) => Math.round(1.5e6 * Math.pow(1.5, n));      // price of farm number n + 2 (n = farms already bought)
+// Price of farm number n + 2 (n = farms already bought). Each farm costs x1.5 the last for the first 10, then x1.55,
+// so a regular player (about an hour a day) reaches farm 100 in about 3.5 months and a hardcore one in about 5 weeks
+// (playtest bots: test/playtest.mjs). A price step that keeps growing made a wall instead, so it stays constant.
+const FARM_LATE = 1.55;
+const FARM_PRICES = [1.5e6];
+for (let n = 1; n < 100; n++) FARM_PRICES.push(FARM_PRICES[n - 1] * (n <= 10 ? 1.5 : FARM_LATE));
+export const farmCost = (n) => Math.round(FARM_PRICES[Math.min(n, 99)]);
 export const FARM_BONUS = 0.25;                 // every farm owned multiplies egg cash by 1.25 (compounding)
 export const farmCoins = (n) => 5 + 3 * n;      // skill coins for starting farm number n + 2
 export const farmStartCash = (n) => Math.round(50 * n * n * Math.pow(1.12, n));
@@ -285,7 +293,7 @@ export const priceText = (cents) => `A$${(cents / 100).toFixed(2)}`;   // list p
 export const PRODUCTS = Object.entries(ITEMS).flatMap(([slotId, list]) => list.filter((it) => it.src === 'iap').map((it) => ({ id: it.product, slot: slotId, item: it.id, price: it.price })));
 
 // ---- Golden eggs: a flat 1% chance each time you collect eggs by tapping a coop ----
-export const GOLDEN_CHANCE = 0.01;
+export const GOLDEN_CHANCE = 0.0035; // a third of the old 1%, so golden eggs and daily challenges give similar coins (playtest bots)
 export const goldenValue = (farms) => 1 + Math.floor(farms / 25);
 
 // ---- Daily challenges ----
@@ -379,13 +387,13 @@ export const SKILLS = [
   { id: 'm_off2', b: 'market', tier: 6, name: 'Always Open',     desc: '+6% offline earnings',               max: 7,  add: { offline: 0.06 }, req: ['m_off1', 5] },
   { id: 'm_val3', b: 'market', tier: 7, name: 'Egg Empire',      desc: '+12% egg cash',                      max: 10, add: { value: 0.12 }, req: ['m_val2', 6] },
   // Fortune
-  { id: 'l_gold1', b: 'luck', tier: 0, name: 'Golden Touch',     desc: '+0.3% golden egg chance',            max: 10, add: { gold: 0.003 } },
+  { id: 'l_gold1', b: 'luck', tier: 0, name: 'Golden Touch',     desc: '+0.1% golden egg chance',            max: 10, add: { gold: 0.001 } },
   { id: 'l_daily', b: 'luck', tier: 1, name: 'Daily Dozen',      desc: '+10% coins from daily challenges',   max: 10, add: { daily: 0.1 }, req: ['l_gold1', 1] },
   { id: 'l_goldv', b: 'luck', tier: 2, name: 'Heavy Yolk',       desc: '+1 coin per golden egg',             max: 5,  add: { goldv: 1 }, req: ['l_gold1', 3] },
   { id: 'l_farm', b: 'luck', tier: 3, name: 'Lucky Farm',        desc: '+1 coin when you buy a new farm',    max: 5,  add: { farmcoins: 1 }, req: ['l_daily', 3] },
-  { id: 'l_gold2', b: 'luck', tier: 4, name: 'Golden Streak',    desc: '+0.3% golden egg chance',            max: 10, add: { gold: 0.003 }, req: ['l_gold1', 6] },
+  { id: 'l_gold2', b: 'luck', tier: 4, name: 'Golden Streak',    desc: '+0.1% golden egg chance',            max: 10, add: { gold: 0.001 }, req: ['l_gold1', 6] },
   { id: 'l_jack', b: 'luck', tier: 6, name: 'Jackpot',           desc: '+2% chance a golden egg pays x5',    max: 5,  add: { jackpot: 0.02 }, req: ['l_goldv', 3] },
-  { id: 'l_gold3', b: 'luck', tier: 7, name: 'Midas Hens',       desc: '+0.3% golden egg chance',            max: 10, add: { gold: 0.003 }, req: ['l_gold2', 6] },
+  { id: 'l_gold3', b: 'luck', tier: 7, name: 'Midas Hens',       desc: '+0.1% golden egg chance',            max: 10, add: { gold: 0.001 }, req: ['l_gold2', 6] },
   // Builders
   { id: 'b_cost1', b: 'barn', tier: 1, name: 'Bulk Discount',    desc: '-2% on coop and farmhouse upgrades', max: 10, add: { discount: 0.02 } },
   { id: 'b_coop', b: 'barn', tier: 2, name: 'Coop Builder',      desc: '-5% on building new coops',          max: 10, add: { coopdisc: 0.05 }, req: ['b_cost1', 1] },
