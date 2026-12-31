@@ -375,3 +375,14 @@ html.hc .chip.on, html.hc .seg button.on, html.hc #tabs button.on { outline: 3px
 html.hc #tut .tutbubble { border-color: #000; }
 @media (prefers-reduced-motion: reduce) { #tut .tutarrow { animation: none; } }
 .cloudbox { margin-top: 8px; }
+
+/* ---------- Tablets ----------
+   A wider farm with bigger controls (the phone layout scaled up, like Spudillion). */
+@media (min-width: 700px) and (min-height: 700px) {
+  #app { max-width: 820px; }
+  #hud, #tabs, #farmbar, #coopbar, #alert, #sheet, #toasts, #tut .tutbubble { zoom: 1.5; }
+  #sheet { left: 6px; right: 6px; }
+  #modalcard { zoom: 1.4; }
+}
+/* link buttons (Help & questions, Send feedback) look like the other buttons */
+a.chip { display: block; box-sizing: border-box; color: var(--ink); text-decoration: none; text-align: center; }
