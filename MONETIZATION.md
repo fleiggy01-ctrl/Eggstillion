@@ -25,26 +25,63 @@ Regenerate this table with `node tools/products.mjs`.
 | `coins_1500_first` | Consumable | A$44.99 | 1500 Skill Coins, first purchase only |
 | `starter_pack` | Non-consumable | A$4.99 | Starter Pack: egg cash x2 forever, plus the Golden Straw Hat |
 | `egg_jar` | Consumable | A$2.99 | Egg Jar: opens the jar of skill coins saved up while playing (needs 60) |
+| `pro_farmer` | Non-consumable | A$7.99 | Pro Farmer: ad rewards without the ads, double earnings while away |
 | `item_feather_rosy` | Non-consumable | A$0.99 | Rosy Pink |
 | `item_feather_mint` | Non-consumable | A$1.99 | Mint |
 | `item_feather_royal` | Non-consumable | A$2.99 | Royal Purple |
+| `daily_feather_bubblegum` | Non-consumable | A$2.99 | Bubblegum |
+| `daily_feather_ocean` | Non-consumable | A$2.99 | Ocean |
+| `daily_feather_sunflower` | Non-consumable | A$2.99 | Sunflower |
 | `item_comb_spiky` | Non-consumable | A$0.99 | Spiky Comb |
+| `daily_comb_teal_comb` | Non-consumable | A$2.99 | Teal Comb |
+| `daily_comb_golden_rose_comb` | Non-consumable | A$2.99 | Golden Rose Comb |
+| `daily_comb_silver_spiky_comb` | Non-consumable | A$2.99 | Silver Spiky Comb |
 | `item_hat_pirate` | Non-consumable | A$1.99 | Pirate Hat |
 | `item_hat_tophat` | Non-consumable | A$1.99 | Top Hat |
 | `item_hat_wizard` | Non-consumable | A$2.99 | Wizard Hat |
 | `item_hat_viking` | Non-consumable | A$2.99 | Viking Helm |
 | `item_hat_crown` | Non-consumable | A$4.99 | Golden Crown |
+| `daily_hat_rainbow_party_hat` | Non-consumable | A$2.99 | Rainbow Party Hat |
+| `daily_hat_galaxy_wizard_hat` | Non-consumable | A$2.99 | Galaxy Wizard Hat |
+| `daily_hat_mint_top_hat` | Non-consumable | A$2.99 | Mint Top Hat |
+| `daily_hat_sunset_cap` | Non-consumable | A$2.99 | Sunset Cap |
+| `daily_hat_teal_beanie` | Non-consumable | A$2.99 | Teal Beanie |
+| `daily_hat_rose_straw_hat` | Non-consumable | A$2.99 | Rose Straw Hat |
 | `item_costume_tuxedo` | Non-consumable | A$2.99 | Tuxedo |
 | `item_costume_cape` | Non-consumable | A$2.99 | Hero Cape |
 | `item_costume_pirate` | Non-consumable | A$3.99 | Pirate Coat |
 | `item_costume_armor` | Non-consumable | A$4.99 | Knight Armor |
+| `daily_costume_teal_overalls` | Non-consumable | A$2.99 | Teal Overalls |
+| `daily_costume_pink_sweater` | Non-consumable | A$2.99 | Pink Sweater |
+| `daily_costume_lemon_hoodie` | Non-consumable | A$2.99 | Lemon Hoodie |
+| `daily_costume_silver_tuxedo` | Non-consumable | A$2.99 | Silver Tuxedo |
+| `daily_costume_mint_scrubs` | Non-consumable | A$2.99 | Mint Scrubs |
+| `daily_costume_golden_cape` | Non-consumable | A$2.99 | Golden Cape |
 | `item_acc_monocle` | Non-consumable | A$0.99 | Monocle |
 | `item_acc_phones` | Non-consumable | A$1.99 | Headphones |
 | `item_acc_medal` | Non-consumable | A$1.99 | Gold Medal |
+| `daily_acc_purple_scarf` | Non-consumable | A$2.99 | Purple Scarf |
+| `daily_acc_pink_bandana` | Non-consumable | A$2.99 | Pink Bandana |
+| `daily_acc_gold_glasses` | Non-consumable | A$2.99 | Gold Glasses |
+| `daily_acc_blue_bow_tie` | Non-consumable | A$2.99 | Blue Bow Tie |
+| `daily_acc_silver_bell` | Non-consumable | A$2.99 | Silver Bell |
+| `daily_acc_sunset_scarf` | Non-consumable | A$2.99 | Sunset Scarf |
 | `item_theme_sunset` | Non-consumable | A$2.99 | Golden Sunset |
 | `item_theme_desert` | Non-consumable | A$2.99 | Desert Ranch |
 | `item_theme_night` | Non-consumable | A$3.99 | Starry Night |
 | `item_theme_candy` | Non-consumable | A$4.99 | Candy Land |
+| `daily_theme_sunflower_valley` | Non-consumable | A$4.99 | Sunflower Valley |
+| `daily_theme_coral_reef_farm` | Non-consumable | A$4.99 | Coral Reef Farm |
+| `daily_theme_lantern_night` | Non-consumable | A$4.99 | Lantern Night |
+| `daily_theme_harvest_moon` | Non-consumable | A$4.99 | Harvest Moon |
+| `daily_theme_blueberry_hill` | Non-consumable | A$4.99 | Blueberry Hill |
+| `daily_theme_peppermint_farm` | Non-consumable | A$4.99 | Peppermint Farm |
+| `daily_theme_tangerine_dusk` | Non-consumable | A$4.99 | Tangerine Dusk |
+| `daily_theme_lilac_morning` | Non-consumable | A$4.99 | Lilac Morning |
+| `daily_theme_cactus_canyon` | Non-consumable | A$4.99 | Cactus Canyon |
+| `daily_theme_snow_globe_farm` | Non-consumable | A$4.99 | Snow Globe Farm |
+| `daily_theme_firefly_meadow` | Non-consumable | A$4.99 | Firefly Meadow |
+| `daily_theme_pink_lemonade` | Non-consumable | A$4.99 | Pink Lemonade |
 
 ## Rules the code follows
 - **Coin packs** are consumables. Each Google Play transaction id pays out once (`G.s.credited`), so restoring or
@@ -59,6 +96,13 @@ Regenerate this table with `node tools/products.mjs`.
   daily challenges, achievements, new farms, daily gifts, the balloon), never from purchases or ads. It can be bought
   once it holds 60; it pays out what's inside plus 10% per earlier opening, and each opening makes the next jar 50 bigger
   (300 to start). Each Google transaction pays out once.
+- **Pro Farmer** (`pro_farmer`, non-consumable, A$7.99): ad rewards straight away without watching the ad (the same
+  10 a day), and time away earns double. Restore purchases brings it back.
+- **Daily shop** (Store > Today): one farm theme (A$4.99) and three looks (A$2.99 each) a day, new at midnight AEST,
+  from 12 themes and 24 looks (`daily_*`, `DAILY_LOOKS` in `js/data.js`) that are only sold there. Owned ones are
+  skipped and the next in the rotation takes their place, so nothing is offered twice; buying checks the day again.
+- **Boosts for skill coins** (Store > Coins, no money involved): Cash Rush (15 coins, egg cash x3 for 30 minutes, up to
+  2 hours, on top of the ad boost) and Time Warp (25 coins, 2 hours of earnings now). Bought ones are kept until used.
 - Everyone starts with five feather colours, one comb, no hat, costume or accessory, and the Green Meadow theme.
 
 ## Setup
@@ -76,11 +120,11 @@ Australia, and Google's own local price for every other country), then puts it o
 4. **Store the key in GitHub, not anywhere else:** this repository > *Settings > Secrets and variables > Actions >
    New repository secret*, name `PLAY_SERVICE_ACCOUNT_JSON`, paste the whole key file.
 5. **Create the products:** *Actions > Play products > Run workflow*. Run it once with *apply* off to see the list,
-   then again with *apply* on. Leave the product box empty for all of them, or type e.g. `starter_pack,egg_jar`.
+   then again with *apply* on. Leave the product box empty for all of them (69), or type e.g. `starter_pack,egg_jar`.
    (On a computer: `node tools/play-products.mjs --apply` with the key in `PLAY_SERVICE_ACCOUNT_FILE`.)
 6. **RevenueCat:** add the app (Google Play, with Play service credentials), import the products, and mark each one:
-   coin packs, their `_first` versions and `egg_jar` are **consumable** with no entitlement; `starter_pack` and every
-   `item_*` are **non-consumable**, each attached to an entitlement with the same ID (so they are never consumed and
+   coin packs, their `_first` versions and `egg_jar` are **consumable** with no entitlement; `starter_pack`, `pro_farmer`, every
+   `item_*` and `daily_*` are **non-consumable**, each attached to an entitlement with the same ID (so they are never consumed and
    come back with Restore purchases). Then create a public SDK key for Google Play.
 7. Paste the key into `REVENUECAT_API_KEY` (`js/shop.js`). Use a `test_` key first to try purchases without real money.
 8. **Setup > License testing** in the Play Console: add your Google account so test purchases are free.

@@ -297,6 +297,24 @@ export const FARM_REWARDS = [];   // FARM_REWARDS[k - 1] = { slot, id } is unloc
   FEATHERS.push(...farmItems.feather); THEMES.push(...farmItems.theme); HATS.push(...farmItems.hat);
   COSTUMES.push(...farmItems.costume); ACCS.push(...farmItems.acc); COMBS.push(...farmItems.comb);
 }
+// ---- Daily shop looks: only sold on their day in the Store's Today tab (one theme and three looks a day) ----
+// Colour variants of existing drawings and new farm palettes, made for every age. Themes A$4.99, looks A$2.99.
+export const DAILY_LOOKS = { theme: [], hat: [], costume: [], acc: [], feather: [], comb: [] };
+[['Sunflower Valley', 45, 'day', 'petals'], ['Coral Reef Farm', 8, 'day', 'none'], ['Lantern Night', 40, 'night', 'stars'], ['Harvest Moon', 30, 'night', 'stars'],
+  ['Blueberry Hill', 230, 'day', 'none'], ['Peppermint Farm', 355, 'day', 'snow'], ['Tangerine Dusk', 20, 'dusk', 'none'], ['Lilac Morning', 275, 'grey', 'petals'],
+  ['Cactus Canyon', 60, 'dusk', 'none'], ['Snow Globe Farm', 200, 'grey', 'snow'], ['Firefly Meadow', 120, 'night', 'stars'], ['Pink Lemonade', 330, 'day', 'petals'],
+].forEach(([name, h, mood, fx]) => DAILY_LOOKS.theme.push(makeTheme(name, h, mood, fx)));
+DAILY_LOOKS.hat = tinted([['Rainbow Party Hat', 'party', '#ff6aa8', '#3aa0e0'], ['Galaxy Wizard Hat', 'wizard', '#2a1a5a'], ['Mint Top Hat', 'tophat', '#7ad0b0', '#fff'],
+  ['Sunset Cap', 'cap', '#e8802a', '#7b4fb0'], ['Teal Beanie', 'beanie', '#1aa0a0', '#fff'], ['Rose Straw Hat', 'straw', '#f0d8a0', '#e87aa8']]);
+DAILY_LOOKS.costume = tinted([['Teal Overalls', 'overalls', '#1aa0a0'], ['Pink Sweater', 'sweater', '#e87aa8'], ['Lemon Hoodie', 'hoodie', '#e8d040'],
+  ['Silver Tuxedo', 'tuxedo', '#8a8f9a'], ['Mint Scrubs', 'labcoat', '#9ae0c0'], ['Golden Cape', 'cape', '#e8b030']]);
+DAILY_LOOKS.acc = tinted([['Purple Scarf', 'scarf', '#7b4fb0', '#fff'], ['Pink Bandana', 'bandana', '#e87aa8'], ['Gold Glasses', 'glasses', '#e8b030'],
+  ['Blue Bow Tie', 'bowtie', '#3b6fb5', '#1f3f7a'], ['Silver Bell', 'bell', '#b8c0c8'], ['Sunset Scarf', 'scarf', '#e8802a', '#3aa0e0']]);
+[['Bubblegum', 320, 70, 72], ['Ocean', 205, 70, 45], ['Sunflower', 48, 90, 55]].forEach(([name, h, s, l]) => DAILY_LOOKS.feather.push({ id: slug(name), name, c: hex(h, s, l), acc: hex(h + 150, s, Math.max(20, l - 12)), icon: '' }));
+DAILY_LOOKS.comb = tinted([['Teal Comb', 'single', '#1aa0a0'], ['Golden Rose Comb', 'rose', '#e8b030'], ['Silver Spiky Comb', 'spiky', '#b8c0c8']]);
+for (const [slotId, list] of Object.entries(DAILY_LOOKS)) for (const it of list) { it.src = 'daily'; it.price = slotId === 'theme' ? 499 : 299; }
+THEMES.push(...DAILY_LOOKS.theme); HATS.push(...DAILY_LOOKS.hat); COSTUMES.push(...DAILY_LOOKS.costume);
+ACCS.push(...DAILY_LOOKS.acc); FEATHERS.push(...DAILY_LOOKS.feather); COMBS.push(...DAILY_LOOKS.comb);
 // only in the Starter Pack (Store)
 HATS.push({ id: 'golden_straw', name: 'Golden Straw Hat', kind: 'straw', tint: { a: '#ffd84a', b: '#c0392b' }, icon: '' });
 // How each cosmetic is obtained: 'free' (everyone has it), an achievement id, or a price in US cents for an
@@ -319,6 +337,7 @@ export const ITEMS = { feather: FEATHERS, comb: COMBS, hat: HATS, costume: COSTU
 for (const [slotId, list] of Object.entries(ITEMS)) {
   for (const it of list) {
     if (it.src === 'farm') { it.product = `item_${slotId}_${it.id}`; continue; }
+    if (it.src === 'daily') { it.product = `daily_${slotId}_${it.id}`; continue; }
     const s = SRC[`${slotId}:${it.id}`];
     if (s === undefined) throw new Error(`no source for ${slotId}:${it.id}`);
     it.src = s === 'free' ? 'free' : s === 'starter' ? 'starter' : typeof s === 'number' ? 'iap' : 'ach';
@@ -331,7 +350,24 @@ export const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id ===
 export const DEFAULT_LOOK = { feather: 'classic', comb: 'single', hat: 'none', costume: 'none', acc: 'none', theme: 'meadow' };
 export const isFree = (slotId, id) => { const it = itemOf(slotId, id); return !!it && it.src === 'free'; };
 export const priceText = (cents) => `A$${(cents / 100).toFixed(2)}`;   // list price; Google Play shows the local price
-export const PRODUCTS = Object.entries(ITEMS).flatMap(([slotId, list]) => list.filter((it) => it.src === 'iap').map((it) => ({ id: it.product, slot: slotId, item: it.id, price: it.price })));
+export const PRODUCTS = Object.entries(ITEMS).flatMap(([slotId, list]) => list.filter((it) => it.src === 'iap' || it.src === 'daily').map((it) => ({ id: it.product, slot: slotId, item: it.id, price: it.price, daily: it.src === 'daily' })));
+// The daily shop (AEST days, like Spudillion's): one theme and three looks a day in a fixed rotation. Looks the player
+// already owns are skipped and the next one takes their place, so nothing is offered twice.
+export const DAILY_ITEM_SLOTS = 3;
+const DAILY_THEME_LIST = PRODUCTS.filter((p) => p.daily && p.slot === 'theme');
+// mix the slots so one day never offers three hats
+const DAILY_ITEM_LIST = (() => { const by = ['hat', 'costume', 'acc', 'feather', 'comb'].map((s) => PRODUCTS.filter((p) => p.daily && p.slot === s)); const out = []; for (let k = 0; out.length < by.flat().length; k++) for (const l of by) if (l[k]) out.push(l[k]); return out; })();
+export const aestDay = (now = Date.now()) => Math.floor((now + 10 * 3600e3) / 86400e3);
+export const dailyEnds = (now = Date.now()) => (aestDay(now) + 1) * 86400e3 - 10 * 3600e3;
+const mod = (a, n) => ((a % n) + n) % n;
+function pickDaily(list, start, n, owns) {
+  const out = [];
+  for (let k = 0; k < list.length && out.length < n; k++) { const p = list[mod(start + k, list.length)]; if (!owns(p.id)) out.push(p); }
+  return out;
+}
+export const dailyTheme = (now = Date.now(), owns = () => false) => pickDaily(DAILY_THEME_LIST, aestDay(now), 1, owns)[0] || null;
+export const dailyItems = (now = Date.now(), owns = () => false) => pickDaily(DAILY_ITEM_LIST, aestDay(now) * DAILY_ITEM_SLOTS, DAILY_ITEM_SLOTS, owns);
+export const dailyOnSale = (id, now = Date.now(), owns = () => false) => (dailyTheme(now, owns) || {}).id === id || dailyItems(now, owns).some((p) => p.id === id);
 
 // ---- Golden eggs: a flat 1% chance each time you collect eggs by tapping a coop ----
 export const GOLDEN_CHANCE = 0.0035; // a third of the old 1%, so golden eggs and daily challenges give similar coins (playtest bots)
@@ -446,6 +482,7 @@ export const BRANCHES = [
   { id: 'market', name: 'Market',    desc: 'Better prices and richer farms' },
   { id: 'luck',   name: 'Fortune',   desc: 'Golden eggs and coins' },
   { id: 'barn',   name: 'Builders',  desc: 'Cheaper coops, upgrades and farms' },
+  { id: 'legend', name: 'Legend',    desc: 'Opens after buying 50 farms', unlock: 'tech_50' },
 ];
 // tier sets how deep a skill sits in the tree, and so its starting price.
 export const TIER_COST = [3, 8, 22, 59, 159, 430, 1162, 3138];
@@ -493,6 +530,11 @@ export const SKILLS = [
   { id: 'b_coop', b: 'barn', tier: 2, name: 'Coop Builder',      desc: '-5% on building new coops',          max: 10, add: { coopdisc: 0.05 }, req: ['b_cost1', 1] },
   { id: 'b_cost2', b: 'barn', tier: 5, name: 'Master Builders',  desc: '-2% on coop and farmhouse upgrades', max: 10, add: { discount: 0.02 }, req: ['b_cost1', 5] },
   { id: 'b_land', b: 'barn', tier: 6, name: 'Land Deal',         desc: '-2% on the price of new farms',      max: 10, add: { farmdisc: 0.02 }, req: ['b_coop', 5] },
+  // Legend: late-game skills, open once the "buy 50 farms" achievement is earned (so they stay open after a reset)
+  { id: 'g_val', b: 'legend', tier: 5, name: 'Legendary Eggs',   desc: '+15% egg cash',                      max: 10, add: { value: 0.15 } },
+  { id: 'g_lay', b: 'legend', tier: 5, name: 'Clockwork Hens',   desc: 'Hens lay 4% faster',                 max: 10, mul: { lay: 0.96 } },
+  { id: 'g_farm', b: 'legend', tier: 6, name: 'Empire Builder',  desc: '+1% to every farm bonus',            max: 10, add: { farmb: 0.01 }, req: ['g_val', 3] },
+  { id: 'g_coin', b: 'legend', tier: 6, name: 'Golden Ledger',   desc: '+1 coin when you buy a new farm',    max: 5,  add: { farmcoins: 1 }, req: ['g_lay', 3] },
 ];
 export const skillCost = (s, lvl) => Math.ceil(TIER_COST[s.tier] * Math.pow(1.24, lvl)) + lvl;
 
@@ -514,6 +556,14 @@ export const ADS = { coins: 2, perDay: 10, skipHours: 2 };   // rewarded ads (al
 // ---- Extras (ported from Spudillion) ----
 // Cash boost from a rewarded ad: egg cash x2 for 4 hours, stacking up to 8 hours.
 export const BOOST = { mult: 2, hours: 4, maxHours: 8 };
+// Boosts bought with skill coins and kept until the player uses them (Store > Coins). Cash Rush adds to the ad boost
+// (so at most two boosts run at once); using another one adds 30 minutes, up to 2 hours. Time Warp pays out at once.
+export const COIN_BOOSTS = [
+  { id: 'rush', name: 'Cash Rush', coins: 15, mult: 3, mins: 30, maxMins: 120 },
+  { id: 'warp', name: 'Time Warp', coins: 25, hours: 2 },
+];
+// Pro Farmer (one purchase): ad rewards without watching the ad (the same 10 a day), and time away counts double.
+export const PRO = { id: 'pro_farmer', price: 799, awayMult: 2 };
 // Starter Pack (one purchase): egg cash x2 forever, plus the Golden Straw Hat, which can't be got any other way.
 export const STARTER = { id: 'starter_pack', price: 499, cashMult: 2, grants: 'hat:golden_straw' };
 // Egg Jar: fills with 1 skill coin for every skill coin earned while playing; buy it to open it. Each opening

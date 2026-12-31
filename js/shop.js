@@ -8,8 +8,8 @@
 // then paste the RevenueCat public SDK key below.
 //
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
-import { PRODUCTS, COIN_PACKS, firstId, priceText, STARTER, JAR } from './data.js';
-import { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, grantStarter, ownsStarter, creditJar, jarReady } from './state.js';
+import { PRODUCTS, COIN_PACKS, firstId, priceText, STARTER, JAR, PRO, dailyOnSale } from './data.js';
+import { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, grantStarter, ownsStarter, creditJar, jarReady, ownsPro, grantPro, owns } from './state.js';
 
 export const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
 // AdMob rewarded ad unit for Eggstillion (create it in AdMob, see MONETIZATION.md). Empty keeps ads switched off.
@@ -25,7 +25,7 @@ const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* i
 export const shop = { available: false, products: new Map(), busy: false, adReady: false, adBusy: false, consentOk: false };
 const ITEM_IDS = PRODUCTS.map((p) => p.id);
 const PACK_IDS = COIN_PACKS.flatMap((p) => [p.id, firstId(p.id)]);
-const IDS = [...ITEM_IDS, ...PACK_IDS, STARTER.id, JAR.id];
+const IDS = [...ITEM_IDS, ...PACK_IDS, STARTER.id, JAR.id, PRO.id];
 
 // RevenueCat error codes; native rejections carry them as strings.
 const ERR = { CANCELLED: '1', STORE_PROBLEM: '2', NOT_ALLOWED: '3', UNAVAILABLE: '5', ALREADY_OWNED: '6', NETWORK: '10', PENDING: '20', CONFIG: '23' };
@@ -52,6 +52,7 @@ function applyCustomerInfo(info) {
   let n = 0;
   for (const id of ids) if (ITEM_IDS.includes(id) && !G.s.purchases[id] && grantProduct(id)) n++;
   if (ids.has(STARTER.id) && !ownsStarter() && grantStarter()) n++;
+  if (ids.has(PRO.id) && !ownsPro() && grantPro()) n++;
   // Coin packs are consumables: each store transaction pays out exactly once.
   for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) {
     if (PACK_IDS.includes(tx.productIdentifier) && creditCoinPack(tx.productIdentifier, tx.transactionIdentifier)) n++;
@@ -95,6 +96,9 @@ export async function buy(thing) {
   const product = shop.products.get(id);
   if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
   if (id === JAR.id && !jarReady()) return { ok: false, message: `The Egg Jar opens once it holds ${JAR.min} skill coins.` };
+  // a daily look can only be bought on its day (and never twice)
+  const prod = PRODUCTS.find((p) => p.id === id);
+  if (prod && prod.daily && !dailyOnSale(id, Date.now(), (pid) => { const q = PRODUCTS.find((x) => x.id === pid); return !!q && owns(q.slot, q.item); })) return { ok: false, message: 'That offer has ended. Have a look at what is in the Store today.' };
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
@@ -103,6 +107,7 @@ export async function buy(thing) {
     if (PACK_IDS.includes(id)) { if (txId) creditCoinPack(id, txId); }
     else if (id === JAR.id) { if (txId) res.jarCoins = creditJar(txId); }
     else if (id === STARTER.id) grantStarter();
+    else if (id === PRO.id) grantPro();
     else grantProduct(id);
     applyCustomerInfo(res.customerInfo);
     return { ok: true, message: null, jarCoins: res.jarCoins || 0 };
@@ -132,7 +137,7 @@ export async function restorePurchases() {
 // ---------- rewarded ads ----------
 // Privacy choices (keep these when changing this file): ads are non-personalised (npa), Google's consent form is
 // shown where the law requires it, and an ad only ever plays after the player taps "Watch an ad".
-export const adsEnabled = () => !!(P().AdMob && ADMOB_REWARDED_UNIT);
+export const adsEnabled = () => ownsPro() || !!(P().AdMob && ADMOB_REWARDED_UNIT);
 
 export async function initAds() {
   const { AdMob } = P();
@@ -163,6 +168,12 @@ async function loadAd() {
 // Only ever called from the player's tap on "Watch". kind: 'coins', 'boost' or 'double' (with the welcome-back
 // summary `off`). Returns { ok, got?, message? }.
 export async function watchAd(kind = 'coins', off = null) {
+  // Pro Farmer: the reward straight away, no ad (it still counts towards the daily limit)
+  if (ownsPro()) {
+    if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ad rewards for today. Come back tomorrow!' };
+    const got = creditAdReward(kind, off);
+    return { ok: got > 0, got, coins: kind === 'coins' ? got : 0, pro: true };
+  }
   const { AdMob } = P();
   if (!AdMob || !ADMOB_REWARDED_UNIT) return { ok: false, message: 'Ads are available in the Android app.' };
   if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ads for today. Come back tomorrow!' };

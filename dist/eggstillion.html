@@ -449,6 +449,8 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 .pairrow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; align-items: center; }
 .pairrow .pairname { font-size: 13px; color: var(--ink); text-align: left; }
 .pairrow .chip, .creator .opts .chip { margin: 0; }
+.row .btns { display: flex; gap: 6px; flex: none; }
+.row .btns .buy { min-width: 64px; }
 </style>
 </head>
 <body>
@@ -1346,6 +1348,73 @@ const LANG_ES = {
   "Coop {0} is full! Send chickens to Coop {1}?": "¡El corral {0} está lleno! ¿Envías los pollos al corral {1}?",
   "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Tus gallinas pusieron <0>{0}</0> huevos y el {1} ganó <1>{2}</1> de dinero.",
   "Buy {0}": "Comprar {0}",
+  "Legend": "Leyenda",
+  "· Opens after buying {0} farms": "· Se abre tras comprar {0} granjas",
+  "Legendary Eggs": "Huevos legendarios",
+  "Clockwork Hens": "Gallinas de cuerda",
+  "Empire Builder": "Constructor de imperios",
+  "Golden Ledger": "Libro de oro",
+  "Bubblegum": "Chicle",
+  "Daily shop": "Tienda diaria",
+  "Ocean": "Océano",
+  "Sunflower": "Girasol",
+  "Teal Comb": "Cresta turquesa",
+  "Golden Rose Comb": "Cresta de rosa dorada",
+  "Silver Spiky Comb": "Cresta de picos plateada",
+  "Rainbow Party Hat": "Gorro de fiesta arcoíris",
+  "Galaxy Wizard Hat": "Sombrero de mago galáctico",
+  "Mint Top Hat": "Sombrero de copa menta",
+  "Sunset Cap": "Gorra del atardecer",
+  "Teal Beanie": "Gorro de lana turquesa",
+  "Rose Straw Hat": "Sombrero de paja rosa",
+  "Teal Overalls": "Overol turquesa",
+  "Pink Sweater": "Suéter rosa",
+  "Lemon Hoodie": "Sudadera limón",
+  "Silver Tuxedo": "Esmoquin plateado",
+  "Mint Scrubs": "Uniforme médico menta",
+  "Golden Cape": "Capa dorada",
+  "Purple Scarf": "Bufanda morada",
+  "Pink Bandana": "Pañuelo rosa",
+  "Gold Glasses": "Gafas doradas",
+  "Blue Bow Tie": "Pajarita azul",
+  "Silver Bell": "Cascabel plateado",
+  "Sunset Scarf": "Bufanda del atardecer",
+  "Sunflower Valley": "Valle de girasoles",
+  "Coral Reef Farm": "Granja del arrecife de coral",
+  "Lantern Night": "Noche de faroles",
+  "Harvest Moon": "Luna de cosecha",
+  "Blueberry Hill": "Colina de arándanos",
+  "Peppermint Farm": "Granja de menta",
+  "Tangerine Dusk": "Crepúsculo mandarina",
+  "Lilac Morning": "Mañana lila",
+  "Cactus Canyon": "Cañón de cactus",
+  "Snow Globe Farm": "Granja globo de nieve",
+  "Firefly Meadow": "Prado de luciérnagas",
+  "Pink Lemonade": "Limonada rosa",
+  "Today": "Hoy",
+  "Boosts": "Impulsos",
+  "Cash Rush: egg cash {0} for {1} minutes": "Fiebre de dinero: dinero de huevos {0} durante {1} minutos",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "Activo ahora: quedan {0} {1}. Se suma al impulso de los anuncios. Tienes {2}.",
+  "Use": "Usar",
+  "Time Warp: {0} hours of earnings now": "Salto en el tiempo: {0} horas de ganancias ya",
+  "About {0} cash at your farm's pace. You have {1}.": "Unos {0} de dinero al ritmo de tu granja. Tienes {1}.",
+  "Pro Farmer": "Granjero Pro",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double. One-time purchase.": "Premios de anuncios al instante, sin ver el anuncio (siguen siendo {0} al día), y el tiempo fuera rinde el doble. Compra única.",
+  "Limited-time looks, only on sale today. Like everything in the Store, they only change looks.": "Looks por tiempo limitado, a la venta solo hoy. Como todo en la tienda, solo cambian el aspecto.",
+  "New looks arrive in {0} {1} (midnight AEST). Looks you own are never offered again.": "Llegan looks nuevos en {0} {1} (medianoche AEST). Los looks que ya tienes no se vuelven a ofrecer.",
+  "Today only": "Solo hoy",
+  "You own every daily look. Well done!": "Tienes todos los looks diarios. ¡Bien hecho!",
+  "You need {0} skill coins.": "Necesitas {0} monedas de talento.",
+  "Cash Rush already has {0} hours on it.": "Fiebre de dinero ya tiene {0} horas.",
+  "+{0} cash!": "¡+{0} de dinero!",
+  "Pro Farmer: ad rewards without the ads, and double earnings while you are away!": "¡Granjero Pro: premios sin anuncios y el doble de ganancias mientras no estás!",
+  "That offer has ended. Have a look at what is in the Store today.": "Esa oferta terminó. Mira qué hay hoy en la tienda.",
+  "That is all the ad rewards for today. Come back tomorrow!": "Esos son todos los premios por anuncios de hoy. ¡Vuelve mañana!",
+  "Get": "Obtener",
+  "Pro Farmer: no ad needed. {0} left today.": "Granjero Pro: sin anuncio. Quedan {0} hoy.",
+  "That is all the ad rewards for today.": "Esos son todos los premios por anuncios de hoy.",
+  "Opens after buying {0} farms": "Se abre tras comprar {0} granjas",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Guárdalo para cuando quieras. Se suma al impulso de los anuncios. Tienes {0}.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -2160,6 +2229,73 @@ const LANG_PT = {
   "Coop {0} is full! Send chickens to Coop {1}?": "O Galinheiro {0} está cheio! Mandar as galinhas para o Galinheiro {1}?",
   "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Suas galinhas puseram <0>{0}</0> ovos e o {1} ganhou <1>{2}</1> em dinheiro.",
   "Buy {0}": "Comprar {0}",
+  "Legend": "Lendas",
+  "· Opens after buying {0} farms": "· Abre depois de comprar {0} fazendas",
+  "Legendary Eggs": "Ovos Lendários",
+  "Clockwork Hens": "Galinhas de Corda",
+  "Empire Builder": "Construtor de Impérios",
+  "Golden Ledger": "Livro de Ouro",
+  "Bubblegum": "Chiclete",
+  "Daily shop": "Loja Diária",
+  "Ocean": "Oceano",
+  "Sunflower": "Girassol",
+  "Teal Comb": "Crista Turquesa",
+  "Golden Rose Comb": "Crista Rosa Dourada",
+  "Silver Spiky Comb": "Crista Espetada Prateada",
+  "Rainbow Party Hat": "Chapéu de Festa Arco-Íris",
+  "Galaxy Wizard Hat": "Chapéu de Mago Galáctico",
+  "Mint Top Hat": "Cartola Menta",
+  "Sunset Cap": "Boné Pôr do Sol",
+  "Teal Beanie": "Gorro Turquesa",
+  "Rose Straw Hat": "Chapéu de Palha Rosa",
+  "Teal Overalls": "Macacão Turquesa",
+  "Pink Sweater": "Suéter Rosa",
+  "Lemon Hoodie": "Moletom Limão",
+  "Silver Tuxedo": "Smoking Prateado",
+  "Mint Scrubs": "Uniforme Médico Menta",
+  "Golden Cape": "Capa Dourada",
+  "Purple Scarf": "Cachecol Roxo",
+  "Pink Bandana": "Bandana Rosa",
+  "Gold Glasses": "Óculos Dourados",
+  "Blue Bow Tie": "Gravata-borboleta Azul",
+  "Silver Bell": "Guizo Prateado",
+  "Sunset Scarf": "Cachecol Pôr do Sol",
+  "Sunflower Valley": "Vale dos Girassóis",
+  "Coral Reef Farm": "Fazenda do Recife de Coral",
+  "Lantern Night": "Noite das Lanternas",
+  "Harvest Moon": "Lua da Colheita",
+  "Blueberry Hill": "Colina dos Mirtilos",
+  "Peppermint Farm": "Fazenda de Hortelã",
+  "Tangerine Dusk": "Crepúsculo Tangerina",
+  "Lilac Morning": "Manhã Lilás",
+  "Cactus Canyon": "Cânion dos Cactos",
+  "Snow Globe Farm": "Fazenda do Globo de Neve",
+  "Firefly Meadow": "Prado dos Vaga-lumes",
+  "Pink Lemonade": "Limonada Rosa",
+  "Today": "Hoje",
+  "Boosts": "Bônus",
+  "Cash Rush: egg cash {0} for {1} minutes": "Corrida de Dinheiro: dinheiro dos ovos {0} por {1} minutos",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "Ativo agora: faltam {0} {1}. Funciona junto com o bônus dos anúncios. Você tem {2}.",
+  "Use": "Usar",
+  "Time Warp: {0} hours of earnings now": "Salto no Tempo: {0} horas de ganhos agora",
+  "About {0} cash at your farm's pace. You have {1}.": "Cerca de {0} de dinheiro no ritmo da sua fazenda. Você tem {1}.",
+  "Pro Farmer": "Fazendeiro Pro",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double. One-time purchase.": "Prêmios de anúncios na hora, sem ver o anúncio (continuam {0} por dia), e o tempo fora rende o dobro. Compra única.",
+  "Limited-time looks, only on sale today. Like everything in the Store, they only change looks.": "Visuais por tempo limitado, à venda só hoje. Como tudo na Loja, só mudam o visual.",
+  "New looks arrive in {0} {1} (midnight AEST). Looks you own are never offered again.": "Novos visuais chegam em {0} {1} (meia-noite AEST). Visuais que você já tem nunca são oferecidos de novo.",
+  "Today only": "Só hoje",
+  "You own every daily look. Well done!": "Você tem todos os visuais diários. Muito bem!",
+  "You need {0} skill coins.": "Você precisa de {0} Moedas de Habilidade.",
+  "Cash Rush already has {0} hours on it.": "Corrida de Dinheiro já tem {0} horas.",
+  "+{0} cash!": "+{0} de dinheiro!",
+  "Pro Farmer: ad rewards without the ads, and double earnings while you are away!": "Fazendeiro Pro: prêmios sem anúncios e o dobro de ganhos enquanto você está fora!",
+  "That offer has ended. Have a look at what is in the Store today.": "Essa oferta acabou. Veja o que tem hoje na Loja.",
+  "That is all the ad rewards for today. Come back tomorrow!": "Esses são todos os prêmios de anúncios de hoje. Volte amanhã!",
+  "Get": "Obter",
+  "Pro Farmer: no ad needed. {0} left today.": "Fazendeiro Pro: sem anúncio. Restam {0} hoje.",
+  "That is all the ad rewards for today.": "Esses são todos os prêmios de anúncios de hoje.",
+  "Opens after buying {0} farms": "Abre depois de comprar {0} fazendas",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Guarde para quando quiser. Funciona junto com o bônus dos anúncios. Você tem {0}.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -2975,6 +3111,73 @@ const LANG_DE = {
   "Coop {0} is full! Send chickens to Coop {1}?": "Stall {0} ist voll! Hühner zu Stall {1} schicken?",
   "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Deine Hennen haben <0>{0}</0> Eier gelegt, und der {1} hat <1>{2}</1> Geld verdient.",
   "Buy {0}": "Kaufen {0}",
+  "Legend": "Legende",
+  "· Opens after buying {0} farms": "· Öffnet sich nach dem Kauf von {0} Höfen",
+  "Legendary Eggs": "Legendäre Eier",
+  "Clockwork Hens": "Uhrwerk-Hennen",
+  "Empire Builder": "Imperiumbauer",
+  "Golden Ledger": "Goldenes Kassenbuch",
+  "Bubblegum": "Kaugummi",
+  "Daily shop": "Tages-Shop",
+  "Ocean": "Ozean",
+  "Sunflower": "Sonnenblume",
+  "Teal Comb": "Petrolfarbener Kamm",
+  "Golden Rose Comb": "Goldener Rosenkamm",
+  "Silver Spiky Comb": "Silberner Stachelkamm",
+  "Rainbow Party Hat": "Regenbogen-Partyhut",
+  "Galaxy Wizard Hat": "Galaxie-Zaubererhut",
+  "Mint Top Hat": "Minz-Zylinder",
+  "Sunset Cap": "Abendrot-Kappe",
+  "Teal Beanie": "Petrol-Strickmütze",
+  "Rose Straw Hat": "Rosa Strohhut",
+  "Teal Overalls": "Petrol-Latzhose",
+  "Pink Sweater": "Rosa Pullover",
+  "Lemon Hoodie": "Zitronen-Hoodie",
+  "Silver Tuxedo": "Silber-Smoking",
+  "Mint Scrubs": "Minz-OP-Kittel",
+  "Golden Cape": "Goldener Umhang",
+  "Purple Scarf": "Lila Schal",
+  "Pink Bandana": "Rosa Bandana",
+  "Gold Glasses": "Goldene Brille",
+  "Blue Bow Tie": "Blaue Fliege",
+  "Silver Bell": "Silbernes Glöckchen",
+  "Sunset Scarf": "Abendrot-Schal",
+  "Sunflower Valley": "Sonnenblumental",
+  "Coral Reef Farm": "Korallenriff-Hof",
+  "Lantern Night": "Laternennacht",
+  "Harvest Moon": "Erntemond",
+  "Blueberry Hill": "Heidelbeerhügel",
+  "Peppermint Farm": "Pfefferminz-Hof",
+  "Tangerine Dusk": "Mandarinen-Dämmerung",
+  "Lilac Morning": "Fliedermorgen",
+  "Cactus Canyon": "Kaktus-Canyon",
+  "Snow Globe Farm": "Schneekugel-Hof",
+  "Firefly Meadow": "Glühwürmchenwiese",
+  "Pink Lemonade": "Rosa Limonade",
+  "Today": "Heute",
+  "Boosts": "Boosts",
+  "Cash Rush: egg cash {0} for {1} minutes": "Geldrausch: Eiergeld {0} für {1} Minuten",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "Läuft jetzt: noch {0} {1}. Wirkt zusätzlich zum Werbe-Boost. Du hast {2}.",
+  "Use": "Einsetzen",
+  "Time Warp: {0} hours of earnings now": "Zeitsprung: {0} Stunden Einnahmen sofort",
+  "About {0} cash at your farm's pace. You have {1}.": "Etwa {0} Geld im Tempo deines Hofs. Du hast {1}.",
+  "Pro Farmer": "Hof-Profi",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double. One-time purchase.": "Werbe-Belohnungen sofort, ohne die Werbung anzusehen (weiter {0} pro Tag), und Abwesenheit bringt das Doppelte. Einmalkauf.",
+  "Limited-time looks, only on sale today. Like everything in the Store, they only change looks.": "Looks für kurze Zeit, nur heute im Angebot. Wie alles im Shop ändern sie nur das Aussehen.",
+  "New looks arrive in {0} {1} (midnight AEST). Looks you own are never offered again.": "Neue Looks kommen in {0} {1} (Mitternacht AEST). Looks, die du besitzt, werden nie wieder angeboten.",
+  "Today only": "Nur heute",
+  "You own every daily look. Well done!": "Du besitzt alle Tages-Looks. Gut gemacht!",
+  "You need {0} skill coins.": "Du brauchst {0} Skill-Münzen.",
+  "Cash Rush already has {0} hours on it.": "Geldrausch hat schon {0} Stunden.",
+  "+{0} cash!": "+{0} Geld!",
+  "Pro Farmer: ad rewards without the ads, and double earnings while you are away!": "Hof-Profi: Belohnungen ohne Werbung und doppelte Einnahmen, während du weg bist!",
+  "That offer has ended. Have a look at what is in the Store today.": "Das Angebot ist vorbei. Schau, was es heute im Shop gibt.",
+  "That is all the ad rewards for today. Come back tomorrow!": "Das waren alle Werbe-Belohnungen für heute. Komm morgen wieder!",
+  "Get": "Holen",
+  "Pro Farmer: no ad needed. {0} left today.": "Hof-Profi: keine Werbung nötig. Heute noch {0}.",
+  "That is all the ad rewards for today.": "Das waren alle Werbe-Belohnungen für heute.",
+  "Opens after buying {0} farms": "Öffnet sich nach dem Kauf von {0} Höfen",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Heb es dir auf, bis du es brauchst. Wirkt zusätzlich zum Werbe-Boost. Du hast {0}.",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -3774,6 +3977,73 @@ const LANG_ID = {
   "Coop {0} is full! Send chickens to Coop {1}?": "Kandang {0} penuh! Kirim ayam ke Kandang {1}?",
   "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Ayammu bertelur <0>{0}</0> butir dan {1} menghasilkan <1>{2}</1> uang.",
   "Buy {0}": "Beli {0}",
+  "Legend": "Legenda",
+  "· Opens after buying {0} farms": "· Terbuka setelah membeli {0} ladang",
+  "Legendary Eggs": "Telur Legendaris",
+  "Clockwork Hens": "Ayam Jam Mekanik",
+  "Empire Builder": "Pembangun Kerajaan",
+  "Golden Ledger": "Buku Besar Emas",
+  "Bubblegum": "Permen Karet",
+  "Daily shop": "Toko harian",
+  "Ocean": "Samudra",
+  "Sunflower": "Bunga Matahari",
+  "Teal Comb": "Jengger Tosca",
+  "Golden Rose Comb": "Jengger Mawar Emas",
+  "Silver Spiky Comb": "Jengger Runcing Perak",
+  "Rainbow Party Hat": "Topi Pesta Pelangi",
+  "Galaxy Wizard Hat": "Topi Penyihir Galaksi",
+  "Mint Top Hat": "Topi Tinggi Mint",
+  "Sunset Cap": "Topi Senja",
+  "Teal Beanie": "Kupluk Tosca",
+  "Rose Straw Hat": "Topi Jerami Mawar",
+  "Teal Overalls": "Overall Tosca",
+  "Pink Sweater": "Sweter Pink",
+  "Lemon Hoodie": "Hoodie Lemon",
+  "Silver Tuxedo": "Tuksedo Perak",
+  "Mint Scrubs": "Baju Dokter Mint",
+  "Golden Cape": "Jubah Emas",
+  "Purple Scarf": "Syal Ungu",
+  "Pink Bandana": "Bandana Pink",
+  "Gold Glasses": "Kacamata Emas",
+  "Blue Bow Tie": "Dasi Kupu-kupu Biru",
+  "Silver Bell": "Lonceng Perak",
+  "Sunset Scarf": "Syal Senja",
+  "Sunflower Valley": "Lembah Bunga Matahari",
+  "Coral Reef Farm": "Ladang Terumbu Karang",
+  "Lantern Night": "Malam Lentera",
+  "Harvest Moon": "Bulan Panen",
+  "Blueberry Hill": "Bukit Blueberry",
+  "Peppermint Farm": "Ladang Permen Mint",
+  "Tangerine Dusk": "Senja Jeruk Mandarin",
+  "Lilac Morning": "Pagi Lilac",
+  "Cactus Canyon": "Ngarai Kaktus",
+  "Snow Globe Farm": "Ladang Bola Salju",
+  "Firefly Meadow": "Padang Kunang-kunang",
+  "Pink Lemonade": "Limun Pink",
+  "Today": "Hari ini",
+  "Boosts": "Boost",
+  "Cash Rush: egg cash {0} for {1} minutes": "Ledakan Uang: uang telur {0} selama {1} menit",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "Sedang aktif: sisa {0} {1}. Bekerja bersama boost iklan. Kamu punya {2}.",
+  "Use": "Pakai",
+  "Time Warp: {0} hours of earnings now": "Lompatan Waktu: penghasilan {0} jam sekarang",
+  "About {0} cash at your farm's pace. You have {1}.": "Sekitar {0} uang dengan kecepatan ladangmu. Kamu punya {1}.",
+  "Pro Farmer": "Petani Pro",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double. One-time purchase.": "Hadiah iklan langsung cair tanpa menonton iklan (tetap {0} sehari), dan waktu saat pergi menghasilkan dua kali lipat. Sekali beli.",
+  "Limited-time looks, only on sale today. Like everything in the Store, they only change looks.": "Penampilan edisi terbatas, hanya dijual hari ini. Seperti semua barang di Toko, ini hanya mengubah tampilan.",
+  "New looks arrive in {0} {1} (midnight AEST). Looks you own are never offered again.": "Penampilan baru datang dalam {0} {1} (tengah malam AEST). Penampilan yang sudah kamu punya tidak akan ditawarkan lagi.",
+  "Today only": "Hanya hari ini",
+  "You own every daily look. Well done!": "Kamu punya semua penampilan harian. Hebat!",
+  "You need {0} skill coins.": "Kamu butuh {0} Koin Skill.",
+  "Cash Rush already has {0} hours on it.": "Ledakan Uang sudah punya {0} jam.",
+  "+{0} cash!": "+{0} uang!",
+  "Pro Farmer: ad rewards without the ads, and double earnings while you are away!": "Petani Pro: hadiah iklan tanpa iklan, dan penghasilan dua kali lipat saat kamu pergi!",
+  "That offer has ended. Have a look at what is in the Store today.": "Penawaran itu sudah berakhir. Lihat apa yang ada di Toko hari ini.",
+  "That is all the ad rewards for today. Come back tomorrow!": "Itu semua hadiah iklan untuk hari ini. Kembali lagi besok!",
+  "Get": "Ambil",
+  "Pro Farmer: no ad needed. {0} left today.": "Petani Pro: tak perlu iklan. Sisa {0} hari ini.",
+  "That is all the ad rewards for today.": "Itu semua hadiah iklan untuk hari ini.",
+  "Opens after buying {0} farms": "Terbuka setelah membeli {0} ladang",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Simpan untuk kapan saja. Bekerja bersama boost iklan. Kamu punya {0}.",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -4578,6 +4848,73 @@ const LANG_RU = {
   "Coop {0} is full! Send chickens to Coop {1}?": "Курятник {0} полон! Отправить кур в курятник {1}?",
   "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "Твои несушки снесли яиц: <0>{0}</0>, а {1} заработал денег: <1>{2}</1>.",
   "Buy {0}": "Купить {0}",
+  "Legend": "Легенда",
+  "· Opens after buying {0} farms": "· Откроется после покупки ферм: {0}",
+  "Legendary Eggs": "Легендарные яйца",
+  "Clockwork Hens": "Часовые несушки",
+  "Empire Builder": "Строитель империи",
+  "Golden Ledger": "Золотая бухгалтерия",
+  "Bubblegum": "Жвачка",
+  "Daily shop": "Ежедневный магазин",
+  "Ocean": "Океанский",
+  "Sunflower": "Подсолнуховый",
+  "Teal Comb": "Бирюзовый гребень",
+  "Golden Rose Comb": "Золотой гребень-роза",
+  "Silver Spiky Comb": "Серебряный колючий гребень",
+  "Rainbow Party Hat": "Радужный праздничный колпак",
+  "Galaxy Wizard Hat": "Галактическая шляпа волшебника",
+  "Mint Top Hat": "Мятный цилиндр",
+  "Sunset Cap": "Закатная кепка",
+  "Teal Beanie": "Бирюзовая шапка-бини",
+  "Rose Straw Hat": "Розовая соломенная шляпа",
+  "Teal Overalls": "Бирюзовый комбинезон",
+  "Pink Sweater": "Розовый свитер",
+  "Lemon Hoodie": "Лимонное худи",
+  "Silver Tuxedo": "Серебристый смокинг",
+  "Mint Scrubs": "Мятный медкостюм",
+  "Golden Cape": "Золотой плащ",
+  "Purple Scarf": "Фиолетовый шарф",
+  "Pink Bandana": "Розовая бандана",
+  "Gold Glasses": "Золотые очки",
+  "Blue Bow Tie": "Синий галстук-бабочка",
+  "Silver Bell": "Серебряный бубенчик",
+  "Sunset Scarf": "Закатный шарф",
+  "Sunflower Valley": "Долина подсолнухов",
+  "Coral Reef Farm": "Ферма «Коралловый риф»",
+  "Lantern Night": "Ночь фонариков",
+  "Harvest Moon": "Урожайная луна",
+  "Blueberry Hill": "Черничный холм",
+  "Peppermint Farm": "Ферма «Мятная конфета»",
+  "Tangerine Dusk": "Мандариновые сумерки",
+  "Lilac Morning": "Сиреневое утро",
+  "Cactus Canyon": "Каньон кактусов",
+  "Snow Globe Farm": "Ферма «Снежный шар»",
+  "Firefly Meadow": "Луг светлячков",
+  "Pink Lemonade": "Розовый лимонад",
+  "Today": "Сегодня",
+  "Boosts": "Бусты",
+  "Cash Rush: egg cash {0} for {1} minutes": "Денежный бум: деньги за яйца {0} на {1} мин",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "Сейчас действует, осталось {0} {1}. Работает вместе с бустом за рекламу. У тебя: {2}.",
+  "Use": "Применить",
+  "Time Warp: {0} hours of earnings now": "Скачок времени: заработок за {0} ч сразу",
+  "About {0} cash at your farm's pace. You have {1}.": "Примерно {0} денег в темпе твоей фермы. У тебя: {1}.",
+  "Pro Farmer": "Фермер Про",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double. One-time purchase.": "Награда за рекламу сразу, без просмотра (по-прежнему {0} в день), а время вне игры приносит вдвое больше. Разовая покупка.",
+  "Limited-time looks, only on sale today. Like everything in the Store, they only change looks.": "Наряды на ограниченное время, только на сегодня. Как и всё в магазине, они меняют только внешний вид.",
+  "New looks arrive in {0} {1} (midnight AEST). Looks you own are never offered again.": "Новые наряды появятся через {0} {1} (в полночь по AEST). То, что у тебя уже есть, больше не предлагается.",
+  "Today only": "Только сегодня",
+  "You own every daily look. Well done!": "У тебя есть все наряды дня. Отлично!",
+  "You need {0} skill coins.": "Нужно монет навыков: {0}.",
+  "Cash Rush already has {0} hours on it.": "В Денежном буме уже {0} ч.",
+  "+{0} cash!": "+{0} денег!",
+  "Pro Farmer: ad rewards without the ads, and double earnings while you are away!": "Фермер Про: награды за рекламу без рекламы и двойной заработок, пока тебя нет!",
+  "That offer has ended. Have a look at what is in the Store today.": "Это предложение закончилось. Загляни, что сегодня в магазине.",
+  "That is all the ad rewards for today. Come back tomorrow!": "На сегодня награды за рекламу закончились. Приходи завтра!",
+  "Get": "Получить",
+  "Pro Farmer: no ad needed. {0} left today.": "Фермер Про: реклама не нужна. Осталось сегодня: {0}.",
+  "That is all the ad rewards for today.": "На сегодня награды за рекламу закончились.",
+  "Opens after buying {0} farms": "Откроется после покупки ферм: {0}",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Прибереги на потом. Работает вместе с бустом за рекламу. У тебя: {0}.",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -5402,6 +5739,73 @@ const LANG_HI = {
   "Coop {0} is full! Send chickens to Coop {1}?": "दड़बा {0} भर गया! मुर्गियाँ दड़बा {1} में भेजें?",
   "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "आपकी मुर्गियों ने <0>{0}</0> अंडे दिए और {1} ने <1>{2}</1> पैसे कमाए।",
   "Buy {0}": "खरीदें {0}",
+  "Legend": "लीजेंड",
+  "· Opens after buying {0} farms": "· {0} फ़ार्म खरीदने के बाद खुलता है",
+  "Legendary Eggs": "महान अंडे",
+  "Clockwork Hens": "घड़ी वाली मुर्गियाँ",
+  "Empire Builder": "साम्राज्य निर्माता",
+  "Golden Ledger": "सुनहरा बही-खाता",
+  "Bubblegum": "बबलगम",
+  "Daily shop": "रोज़ का स्टोर",
+  "Ocean": "समुद्री",
+  "Sunflower": "सूरजमुखी",
+  "Teal Comb": "फ़िरोज़ी कलगी",
+  "Golden Rose Comb": "सुनहरी गुलाब कलगी",
+  "Silver Spiky Comb": "चाँदी जैसी नुकीली कलगी",
+  "Rainbow Party Hat": "इंद्रधनुषी पार्टी टोपी",
+  "Galaxy Wizard Hat": "गैलेक्सी जादूगर टोपी",
+  "Mint Top Hat": "पुदीना ऊँची टोपी",
+  "Sunset Cap": "सूर्यास्त वाली टोपी",
+  "Teal Beanie": "फ़िरोज़ी ऊनी टोपी",
+  "Rose Straw Hat": "गुलाबी पुआल टोपी",
+  "Teal Overalls": "फ़िरोज़ी ओवरऑल",
+  "Pink Sweater": "गुलाबी स्वेटर",
+  "Lemon Hoodie": "नींबू रंग की हुडी",
+  "Silver Tuxedo": "सिल्वर टक्सीडो",
+  "Mint Scrubs": "पुदीना सर्जिकल ड्रेस",
+  "Golden Cape": "सुनहरा चोगा",
+  "Purple Scarf": "बैंगनी मफ़लर",
+  "Pink Bandana": "गुलाबी बंदाना",
+  "Gold Glasses": "सुनहरा चश्मा",
+  "Blue Bow Tie": "नीली बो टाई",
+  "Silver Bell": "चाँदी की घंटी",
+  "Sunset Scarf": "सूर्यास्त वाला मफ़लर",
+  "Sunflower Valley": "सूरजमुखी घाटी",
+  "Coral Reef Farm": "कोरल रीफ़ फ़ार्म",
+  "Lantern Night": "लालटेन की रात",
+  "Harvest Moon": "फ़सल का चाँद",
+  "Blueberry Hill": "ब्लूबेरी की पहाड़ी",
+  "Peppermint Farm": "पेपरमिंट फ़ार्म",
+  "Tangerine Dusk": "संतरी शाम",
+  "Lilac Morning": "लिलाक की सुबह",
+  "Cactus Canyon": "कैक्टस की घाटी",
+  "Snow Globe Farm": "स्नो ग्लोब फ़ार्म",
+  "Firefly Meadow": "जुगनुओं का मैदान",
+  "Pink Lemonade": "गुलाबी नींबू-पानी",
+  "Today": "आज",
+  "Boosts": "बूस्ट",
+  "Cash Rush: egg cash {0} for {1} minutes": "कैश दौड़: {1} मिनट के लिए अंडे का कैश {0}",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "अभी चालू है: {0} {1} बाकी। विज्ञापन बूस्ट के साथ भी काम करता है। आपके पास {2} हैं।",
+  "Use": "इस्तेमाल करें",
+  "Time Warp: {0} hours of earnings now": "टाइम वार्प: अभी {0} घंटे की कमाई",
+  "About {0} cash at your farm's pace. You have {1}.": "आपके फ़ार्म की रफ़्तार से लगभग {0} कैश। आपके पास {1} हैं।",
+  "Pro Farmer": "प्रो किसान",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double. One-time purchase.": "विज्ञापन का इनाम तुरंत, विज्ञापन देखे बिना (अब भी रोज़ {0}), और दूर रहने पर कमाई दोगुनी। एक बार की ख़रीद।",
+  "Limited-time looks, only on sale today. Like everything in the Store, they only change looks.": "सीमित समय के लुक, सिर्फ़ आज बिक्री पर। स्टोर की हर चीज़ की तरह ये सिर्फ़ लुक बदलते हैं।",
+  "New looks arrive in {0} {1} (midnight AEST). Looks you own are never offered again.": "नए लुक {0} {1} में आएँगे (आधी रात AEST)। जो लुक आपके पास हैं, वे दोबारा नहीं दिखेंगे।",
+  "Today only": "सिर्फ़ आज",
+  "You own every daily look. Well done!": "आपके पास सारे दैनिक लुक हैं। शाबाश!",
+  "You need {0} skill coins.": "आपको {0} हुनर सिक्के चाहिए।",
+  "Cash Rush already has {0} hours on it.": "कैश दौड़ में पहले से {0} घंटे हैं।",
+  "+{0} cash!": "+{0} कैश!",
+  "Pro Farmer: ad rewards without the ads, and double earnings while you are away!": "प्रो किसान: बिना विज्ञापन के इनाम, और आपके दूर रहने पर दोगुनी कमाई!",
+  "That offer has ended. Have a look at what is in the Store today.": "वह ऑफ़र ख़त्म हो गया है। देखें आज स्टोर में क्या है।",
+  "That is all the ad rewards for today. Come back tomorrow!": "आज के विज्ञापन इनाम बस इतने ही हैं। कल फिर आएँ!",
+  "Get": "पाएँ",
+  "Pro Farmer: no ad needed. {0} left today.": "प्रो किसान: विज्ञापन की ज़रूरत नहीं। आज {0} बाकी।",
+  "That is all the ad rewards for today.": "आज के विज्ञापन इनाम बस इतने ही हैं।",
+  "Opens after buying {0} farms": "{0} फ़ार्म खरीदने के बाद खुलता है",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "जब मन करे तब इस्तेमाल करें। विज्ञापन बूस्ट के साथ भी काम करता है। आपके पास {0} हैं।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -6225,6 +6629,73 @@ const LANG_JA = {
   "Coop {0} is full! Send chickens to Coop {1}?": "小屋{0}がいっぱいです! 小屋{1}にニワトリを送りますか?",
   "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "めんどりが <0>{0}</0> 個のたまごを産み、{1}が <1>{2}</1> のお金をかせぎました。",
   "Buy {0}": "{0} 買う",
+  "Legend": "伝説",
+  "· Opens after buying {0} farms": "· 農場を {0} 個買うと開きます",
+  "Legendary Eggs": "伝説のたまご",
+  "Clockwork Hens": "ゼンマイのめんどり",
+  "Empire Builder": "帝国づくり名人",
+  "Golden Ledger": "黄金の帳簿",
+  "Bubblegum": "バブルガム",
+  "Daily shop": "毎日ストア",
+  "Ocean": "オーシャン",
+  "Sunflower": "ひまわり色",
+  "Teal Comb": "青緑のとさか",
+  "Golden Rose Comb": "金のバラとさか",
+  "Silver Spiky Comb": "銀のとげとさか",
+  "Rainbow Party Hat": "虹色のパーティーハット",
+  "Galaxy Wizard Hat": "銀河の魔法使いの帽子",
+  "Mint Top Hat": "ミント色のシルクハット",
+  "Sunset Cap": "夕焼けのキャップ",
+  "Teal Beanie": "青緑のニット帽",
+  "Rose Straw Hat": "バラ色のむぎわら帽子",
+  "Teal Overalls": "青緑のオーバーオール",
+  "Pink Sweater": "ピンクのセーター",
+  "Lemon Hoodie": "レモン色のパーカー",
+  "Silver Tuxedo": "銀のタキシード",
+  "Mint Scrubs": "ミント色の手術着",
+  "Golden Cape": "金のマント",
+  "Purple Scarf": "紫のマフラー",
+  "Pink Bandana": "ピンクのバンダナ",
+  "Gold Glasses": "金のめがね",
+  "Blue Bow Tie": "青い蝶ネクタイ",
+  "Silver Bell": "銀のすず",
+  "Sunset Scarf": "夕焼けのマフラー",
+  "Sunflower Valley": "ひまわりの谷",
+  "Coral Reef Farm": "サンゴ礁の農場",
+  "Lantern Night": "ランタンの夜",
+  "Harvest Moon": "収穫の満月",
+  "Blueberry Hill": "ブルーベリーの丘",
+  "Peppermint Farm": "ペパーミント農場",
+  "Tangerine Dusk": "みかん色の夕暮れ",
+  "Lilac Morning": "ライラックの朝",
+  "Cactus Canyon": "サボテン峡谷",
+  "Snow Globe Farm": "スノードームの農場",
+  "Firefly Meadow": "ホタルの草原",
+  "Pink Lemonade": "ピンクレモネード",
+  "Today": "今日",
+  "Boosts": "ブースト",
+  "Cash Rush: egg cash {0} for {1} minutes": "キャッシュラッシュ: たまごの現金 {0} を {1} 分間",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "いま発動中: 残り {0} {1}。広告ブーストに重ねて使えます。持っている数: {2}。",
+  "Use": "使う",
+  "Time Warp: {0} hours of earnings now": "タイムワープ: {0} 時間ぶんの収入を今すぐ",
+  "About {0} cash at your farm's pace. You have {1}.": "農場のペースで約 {0} の現金です。持っている数: {1}。",
+  "Pro Farmer": "プロ農家",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double. One-time purchase.": "広告を見なくてもすぐに広告ごほうびがもらえて(1日 {0} 回まで)、留守中の収入が2倍になります。1回かぎりの購入です。",
+  "Limited-time looks, only on sale today. Like everything in the Store, they only change looks.": "今日だけ買える期間限定の見た目です。ストアのほかのものと同じく、見た目が変わるだけです。",
+  "New looks arrive in {0} {1} (midnight AEST). Looks you own are never offered again.": "新しい見た目は {0} {1} 後に届きます(AEST の午前0時)。持っている見た目は二度と出ません。",
+  "Today only": "今日かぎり",
+  "You own every daily look. Well done!": "毎日の見た目をぜんぶ持っています。すごい!",
+  "You need {0} skill coins.": "スキルコインが {0} 枚必要です。",
+  "Cash Rush already has {0} hours on it.": "キャッシュラッシュはすでに {0} 時間ぶんあります。",
+  "+{0} cash!": "+{0} 現金!",
+  "Pro Farmer: ad rewards without the ads, and double earnings while you are away!": "プロ農家: 広告なしでごほうび、留守中の収入は2倍!",
+  "That offer has ended. Have a look at what is in the Store today.": "そのオファーは終わりました。きょうのストアをのぞいてみてね。",
+  "That is all the ad rewards for today. Come back tomorrow!": "きょうの広告ごほうびはここまで。また明日来てね!",
+  "Get": "もらう",
+  "Pro Farmer: no ad needed. {0} left today.": "プロ農家: 広告は不要です。きょうはあと {0}。",
+  "That is all the ad rewards for today.": "きょうの広告ごほうびはここまでです。",
+  "Opens after buying {0} farms": "農場を {0} 個買うと開きます",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "好きなときに使えるよう、とっておけます。広告ブーストに重ねて使えます。持っている数: {0}。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -7030,6 +7501,73 @@ const LANG_KO = {
   "Coop {0} is full! Send chickens to Coop {1}?": "닭장 {0}이 가득 찼어요! 닭들을 닭장 {1}(으)로 보낼까요?",
   "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "암탉이 알 <0>{0}</0>개를 낳았고 {1}이(가) <1>{2}</1>를 벌었어요.",
   "Buy {0}": "{0} 구매",
+  "Legend": "전설",
+  "· Opens after buying {0} farms": "· 농장 {0}개를 사면 열려요",
+  "Legendary Eggs": "전설의 알",
+  "Clockwork Hens": "태엽 암탉",
+  "Empire Builder": "제국 건설가",
+  "Golden Ledger": "황금 장부",
+  "Bubblegum": "풍선껌색",
+  "Daily shop": "오늘의 상점",
+  "Ocean": "바다색",
+  "Sunflower": "해바라기색",
+  "Teal Comb": "청록 볏",
+  "Golden Rose Comb": "황금 장미 볏",
+  "Silver Spiky Comb": "은색 뾰족 볏",
+  "Rainbow Party Hat": "무지개 파티 모자",
+  "Galaxy Wizard Hat": "은하 마법사 모자",
+  "Mint Top Hat": "민트 중절모",
+  "Sunset Cap": "노을 캡",
+  "Teal Beanie": "청록 비니",
+  "Rose Straw Hat": "장미 밀짚모자",
+  "Teal Overalls": "청록 멜빵바지",
+  "Pink Sweater": "분홍 스웨터",
+  "Lemon Hoodie": "레몬 후드티",
+  "Silver Tuxedo": "은색 턱시도",
+  "Mint Scrubs": "민트 수술복",
+  "Golden Cape": "황금 망토",
+  "Purple Scarf": "보라 목도리",
+  "Pink Bandana": "분홍 반다나",
+  "Gold Glasses": "황금 안경",
+  "Blue Bow Tie": "파란 나비넥타이",
+  "Silver Bell": "은방울",
+  "Sunset Scarf": "노을 목도리",
+  "Sunflower Valley": "해바라기 계곡",
+  "Coral Reef Farm": "산호초 농장",
+  "Lantern Night": "등불의 밤",
+  "Harvest Moon": "추수 보름달",
+  "Blueberry Hill": "블루베리 언덕",
+  "Peppermint Farm": "페퍼민트 농장",
+  "Tangerine Dusk": "귤빛 해질녘",
+  "Lilac Morning": "라일락 아침",
+  "Cactus Canyon": "선인장 협곡",
+  "Snow Globe Farm": "스노볼 농장",
+  "Firefly Meadow": "반딧불 초원",
+  "Pink Lemonade": "핑크 레모네이드",
+  "Today": "오늘",
+  "Boosts": "부스트",
+  "Cash Rush: egg cash {0} for {1} minutes": "캐시 러시: 알 현금 {0}, {1}분 동안",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "지금 적용 중: {0} {1} 남음. 광고 부스트와 함께 쓸 수 있어요. 보유: {2}개.",
+  "Use": "사용",
+  "Time Warp: {0} hours of earnings now": "타임 워프: 지금 {0}시간 수익",
+  "About {0} cash at your farm's pace. You have {1}.": "농장 속도로 약 {0} 현금이에요. 보유: {1}개.",
+  "Pro Farmer": "프로 농부",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double. One-time purchase.": "광고를 보지 않아도 광고 보상을 바로 받고 (하루 {0}번까지), 자리를 비운 동안 수익이 두 배가 돼요. 1회 구매예요.",
+  "Limited-time looks, only on sale today. Like everything in the Store, they only change looks.": "오늘만 살 수 있는 한정 모습이에요. 상점의 다른 것들처럼 모습만 바뀌어요.",
+  "New looks arrive in {0} {1} (midnight AEST). Looks you own are never offered again.": "새 모습이 {0} {1} 뒤에 도착해요 (AEST 자정). 가진 모습은 다시 나오지 않아요.",
+  "Today only": "오늘만",
+  "You own every daily look. Well done!": "매일 모습을 모두 가졌어요. 잘했어요!",
+  "You need {0} skill coins.": "스킬 코인 {0}개가 필요해요.",
+  "Cash Rush already has {0} hours on it.": "캐시 러시가 이미 {0}시간 쌓여 있어요.",
+  "+{0} cash!": "+{0} 현금!",
+  "Pro Farmer: ad rewards without the ads, and double earnings while you are away!": "프로 농부: 광고 없이 보상을 받고, 자리를 비운 동안 수익이 두 배!",
+  "That offer has ended. Have a look at what is in the Store today.": "그 상품은 판매가 끝났어요. 오늘 상점에 뭐가 있는지 구경해 보세요.",
+  "That is all the ad rewards for today. Come back tomorrow!": "오늘 광고 보상은 여기까지예요. 내일 또 만나요!",
+  "Get": "받기",
+  "Pro Farmer: no ad needed. {0} left today.": "프로 농부: 광고가 필요 없어요. 오늘 {0} 남음.",
+  "That is all the ad rewards for today.": "오늘 광고 보상은 여기까지예요.",
+  "Opens after buying {0} farms": "농장 {0}개를 사면 열려요",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "원할 때 쓸 수 있게 보관해 둬요. 광고 부스트와 함께 쓸 수 있어요. 보유: {0}개.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -7827,6 +8365,73 @@ const LANG_ZH = {
   "Coop {0} is full! Send chickens to Coop {1}?": "鸡舍 {0} 满啦！要让小鸡去鸡舍 {1} 吗？",
   "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "你的母鸡下了 <0>{0}</0> 个蛋，{1}赚了 <1>{2}</1> 现金。",
   "Buy {0}": "买 {0}",
+  "Legend": "传奇",
+  "· Opens after buying {0} farms": "· 买下 {0} 个农场后开启",
+  "Legendary Eggs": "传奇之蛋",
+  "Clockwork Hens": "发条母鸡",
+  "Empire Builder": "帝国建造师",
+  "Golden Ledger": "金色账本",
+  "Bubblegum": "泡泡糖粉",
+  "Daily shop": "每日商店",
+  "Ocean": "海洋蓝",
+  "Sunflower": "向日葵黄",
+  "Teal Comb": "青绿鸡冠",
+  "Golden Rose Comb": "金玫瑰冠",
+  "Silver Spiky Comb": "银尖刺鸡冠",
+  "Rainbow Party Hat": "彩虹派对帽",
+  "Galaxy Wizard Hat": "银河巫师帽",
+  "Mint Top Hat": "薄荷礼帽",
+  "Sunset Cap": "夕阳鸭舌帽",
+  "Teal Beanie": "青绿毛线帽",
+  "Rose Straw Hat": "玫瑰草帽",
+  "Teal Overalls": "青绿背带裤",
+  "Pink Sweater": "粉毛衣",
+  "Lemon Hoodie": "柠檬连帽衫",
+  "Silver Tuxedo": "银礼服",
+  "Mint Scrubs": "薄荷手术服",
+  "Golden Cape": "金斗篷",
+  "Purple Scarf": "紫围巾",
+  "Pink Bandana": "粉头巾",
+  "Gold Glasses": "金眼镜",
+  "Blue Bow Tie": "蓝领结",
+  "Silver Bell": "银铃铛",
+  "Sunset Scarf": "夕阳围巾",
+  "Sunflower Valley": "向日葵谷",
+  "Coral Reef Farm": "珊瑚礁农场",
+  "Lantern Night": "灯笼之夜",
+  "Harvest Moon": "丰收月",
+  "Blueberry Hill": "蓝莓山丘",
+  "Peppermint Farm": "薄荷糖农场",
+  "Tangerine Dusk": "橘色黄昏",
+  "Lilac Morning": "紫丁香清晨",
+  "Cactus Canyon": "仙人掌峡谷",
+  "Snow Globe Farm": "雪花球农场",
+  "Firefly Meadow": "萤火虫草地",
+  "Pink Lemonade": "粉红柠檬水",
+  "Today": "今日",
+  "Boosts": "加成",
+  "Cash Rush: egg cash {0} for {1} minutes": "现金狂潮：蛋现金 {0}，持续 {1} 分钟",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "进行中：还剩 {0} {1}。可叠加在广告加成上。你有 {2} 个。",
+  "Use": "使用",
+  "Time Warp: {0} hours of earnings now": "时光穿梭：立刻获得 {0} 小时收益",
+  "About {0} cash at your farm's pace. You have {1}.": "按你农场的速度约为 {0} 现金。你有 {1} 个。",
+  "Pro Farmer": "专业农夫",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double. One-time purchase.": "不用看广告就能立刻拿到广告奖励（每天仍限 {0} 次），离开期间收益翻倍。一次性购买。",
+  "Limited-time looks, only on sale today. Like everything in the Store, they only change looks.": "限时造型，只在今天出售。和商店里的其他东西一样，它们只改变造型。",
+  "New looks arrive in {0} {1} (midnight AEST). Looks you own are never offered again.": "新造型将在 {0} {1} 后上架（AEST 午夜）。已拥有的造型不会再出现。",
+  "Today only": "仅限今日",
+  "You own every daily look. Well done!": "每日造型你全都拥有啦。真棒！",
+  "You need {0} skill coins.": "需要 {0} 个技能币。",
+  "Cash Rush already has {0} hours on it.": "现金狂潮已经叠加了 {0} 小时。",
+  "+{0} cash!": "+{0} 现金！",
+  "Pro Farmer: ad rewards without the ads, and double earnings while you are away!": "专业农夫：免看广告拿奖励，离开期间收益翻倍！",
+  "That offer has ended. Have a look at what is in the Store today.": "这个优惠已结束。去商店看看今天有什么吧。",
+  "That is all the ad rewards for today. Come back tomorrow!": "今天的广告奖励都领完啦。明天再来吧！",
+  "Get": "领取",
+  "Pro Farmer: no ad needed. {0} left today.": "专业农夫：无需看广告。今天还剩 {0} 次。",
+  "That is all the ad rewards for today.": "今天的广告奖励都领完啦。",
+  "Opens after buying {0} farms": "买下 {0} 个农场后开启",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "想用的时候再用。可叠加在广告加成上。你有 {0} 个。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -8406,6 +9011,24 @@ const FARM_REWARDS = [];   // FARM_REWARDS[k - 1] = { slot, id } is unlocked by 
   FEATHERS.push(...farmItems.feather); THEMES.push(...farmItems.theme); HATS.push(...farmItems.hat);
   COSTUMES.push(...farmItems.costume); ACCS.push(...farmItems.acc); COMBS.push(...farmItems.comb);
 }
+// ---- Daily shop looks: only sold on their day in the Store's Today tab (one theme and three looks a day) ----
+// Colour variants of existing drawings and new farm palettes, made for every age. Themes A$4.99, looks A$2.99.
+const DAILY_LOOKS = { theme: [], hat: [], costume: [], acc: [], feather: [], comb: [] };
+[['Sunflower Valley', 45, 'day', 'petals'], ['Coral Reef Farm', 8, 'day', 'none'], ['Lantern Night', 40, 'night', 'stars'], ['Harvest Moon', 30, 'night', 'stars'],
+  ['Blueberry Hill', 230, 'day', 'none'], ['Peppermint Farm', 355, 'day', 'snow'], ['Tangerine Dusk', 20, 'dusk', 'none'], ['Lilac Morning', 275, 'grey', 'petals'],
+  ['Cactus Canyon', 60, 'dusk', 'none'], ['Snow Globe Farm', 200, 'grey', 'snow'], ['Firefly Meadow', 120, 'night', 'stars'], ['Pink Lemonade', 330, 'day', 'petals'],
+].forEach(([name, h, mood, fx]) => DAILY_LOOKS.theme.push(makeTheme(name, h, mood, fx)));
+DAILY_LOOKS.hat = tinted([['Rainbow Party Hat', 'party', '#ff6aa8', '#3aa0e0'], ['Galaxy Wizard Hat', 'wizard', '#2a1a5a'], ['Mint Top Hat', 'tophat', '#7ad0b0', '#fff'],
+  ['Sunset Cap', 'cap', '#e8802a', '#7b4fb0'], ['Teal Beanie', 'beanie', '#1aa0a0', '#fff'], ['Rose Straw Hat', 'straw', '#f0d8a0', '#e87aa8']]);
+DAILY_LOOKS.costume = tinted([['Teal Overalls', 'overalls', '#1aa0a0'], ['Pink Sweater', 'sweater', '#e87aa8'], ['Lemon Hoodie', 'hoodie', '#e8d040'],
+  ['Silver Tuxedo', 'tuxedo', '#8a8f9a'], ['Mint Scrubs', 'labcoat', '#9ae0c0'], ['Golden Cape', 'cape', '#e8b030']]);
+DAILY_LOOKS.acc = tinted([['Purple Scarf', 'scarf', '#7b4fb0', '#fff'], ['Pink Bandana', 'bandana', '#e87aa8'], ['Gold Glasses', 'glasses', '#e8b030'],
+  ['Blue Bow Tie', 'bowtie', '#3b6fb5', '#1f3f7a'], ['Silver Bell', 'bell', '#b8c0c8'], ['Sunset Scarf', 'scarf', '#e8802a', '#3aa0e0']]);
+[['Bubblegum', 320, 70, 72], ['Ocean', 205, 70, 45], ['Sunflower', 48, 90, 55]].forEach(([name, h, s, l]) => DAILY_LOOKS.feather.push({ id: slug(name), name, c: hex(h, s, l), acc: hex(h + 150, s, Math.max(20, l - 12)), icon: '' }));
+DAILY_LOOKS.comb = tinted([['Teal Comb', 'single', '#1aa0a0'], ['Golden Rose Comb', 'rose', '#e8b030'], ['Silver Spiky Comb', 'spiky', '#b8c0c8']]);
+for (const [slotId, list] of Object.entries(DAILY_LOOKS)) for (const it of list) { it.src = 'daily'; it.price = slotId === 'theme' ? 499 : 299; }
+THEMES.push(...DAILY_LOOKS.theme); HATS.push(...DAILY_LOOKS.hat); COSTUMES.push(...DAILY_LOOKS.costume);
+ACCS.push(...DAILY_LOOKS.acc); FEATHERS.push(...DAILY_LOOKS.feather); COMBS.push(...DAILY_LOOKS.comb);
 // only in the Starter Pack (Store)
 HATS.push({ id: 'golden_straw', name: 'Golden Straw Hat', kind: 'straw', tint: { a: '#ffd84a', b: '#c0392b' }, icon: '' });
 // How each cosmetic is obtained: 'free' (everyone has it), an achievement id, or a price in US cents for an
@@ -8428,6 +9051,7 @@ const ITEMS = { feather: FEATHERS, comb: COMBS, hat: HATS, costume: COSTUMES, ac
 for (const [slotId, list] of Object.entries(ITEMS)) {
   for (const it of list) {
     if (it.src === 'farm') { it.product = `item_${slotId}_${it.id}`; continue; }
+    if (it.src === 'daily') { it.product = `daily_${slotId}_${it.id}`; continue; }
     const s = SRC[`${slotId}:${it.id}`];
     if (s === undefined) throw new Error(`no source for ${slotId}:${it.id}`);
     it.src = s === 'free' ? 'free' : s === 'starter' ? 'starter' : typeof s === 'number' ? 'iap' : 'ach';
@@ -8440,7 +9064,24 @@ const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id);
 const DEFAULT_LOOK = { feather: 'classic', comb: 'single', hat: 'none', costume: 'none', acc: 'none', theme: 'meadow' };
 const isFree = (slotId, id) => { const it = itemOf(slotId, id); return !!it && it.src === 'free'; };
 const priceText = (cents) => `A$${(cents / 100).toFixed(2)}`;   // list price; Google Play shows the local price
-const PRODUCTS = Object.entries(ITEMS).flatMap(([slotId, list]) => list.filter((it) => it.src === 'iap').map((it) => ({ id: it.product, slot: slotId, item: it.id, price: it.price })));
+const PRODUCTS = Object.entries(ITEMS).flatMap(([slotId, list]) => list.filter((it) => it.src === 'iap' || it.src === 'daily').map((it) => ({ id: it.product, slot: slotId, item: it.id, price: it.price, daily: it.src === 'daily' })));
+// The daily shop (AEST days, like Spudillion's): one theme and three looks a day in a fixed rotation. Looks the player
+// already owns are skipped and the next one takes their place, so nothing is offered twice.
+const DAILY_ITEM_SLOTS = 3;
+const DAILY_THEME_LIST = PRODUCTS.filter((p) => p.daily && p.slot === 'theme');
+// mix the slots so one day never offers three hats
+const DAILY_ITEM_LIST = (() => { const by = ['hat', 'costume', 'acc', 'feather', 'comb'].map((s) => PRODUCTS.filter((p) => p.daily && p.slot === s)); const out = []; for (let k = 0; out.length < by.flat().length; k++) for (const l of by) if (l[k]) out.push(l[k]); return out; })();
+const aestDay = (now = Date.now()) => Math.floor((now + 10 * 3600e3) / 86400e3);
+const dailyEnds = (now = Date.now()) => (aestDay(now) + 1) * 86400e3 - 10 * 3600e3;
+const mod = (a, n) => ((a % n) + n) % n;
+function pickDaily(list, start, n, owns) {
+  const out = [];
+  for (let k = 0; k < list.length && out.length < n; k++) { const p = list[mod(start + k, list.length)]; if (!owns(p.id)) out.push(p); }
+  return out;
+}
+const dailyTheme = (now = Date.now(), owns = () => false) => pickDaily(DAILY_THEME_LIST, aestDay(now), 1, owns)[0] || null;
+const dailyItems = (now = Date.now(), owns = () => false) => pickDaily(DAILY_ITEM_LIST, aestDay(now) * DAILY_ITEM_SLOTS, DAILY_ITEM_SLOTS, owns);
+const dailyOnSale = (id, now = Date.now(), owns = () => false) => (dailyTheme(now, owns) || {}).id === id || dailyItems(now, owns).some((p) => p.id === id);
 
 // ---- Golden eggs: a flat 1% chance each time you collect eggs by tapping a coop ----
 const GOLDEN_CHANCE = 0.0035; // a third of the old 1%, so golden eggs and daily challenges give similar coins (playtest bots)
@@ -8555,6 +9196,7 @@ const BRANCHES = [
   { id: 'market', name: 'Market',    desc: 'Better prices and richer farms' },
   { id: 'luck',   name: 'Fortune',   desc: 'Golden eggs and coins' },
   { id: 'barn',   name: 'Builders',  desc: 'Cheaper coops, upgrades and farms' },
+  { id: 'legend', name: 'Legend',    desc: 'Opens after buying 50 farms', unlock: 'tech_50' },
 ];
 // tier sets how deep a skill sits in the tree, and so its starting price.
 const TIER_COST = [3, 8, 22, 59, 159, 430, 1162, 3138];
@@ -8602,6 +9244,11 @@ const SKILLS = [
   { id: 'b_coop', b: 'barn', tier: 2, name: 'Coop Builder',      desc: '-5% on building new coops',          max: 10, add: { coopdisc: 0.05 }, req: ['b_cost1', 1] },
   { id: 'b_cost2', b: 'barn', tier: 5, name: 'Master Builders',  desc: '-2% on coop and farmhouse upgrades', max: 10, add: { discount: 0.02 }, req: ['b_cost1', 5] },
   { id: 'b_land', b: 'barn', tier: 6, name: 'Land Deal',         desc: '-2% on the price of new farms',      max: 10, add: { farmdisc: 0.02 }, req: ['b_coop', 5] },
+  // Legend: late-game skills, open once the "buy 50 farms" achievement is earned (so they stay open after a reset)
+  { id: 'g_val', b: 'legend', tier: 5, name: 'Legendary Eggs',   desc: '+15% egg cash',                      max: 10, add: { value: 0.15 } },
+  { id: 'g_lay', b: 'legend', tier: 5, name: 'Clockwork Hens',   desc: 'Hens lay 4% faster',                 max: 10, mul: { lay: 0.96 } },
+  { id: 'g_farm', b: 'legend', tier: 6, name: 'Empire Builder',  desc: '+1% to every farm bonus',            max: 10, add: { farmb: 0.01 }, req: ['g_val', 3] },
+  { id: 'g_coin', b: 'legend', tier: 6, name: 'Golden Ledger',   desc: '+1 coin when you buy a new farm',    max: 5,  add: { farmcoins: 1 }, req: ['g_lay', 3] },
 ];
 const skillCost = (s, lvl) => Math.ceil(TIER_COST[s.tier] * Math.pow(1.24, lvl)) + lvl;
 
@@ -8623,6 +9270,14 @@ const ADS = { coins: 2, perDay: 10, skipHours: 2 };   // rewarded ads (all kinds
 // ---- Extras (ported from Spudillion) ----
 // Cash boost from a rewarded ad: egg cash x2 for 4 hours, stacking up to 8 hours.
 const BOOST = { mult: 2, hours: 4, maxHours: 8 };
+// Boosts bought with skill coins and kept until the player uses them (Store > Coins). Cash Rush adds to the ad boost
+// (so at most two boosts run at once); using another one adds 30 minutes, up to 2 hours. Time Warp pays out at once.
+const COIN_BOOSTS = [
+  { id: 'rush', name: 'Cash Rush', coins: 15, mult: 3, mins: 30, maxMins: 120 },
+  { id: 'warp', name: 'Time Warp', coins: 25, hours: 2 },
+];
+// Pro Farmer (one purchase): ad rewards without watching the ad (the same 10 a day), and time away counts double.
+const PRO = { id: 'pro_farmer', price: 799, awayMult: 2 };
 // Starter Pack (one purchase): egg cash x2 forever, plus the Golden Straw Hat, which can't be got any other way.
 const STARTER = { id: 'starter_pack', price: 499, cashMult: 2, grants: 'hat:golden_straw' };
 // Egg Jar: fills with 1 skill coin for every skill coin earned while playing; buy it to open it. Each opening
@@ -8648,7 +9303,7 @@ function eventNow(now = Date.now()) {
   return { id, ...EVENTS[id], ends: sat + 2 * 86400e3 };
 }
 
-return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,FARM_REWARDS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,STARTER,JAR,CALENDAR,VISITOR,EVENTS,eventNow};
+return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,JAR,CALENDAR,VISITOR,EVENTS,eventNow};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences (upgrades, skills, achievements, looks, farms), so the
@@ -8668,7 +9323,7 @@ return {gameNames};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, } = M_data;
+const { BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, } = M_data;
 
 const { rng, dayKey, setNumberStyle } = M_util;
 
@@ -8706,6 +9361,8 @@ function newState() {
     settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, textSize: 1, notify: false, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
     seenIntro: false,
     boostUntil: 0,            // ad boost: egg cash x2 until this time (ms)
+    rushUntil: 0,             // Cash Rush (bought with skill coins): egg cash x3 until this time (ms)
+    boostInv: { rush: 0, warp: 0 }, // coin boosts bought and not used yet
     jar: 0, jarLevel: 0,      // Egg Jar
     cal: { day: '', n: 0 },   // daily gift calendar: last day claimed and gifts claimed so far
     giftOffered: '',          // the day the "your gift is ready" popup was shown
@@ -8757,8 +9414,9 @@ function recalc() {
   st.collectEvery = Math.max(0.5, COLLECT_BASE * Math.pow(0.85, hu('collector')) * M('collect'));
   st.farmMult = Math.pow(1 + FARM_BONUS + A('farmb'), s.farms);
   st.boost = (s.boostUntil || 0) > Date.now() ? BOOST.mult : 1;
+  st.rush = (s.rushUntil || 0) > Date.now() ? COIN_BOOSTS[0].mult : 1;
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * (1 + tf.value);
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value);
   st.tapBonus = 1 + A('tap');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
@@ -8825,7 +9483,16 @@ function hatch(manual) {
   if (coopFull(i) && !autoAdvance()) { G.alerted = i; emit('coopfull', { coop: i }); }
   return { r: 'ok', n, coop: i };
 }
-const tapHouse = () => hatch(true);
+// A tap while the farmhouse is still warming up takes TAP_SPEEDUP of a full hatch time off the wait, so every tap
+// does something (like holding the hatch button in other egg games). The tap that finishes the wait hatches.
+const TAP_SPEEDUP = 0.15;
+function tapHouse() {
+  if (G.hatchCd > 0) {
+    G.hatchCd = Math.max(0, G.hatchCd - G.st.hatchTime * TAP_SPEEDUP);
+    if (G.hatchCd > 0) { emit('hatchtap', { left: G.hatchCd / G.st.hatchTime }); return { r: 'cooling' }; }
+  }
+  return hatch(true);
+}
 
 function selectCoop(i) {
   const c = G.s.coops[i];
@@ -8874,7 +9541,7 @@ function collectAll() {
 }
 
 function tick(dt) {
-  if (G.st.boost > 1 && (G.s.boostUntil || 0) <= Date.now()) recalc(); // cash boost ended
+  if ((G.st.boost > 1 && (G.s.boostUntil || 0) <= Date.now()) || (G.st.rush > 1 && (G.s.rushUntil || 0) <= Date.now())) recalc(); // a cash boost ended
   const s = G.s;
   if (G.hatchCd > 0) G.hatchCd = Math.max(0, G.hatchCd - dt);
   s.coops.forEach((c, i) => {
@@ -9002,8 +9669,10 @@ function buyFarm() {
 function skillState(id) {
   const k = SKILLS.find((x) => x.id === id), l = lvl(G.s.skills, id);
   const need = k.req ? { id: k.req[0], lvl: k.req[1] } : null;
-  const unlocked = !need || lvl(G.s.skills, need.id) >= need.lvl;
-  return { k, l, need, unlocked, maxed: l >= k.max, cost: skillCost(k, l) };
+  // a whole branch can wait for an achievement (Legend: buy 50 farms)
+  const br = BRANCHES.find((b) => b.id === k.b), gate = br && br.unlock && !G.s.ach[br.unlock] ? br.unlock : null;
+  const unlocked = !gate && (!need || lvl(G.s.skills, need.id) >= need.lvl);
+  return { k, l, need, gate, unlocked, maxed: l >= k.max, cost: skillCost(k, l) };
 }
 function buySkill(id) {
   const { l, unlocked, maxed, cost } = skillState(id);
@@ -9085,6 +9754,35 @@ function creditOfflineDouble(off) {
 }
 // what the farm earns a second, for gifts and the balloon (at least 1)
 const incomePerSec = () => Math.max(1, G.st.cashRate);
+
+// ---------- coin boosts (bought with skill coins, used when the player likes) ----------
+const coinBoost = (id) => COIN_BOOSTS.find((b) => b.id === id);
+function buyCoinBoost(id) {
+  const b = coinBoost(id), s = G.s;
+  if (!b || s.coins < b.coins) return false;
+  s.coins -= b.coins;
+  s.boostInv[id] = (s.boostInv[id] || 0) + 1;
+  return true;
+}
+const rushLeft = (now = Date.now()) => Math.max(0, ((G.s.rushUntil || 0) - now) / 1000);
+const canUseCoinBoost = (id, now = Date.now()) => (G.s.boostInv[id] || 0) > 0 && (id !== 'rush' || rushLeft(now) < coinBoost('rush').maxMins * 60 - 60);
+// Uses one from the inventory. Cash Rush: x3 for 30 minutes (adds up to 2 hours). Time Warp: 2 hours of earnings now.
+function useCoinBoost(id, now = Date.now()) {
+  const s = G.s, b = coinBoost(id);
+  if (!b || !canUseCoinBoost(id, now)) return 0;
+  s.boostInv[id]--;
+  if (id === 'rush') {
+    s.rushUntil = Math.min(now + b.maxMins * 60e3, Math.max(now, s.rushUntil || 0) + b.mins * 60e3);
+    recalc();
+    return s.rushUntil - now;
+  }
+  const got = incomePerSec() * 3600 * b.hours;
+  s.cash += got;
+  return got;
+}
+// ---------- Pro Farmer (one purchase) ----------
+const ownsPro = () => !!G.s.purchases[PRO.id];
+function grantPro() { G.s.purchases[PRO.id] = 1; recalc(); return true; }
 
 // ---------- daily gift calendar ----------
 const calReady = () => (G.s.cal || {}).day !== dayKey();
@@ -9197,7 +9895,7 @@ function applyOffline(now = Date.now()) {
   s.coops.forEach((c, i) => {
     const q = G.st.coop[i];
     if (!c.own || q.eggRate <= 0) return;
-    const made = q.eggRate * elapsed * G.st.offlineEff;
+    const made = q.eggRate * elapsed * G.st.offlineEff * (ownsPro() ? PRO.awayMult : 1);   // Pro Farmer: time away counts double
     if (G.st.autoCollect) { eggs += made; cash += made * q.value; s.total += made; }
     else { const add = Math.min(q.eggCap - c.eggs, made); if (add > 0) { c.eggs += add; eggs += add; } }
   });
@@ -9297,7 +9995,8 @@ function load() {
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
-  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut', 'boostUntil', 'jar', 'jarLevel']) s[k] = fix(s[k]);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut', 'boostUntil', 'rushUntil', 'jar', 'jarLevel']) s[k] = fix(s[k]);
+  s.boostInv = { rush: Math.floor(fix((s.boostInv || {}).rush, 0, 999)), warp: Math.floor(fix((s.boostInv || {}).warp, 0, 999)) };
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
   s.coops.forEach((c, i) => {
     c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
@@ -9346,7 +10045,7 @@ function resetSave() {
   sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -11112,9 +11811,9 @@ const M_shop = (() => {
 // then paste the RevenueCat public SDK key below.
 //
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
-const { PRODUCTS, COIN_PACKS, firstId, priceText, STARTER, JAR } = M_data;
+const { PRODUCTS, COIN_PACKS, firstId, priceText, STARTER, JAR, PRO, dailyOnSale } = M_data;
 
-const { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, grantStarter, ownsStarter, creditJar, jarReady } = M_state;
+const { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, grantStarter, ownsStarter, creditJar, jarReady, ownsPro, grantPro, owns } = M_state;
 
 
 const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
@@ -11131,7 +11830,7 @@ const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* i
 const shop = { available: false, products: new Map(), busy: false, adReady: false, adBusy: false, consentOk: false };
 const ITEM_IDS = PRODUCTS.map((p) => p.id);
 const PACK_IDS = COIN_PACKS.flatMap((p) => [p.id, firstId(p.id)]);
-const IDS = [...ITEM_IDS, ...PACK_IDS, STARTER.id, JAR.id];
+const IDS = [...ITEM_IDS, ...PACK_IDS, STARTER.id, JAR.id, PRO.id];
 
 // RevenueCat error codes; native rejections carry them as strings.
 const ERR = { CANCELLED: '1', STORE_PROBLEM: '2', NOT_ALLOWED: '3', UNAVAILABLE: '5', ALREADY_OWNED: '6', NETWORK: '10', PENDING: '20', CONFIG: '23' };
@@ -11158,6 +11857,7 @@ function applyCustomerInfo(info) {
   let n = 0;
   for (const id of ids) if (ITEM_IDS.includes(id) && !G.s.purchases[id] && grantProduct(id)) n++;
   if (ids.has(STARTER.id) && !ownsStarter() && grantStarter()) n++;
+  if (ids.has(PRO.id) && !ownsPro() && grantPro()) n++;
   // Coin packs are consumables: each store transaction pays out exactly once.
   for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) {
     if (PACK_IDS.includes(tx.productIdentifier) && creditCoinPack(tx.productIdentifier, tx.transactionIdentifier)) n++;
@@ -11201,6 +11901,9 @@ async function buy(thing) {
   const product = shop.products.get(id);
   if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
   if (id === JAR.id && !jarReady()) return { ok: false, message: `The Egg Jar opens once it holds ${JAR.min} skill coins.` };
+  // a daily look can only be bought on its day (and never twice)
+  const prod = PRODUCTS.find((p) => p.id === id);
+  if (prod && prod.daily && !dailyOnSale(id, Date.now(), (pid) => { const q = PRODUCTS.find((x) => x.id === pid); return !!q && owns(q.slot, q.item); })) return { ok: false, message: 'That offer has ended. Have a look at what is in the Store today.' };
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
@@ -11209,6 +11912,7 @@ async function buy(thing) {
     if (PACK_IDS.includes(id)) { if (txId) creditCoinPack(id, txId); }
     else if (id === JAR.id) { if (txId) res.jarCoins = creditJar(txId); }
     else if (id === STARTER.id) grantStarter();
+    else if (id === PRO.id) grantPro();
     else grantProduct(id);
     applyCustomerInfo(res.customerInfo);
     return { ok: true, message: null, jarCoins: res.jarCoins || 0 };
@@ -11238,7 +11942,7 @@ async function restorePurchases() {
 // ---------- rewarded ads ----------
 // Privacy choices (keep these when changing this file): ads are non-personalised (npa), Google's consent form is
 // shown where the law requires it, and an ad only ever plays after the player taps "Watch an ad".
-const adsEnabled = () => !!(P().AdMob && ADMOB_REWARDED_UNIT);
+const adsEnabled = () => ownsPro() || !!(P().AdMob && ADMOB_REWARDED_UNIT);
 
 async function initAds() {
   const { AdMob } = P();
@@ -11269,6 +11973,12 @@ async function loadAd() {
 // Only ever called from the player's tap on "Watch". kind: 'coins', 'boost' or 'double' (with the welcome-back
 // summary `off`). Returns { ok, got?, message? }.
 async function watchAd(kind = 'coins', off = null) {
+  // Pro Farmer: the reward straight away, no ad (it still counts towards the daily limit)
+  if (ownsPro()) {
+    if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ad rewards for today. Come back tomorrow!' };
+    const got = creditAdReward(kind, off);
+    return { ok: got > 0, got, coins: kind === 'coins' ? got : 0, pro: true };
+  }
   const { AdMob } = P();
   if (!AdMob || !ADMOB_REWARDED_UNIT) return { ok: false, message: 'Ads are available in the Android app.' };
   if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ads for today. Come back tomorrow!' };
@@ -11309,9 +12019,9 @@ return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,pur
 })();
 const M_ui = (() => {
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
-const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS: REWARDS, } = M_data;
+const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS: REWARDS, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex, } = M_state;
+const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex, coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro, } = M_state;
 
 const { fmt, fmtTime, setNumberStyle } = M_util;
 
@@ -11628,8 +12338,12 @@ function updateHud() {
     $('farmpct').innerHTML = allFarmsOwned() ? 'All 100 farms owned!' : `Next farm ${ico('cash')} ${fmt(cost)}`;
   }
   // cash boost: a small chip with the time left (tap it for the Store)
-  const bl = boostLeft(), chip = $('boostchip'), bkey = bl > 0 ? Math.ceil(bl / 60) : 0;
-  if (chip._k !== bkey) { chip._k = bkey; chip.hidden = !bl; if (bl) chip.innerHTML = `x${BOOST.mult} ${ico('cash')} <span>${fmtTime(bl)}</span>`; }
+  const bl = boostLeft(), rl = rushLeft(), chip = $('boostchip'), bkey = `${bl > 0 ? Math.ceil(bl / 60) : 0}|${rl > 0 ? Math.ceil(rl / 60) : 0}`;
+  if (chip._k !== bkey) {
+    chip._k = bkey; chip.hidden = !bl && !rl;
+    const m = (bl ? BOOST.mult : 1) * (rl ? COIN_BOOSTS[0].mult : 1), left = Math.min(...[bl, rl].filter((x) => x > 0), Infinity);
+    if (bl || rl) chip.innerHTML = `x${m} ${ico('cash')} <span>${fmtTime(left)}</span>`;
+  }
   // coop chips and the alert banner
   const n = ownedCount();
   const nests = s.coops.map((c, i) => (c.own ? `${c.chickens}/${st.coop[i].cap}/${Math.floor(c.eggs) >= st.coop[i].eggCap ? 1 : 0}` : '')).join(',');
@@ -11965,7 +12679,7 @@ function panelSkills() {
         if (buySkill(k.id)) { bought(); save(); update(); return true; }
         if (repeat) return false;
         const st = skillState(k.id);
-        denied(btn, !st.unlocked ? `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}` : st.maxed ? null : 'Not enough skill coins yet');
+        denied(btn, st.gate ? 'Opens after buying 50 farms' : !st.unlocked ? `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}` : st.maxed ? null : 'Not enough skill coins yet');
         return false;
       });
       longPress(row, () => {
@@ -11979,7 +12693,7 @@ function panelSkills() {
         row.querySelector('.nm').innerHTML = `${k.name}<span class="lvl"> ${st.l}/${k.max}</span>`;
         row.querySelector('.ds').textContent = k.desc;
         row.querySelector('.ef').textContent = st.l ? effectText(k, st.l) : '';
-        row.querySelector('.rq').textContent = st.unlocked ? '' : `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}`;
+        row.querySelector('.rq').textContent = st.unlocked ? '' : st.gate ? 'Opens after buying 50 farms' : `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}`;
         btn.innerHTML = st.maxed ? 'MAX' : `Learn<small>${ico('coin')} ${fmt(st.cost)}</small>`;
         afford(btn, G.s.coins, st.cost, st.maxed || !st.unlocked);
       });
@@ -12062,9 +12776,9 @@ function adRow(refresh) {
   };
   const update = () => {
     const left = adsLeftToday();
-    info.querySelector('.adnote').textContent = !adsEnabled() ? 'Ads are available in the Android app.' : left > 0 ? `Only plays when you tap. ${left} left today.` : 'That is all the ads for today.';
+    info.querySelector('.adnote').textContent = adNote(left, `Only plays when you tap. ${left} left today.`);
     btn.className = 'buy coin' + (!adsEnabled() || left <= 0 || shop.adBusy ? ' no' : '');
-    btn.innerHTML = `Watch<small>+${ADS.coins} ${ico('coin')}</small>`;
+    btn.innerHTML = `${adWord()}<small>+${ADS.coins} ${ico('coin')}</small>`;
   };
   return { row, update };
 }
@@ -12084,10 +12798,10 @@ function boostRow(refresh) {
   };
   const update = () => {
     const left = adsLeftToday(), on = boostLeft();
-    info.querySelector('.adnote').textContent = !adsEnabled() ? 'Ads are available in the Android app.'
+    info.querySelector('.adnote').textContent = !adsEnabled() || left <= 0 || ownsPro() ? adNote(left, '')
       : on > 0 ? `On now: ${fmtTime(on)} left. Another ad adds ${BOOST.hours} hours, up to ${BOOST.maxHours}.` : `Stacks up to ${BOOST.maxHours} hours. ${left} ads left today.`;
     btn.className = 'buy' + (!adsEnabled() || left <= 0 || shop.adBusy || !canBoost() ? ' no' : '');
-    btn.innerHTML = `Watch<small>x${BOOST.mult} ${ico('cash')}</small>`;
+    btn.innerHTML = `${adWord()}<small>x${BOOST.mult} ${ico('cash')}</small>`;
   };
   return { row, update };
 }
@@ -12106,12 +12820,72 @@ function skipRow(refresh) {
   };
   const update = () => {
     const left = adsLeftToday();
-    info.querySelector('.adnote').textContent = !adsEnabled() ? 'Ads are available in the Android app.' : `That's about ${fmt(G.st.cashRate * 3600 * ADS.skipHours)} cash at your farm's pace. ${left} ads left today.`;
+    info.querySelector('.adnote').textContent = adNote(left, `That's about ${fmt(G.st.cashRate * 3600 * ADS.skipHours)} cash at your farm's pace. ${left} ads left today.`);
     btn.className = 'buy' + (!adsEnabled() || left <= 0 || shop.adBusy ? ' no' : '');
-    btn.innerHTML = `Watch<small>${ADS.skipHours}h ${ico('cash')}</small>`;
+    btn.innerHTML = `${adWord()}<small>${ADS.skipHours}h ${ico('cash')}</small>`;
   };
   return { row, update };
 }
+// Store > Coins: boosts bought with skill coins, kept until you use them
+function coinBoostRow(id, refresh) {
+  const b = coinBoost(id), row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico(id === 'rush' ? 'cash' : 'daily')));
+  const title = id === 'rush' ? `Cash Rush: egg cash x${b.mult} for ${b.mins} minutes` : `Time Warp: ${b.hours} hours of earnings now`;
+  const info = el('div', 'info', `<b>${title}</b><small class="bnote"></small>`);
+  row.appendChild(info);
+  const btns = el('div', 'btns');
+  const buy = el('button', 'buy coin', ''), use = el('button', 'buy', '');
+  btns.append(use, buy);
+  row.appendChild(btns);
+  buy.onclick = () => {
+    if (!buyCoinBoost(id)) { buzz('denied'); toast(`You need ${b.coins} skill coins.`, 'coin'); return; }
+    sfx.unlock(); save(); refresh();
+  };
+  use.onclick = () => {
+    if (!(G.s.boostInv[id] > 0)) { buzz('denied'); return; }
+    if (!canUseCoinBoost(id)) { toast(`Cash Rush already has ${b.maxMins / 60} hours on it.`); return; }
+    const got = useCoinBoost(id);
+    if (!got) return;
+    sfx.golden();
+    toast(id === 'rush' ? `Egg cash x${b.mult} for ${fmtTime(rushLeft())}!` : `+${fmt(got)} cash!`, 'cash');
+    save(); refresh();
+  };
+  const update = () => {
+    const have = G.s.boostInv[id] || 0, on = id === 'rush' ? rushLeft() : 0;
+    info.querySelector('.bnote').textContent = id === 'rush'
+      ? (on > 0 ? `On now: ${fmtTime(on)} left. Works on top of the ad boost. You have ${have}.` : `Keep it for when you like. Works on top of the ad boost. You have ${have}.`)
+      : `About ${fmt(G.st.cashRate * 3600 * b.hours)} cash at your farm's pace. You have ${have}.`;
+    buy.className = 'buy coin' + (G.s.coins < b.coins ? ' no' : '');
+    buy.innerHTML = `Buy<small>${b.coins} ${ico('coin')}</small>`;
+    use.className = 'buy' + (!have || !canUseCoinBoost(id) ? ' no' : '');
+    use.innerHTML = `Use<small>x${have}</small>`;
+  };
+  return { row, update };
+}
+// Store > Coins: Pro Farmer (one purchase)
+function proRow(refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('ranks')));
+  row.appendChild(el('div', 'info', `<b>Pro Farmer</b><small>Ad rewards straight away, without watching the ad (still ${ADS.perDay} a day), and time away earns double. One-time purchase.</small>`));
+  const btn = el('button', 'buy coin', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    if (ownsPro()) return;
+    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    const r = await buyProduct({ id: PRO.id });
+    if (r.ok) { sfx.unlock(); toast('Pro Farmer: ad rewards without the ads, and double earnings while you are away!', 'star'); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  const update = () => {
+    const own = ownsPro();
+    btn.className = 'buy' + (own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
+    btn.innerHTML = own ? `${ico('check')} Owned` : `Buy<small>${priceOf({ id: PRO.id, price: PRO.price })}</small>`;
+  };
+  return { row, update };
+}
+// the ad rows say "Get" (no ad) for Pro Farmer owners
+const adWord = () => (ownsPro() ? 'Get' : 'Watch');
+const adNote = (left, normal) => (!adsEnabled() ? 'Ads are available in the Android app.' : left <= 0 ? 'That is all the ad rewards for today.' : ownsPro() ? `Pro Farmer: no ad needed. ${left} left today.` : normal);
 // Store > Coins: the Starter Pack and the Egg Jar
 function starterRow(refresh) {
   const row = el('div', 'row');
@@ -12174,7 +12948,7 @@ function panelStore() {
   let rows = [], packs = [], adUpdate = null, extra = [];
   const draw = () => {
     list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; adUpdate = null; extra = [];
-    [{ id: 'coins', label: 'Coins' }, ...SLOTS].forEach((sl) => {
+    [{ id: 'coins', label: 'Coins' }, { id: 'today', label: 'Today' }, ...SLOTS].forEach((sl) => {
       const b = el('button', 'chip' + (sl.id === storeSlot ? ' on' : ''), sl.label);
       b.onclick = () => { if (storeSlot !== sl.id) buzz('tick'); storeSlot = sl.id; draw(); fadeIn(list); };
       tabs.appendChild(b);
@@ -12184,11 +12958,28 @@ function panelStore() {
       const ad = adRow(draw); adUpdate = ad.update; list.appendChild(ad.row);
       const bo = boostRow(draw); extra.push(bo.update); list.appendChild(bo.row);
       const sk = skipRow(draw); extra.push(sk.update); list.appendChild(sk.row);
+      list.appendChild(el('div', 'branch', 'Boosts'));
+      for (const id of ['rush', 'warp']) { const r = coinBoostRow(id, draw); extra.push(r.update); list.appendChild(r.row); }
       list.appendChild(el('div', 'branch', 'Specials'));
+      const pr = proRow(draw); extra.push(pr.update); list.appendChild(pr.row);
       const sp = starterRow(draw); extra.push(sp.update); list.appendChild(sp.row);
       const jr = jarRow(draw); extra.push(jr.update); list.appendChild(jr.row);
       list.appendChild(el('div', 'branch', 'Skill coin packs'));
       COIN_PACKS.forEach((p) => { const r = packRow(p, draw); packs.push({ p, ...r }); list.appendChild(r.row); });
+    } else if (storeSlot === 'today') {
+      // the daily shop: one theme and three looks, new every day at midnight AEST; owned ones are never offered
+      const ownsP = (pid) => { const q = PRODUCTS.find((x) => x.id === pid); return !!q && owns(q.slot, q.item); };
+      const timer = el('div', 'note');
+      list.appendChild(timer);
+      extra.push(() => { timer.textContent = `New looks arrive in ${fmtTime((dailyEnds() - Date.now()) / 1000)} (midnight AEST). Looks you own are never offered again.`; });
+      const today = [dailyTheme(Date.now(), ownsP), ...dailyItems(Date.now(), ownsP)].filter(Boolean);
+      if (!today.length) list.appendChild(el('div', 'note', 'You own every daily look. Well done!'));
+      today.forEach((p) => {
+        const it = itemOf(p.slot, p.item), r = storeRow(p.slot, it, () => { draw(); });
+        r.row.querySelector('b').insertAdjacentHTML('beforeend', ' <span class="bonus">Today only</span>');
+        rows.push({ it, slot: p.slot, ...r });
+        list.appendChild(r.row);
+      });
     } else {
       ITEMS[storeSlot].filter((it) => it.src === 'iap').forEach((it) => {
         const r = storeRow(storeSlot, it, () => { draw(); });
@@ -12199,7 +12990,7 @@ function panelStore() {
     update();
   };
   const update = () => {
-    intro.innerHTML = storeSlot === 'coins'
+    intro.innerHTML = storeSlot === 'today' ? 'Limited-time looks, only on sale today. Like everything in the Store, they only change looks.' : storeSlot === 'coins'
       ? `You have <b>${fmt(G.s.coins)}</b> ${ico('coin')}. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.`
       : 'Outfits and farm themes for your rooster. They only change looks and never change how the game plays. Many more can be earned for free with achievements (Me tab).';
     foot.textContent = shop.available ? 'Purchases go through Google Play. Tap Restore purchases on a new phone.' : 'Purchases are available in the Android app. You can look at everything here.';
@@ -12211,8 +13002,8 @@ function panelStore() {
       btn.innerHTML = `Buy<small>${priceOf({ id: o.id, price: o.price })}</small>`;
       offer.textContent = o.discounted ? `First purchase 10% off (normally ${priceOf({ id: p.id, price: p.price })})` : 'Spend them in the Skills tab';
     });
-    rows.forEach(({ it, row, btn, st }) => {
-      const own = owns(storeSlot, it.id), on = G.s.look[storeSlot] === it.id;
+    rows.forEach(({ it, slot, row, btn, st }) => {
+      const sl = slot || storeSlot, own = owns(sl, it.id), on = G.s.look[sl] === it.id;
       row.classList.toggle('equipped', on);
       st.textContent = own ? (on ? 'Equipped' : 'Owned') : 'In-app purchase';
       btn.className = 'buy' + (on ? ' on' : own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
@@ -12325,13 +13116,14 @@ function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) 
     ITEMS[sl.id].forEach((it) => {
       const own = owns(sl.id, it.id);
       if (!own && first) return;
-      const how = it.src === 'iap' ? priceText(it.price) : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
+      const how = it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
       const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${how}</small>`);
       if (own) {
         b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
         b.classList.toggle('on', G.s.look[sl.id] === it.id);
         btns.push({ b, it });
       } else if (it.src === 'iap') b.onclick = () => openStore(sl.id, it.id);
+      else if (it.src === 'daily') b.onclick = () => openStore('today');
       else if (it.src === 'starter') b.onclick = () => openStore('coins');
       else if (it.src === 'farm') b.onclick = () => toast(`Buy farm ${it.farm + 1} (the ${farmName(it.farm)}) to unlock ${it.name}.`);
       else b.onclick = () => { const a = ACHIEVEMENTS.find((x) => x.id === it.ach); toast(`Achievement: ${a.name}. ${achText(a)}.`); };
@@ -12728,7 +13520,7 @@ function panelCollection() {
   const all = SLOTS.flatMap((sl) => ITEMS[sl.id].map((it) => [sl.id, it]));
   const have = all.filter(([sl, it]) => owns(sl, it.id)).length;
   root.appendChild(el('div', 'note', `You have ${have} of ${all.length} looks. Farms, achievements and the Store unlock the rest.`));
-  const how = (sl, it) => (it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
+  const how = (sl, it) => (it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
   for (const sl of SLOTS) {
     const list = ITEMS[sl.id], n = list.filter((it) => owns(sl.id, it.id)).length;
     const box = el('div', 'row book');
@@ -13355,7 +14147,8 @@ canvas.addEventListener('pointerdown', (e) => {
   if (inBox(p, { x: HOUSE_BOX.x, y: HOUSE_BOX.y - 6, w: HOUSE_BOX.w, h: HOUSE_BOX.h + 14 })) {
     const r = tapHouse();
     buzz(r.r === 'ok' ? 'light' : 'tick');
-    if (r.r === 'cooling') { sfx.cluck(); }
+    // a tap while it warms up speeds it along: a little sparkle at the door
+    if (r.r === 'cooling') { sfx.cluck(); for (let k = 0; k < 3; k++) pops.push({ kind: 'spark', x: DOOR.x + (Math.random() - 0.5) * 14, y: DOOR.y - 10 - Math.random() * 8, vx: (Math.random() - 0.5) * 30, vy: -25 - Math.random() * 20, life: 0.45 }); }
     // the bar under the farm already says the coop is full and offers the next one: shake it instead of a second message
     else if (r.r === 'full') { sfx.full(); updateHud(); shakeAlert(); }
     else if (r.r === 'ok') { floater(HOUSE_BOX.x + 34, HOUSE_BOX.y + 26, `+${r.n}`, '#fff'); }

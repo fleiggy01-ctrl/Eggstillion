@@ -1,8 +1,8 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
-  MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId,
+  BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
-  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH,
+  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO,
 } from './data.js';
 import { rng, dayKey, setNumberStyle } from './util.js';
 
@@ -39,6 +39,8 @@ export function newState() {
     settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, textSize: 1, notify: false, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
     seenIntro: false,
     boostUntil: 0,            // ad boost: egg cash x2 until this time (ms)
+    rushUntil: 0,             // Cash Rush (bought with skill coins): egg cash x3 until this time (ms)
+    boostInv: { rush: 0, warp: 0 }, // coin boosts bought and not used yet
     jar: 0, jarLevel: 0,      // Egg Jar
     cal: { day: '', n: 0 },   // daily gift calendar: last day claimed and gifts claimed so far
     giftOffered: '',          // the day the "your gift is ready" popup was shown
@@ -90,8 +92,9 @@ export function recalc() {
   st.collectEvery = Math.max(0.5, COLLECT_BASE * Math.pow(0.85, hu('collector')) * M('collect'));
   st.farmMult = Math.pow(1 + FARM_BONUS + A('farmb'), s.farms);
   st.boost = (s.boostUntil || 0) > Date.now() ? BOOST.mult : 1;
+  st.rush = (s.rushUntil || 0) > Date.now() ? COIN_BOOSTS[0].mult : 1;
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * (1 + tf.value);
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value);
   st.tapBonus = 1 + A('tap');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
@@ -158,7 +161,16 @@ function hatch(manual) {
   if (coopFull(i) && !autoAdvance()) { G.alerted = i; emit('coopfull', { coop: i }); }
   return { r: 'ok', n, coop: i };
 }
-export const tapHouse = () => hatch(true);
+// A tap while the farmhouse is still warming up takes TAP_SPEEDUP of a full hatch time off the wait, so every tap
+// does something (like holding the hatch button in other egg games). The tap that finishes the wait hatches.
+export const TAP_SPEEDUP = 0.15;
+export function tapHouse() {
+  if (G.hatchCd > 0) {
+    G.hatchCd = Math.max(0, G.hatchCd - G.st.hatchTime * TAP_SPEEDUP);
+    if (G.hatchCd > 0) { emit('hatchtap', { left: G.hatchCd / G.st.hatchTime }); return { r: 'cooling' }; }
+  }
+  return hatch(true);
+}
 
 export function selectCoop(i) {
   const c = G.s.coops[i];
@@ -207,7 +219,7 @@ function collectAll() {
 }
 
 export function tick(dt) {
-  if (G.st.boost > 1 && (G.s.boostUntil || 0) <= Date.now()) recalc(); // cash boost ended
+  if ((G.st.boost > 1 && (G.s.boostUntil || 0) <= Date.now()) || (G.st.rush > 1 && (G.s.rushUntil || 0) <= Date.now())) recalc(); // a cash boost ended
   const s = G.s;
   if (G.hatchCd > 0) G.hatchCd = Math.max(0, G.hatchCd - dt);
   s.coops.forEach((c, i) => {
@@ -335,8 +347,10 @@ export function buyFarm() {
 export function skillState(id) {
   const k = SKILLS.find((x) => x.id === id), l = lvl(G.s.skills, id);
   const need = k.req ? { id: k.req[0], lvl: k.req[1] } : null;
-  const unlocked = !need || lvl(G.s.skills, need.id) >= need.lvl;
-  return { k, l, need, unlocked, maxed: l >= k.max, cost: skillCost(k, l) };
+  // a whole branch can wait for an achievement (Legend: buy 50 farms)
+  const br = BRANCHES.find((b) => b.id === k.b), gate = br && br.unlock && !G.s.ach[br.unlock] ? br.unlock : null;
+  const unlocked = !gate && (!need || lvl(G.s.skills, need.id) >= need.lvl);
+  return { k, l, need, gate, unlocked, maxed: l >= k.max, cost: skillCost(k, l) };
 }
 export function buySkill(id) {
   const { l, unlocked, maxed, cost } = skillState(id);
@@ -418,6 +432,35 @@ export function creditOfflineDouble(off) {
 }
 // what the farm earns a second, for gifts and the balloon (at least 1)
 export const incomePerSec = () => Math.max(1, G.st.cashRate);
+
+// ---------- coin boosts (bought with skill coins, used when the player likes) ----------
+export const coinBoost = (id) => COIN_BOOSTS.find((b) => b.id === id);
+export function buyCoinBoost(id) {
+  const b = coinBoost(id), s = G.s;
+  if (!b || s.coins < b.coins) return false;
+  s.coins -= b.coins;
+  s.boostInv[id] = (s.boostInv[id] || 0) + 1;
+  return true;
+}
+export const rushLeft = (now = Date.now()) => Math.max(0, ((G.s.rushUntil || 0) - now) / 1000);
+export const canUseCoinBoost = (id, now = Date.now()) => (G.s.boostInv[id] || 0) > 0 && (id !== 'rush' || rushLeft(now) < coinBoost('rush').maxMins * 60 - 60);
+// Uses one from the inventory. Cash Rush: x3 for 30 minutes (adds up to 2 hours). Time Warp: 2 hours of earnings now.
+export function useCoinBoost(id, now = Date.now()) {
+  const s = G.s, b = coinBoost(id);
+  if (!b || !canUseCoinBoost(id, now)) return 0;
+  s.boostInv[id]--;
+  if (id === 'rush') {
+    s.rushUntil = Math.min(now + b.maxMins * 60e3, Math.max(now, s.rushUntil || 0) + b.mins * 60e3);
+    recalc();
+    return s.rushUntil - now;
+  }
+  const got = incomePerSec() * 3600 * b.hours;
+  s.cash += got;
+  return got;
+}
+// ---------- Pro Farmer (one purchase) ----------
+export const ownsPro = () => !!G.s.purchases[PRO.id];
+export function grantPro() { G.s.purchases[PRO.id] = 1; recalc(); return true; }
 
 // ---------- daily gift calendar ----------
 export const calReady = () => (G.s.cal || {}).day !== dayKey();
@@ -530,7 +573,7 @@ export function applyOffline(now = Date.now()) {
   s.coops.forEach((c, i) => {
     const q = G.st.coop[i];
     if (!c.own || q.eggRate <= 0) return;
-    const made = q.eggRate * elapsed * G.st.offlineEff;
+    const made = q.eggRate * elapsed * G.st.offlineEff * (ownsPro() ? PRO.awayMult : 1);   // Pro Farmer: time away counts double
     if (G.st.autoCollect) { eggs += made; cash += made * q.value; s.total += made; }
     else { const add = Math.min(q.eggCap - c.eggs, made); if (add > 0) { c.eggs += add; eggs += add; } }
   });
@@ -630,7 +673,8 @@ export function load() {
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
-  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut', 'boostUntil', 'jar', 'jarLevel']) s[k] = fix(s[k]);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut', 'boostUntil', 'rushUntil', 'jar', 'jarLevel']) s[k] = fix(s[k]);
+  s.boostInv = { rush: Math.floor(fix((s.boostInv || {}).rush, 0, 999)), warp: Math.floor(fix((s.boostInv || {}).warp, 0, 999)) };
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
   s.coops.forEach((c, i) => {
     c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);

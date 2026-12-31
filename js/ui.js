@@ -1,7 +1,7 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
   MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
-  farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS as REWARDS,
+  farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS as REWARDS,
 } from './data.js';
 import {
   G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount,
@@ -9,6 +9,7 @@ import {
   coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday,
   autosaves, exportCode, readCode, replaceSave, saveSummary, recalc,
   boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex,
+  coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro,
 } from './state.js';
 import { fmt, fmtTime, setNumberStyle } from './util.js';
 import { drawRooster, drawHouse, drawCoop, ico } from './sprites.js';
@@ -315,8 +316,12 @@ export function updateHud() {
     $('farmpct').innerHTML = allFarmsOwned() ? 'All 100 farms owned!' : `Next farm ${ico('cash')} ${fmt(cost)}`;
   }
   // cash boost: a small chip with the time left (tap it for the Store)
-  const bl = boostLeft(), chip = $('boostchip'), bkey = bl > 0 ? Math.ceil(bl / 60) : 0;
-  if (chip._k !== bkey) { chip._k = bkey; chip.hidden = !bl; if (bl) chip.innerHTML = `x${BOOST.mult} ${ico('cash')} <span>${fmtTime(bl)}</span>`; }
+  const bl = boostLeft(), rl = rushLeft(), chip = $('boostchip'), bkey = `${bl > 0 ? Math.ceil(bl / 60) : 0}|${rl > 0 ? Math.ceil(rl / 60) : 0}`;
+  if (chip._k !== bkey) {
+    chip._k = bkey; chip.hidden = !bl && !rl;
+    const m = (bl ? BOOST.mult : 1) * (rl ? COIN_BOOSTS[0].mult : 1), left = Math.min(...[bl, rl].filter((x) => x > 0), Infinity);
+    if (bl || rl) chip.innerHTML = `x${m} ${ico('cash')} <span>${fmtTime(left)}</span>`;
+  }
   // coop chips and the alert banner
   const n = ownedCount();
   const nests = s.coops.map((c, i) => (c.own ? `${c.chickens}/${st.coop[i].cap}/${Math.floor(c.eggs) >= st.coop[i].eggCap ? 1 : 0}` : '')).join(',');
@@ -652,7 +657,7 @@ function panelSkills() {
         if (buySkill(k.id)) { bought(); save(); update(); return true; }
         if (repeat) return false;
         const st = skillState(k.id);
-        denied(btn, !st.unlocked ? `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}` : st.maxed ? null : 'Not enough skill coins yet');
+        denied(btn, st.gate ? 'Opens after buying 50 farms' : !st.unlocked ? `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}` : st.maxed ? null : 'Not enough skill coins yet');
         return false;
       });
       longPress(row, () => {
@@ -666,7 +671,7 @@ function panelSkills() {
         row.querySelector('.nm').innerHTML = `${k.name}<span class="lvl"> ${st.l}/${k.max}</span>`;
         row.querySelector('.ds').textContent = k.desc;
         row.querySelector('.ef').textContent = st.l ? effectText(k, st.l) : '';
-        row.querySelector('.rq').textContent = st.unlocked ? '' : `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}`;
+        row.querySelector('.rq').textContent = st.unlocked ? '' : st.gate ? 'Opens after buying 50 farms' : `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}`;
         btn.innerHTML = st.maxed ? 'MAX' : `Learn<small>${ico('coin')} ${fmt(st.cost)}</small>`;
         afford(btn, G.s.coins, st.cost, st.maxed || !st.unlocked);
       });
@@ -749,9 +754,9 @@ function adRow(refresh) {
   };
   const update = () => {
     const left = adsLeftToday();
-    info.querySelector('.adnote').textContent = !adsEnabled() ? 'Ads are available in the Android app.' : left > 0 ? `Only plays when you tap. ${left} left today.` : 'That is all the ads for today.';
+    info.querySelector('.adnote').textContent = adNote(left, `Only plays when you tap. ${left} left today.`);
     btn.className = 'buy coin' + (!adsEnabled() || left <= 0 || shop.adBusy ? ' no' : '');
-    btn.innerHTML = `Watch<small>+${ADS.coins} ${ico('coin')}</small>`;
+    btn.innerHTML = `${adWord()}<small>+${ADS.coins} ${ico('coin')}</small>`;
   };
   return { row, update };
 }
@@ -771,10 +776,10 @@ function boostRow(refresh) {
   };
   const update = () => {
     const left = adsLeftToday(), on = boostLeft();
-    info.querySelector('.adnote').textContent = !adsEnabled() ? 'Ads are available in the Android app.'
+    info.querySelector('.adnote').textContent = !adsEnabled() || left <= 0 || ownsPro() ? adNote(left, '')
       : on > 0 ? `On now: ${fmtTime(on)} left. Another ad adds ${BOOST.hours} hours, up to ${BOOST.maxHours}.` : `Stacks up to ${BOOST.maxHours} hours. ${left} ads left today.`;
     btn.className = 'buy' + (!adsEnabled() || left <= 0 || shop.adBusy || !canBoost() ? ' no' : '');
-    btn.innerHTML = `Watch<small>x${BOOST.mult} ${ico('cash')}</small>`;
+    btn.innerHTML = `${adWord()}<small>x${BOOST.mult} ${ico('cash')}</small>`;
   };
   return { row, update };
 }
@@ -793,12 +798,72 @@ function skipRow(refresh) {
   };
   const update = () => {
     const left = adsLeftToday();
-    info.querySelector('.adnote').textContent = !adsEnabled() ? 'Ads are available in the Android app.' : `That's about ${fmt(G.st.cashRate * 3600 * ADS.skipHours)} cash at your farm's pace. ${left} ads left today.`;
+    info.querySelector('.adnote').textContent = adNote(left, `That's about ${fmt(G.st.cashRate * 3600 * ADS.skipHours)} cash at your farm's pace. ${left} ads left today.`);
     btn.className = 'buy' + (!adsEnabled() || left <= 0 || shop.adBusy ? ' no' : '');
-    btn.innerHTML = `Watch<small>${ADS.skipHours}h ${ico('cash')}</small>`;
+    btn.innerHTML = `${adWord()}<small>${ADS.skipHours}h ${ico('cash')}</small>`;
   };
   return { row, update };
 }
+// Store > Coins: boosts bought with skill coins, kept until you use them
+function coinBoostRow(id, refresh) {
+  const b = coinBoost(id), row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico(id === 'rush' ? 'cash' : 'daily')));
+  const title = id === 'rush' ? `Cash Rush: egg cash x${b.mult} for ${b.mins} minutes` : `Time Warp: ${b.hours} hours of earnings now`;
+  const info = el('div', 'info', `<b>${title}</b><small class="bnote"></small>`);
+  row.appendChild(info);
+  const btns = el('div', 'btns');
+  const buy = el('button', 'buy coin', ''), use = el('button', 'buy', '');
+  btns.append(use, buy);
+  row.appendChild(btns);
+  buy.onclick = () => {
+    if (!buyCoinBoost(id)) { buzz('denied'); toast(`You need ${b.coins} skill coins.`, 'coin'); return; }
+    sfx.unlock(); save(); refresh();
+  };
+  use.onclick = () => {
+    if (!(G.s.boostInv[id] > 0)) { buzz('denied'); return; }
+    if (!canUseCoinBoost(id)) { toast(`Cash Rush already has ${b.maxMins / 60} hours on it.`); return; }
+    const got = useCoinBoost(id);
+    if (!got) return;
+    sfx.golden();
+    toast(id === 'rush' ? `Egg cash x${b.mult} for ${fmtTime(rushLeft())}!` : `+${fmt(got)} cash!`, 'cash');
+    save(); refresh();
+  };
+  const update = () => {
+    const have = G.s.boostInv[id] || 0, on = id === 'rush' ? rushLeft() : 0;
+    info.querySelector('.bnote').textContent = id === 'rush'
+      ? (on > 0 ? `On now: ${fmtTime(on)} left. Works on top of the ad boost. You have ${have}.` : `Keep it for when you like. Works on top of the ad boost. You have ${have}.`)
+      : `About ${fmt(G.st.cashRate * 3600 * b.hours)} cash at your farm's pace. You have ${have}.`;
+    buy.className = 'buy coin' + (G.s.coins < b.coins ? ' no' : '');
+    buy.innerHTML = `Buy<small>${b.coins} ${ico('coin')}</small>`;
+    use.className = 'buy' + (!have || !canUseCoinBoost(id) ? ' no' : '');
+    use.innerHTML = `Use<small>x${have}</small>`;
+  };
+  return { row, update };
+}
+// Store > Coins: Pro Farmer (one purchase)
+function proRow(refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('ranks')));
+  row.appendChild(el('div', 'info', `<b>Pro Farmer</b><small>Ad rewards straight away, without watching the ad (still ${ADS.perDay} a day), and time away earns double. One-time purchase.</small>`));
+  const btn = el('button', 'buy coin', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    if (ownsPro()) return;
+    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    const r = await buyProduct({ id: PRO.id });
+    if (r.ok) { sfx.unlock(); toast('Pro Farmer: ad rewards without the ads, and double earnings while you are away!', 'star'); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  const update = () => {
+    const own = ownsPro();
+    btn.className = 'buy' + (own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
+    btn.innerHTML = own ? `${ico('check')} Owned` : `Buy<small>${priceOf({ id: PRO.id, price: PRO.price })}</small>`;
+  };
+  return { row, update };
+}
+// the ad rows say "Get" (no ad) for Pro Farmer owners
+const adWord = () => (ownsPro() ? 'Get' : 'Watch');
+const adNote = (left, normal) => (!adsEnabled() ? 'Ads are available in the Android app.' : left <= 0 ? 'That is all the ad rewards for today.' : ownsPro() ? `Pro Farmer: no ad needed. ${left} left today.` : normal);
 // Store > Coins: the Starter Pack and the Egg Jar
 function starterRow(refresh) {
   const row = el('div', 'row');
@@ -861,7 +926,7 @@ function panelStore() {
   let rows = [], packs = [], adUpdate = null, extra = [];
   const draw = () => {
     list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; adUpdate = null; extra = [];
-    [{ id: 'coins', label: 'Coins' }, ...SLOTS].forEach((sl) => {
+    [{ id: 'coins', label: 'Coins' }, { id: 'today', label: 'Today' }, ...SLOTS].forEach((sl) => {
       const b = el('button', 'chip' + (sl.id === storeSlot ? ' on' : ''), sl.label);
       b.onclick = () => { if (storeSlot !== sl.id) buzz('tick'); storeSlot = sl.id; draw(); fadeIn(list); };
       tabs.appendChild(b);
@@ -871,11 +936,28 @@ function panelStore() {
       const ad = adRow(draw); adUpdate = ad.update; list.appendChild(ad.row);
       const bo = boostRow(draw); extra.push(bo.update); list.appendChild(bo.row);
       const sk = skipRow(draw); extra.push(sk.update); list.appendChild(sk.row);
+      list.appendChild(el('div', 'branch', 'Boosts'));
+      for (const id of ['rush', 'warp']) { const r = coinBoostRow(id, draw); extra.push(r.update); list.appendChild(r.row); }
       list.appendChild(el('div', 'branch', 'Specials'));
+      const pr = proRow(draw); extra.push(pr.update); list.appendChild(pr.row);
       const sp = starterRow(draw); extra.push(sp.update); list.appendChild(sp.row);
       const jr = jarRow(draw); extra.push(jr.update); list.appendChild(jr.row);
       list.appendChild(el('div', 'branch', 'Skill coin packs'));
       COIN_PACKS.forEach((p) => { const r = packRow(p, draw); packs.push({ p, ...r }); list.appendChild(r.row); });
+    } else if (storeSlot === 'today') {
+      // the daily shop: one theme and three looks, new every day at midnight AEST; owned ones are never offered
+      const ownsP = (pid) => { const q = PRODUCTS.find((x) => x.id === pid); return !!q && owns(q.slot, q.item); };
+      const timer = el('div', 'note');
+      list.appendChild(timer);
+      extra.push(() => { timer.textContent = `New looks arrive in ${fmtTime((dailyEnds() - Date.now()) / 1000)} (midnight AEST). Looks you own are never offered again.`; });
+      const today = [dailyTheme(Date.now(), ownsP), ...dailyItems(Date.now(), ownsP)].filter(Boolean);
+      if (!today.length) list.appendChild(el('div', 'note', 'You own every daily look. Well done!'));
+      today.forEach((p) => {
+        const it = itemOf(p.slot, p.item), r = storeRow(p.slot, it, () => { draw(); });
+        r.row.querySelector('b').insertAdjacentHTML('beforeend', ' <span class="bonus">Today only</span>');
+        rows.push({ it, slot: p.slot, ...r });
+        list.appendChild(r.row);
+      });
     } else {
       ITEMS[storeSlot].filter((it) => it.src === 'iap').forEach((it) => {
         const r = storeRow(storeSlot, it, () => { draw(); });
@@ -886,7 +968,7 @@ function panelStore() {
     update();
   };
   const update = () => {
-    intro.innerHTML = storeSlot === 'coins'
+    intro.innerHTML = storeSlot === 'today' ? 'Limited-time looks, only on sale today. Like everything in the Store, they only change looks.' : storeSlot === 'coins'
       ? `You have <b>${fmt(G.s.coins)}</b> ${ico('coin')}. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.`
       : 'Outfits and farm themes for your rooster. They only change looks and never change how the game plays. Many more can be earned for free with achievements (Me tab).';
     foot.textContent = shop.available ? 'Purchases go through Google Play. Tap Restore purchases on a new phone.' : 'Purchases are available in the Android app. You can look at everything here.';
@@ -898,8 +980,8 @@ function panelStore() {
       btn.innerHTML = `Buy<small>${priceOf({ id: o.id, price: o.price })}</small>`;
       offer.textContent = o.discounted ? `First purchase 10% off (normally ${priceOf({ id: p.id, price: p.price })})` : 'Spend them in the Skills tab';
     });
-    rows.forEach(({ it, row, btn, st }) => {
-      const own = owns(storeSlot, it.id), on = G.s.look[storeSlot] === it.id;
+    rows.forEach(({ it, slot, row, btn, st }) => {
+      const sl = slot || storeSlot, own = owns(sl, it.id), on = G.s.look[sl] === it.id;
       row.classList.toggle('equipped', on);
       st.textContent = own ? (on ? 'Equipped' : 'Owned') : 'In-app purchase';
       btn.className = 'buy' + (on ? ' on' : own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
@@ -1012,13 +1094,14 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
     ITEMS[sl.id].forEach((it) => {
       const own = owns(sl.id, it.id);
       if (!own && first) return;
-      const how = it.src === 'iap' ? priceText(it.price) : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
+      const how = it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
       const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${how}</small>`);
       if (own) {
         b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
         b.classList.toggle('on', G.s.look[sl.id] === it.id);
         btns.push({ b, it });
       } else if (it.src === 'iap') b.onclick = () => openStore(sl.id, it.id);
+      else if (it.src === 'daily') b.onclick = () => openStore('today');
       else if (it.src === 'starter') b.onclick = () => openStore('coins');
       else if (it.src === 'farm') b.onclick = () => toast(`Buy farm ${it.farm + 1} (the ${farmName(it.farm)}) to unlock ${it.name}.`);
       else b.onclick = () => { const a = ACHIEVEMENTS.find((x) => x.id === it.ach); toast(`Achievement: ${a.name}. ${achText(a)}.`); };
@@ -1415,7 +1498,7 @@ function panelCollection() {
   const all = SLOTS.flatMap((sl) => ITEMS[sl.id].map((it) => [sl.id, it]));
   const have = all.filter(([sl, it]) => owns(sl, it.id)).length;
   root.appendChild(el('div', 'note', `You have ${have} of ${all.length} looks. Farms, achievements and the Store unlock the rest.`));
-  const how = (sl, it) => (it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
+  const how = (sl, it) => (it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
   for (const sl of SLOTS) {
     const list = ITEMS[sl.id], n = list.filter((it) => owns(sl.id, it.id)).length;
     const box = el('div', 'row book');
