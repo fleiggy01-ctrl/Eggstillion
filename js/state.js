@@ -2,7 +2,7 @@
 import {
   BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
-  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO,
+  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS,
 } from './data.js';
 import { rng, dayKey, setNumberStyle } from './util.js';
 
@@ -50,6 +50,9 @@ export function newState() {
     tut: 0,                   // guided start step (99 = done)
     playTime: 0,              // seconds played with the game open (Me > My stats)
     seenBuild: 0,             // newest build whose "What's new" the player has seen
+    co: null,                 // Collective membership and the Collective farm (see collective.js), null until joined
+    dna: {},                  // DNA Boosts won in Collectives: { value: 2 } = picked twice
+    coWins: 0,                // Collective weeks won
   };
 }
 
@@ -65,6 +68,15 @@ export const G = {
 export const on = (fn) => G.listeners.push(fn);
 const emit = (type, data = {}) => { for (const fn of G.listeners) fn(type, data); };
 const lvl = (o, id) => o[id] || 0;
+// ---------- Collective farm ----------
+// While the player is on the Collective farm (G.s.co.active), the farm fields of the save hold the
+// Collective farm and G.s.co.other holds their own farm, so every rule below works on either farm.
+export const CO_FIELDS = ['cash', 'coops', 'hu', 'farms', 'sel'];
+export const onCoFarm = () => !!(G.s.co && G.s.co.active);
+export const mainFarms = () => (onCoFarm() ? G.s.co.other.farms : G.s.farms);
+export const dnaLevel = (id) => Math.min(DNA_MAX, lvl(G.s.dna || {}, id));
+export const dnaBonus = (id) => dnaLevel(id) * DNA.find((d) => d.id === id).per;
+export function freshCoFarm() { const coops = freshCoops(); techStart(coops[0]); return { cash: 0, coops, hu: {}, farms: 0, sel: 0 }; }
 
 // ---------- derived stats ----------
 export const skillLevel = (id) => lvl(G.s.skills, id);
@@ -84,7 +96,7 @@ export function recalc() {
   const A = (k) => add[k] || 0, M = (k) => mul[k] || 1;
   const tf = st.tech = techFx(s.ach);   // coop gadgets (Me > Coops)
   st.batch = 1 + hu('batch') + A('batch');
-  st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch'));
+  st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch') * (1 - dnaBonus('hatch')));
   st.autoMul = M('auto');
   st.twin = A('twin'); st.crow = A('crow');
   st.autoHatch = hu('autohatch') > 0;
@@ -94,18 +106,20 @@ export function recalc() {
   st.boost = (s.boostUntil || 0) > Date.now() ? BOOST.mult : 1;
   st.rush = (s.rushUntil || 0) > Date.now() ? COIN_BOOSTS[0].mult : 1;
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value);
+  const onCo = onCoFarm();
+  st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Laying Frenzy sent by a Collective member
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value'));
   st.tapBonus = 1 + A('tap');
-  st.offlineEff = Math.min(1.5, 0.5 + A('offline'));
+  st.offlineEff = Math.min(1.5, 0.5 + A('offline')) * (1 + dnaBonus('away'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
   const fest = eventNow() && eventNow().id === 'golden';
   st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1));
   st.discount = Math.min(0.9, A('discount'));
   st.coopDisc = Math.min(0.9, A('coopdisc'));
-  st.farmDisc = Math.min(0.9, A('farmdisc'));
+  st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm'));
   st.coop = s.coops.map((c, i) => {
-    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay)), value = eggValue(i) * st.valueMult;
-    const cap = capAt(c.cap) + A('cap');
+    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay) / (1 + dnaBonus('lay')) / st.frenzy), value = eggValue(i) * st.valueMult;
+    const cap = Math.floor((capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap')));
     const eggRate = c.own ? c.chickens / interval : 0;
     return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest') + tf.nest) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
   });
@@ -190,6 +204,7 @@ function collect(i, manual = false) {
   c.eggs -= n;
   G.s.cash += cash;
   G.s.total += n;
+  if (onCoFarm()) G.s.co.eggs += n;   // eggs on the Collective farm count toward the group's weekly goal
   dailyAdd('eggs', n);
   return { n, cash };
 }
@@ -219,7 +234,7 @@ function collectAll() {
 }
 
 export function tick(dt) {
-  if ((G.st.boost > 1 && (G.s.boostUntil || 0) <= Date.now()) || (G.st.rush > 1 && (G.s.rushUntil || 0) <= Date.now())) recalc(); // a cash boost ended
+  if ((G.st.boost > 1 && (G.s.boostUntil || 0) <= Date.now()) || (G.st.rush > 1 && (G.s.rushUntil || 0) <= Date.now()) || (G.st.frenzy > 1 && (G.s.co.frenzyUntil || 0) <= Date.now())) recalc(); // a boost ended
   const s = G.s;
   if (G.hatchCd > 0) G.hatchCd = Math.max(0, G.hatchCd - dt);
   s.coops.forEach((c, i) => {
@@ -301,17 +316,17 @@ export function buyHouseUpgrade(id, qty = 1) {
 }
 
 // ---------- prestige: buy a new farm (up to 100) ----------
-export const allFarmsOwned = () => G.s.farms >= BUYABLE_FARMS;
+export const allFarmsOwned = () => G.s.farms >= (onCoFarm() ? CO.maxLevel : BUYABLE_FARMS);
 // Each farm bought unlocks one more cosmetic (see FARM_REWARDS). Called on purchase and on load so nothing is ever missed.
 export function grantFarmRewards() {
   const fresh = [];
-  for (let k = 1; k <= Math.min(G.s.farms, FARM_REWARDS.length); k++) {
+  for (let k = 1; k <= Math.min(mainFarms(), FARM_REWARDS.length); k++) {
     const r = FARM_REWARDS[k - 1], key = `${r.slot}:${r.id}`;
     if (!G.s.owned[key]) { G.s.owned[key] = 1; fresh.push(r); }
   }
   return fresh;
 }
-export const nextFarmCost = () => (allFarmsOwned() ? Infinity : Math.ceil(farmCost(G.s.farms) * (1 - G.st.farmDisc)));
+export const nextFarmCost = () => (allFarmsOwned() ? Infinity : farmCostAt(G.s.farms));
 // Is there anything the player could buy or claim right now? (for the "saving up" hint)
 export function canBuyAnything() {
   const s = G.s;
@@ -322,11 +337,21 @@ export function canBuyAnything() {
   return s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target);
 }
 export const canBuyFarm = () => !allFarmsOwned() && G.s.cash >= nextFarmCost();
-export const farmCostAt = (n) => Math.ceil(farmCost(n) * (1 - G.st.farmDisc));
+export const farmCostAt = (n) => Math.ceil(farmCost(n) * (onCoFarm() ? Math.pow(CO.levelCost, n + 1) : 1) * (1 - G.st.farmDisc));
 export const farmCoinsAt = (n) => farmCoins(n) + (G.st.fx.add.farmcoins || 0);
 export function buyFarm() {
   const s = G.s;
   if (!canBuyFarm()) return false;
+  if (onCoFarm()) {   // a new Collective level: no coins or looks, just a fresh farm with a bigger egg bonus
+    s.cash -= nextFarmCost();
+    s.farms++;
+    s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
+    s.coops = freshCoops(); techStart(s.coops[0]); s.hu = {}; s.sel = 0;
+    G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
+    recalc();
+    emit('newfarm', { farms: s.farms, coins: 0, reward: null, co: true });
+    return true;
+  }
   const gain = farmCoinsAt(s.farms) * (eventNow() && eventNow().id === 'farms' ? 2 : 1);
   s.farms++;
   s.coins += gain;
@@ -363,7 +388,7 @@ export function buySkill(id) {
 }
 
 // ---------- achievements ----------
-export const statValue = (stat) => (stat === 'skills' ? skillLevels() : G.s[stat] || 0);
+export const statValue = (stat) => (stat === 'skills' ? skillLevels() : stat === 'farms' ? mainFarms() : G.s[stat] || 0);
 export function checkAchievements() {
   const s = G.s, fresh = [];
   for (const a of ACHIEVEMENTS) {
@@ -574,7 +599,7 @@ export function applyOffline(now = Date.now()) {
     const q = G.st.coop[i];
     if (!c.own || q.eggRate <= 0) return;
     const made = q.eggRate * elapsed * G.st.offlineEff * (ownsPro() ? PRO.awayMult : 1);   // Pro Farmer: time away counts double
-    if (G.st.autoCollect) { eggs += made; cash += made * q.value; s.total += made; }
+    if (G.st.autoCollect) { eggs += made; cash += made * q.value; s.total += made; if (onCoFarm()) s.co.eggs += made; }
     else { const add = Math.min(q.eggCap - c.eggs, made); if (add > 0) { c.eggs += add; eggs += add; } }
   });
   s.cash += cash;
@@ -659,6 +684,7 @@ export function load() {
     }
   }
   sanitizeNumbers();
+  sanitizeCo();
   // farmhouse picks: only known parts
   G.s.techHide = Array.isArray(G.s.techHide) ? [...new Set(G.s.techHide.filter((id) => COOP_TECH.some((t) => t.id === id)))] : [];
   if (Array.isArray(G.s.house)) G.s.house = [...new Set(G.s.house.filter((p) => typeof p === 'string' && isFinite(housePartFarm(p))))]; else G.s.house = null;
@@ -704,11 +730,35 @@ function sanitizeNumbers() {
   }
   s.maxCoops = Math.max(1, Math.floor(s.maxCoops), s.coops.filter((c) => c.own).length);
 }
+// Collective data from a save: anything odd is dropped rather than trusted.
+function sanitizeCo() {
+  const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
+  const d = s.dna && typeof s.dna === 'object' ? s.dna : {};
+  s.dna = {};
+  for (const k of DNA) if (d[k.id]) s.dna[k.id] = Math.floor(fix(d[k.id], 0, DNA_MAX));
+  s.coWins = Math.floor(fix(s.coWins));
+  const c = s.co;
+  if (!c || typeof c !== 'object' || !c.group || !Array.isArray(c.group.members)) { s.co = null; return; }
+  const farm = (f) => {
+    const b = freshCoFarm();
+    if (!f || typeof f !== 'object') return b;
+    const coops = b.coops.map((x, i) => ({ ...x, ...(Array.isArray(f.coops) && f.coops[i]) }));
+    return { cash: fix(f.cash), coops, hu: f.hu && typeof f.hu === 'object' ? f.hu : {}, farms: Math.floor(fix(f.farms, 0, CO.maxLevel)), sel: Math.floor(fix(f.sel, 0, MAX_COOPS - 1)) };
+  };
+  c.other = farm(c.other);
+  c.active = !!c.active;
+  if (c.active) s.farms = Math.floor(Math.min(s.farms, CO.maxLevel));
+  for (const k of ['eggs', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined']) c[k] = fix(c[k]);
+  c.picks = Math.floor(Math.min(c.picks, 52));
+  if (!Array.isArray(c.inbox)) c.inbox = [];
+  if (!c.sent || typeof c.sent !== 'object') c.sent = { day: '', free: 0, paid: 0 };
+}
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
+export const RESET_KEEPS = ['co', 'dna', 'coWins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
 export function resetSave() {
+  if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
   G.s = newState();

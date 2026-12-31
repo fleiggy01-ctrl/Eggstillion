@@ -21,6 +21,11 @@ import { coinDisplay, setCoinRefresh, setTrophyGate } from './fx.js';
 import { LANGS, t, currentLang } from './i18n.js';
 import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js';
 import { notifyAvailable, askPermission, cancelReminders } from './notify.js';
+import { deleteAccount, frenzyLeft } from './collective.js';
+import { onCoFarm } from './state.js';
+import { CO } from './data.js';
+// The Collective menu (coui.js) loads after this file and fills these in
+export const coHooks = { close: () => {}, isOpen: () => false };
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -305,22 +310,23 @@ export function updateHud() {
   const s = G.s, st = G.st;
   const cost = nextFarmCost();
   const pct = allFarmsOwned() ? 100 : Math.min(100, (s.cash / cost) * 100);
-  const key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.farms, pct.toFixed(1)].join('|');
+  const onCo = onCoFarm(), key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.farms, pct.toFixed(1), onCo].join('|');
   if (key !== lastHud) {
     lastHud = key;
     statText($('cash'), fmt(s.cash));
     statText($('coins'), fmt(coinDisplay(s.coins)));
     statText($('total'), fmt(Math.floor(s.total)));
-    $('farmname').textContent = farmName(s.farms) + (s.farms ? ` (${s.farms + 1}/${MAX_FARMS})` : '');
+    $('app').classList.toggle('cofarm', onCo);
+    $('farmname').textContent = onCo ? `Collective farm (${s.farms + 1}/${MAX_FARMS})` : farmName(s.farms) + (s.farms ? ` (${s.farms + 1}/${MAX_FARMS})` : '');
     $('farmfill').style.width = pct + '%';
-    $('farmpct').innerHTML = allFarmsOwned() ? 'All 100 farms owned!' : `Next farm ${ico('cash')} ${fmt(cost)}`;
+    $('farmpct').innerHTML = allFarmsOwned() ? (onCo ? 'Top level!' : 'All 100 farms owned!') : `${onCo ? 'Next level' : 'Next farm'} ${ico('cash')} ${fmt(cost)}`;
   }
   // cash boost: a small chip with the time left (tap it for the Store)
-  const bl = boostLeft(), rl = rushLeft(), chip = $('boostchip'), bkey = `${bl > 0 ? Math.ceil(bl / 60) : 0}|${rl > 0 ? Math.ceil(rl / 60) : 0}`;
+  const bl = boostLeft(), rl = rushLeft(), fl = onCoFarm() ? frenzyLeft() : 0, chip = $('boostchip'), bkey = `${bl > 0 ? Math.ceil(bl / 60) : 0}|${rl > 0 ? Math.ceil(rl / 60) : 0}|${fl > 0 ? Math.ceil(fl / 60) : 0}`;
   if (chip._k !== bkey) {
-    chip._k = bkey; chip.hidden = !bl && !rl;
+    chip._k = bkey; chip.hidden = !bl && !rl && !fl;
     const m = (bl ? BOOST.mult : 1) * (rl ? COIN_BOOSTS[0].mult : 1), left = Math.min(...[bl, rl].filter((x) => x > 0), Infinity);
-    if (bl || rl) chip.innerHTML = `x${m} ${ico('cash')} <span>${fmtTime(left)}</span>`;
+    chip.innerHTML = (bl || rl ? `x${m} ${ico('cash')} <span>${fmtTime(left)}</span>` : '') + (fl ? ` x2 ${ico('egg')} <span>${fmtTime(fl)}</span>` : '');
   }
   // coop chips and the alert banner
   const n = ownedCount();
@@ -409,6 +415,7 @@ const memoKey = (tab) => `${tab}:${tab === 'me' ? meView : tab === 'store' ? sto
 function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
 export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
+  coHooks.close();
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   buzz('tick');
   rememberScroll();
@@ -577,6 +584,7 @@ function farmThumb(k) {
 }
 const FARM_ROWS = 12;   // how many upcoming farms are listed at once
 function panelFarms() {
+  if (onCoFarm()) return panelCoLevels();
   const root = el('div');
   const card = el('div', 'farmcard');
   card.append(el('h3'), el('div', 'cur'), el('div', 'bar', '<i></i><em></em>'));
@@ -622,6 +630,30 @@ function panelFarms() {
     if (first) afford(first, G.s.cash, nextFarmCost(), allFarmsOwned());
     list.querySelectorAll('button:not([data-j="0"])').forEach((b) => b.classList.add('no'));
     info.textContent = 'Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.';
+  };
+  return { el: root, update };
+}
+
+// ---------- the Farms tab on the Collective farm ----------
+function panelCoLevels(el2 = el) {
+  const root = el2('div');
+  const card = el2('div', 'farmcard');
+  card.append(el2('h3'), el2('div', 'cur'), el2('div', 'bar', '<i></i><em></em>'));
+  const b = el2('button', 'big', '');
+  b.onclick = () => {
+    if (!canBuyFarm()) { toast('You need more cash for the next level.'); return; }
+    confirmBox(`<h3>Go to level ${G.s.farms + 2}?</h3><p>The Collective farm starts over with one coop, and its eggs pay x${(1 + FARM_BONUS).toFixed(2)} more. Collective levels don't give skill coins or looks.</p>`,
+      `Buy for ${ico('cash')} ${fmt(farmCostAt(G.s.farms))}`, () => { buyFarm(); closeSheet(); });
+  };
+  root.append(card, b, el2('div', 'note', 'This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level 1 each Monday. Your own farm waits for you, and keeps earning while you are away.'));
+  const update = () => {
+    const s = G.s, cost = nextFarmCost();
+    card.querySelector('h3').textContent = `Collective farm · level ${s.farms + 1} of ${CO.maxLevel + 1}`;
+    card.querySelector('.cur').textContent = `Eggs pay x${G.st.farmMult.toFixed(2)}.`;
+    card.querySelector('.bar i').style.width = (allFarmsOwned() ? 100 : Math.min(100, (s.cash / cost) * 100)) + '%';
+    card.querySelector('.bar em').innerHTML = allFarmsOwned() ? 'Top level!' : `${ico('cash')} ${fmt(s.cash)} / ${fmt(cost)}`;
+    b.innerHTML = allFarmsOwned() ? 'Top level reached' : `Next level ${ico('cash')} ${fmt(cost)}`;
+    b.classList.toggle('no', !canBuyFarm());
   };
   return { el: root, update };
 }
@@ -1094,7 +1126,7 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
     ITEMS[sl.id].forEach((it) => {
       const own = owns(sl.id, it.id);
       if (!own && first) return;
-      const how = it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
+      const how = it.src === 'co' ? `${it.wins} Collective wins` : it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
       const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${how}</small>`);
       if (own) {
         b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
@@ -1104,6 +1136,7 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
       else if (it.src === 'daily') b.onclick = () => openStore('today');
       else if (it.src === 'starter') b.onclick = () => openStore('coins');
       else if (it.src === 'farm') b.onclick = () => toast(`Buy farm ${it.farm + 1} (the ${farmName(it.farm)}) to unlock ${it.name}.`);
+      else if (it.src === 'co') b.onclick = () => toast(`Win ${it.wins} weeks with your Collective to unlock ${it.name}.`);
       else b.onclick = () => { const a = ACHIEVEMENTS.find((x) => x.id === it.ach); toast(`Achievement: ${a.name}. ${achText(a)}.`); };
       if (own) wrap.appendChild(b); else { lockedWrap.appendChild(b); lockedCount++; }
     });
@@ -1358,7 +1391,16 @@ function buildSettings(card, done) {
       + '<p><b>You keep:</b> things bought in the Store, achievements and their rewards, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
     [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
   };
-  danger.append(el('div', 'note', 'Danger zone'), rb);
+  // Collective account: leaves the group and deletes what is stored online about this player
+  const da = el('button', 'chip', 'Delete online account');
+  da.id = 'deleteaccount';
+  da.onclick = () => {
+    done();
+    choice('<h3>Delete your online account?</h3><p>This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm\'s look and your eggs this week. It can\'t be undone.</p>'
+      + '<p><b>You keep:</b> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.</p>',
+    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('Your online account was deleted.'); } }]);
+  };
+  danger.append(el('div', 'note', 'Danger zone'), rb, da);
   card.appendChild(danger);
   const close = el('button', 'big', 'Close');
   close.onclick = done;
@@ -1498,7 +1540,7 @@ function panelCollection() {
   const all = SLOTS.flatMap((sl) => ITEMS[sl.id].map((it) => [sl.id, it]));
   const have = all.filter(([sl, it]) => owns(sl, it.id)).length;
   root.appendChild(el('div', 'note', `You have ${have} of ${all.length} looks. Farms, achievements and the Store unlock the rest.`));
-  const how = (sl, it) => (it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
+  const how = (sl, it) => (it.src === 'co' ? `Win ${it.wins} Collective weeks` : it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
   for (const sl of SLOTS) {
     const list = ITEMS[sl.id], n = list.filter((it) => owns(sl.id, it.id)).length;
     const box = el('div', 'row book');
