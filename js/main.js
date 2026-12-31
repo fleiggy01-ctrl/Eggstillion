@@ -455,6 +455,9 @@ function resize() {
   ctx.imageSmoothingEnabled = false;
   bgTheme = '';
   for (const c of critters) { const z = zones()[c.zone]; c.x = clamp(c.x, z.x, z.x + z.w - 16); c.y = clamp(c.y, z.y, z.y + z.h - 12); c.tx = c.x; c.ty = c.y; c.wait = 0.5; }
+  // resizing wipes the canvas: draw the farm again straight away, so a blank frame never shows
+  // (this happens when the bar under the farm switches between the next goal and an alert)
+  if (G.s && $('title').classList.contains('hide')) render();
 }
 window.addEventListener('resize', resize);
 if (window.ResizeObserver) new ResizeObserver(resize).observe($('canvaswrap'));

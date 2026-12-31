@@ -45,7 +45,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 #coopbar button.full small { color: #ff9a8a; }
 #coopbar button.locked { opacity: .35; }
 #coopbar button.next { opacity: .85; border-style: dashed; }
-#alert { margin: 6px 8px 6px; min-height: 40px; display: flex; align-items: center; gap: 8px; border: 3px solid var(--line); border-radius: 12px; background: var(--panel); padding: 6px 10px; font-weight: 700; font-size: 13px; }
+#alert { margin: 6px 8px 6px; min-height: 52px; display: flex; align-items: center; gap: 8px; border: 3px solid var(--line); border-radius: 12px; background: var(--panel); padding: 6px 10px; font-weight: 700; font-size: 13px; }
 #alert.warn { border-color: var(--bad); background: #5a2a22; animation: pulse .8s infinite alternate; }
 #alert span { flex: 1; }
 #alert button { flex: none; border: 2px solid #3b7a2c; background: #4a9a38; border-radius: 8px; padding: 6px 10px; font-weight: 800; }

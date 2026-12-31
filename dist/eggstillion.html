@@ -56,7 +56,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 #coopbar button.full small { color: #ff9a8a; }
 #coopbar button.locked { opacity: .35; }
 #coopbar button.next { opacity: .85; border-style: dashed; }
-#alert { margin: 6px 8px 6px; min-height: 40px; display: flex; align-items: center; gap: 8px; border: 3px solid var(--line); border-radius: 12px; background: var(--panel); padding: 6px 10px; font-weight: 700; font-size: 13px; }
+#alert { margin: 6px 8px 6px; min-height: 52px; display: flex; align-items: center; gap: 8px; border: 3px solid var(--line); border-radius: 12px; background: var(--panel); padding: 6px 10px; font-weight: 700; font-size: 13px; }
 #alert.warn { border-color: var(--bad); background: #5a2a22; animation: pulse .8s infinite alternate; }
 #alert span { flex: 1; }
 #alert button { flex: none; border: 2px solid #3b7a2c; background: #4a9a38; border-radius: 8px; padding: 6px 10px; font-weight: 800; }
@@ -13327,6 +13327,9 @@ function resize() {
   ctx.imageSmoothingEnabled = false;
   bgTheme = '';
   for (const c of critters) { const z = zones()[c.zone]; c.x = clamp(c.x, z.x, z.x + z.w - 16); c.y = clamp(c.y, z.y, z.y + z.h - 12); c.tx = c.x; c.ty = c.y; c.wait = 0.5; }
+  // resizing wipes the canvas: draw the farm again straight away, so a blank frame never shows
+  // (this happens when the bar under the farm switches between the next goal and an alert)
+  if (G.s && $('title').classList.contains('hide')) render();
 }
 window.addEventListener('resize', resize);
 if (window.ResizeObserver) new ResizeObserver(resize).observe($('canvaswrap'));
