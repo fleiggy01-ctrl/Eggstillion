@@ -39,7 +39,7 @@ Made by Busted Plugger Studios.
 
 **Screenshot captions:**
 - 00: No thoughts. Just eggs.
-- 01: Tap to hatch, collect the eggs
+- 01: Tap the farmhouse to hatch faster
 - 02: Day and night, by your clock
 - 03: Build six coops and upgrade them
 - 04: Dress up your rooster

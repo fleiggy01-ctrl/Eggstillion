@@ -39,7 +39,7 @@ Von Busted Plugger Studios.
 
 **Screenshot captions:**
 - 00: Kein Denken. Nur Eier.
-- 01: Tippen, ausbrüten, sammeln
+- 01: Tippe aufs Haus, um schneller zu brüten
 - 02: Tag und Nacht nach deiner Uhr
 - 03: Sechs Ställe zum Ausbauen
 - 04: Zieh deinen Hahn an

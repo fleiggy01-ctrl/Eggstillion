@@ -39,7 +39,7 @@ Feito pela Busted Plugger Studios.
 
 **Screenshot captions:**
 - 00: Sem pensar. Só ovos.
-- 01: Toque para chocar e coletar
+- 01: Toque na casa para chocar mais rápido
 - 02: Dia e noite pelo seu relógio
 - 03: Seis galinheiros para melhorar
 - 04: Vista o seu galo

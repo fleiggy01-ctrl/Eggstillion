@@ -39,7 +39,7 @@ Hecho por Busted Plugger Studios.
 
 **Screenshot captions:**
 - 00: Sin pensar. Solo huevos.
-- 01: Toca para incubar y recoger
+- 01: Toca la casa para incubar más rápido
 - 02: Día y noche según tu reloj
 - 03: Seis corrales por mejorar
 - 04: Viste a tu gallo

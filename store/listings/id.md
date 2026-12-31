@@ -39,7 +39,7 @@ Dibuat oleh Busted Plugger Studios.
 
 **Screenshot captions:**
 - 00: Tanpa pikir. Cukup telur.
-- 01: Ketuk, tetaskan, ambil telur
+- 01: Ketuk rumah agar cepat menetas
 - 02: Siang dan malam sesuai jam
 - 03: Bangun enam kandang, upgrade
 - 04: Dandani jagomu
