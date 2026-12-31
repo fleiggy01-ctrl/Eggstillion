@@ -368,7 +368,7 @@ html.hc .chip.on, html.hc .seg button.on, html.hc #tabs button.on { outline: 3px
 @media (min-width: 560px) and (max-width: 699px) and (min-height: 640px) {
   #app { max-width: 680px; }
   #hud, #tabs, #farmbar, #coopbar, #toasts { zoom: 1.15; }
-  #modalcard { zoom: 1.1; }
+  #modalcard { zoom: calc(1.1 * var(--text)); }
 }
 
 /* ---------- Guided start (js/tutorial.js) ---------- */
@@ -393,10 +393,36 @@ html.hc #tut .tutbubble { border-color: #000; }
   #app { max-width: 820px; }
   #hud, #tabs, #farmbar, #coopbar, #alert, #sheet, #toasts, #tut .tutbubble { zoom: 1.5; }
   #sheet { left: 6px; right: 6px; }
-  #modalcard { zoom: 1.4; }
+  #modalcard { zoom: calc(1.4 * var(--text)); }
 }
 /* link buttons (Help & questions, Send feedback) look like the other buttons */
 a.chip { display: block; box-sizing: border-box; color: var(--ink); text-decoration: none; text-align: center; }
+
+/* ---------- Text size (Settings) ---------- */
+:root { --text: 1; }
+#sheetbody, #modalcard, #toasts, #tut .tutbubble { zoom: var(--text); }
+
+/* ---------- Daily gift calendar, weekend events, the cash boost chip, the collection ---------- */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+.calday { position: relative; display: grid; justify-items: center; gap: 2px; padding: 5px 0 6px; background: var(--panel2); border: 2px solid var(--line); border-radius: 5px; }
+.calday small { font-size: 9px; color: var(--dim); }
+.calday .pi { width: 14px; height: 14px; }
+.calday b { font-family: var(--pixel); font-weight: 400; font-size: clamp(10px, 3.2vw, 13px); white-space: nowrap; }
+.calday.got { opacity: .45; }
+.calday.got::after { content: ''; position: absolute; top: 3px; right: 3px; width: 8px; height: 7px; background: var(--good);
+  clip-path: polygon(0 3px, 2px 3px, 3px 5px, 6px 0, 8px 0, 8px 1px, 3px 7px, 2px 7px, 0 4px); }
+.calday.now { border-color: var(--accent); background: #6d5030; animation: calpulse .7s infinite alternate; }
+@keyframes calpulse { to { box-shadow: 0 0 0 2px var(--accent); } }
+.big.wide { width: 100%; }
+.note.event { padding: 6px 8px; background: rgba(0,0,0,.25); border-radius: 5px; box-shadow: inset 0 0 0 2px var(--accent); color: var(--ink); }
+.note.event[hidden] { display: none; }
+#boostchip { flex: none; border: 2px solid var(--accent); background: #6d5030; color: var(--ink); border-radius: 5px; padding: 1px 6px; font: 600 11px/1.3 var(--pixel); white-space: nowrap; }
+#boostchip[hidden] { display: none; }
+#boostchip .pi { width: 12px; height: 12px; vertical-align: -2px; }
+.row.book .info { width: 100%; }
+.row.book .bar { margin: 4px 0; }
+.row.book small.next { color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .calday.now { animation: none; } }
 </style>
 </head>
 <body>
@@ -413,6 +439,7 @@ a.chip { display: block; box-sizing: border-box; color: var(--ink); text-decorat
       <div id="farmbar">
         <span id="farmname">Humble Henhouse Farm</span>
         <div class="bar"><i id="farmfill"></i><em id="farmpct"></em></div>
+        <button id="boostchip" type="button" hidden aria-label="Cash boost"></button>
       </div>
       <div id="canvaswrap"><canvas id="game" width="192" height="300" role="img" aria-label="Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs."></canvas></div>
       <div id="coopbar" aria-label="Choose which coop new chickens walk to"></div>
@@ -1150,6 +1177,58 @@ const LANG_ES = {
   "Purchase support ID (include it if you email us):": "ID de soporte de compras (inclúyelo si nos escribes):",
   "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Política de privacidad</1>",
   "Ad privacy choices": "Opciones de privacidad de anuncios",
+  "Open it in the Daily tab. A new gift every day you play.": "Ábrelo en la pestaña Diario. Un regalo nuevo cada día que juegues.",
+  "Open it": "Ábrelo",
+  "Later": "Luego",
+  "A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.": "¡Te espera un regalo! Vuelve cada día que juegues para el siguiente. Si faltas un día, tu calendario no se reinicia.",
+  "Day {0}": "Día {0}",
+  "{0} min": "{0} min",
+  "Come back tomorrow for your next gift. Missing a day never resets your calendar.": "Vuelve mañana por tu próximo regalo. Si faltas un día, tu calendario no se reinicia.",
+  "Starter Pack": "Pack inicial",
+  "Open": "Abrir",
+  "Watch the whole ad to get the reward.": "Mira el anuncio completo para recibir la recompensa.",
+  "Cash boost": "Impulso de dinero",
+  "Your daily gift is ready!": "¡Tu regalo diario está listo!",
+  "Daily gift": "Regalo diario",
+  "Open today's gift: {0} skill coins": "Abre el regalo de hoy: {0} monedas de talento",
+  "Daily challenges": "Retos diarios",
+  "Gift: {0} skill coins!": "¡Regalo: {0} monedas de talento!",
+  "Collected today": "Recogido hoy",
+  "Free rewards": "Premios gratis",
+  "Watch an ad: egg cash {0} for {1} hours": "Mira un anuncio: dinero de huevos {0} durante {1} horas",
+  "Specials": "Ofertas",
+  "Egg cash {0} forever, plus the {1} (only in this pack).": "Dinero de huevos {0} para siempre, más el {1} (solo en este pack).",
+  "Egg Jar": "Hucha de huevo",
+  "It saves {0} skill coin for every skill coin you earn while playing. Open it to get them all. It opens at {1}.": "Guarda {0} moneda de talento por cada moneda de talento que ganes jugando. Ábrela para recibirlas todas. Se abre en {1}.",
+  "Collection": "Colección",
+  "Golden Straw Hat": "Sombrero de paja dorado",
+  "You have {0} of {1} looks. Farms, achievements and the Store unlock the rest.": "Tienes {0} de {1} looks. Las granjas, los logros y la tienda desbloquean el resto.",
+  "{0} (Buy farm {1})": "{0} (Compra la granja {1})",
+  "Text size: normal": "Tamaño del texto: normal",
+  "Text size: large": "Tamaño del texto: grande",
+  "Text size: larger": "Tamaño del texto: más grande",
+  "On now: {0} {1} left. Another ad adds {2} hours, up to {3}.": "Activo ahora: quedan {0} {1}. Otro anuncio suma {2} horas, hasta {3}.",
+  "Stacks up to {0} hours. {1} ads left today.": "Se acumula hasta {0} horas. Hoy quedan {1} anuncios.",
+  "The boost already has {0} hours on it.": "El impulso ya tiene {0} horas.",
+  "Egg cash {0} for {1} {2}!": "¡Dinero de huevos {0} durante {1} {2}!",
+  "Starter Pack: egg cash {0}, and the {1} is in your wardrobe!": "Pack inicial: dinero de huevos {0}, ¡y el {1} ya está en tu armario!",
+  "{0} skill coins from the Egg Jar!": "¡{0} monedas de talento de la hucha de huevo!",
+  "The Egg Jar opens once it holds {0} skill coins.": "La hucha de huevo se abre cuando tiene {0} monedas de talento.",
+  "Open today's gift: {0} minutes of earnings": "Abre el regalo de hoy: {0} minutos de ganancias",
+  "Open today's gift: egg cash {0} for {1} hours": "Abre el regalo de hoy: dinero de huevos {0} durante {1} horas",
+  "Gift: {0} minutes of earnings!": "¡Regalo: {0} minutos de ganancias!",
+  "Gift: egg cash {0} for {1} hours!": "¡Regalo: dinero de huevos {0} durante {1} horas!",
+  "[i0] <1>Golden Egg Festival</1>: Golden eggs turn up twice as often this weekend. Ends in {0} {1}.": "[i0] <1>Festival del Huevo Dorado</1>: los huevos dorados aparecen el doble este fin de semana. Termina en {0} {1}.",
+  "Golden Egg Festival! Golden eggs turn up twice as often this weekend.": "¡Festival del Huevo Dorado! Los huevos dorados aparecen el doble este fin de semana.",
+  "[i0] <1>Farm Fair weekend</1>: Every new farm you buy this weekend gives twice the skill coins. Ends in {0} {1}.": "[i0] <1>Fin de semana de la Feria de la Granja</1>: cada granja nueva que compres este fin de semana da el doble de monedas de talento. Termina en {0} {1}.",
+  "Farm Fair weekend! Every new farm you buy this weekend gives twice the skill coins.": "¡Fin de semana de la Feria de la Granja! Cada granja nueva que compres este fin de semana da el doble de monedas de talento.",
+  "{0} (In the Store)": "{0} (En la tienda)",
+  "{0} (Starter Pack)": "{0} (Pack inicial)",
+  "{0} (Achievement: {1})": "{0} (Logro: {1})",
+  "All collected!": "¡Todo recogido!",
+  "Watch an ad: double it ({0})": "Mira un anuncio: duplícalo ({0})",
+  "{0} cash!": "¡{0} de dinero!",
+  "The balloon dropped {0} skill coins!": "¡El globo soltó {0} monedas de talento!",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -1821,6 +1900,58 @@ const LANG_PT = {
   "Purchase support ID (include it if you email us):": "ID de suporte da compra (inclua se você nos enviar um e-mail):",
   "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Política de privacidade</1>",
   "Ad privacy choices": "Opções de privacidade de anúncios",
+  "Open it in the Daily tab. A new gift every day you play.": "Abra na aba Diárias. Um presente novo todo dia que você jogar.",
+  "Open it": "Abrir",
+  "Later": "Depois",
+  "A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.": "Um presente está esperando! Volte todo dia que jogar para ganhar o próximo. Perder um dia nunca zera o seu calendário.",
+  "Day {0}": "Dia {0}",
+  "{0} min": "{0} min",
+  "Come back tomorrow for your next gift. Missing a day never resets your calendar.": "Volte amanhã para ganhar o próximo presente. Perder um dia nunca zera o seu calendário.",
+  "Starter Pack": "Pacote Inicial",
+  "Open": "Abrir",
+  "Watch the whole ad to get the reward.": "Veja o anúncio inteiro para ganhar a recompensa.",
+  "Cash boost": "Bônus de dinheiro",
+  "Your daily gift is ready!": "Seu presente diário está pronto!",
+  "Daily gift": "Presente diário",
+  "Open today's gift: {0} skill coins": "Abra o presente de hoje: {0} Moedas de Habilidade",
+  "Daily challenges": "Desafios diários",
+  "Gift: {0} skill coins!": "Presente: {0} Moedas de Habilidade!",
+  "Collected today": "Coletado hoje",
+  "Free rewards": "Prêmios grátis",
+  "Watch an ad: egg cash {0} for {1} hours": "Veja um anúncio: dinheiro dos ovos {0} por {1} horas",
+  "Specials": "Ofertas",
+  "Egg cash {0} forever, plus the {1} (only in this pack).": "Dinheiro dos ovos {0} para sempre, mais o {1} (só neste pacote).",
+  "Egg Jar": "Pote de Ovo",
+  "It saves {0} skill coin for every skill coin you earn while playing. Open it to get them all. It opens at {1}.": "Guarda {0} Moeda de Habilidade para cada Moeda de Habilidade que você ganha jogando. Abra para pegar todas. Abre em {1}.",
+  "Collection": "Coleção",
+  "Golden Straw Hat": "Chapéu de Palha Dourado",
+  "You have {0} of {1} looks. Farms, achievements and the Store unlock the rest.": "Você tem {0} de {1} visuais. Fazendas, conquistas e a Loja liberam o resto.",
+  "{0} (Buy farm {1})": "{0} (Compre a fazenda {1})",
+  "Text size: normal": "Tamanho do texto: normal",
+  "Text size: large": "Tamanho do texto: grande",
+  "Text size: larger": "Tamanho do texto: maior",
+  "On now: {0} {1} left. Another ad adds {2} hours, up to {3}.": "Ativo agora: faltam {0} {1}. Outro anúncio soma {2} horas, até {3}.",
+  "Stacks up to {0} hours. {1} ads left today.": "Acumula até {0} horas. Restam {1} anúncios hoje.",
+  "The boost already has {0} hours on it.": "O bônus já tem {0} horas.",
+  "Egg cash {0} for {1} {2}!": "Dinheiro dos ovos {0} por {1} {2}!",
+  "Starter Pack: egg cash {0}, and the {1} is in your wardrobe!": "Pacote Inicial: dinheiro dos ovos {0}, e o {1} já está no seu guarda-roupa!",
+  "{0} skill coins from the Egg Jar!": "{0} Moedas de Habilidade do Pote de Ovo!",
+  "The Egg Jar opens once it holds {0} skill coins.": "O Pote de Ovo abre quando tiver {0} Moedas de Habilidade.",
+  "Open today's gift: {0} minutes of earnings": "Abra o presente de hoje: {0} minutos de ganhos",
+  "Open today's gift: egg cash {0} for {1} hours": "Abra o presente de hoje: dinheiro dos ovos {0} por {1} horas",
+  "Gift: {0} minutes of earnings!": "Presente: {0} minutos de ganhos!",
+  "Gift: egg cash {0} for {1} hours!": "Presente: dinheiro dos ovos {0} por {1} horas!",
+  "[i0] <1>Golden Egg Festival</1>: Golden eggs turn up twice as often this weekend. Ends in {0} {1}.": "[i0] <1>Festival do Ovo Dourado</1>: ovos dourados aparecem o dobro neste fim de semana. Termina em {0} {1}.",
+  "Golden Egg Festival! Golden eggs turn up twice as often this weekend.": "Festival do Ovo Dourado! Ovos dourados aparecem o dobro neste fim de semana.",
+  "[i0] <1>Farm Fair weekend</1>: Every new farm you buy this weekend gives twice the skill coins. Ends in {0} {1}.": "[i0] <1>Fim de semana da Feira da Fazenda</1>: cada fazenda nova que você comprar neste fim de semana dá o dobro de Moedas de Habilidade. Termina em {0} {1}.",
+  "Farm Fair weekend! Every new farm you buy this weekend gives twice the skill coins.": "Fim de semana da Feira da Fazenda! Cada fazenda nova que você comprar neste fim de semana dá o dobro de Moedas de Habilidade.",
+  "{0} (In the Store)": "{0} (Na Loja)",
+  "{0} (Starter Pack)": "{0} (Pacote Inicial)",
+  "{0} (Achievement: {1})": "{0} (Conquista: {1})",
+  "All collected!": "Tudo coletado!",
+  "Watch an ad: double it ({0})": "Veja um anúncio: dobre ({0})",
+  "{0} cash!": "{0} de dinheiro!",
+  "The balloon dropped {0} skill coins!": "O balão soltou {0} Moedas de Habilidade!",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -2493,6 +2624,58 @@ const LANG_DE = {
   "Purchase support ID (include it if you email us):": "Support-ID für Käufe (gib sie an, wenn du uns mailst):",
   "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Datenschutzerklärung</1>",
   "Ad privacy choices": "Datenschutzoptionen für Werbung",
+  "Open it in the Daily tab. A new gift every day you play.": "Öffne es im Tab Täglich. Jeden Spieltag ein neues Geschenk.",
+  "Open it": "Öffnen",
+  "Later": "Später",
+  "A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.": "Ein Geschenk wartet! Komm an jedem Spieltag wieder für das nächste. Ein verpasster Tag setzt deinen Kalender nie zurück.",
+  "Day {0}": "Tag {0}",
+  "{0} min": "{0} Min.",
+  "Come back tomorrow for your next gift. Missing a day never resets your calendar.": "Komm morgen für dein nächstes Geschenk wieder. Ein verpasster Tag setzt deinen Kalender nie zurück.",
+  "Starter Pack": "Starterpaket",
+  "Open": "Öffnen",
+  "Watch the whole ad to get the reward.": "Sieh die ganze Werbung, um die Belohnung zu bekommen.",
+  "Cash boost": "Geld-Boost",
+  "Your daily gift is ready!": "Dein Tagesgeschenk ist bereit!",
+  "Daily gift": "Tagesgeschenk",
+  "Open today's gift: {0} skill coins": "Öffne das heutige Geschenk: {0} Skill-Münzen",
+  "Daily challenges": "Tagesaufgaben",
+  "Gift: {0} skill coins!": "Geschenk: {0} Skill-Münzen!",
+  "Collected today": "Heute geholt",
+  "Free rewards": "Gratis-Belohnungen",
+  "Watch an ad: egg cash {0} for {1} hours": "Sieh dir Werbung an: Eiergeld {0} für {1} Stunden",
+  "Specials": "Angebote",
+  "Egg cash {0} forever, plus the {1} (only in this pack).": "Eiergeld {0} für immer, plus der {1} (nur in diesem Paket).",
+  "Egg Jar": "Eier-Glas",
+  "It saves {0} skill coin for every skill coin you earn while playing. Open it to get them all. It opens at {1}.": "Spart {0} Skill-Münze für jede Skill-Münze, die du beim Spielen verdienst. Öffne es, um alle zu bekommen. Es öffnet sich bei {1}.",
+  "Collection": "Sammlung",
+  "Golden Straw Hat": "Goldener Strohhut",
+  "You have {0} of {1} looks. Farms, achievements and the Store unlock the rest.": "Du hast {0} von {1} Looks. Höfe, Erfolge und der Shop schalten den Rest frei.",
+  "{0} (Buy farm {1})": "{0} (Kaufe Hof {1})",
+  "Text size: normal": "Textgröße: normal",
+  "Text size: large": "Textgröße: groß",
+  "Text size: larger": "Textgröße: größer",
+  "On now: {0} {1} left. Another ad adds {2} hours, up to {3}.": "Läuft jetzt: noch {0} {1}. Weitere Werbung gibt {2} Stunden dazu, bis zu {3}.",
+  "Stacks up to {0} hours. {1} ads left today.": "Sammelt bis zu {0} Stunden. Heute noch {1} Werbungen.",
+  "The boost already has {0} hours on it.": "Der Boost hat schon {0} Stunden.",
+  "Egg cash {0} for {1} {2}!": "Eiergeld {0} für {1} {2}!",
+  "Starter Pack: egg cash {0}, and the {1} is in your wardrobe!": "Starterpaket: Eiergeld {0}, und der {1} ist in deiner Garderobe!",
+  "{0} skill coins from the Egg Jar!": "{0} Skill-Münzen aus dem Eier-Glas!",
+  "The Egg Jar opens once it holds {0} skill coins.": "Das Eier-Glas öffnet sich bei {0} Skill-Münzen.",
+  "Open today's gift: {0} minutes of earnings": "Öffne das heutige Geschenk: {0} Minuten Einnahmen",
+  "Open today's gift: egg cash {0} for {1} hours": "Öffne das heutige Geschenk: Eiergeld {0} für {1} Stunden",
+  "Gift: {0} minutes of earnings!": "Geschenk: {0} Minuten Einnahmen!",
+  "Gift: egg cash {0} for {1} hours!": "Geschenk: Eiergeld {0} für {1} Stunden!",
+  "[i0] <1>Golden Egg Festival</1>: Golden eggs turn up twice as often this weekend. Ends in {0} {1}.": "[i0] <1>Goldeneier-Fest</1>: Goldene Eier tauchen dieses Wochenende doppelt so oft auf. Endet in {0} {1}.",
+  "Golden Egg Festival! Golden eggs turn up twice as often this weekend.": "Goldeneier-Fest! Goldene Eier tauchen dieses Wochenende doppelt so oft auf.",
+  "[i0] <1>Farm Fair weekend</1>: Every new farm you buy this weekend gives twice the skill coins. Ends in {0} {1}.": "[i0] <1>Hofmarkt-Wochenende</1>: Jeder neue Hof, den du dieses Wochenende kaufst, gibt doppelt so viele Skill-Münzen. Endet in {0} {1}.",
+  "Farm Fair weekend! Every new farm you buy this weekend gives twice the skill coins.": "Hofmarkt-Wochenende! Jeder neue Hof, den du dieses Wochenende kaufst, gibt doppelt so viele Skill-Münzen.",
+  "{0} (In the Store)": "{0} (Im Shop)",
+  "{0} (Starter Pack)": "{0} (Starterpaket)",
+  "{0} (Achievement: {1})": "{0} (Erfolg: {1})",
+  "All collected!": "Alles geholt!",
+  "Watch an ad: double it ({0})": "Sieh dir Werbung an: verdopple ({0})",
+  "{0} cash!": "{0} Geld!",
+  "The balloon dropped {0} skill coins!": "Der Ballon hat {0} Skill-Münzen fallen lassen!",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -3149,6 +3332,58 @@ const LANG_ID = {
   "Purchase support ID (include it if you email us):": "ID dukungan pembelian (sertakan jika kamu mengirim email ke kami):",
   "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Kebijakan privasi</1>",
   "Ad privacy choices": "Pilihan privasi iklan",
+  "Open it in the Daily tab. A new gift every day you play.": "Buka di tab Harian. Hadiah baru setiap hari kamu bermain.",
+  "Open it": "Buka",
+  "Later": "Nanti",
+  "A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.": "Ada hadiah menunggu! Datang lagi setiap hari untuk hadiah berikutnya. Bolos sehari tidak akan mengulang kalendermu.",
+  "Day {0}": "Hari {0}",
+  "{0} min": "{0} mnt",
+  "Come back tomorrow for your next gift. Missing a day never resets your calendar.": "Kembali besok untuk hadiah berikutnya. Bolos sehari tidak akan mengulang kalendermu.",
+  "Starter Pack": "Paket Pemula",
+  "Open": "Buka",
+  "Watch the whole ad to get the reward.": "Tonton iklan sampai habis untuk mendapat hadiah.",
+  "Cash boost": "Boost uang",
+  "Your daily gift is ready!": "Hadiah harianmu sudah siap!",
+  "Daily gift": "Hadiah harian",
+  "Open today's gift: {0} skill coins": "Buka hadiah hari ini: {0} Koin Skill",
+  "Daily challenges": "Tantangan harian",
+  "Gift: {0} skill coins!": "Hadiah: {0} Koin Skill!",
+  "Collected today": "Diambil hari ini",
+  "Free rewards": "Hadiah gratis",
+  "Watch an ad: egg cash {0} for {1} hours": "Tonton iklan: uang telur {0} selama {1} jam",
+  "Specials": "Spesial",
+  "Egg cash {0} forever, plus the {1} (only in this pack).": "Uang telur {0} selamanya, plus {1} (hanya di paket ini).",
+  "Egg Jar": "Toples Telur",
+  "It saves {0} skill coin for every skill coin you earn while playing. Open it to get them all. It opens at {1}.": "Toples ini menabung {0} Koin Skill untuk setiap Koin Skill yang kamu dapat saat bermain. Buka untuk mengambil semuanya. Bisa dibuka di {1}.",
+  "Collection": "Koleksi",
+  "Golden Straw Hat": "Topi Jerami Emas",
+  "You have {0} of {1} looks. Farms, achievements and the Store unlock the rest.": "Kamu punya {0} dari {1} penampilan. Ladang, pencapaian, dan Toko membuka sisanya.",
+  "{0} (Buy farm {1})": "{0} (Beli ladang {1})",
+  "Text size: normal": "Ukuran teks: normal",
+  "Text size: large": "Ukuran teks: besar",
+  "Text size: larger": "Ukuran teks: lebih besar",
+  "On now: {0} {1} left. Another ad adds {2} hours, up to {3}.": "Aktif: sisa {0} {1}. Iklan lagi menambah {2} jam, maksimal {3}.",
+  "Stacks up to {0} hours. {1} ads left today.": "Menumpuk sampai {0} jam. Sisa {1} iklan hari ini.",
+  "The boost already has {0} hours on it.": "Boost sudah punya {0} jam.",
+  "Egg cash {0} for {1} {2}!": "Uang telur {0} selama {1} {2}!",
+  "Starter Pack: egg cash {0}, and the {1} is in your wardrobe!": "Paket Pemula: uang telur {0}, dan {1} sudah ada di lemarimu!",
+  "{0} skill coins from the Egg Jar!": "{0} Koin Skill dari Toples Telur!",
+  "The Egg Jar opens once it holds {0} skill coins.": "Toples Telur terbuka saat berisi {0} Koin Skill.",
+  "Open today's gift: {0} minutes of earnings": "Buka hadiah hari ini: penghasilan {0} menit",
+  "Open today's gift: egg cash {0} for {1} hours": "Buka hadiah hari ini: uang telur {0} selama {1} jam",
+  "Gift: {0} minutes of earnings!": "Hadiah: penghasilan {0} menit!",
+  "Gift: egg cash {0} for {1} hours!": "Hadiah: uang telur {0} selama {1} jam!",
+  "[i0] <1>Golden Egg Festival</1>: Golden eggs turn up twice as often this weekend. Ends in {0} {1}.": "[i0] <1>Festival Telur Emas</1>: Telur emas muncul dua kali lebih sering akhir pekan ini. Berakhir dalam {0} {1}.",
+  "Golden Egg Festival! Golden eggs turn up twice as often this weekend.": "Festival Telur Emas! Telur emas muncul dua kali lebih sering akhir pekan ini.",
+  "[i0] <1>Farm Fair weekend</1>: Every new farm you buy this weekend gives twice the skill coins. Ends in {0} {1}.": "[i0] <1>Akhir pekan Pesta Ladang</1>: Setiap ladang baru yang kamu beli akhir pekan ini memberi Koin Skill dua kali lipat. Berakhir dalam {0} {1}.",
+  "Farm Fair weekend! Every new farm you buy this weekend gives twice the skill coins.": "Akhir pekan Pesta Ladang! Setiap ladang baru yang kamu beli akhir pekan ini memberi Koin Skill dua kali lipat.",
+  "{0} (In the Store)": "{0} (Di Toko)",
+  "{0} (Starter Pack)": "{0} (Paket Pemula)",
+  "{0} (Achievement: {1})": "{0} (Pencapaian: {1})",
+  "All collected!": "Semua terambil!",
+  "Watch an ad: double it ({0})": "Tonton iklan: gandakan ({0})",
+  "{0} cash!": "Uang {0}!",
+  "The balloon dropped {0} skill coins!": "Balon menjatuhkan {0} Koin Skill!",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -3810,6 +4045,58 @@ const LANG_RU = {
   "Purchase support ID (include it if you email us):": "ID поддержки покупки (укажи его, если напишешь нам):",
   "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Политика конфиденциальности</1>",
   "Ad privacy choices": "Настройки рекламной конфиденциальности",
+  "Open it in the Daily tab. A new gift every day you play.": "Открой его во вкладке «Сегодня». Новый подарок каждый день игры.",
+  "Open it": "Открыть",
+  "Later": "Позже",
+  "A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.": "Тебя ждёт подарок! Заходи каждый день, чтобы получить следующий. Пропущенный день не сбрасывает календарь.",
+  "Day {0}": "День {0}",
+  "{0} min": "{0} мин",
+  "Come back tomorrow for your next gift. Missing a day never resets your calendar.": "Приходи завтра за новым подарком. Пропущенный день не сбрасывает календарь.",
+  "Starter Pack": "Стартовый набор",
+  "Open": "Открыть",
+  "Watch the whole ad to get the reward.": "Досмотри рекламу до конца, чтобы получить награду.",
+  "Cash boost": "Буст денег",
+  "Your daily gift is ready!": "Твой ежедневный подарок готов!",
+  "Daily gift": "Подарок дня",
+  "Open today's gift: {0} skill coins": "Открой подарок дня: монет навыков: {0}",
+  "Daily challenges": "Задания дня",
+  "Gift: {0} skill coins!": "Подарок: монет навыков: {0}!",
+  "Collected today": "Получено сегодня",
+  "Free rewards": "Бесплатные награды",
+  "Watch an ad: egg cash {0} for {1} hours": "Посмотри рекламу: деньги за яйца {0} на {1} ч",
+  "Specials": "Акции",
+  "Egg cash {0} forever, plus the {1} (only in this pack).": "Деньги за яйца {0} навсегда и {1} (только в этом наборе).",
+  "Egg Jar": "Банка с яйцами",
+  "It saves {0} skill coin for every skill coin you earn while playing. Open it to get them all. It opens at {1}.": "Копит {0} монету навыков за каждую монету навыков, которую ты зарабатываешь в игре. Открой банку и забери всё. Она открывается при {1}.",
+  "Collection": "Коллекция",
+  "Golden Straw Hat": "Золотая соломенная шляпа",
+  "You have {0} of {1} looks. Farms, achievements and the Store unlock the rest.": "У тебя образов: {0} из {1}. Остальные открываются за фермы, достижения и в магазине.",
+  "{0} (Buy farm {1})": "{0} (купи ферму {1})",
+  "Text size: normal": "Размер текста: обычный",
+  "Text size: large": "Размер текста: большой",
+  "Text size: larger": "Размер текста: огромный",
+  "On now: {0} {1} left. Another ad adds {2} hours, up to {3}.": "Сейчас идёт: осталось {0} {1}. Ещё одна реклама добавит {2} ч, максимум {3}.",
+  "Stacks up to {0} hours. {1} ads left today.": "Суммируется до {0} ч. Реклам на сегодня осталось: {1}.",
+  "The boost already has {0} hours on it.": "В бусте уже {0} ч.",
+  "Egg cash {0} for {1} {2}!": "Деньги за яйца {0} на {1} {2}!",
+  "Starter Pack: egg cash {0}, and the {1} is in your wardrobe!": "Стартовый набор: деньги за яйца {0}, а {1} уже в твоём гардеробе!",
+  "{0} skill coins from the Egg Jar!": "Монет навыков из банки: {0}!",
+  "The Egg Jar opens once it holds {0} skill coins.": "Банка откроется, когда в ней будет монет навыков: {0}.",
+  "Open today's gift: {0} minutes of earnings": "Открой подарок дня: заработок за {0} мин",
+  "Open today's gift: egg cash {0} for {1} hours": "Открой подарок дня: деньги за яйца {0} на {1} ч",
+  "Gift: {0} minutes of earnings!": "Подарок: заработок за {0} мин!",
+  "Gift: egg cash {0} for {1} hours!": "Подарок: деньги за яйца {0} на {1} ч!",
+  "[i0] <1>Golden Egg Festival</1>: Golden eggs turn up twice as often this weekend. Ends in {0} {1}.": "[i0] <1>Фестиваль золотых яиц</1>: в эти выходные золотые яйца появляются вдвое чаще. Закончится через {0} {1}.",
+  "Golden Egg Festival! Golden eggs turn up twice as often this weekend.": "Фестиваль золотых яиц! В эти выходные золотые яйца появляются вдвое чаще.",
+  "[i0] <1>Farm Fair weekend</1>: Every new farm you buy this weekend gives twice the skill coins. Ends in {0} {1}.": "[i0] <1>Выходные фермерской ярмарки</1>: за каждую новую ферму в эти выходные ты получаешь вдвое больше монет навыков. Закончится через {0} {1}.",
+  "Farm Fair weekend! Every new farm you buy this weekend gives twice the skill coins.": "Выходные фермерской ярмарки! За каждую новую ферму в эти выходные ты получаешь вдвое больше монет навыков.",
+  "{0} (In the Store)": "{0} (в магазине)",
+  "{0} (Starter Pack)": "{0} (стартовый набор)",
+  "{0} (Achievement: {1})": "{0} (достижение: {1})",
+  "All collected!": "Всё собрано!",
+  "Watch an ad: double it ({0})": "Посмотри рекламу: удвоить ({0})",
+  "{0} cash!": "Деньги: {0}!",
+  "The balloon dropped {0} skill coins!": "Шар уронил монет навыков: {0}!",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -4491,6 +4778,58 @@ const LANG_HI = {
   "Purchase support ID (include it if you email us):": "खरीदारी सपोर्ट ID (हमें ईमेल करें तो इसे साथ में लिखें):",
   "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>गोपनीयता नीति</1>",
   "Ad privacy choices": "विज्ञापन गोपनीयता विकल्प",
+  "Open it in the Daily tab. A new gift every day you play.": "इसे रोज़ाना टैब में खोलें। खेलने वाले हर दिन नया तोहफ़ा।",
+  "Open it": "इसे खोलें",
+  "Later": "बाद में",
+  "A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.": "एक तोहफ़ा इंतज़ार कर रहा है! अगला पाने के लिए खेलने वाले हर दिन लौटें। एक दिन छूटने पर भी आपका कैलेंडर रीसेट नहीं होता।",
+  "Day {0}": "दिन {0}",
+  "{0} min": "{0} मि.",
+  "Come back tomorrow for your next gift. Missing a day never resets your calendar.": "अगले तोहफ़े के लिए कल लौटें। एक दिन छूटने पर भी आपका कैलेंडर रीसेट नहीं होता।",
+  "Starter Pack": "स्टार्टर पैक",
+  "Open": "खोलें",
+  "Watch the whole ad to get the reward.": "इनाम पाने के लिए पूरा विज्ञापन देखें।",
+  "Cash boost": "कैश बूस्ट",
+  "Your daily gift is ready!": "आपका रोज़ का तोहफ़ा तैयार है!",
+  "Daily gift": "रोज़ का तोहफ़ा",
+  "Open today's gift: {0} skill coins": "आज का तोहफ़ा खोलें: {0} हुनर सिक्के",
+  "Daily challenges": "रोज़ की चुनौतियाँ",
+  "Gift: {0} skill coins!": "तोहफ़ा: {0} हुनर सिक्के!",
+  "Collected today": "आज इकट्ठा किए",
+  "Free rewards": "मुफ़्त इनाम",
+  "Watch an ad: egg cash {0} for {1} hours": "विज्ञापन देखें: {1} घंटे के लिए अंडे का कैश {0}",
+  "Specials": "खास ऑफ़र",
+  "Egg cash {0} forever, plus the {1} (only in this pack).": "अंडे का कैश हमेशा {0}, साथ में {1} (सिर्फ़ इस पैक में)।",
+  "Egg Jar": "अंडों का जार",
+  "It saves {0} skill coin for every skill coin you earn while playing. Open it to get them all. It opens at {1}.": "आप खेलते हुए जितने हुनर सिक्के कमाते हैं, यह हर एक पर {0} हुनर सिक्का जमा करता है। खोलकर सब पाएँ। यह {1} पर खुलता है।",
+  "Collection": "कलेक्शन",
+  "Golden Straw Hat": "सुनहरी भूसे की टोपी",
+  "You have {0} of {1} looks. Farms, achievements and the Store unlock the rest.": "आपके पास {1} में से {0} लुक हैं। बाकी फ़ार्म, उपलब्धियों और स्टोर से खुलते हैं।",
+  "{0} (Buy farm {1})": "{0} (फ़ार्म {1} खरीदें)",
+  "Text size: normal": "टेक्स्ट साइज़: सामान्य",
+  "Text size: large": "टेक्स्ट साइज़: बड़ा",
+  "Text size: larger": "टेक्स्ट साइज़: और बड़ा",
+  "On now: {0} {1} left. Another ad adds {2} hours, up to {3}.": "अभी चालू: {0} {1} बाकी। एक और विज्ञापन से {2} घंटे जुड़ेंगे, ज़्यादा से ज़्यादा {3}।",
+  "Stacks up to {0} hours. {1} ads left today.": "{0} घंटे तक जुड़ता है। आज {1} विज्ञापन बाकी हैं।",
+  "The boost already has {0} hours on it.": "बूस्ट में पहले से {0} घंटे हैं।",
+  "Egg cash {0} for {1} {2}!": "{1} {2} के लिए अंडे का कैश {0}!",
+  "Starter Pack: egg cash {0}, and the {1} is in your wardrobe!": "स्टार्टर पैक: अंडे का कैश {0}, और {1} आपकी अलमारी में है!",
+  "{0} skill coins from the Egg Jar!": "अंडों के जार से {0} हुनर सिक्के!",
+  "The Egg Jar opens once it holds {0} skill coins.": "जार तब खुलता है जब उसमें {0} हुनर सिक्के हों।",
+  "Open today's gift: {0} minutes of earnings": "आज का तोहफ़ा खोलें: {0} मिनट की कमाई",
+  "Open today's gift: egg cash {0} for {1} hours": "आज का तोहफ़ा खोलें: {1} घंटे के लिए अंडे का कैश {0}",
+  "Gift: {0} minutes of earnings!": "तोहफ़ा: {0} मिनट की कमाई!",
+  "Gift: egg cash {0} for {1} hours!": "तोहफ़ा: {1} घंटे के लिए अंडे का कैश {0}!",
+  "[i0] <1>Golden Egg Festival</1>: Golden eggs turn up twice as often this weekend. Ends in {0} {1}.": "[i0] <1>सुनहरा अंडा उत्सव</1>: इस वीकेंड सुनहरे अंडे दोगुना ज़्यादा मिलते हैं। {0} {1} में खत्म।",
+  "Golden Egg Festival! Golden eggs turn up twice as often this weekend.": "सुनहरा अंडा उत्सव! इस वीकेंड सुनहरे अंडे दोगुना ज़्यादा मिलते हैं।",
+  "[i0] <1>Farm Fair weekend</1>: Every new farm you buy this weekend gives twice the skill coins. Ends in {0} {1}.": "[i0] <1>फ़ार्म मेला वीकेंड</1>: इस वीकेंड हर नया फ़ार्म खरीदने पर दोगुने हुनर सिक्के मिलते हैं। {0} {1} में खत्म।",
+  "Farm Fair weekend! Every new farm you buy this weekend gives twice the skill coins.": "फ़ार्म मेला वीकेंड! इस वीकेंड हर नया फ़ार्म खरीदने पर दोगुने हुनर सिक्के मिलते हैं।",
+  "{0} (In the Store)": "{0} (स्टोर में)",
+  "{0} (Starter Pack)": "{0} (स्टार्टर पैक)",
+  "{0} (Achievement: {1})": "{0} (उपलब्धि: {1})",
+  "All collected!": "सब इकट्ठा हो गया!",
+  "Watch an ad: double it ({0})": "विज्ञापन देखें: दोगुना करें ({0})",
+  "{0} cash!": "{0} कैश!",
+  "The balloon dropped {0} skill coins!": "गुब्बारे ने {0} हुनर सिक्के गिराए!",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -5171,6 +5510,58 @@ const LANG_JA = {
   "Purchase support ID (include it if you email us):": "購入サポートID（メールするときは書いてください）:",
   "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>プライバシーポリシー</1>",
   "Ad privacy choices": "広告のプライバシー設定",
+  "Open it in the Daily tab. A new gift every day you play.": "「毎日」タブで開けよう。遊んだ日は毎日新しいプレゼントがもらえます。",
+  "Open it": "開ける",
+  "Later": "あとで",
+  "A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.": "プレゼントが待っています! 遊んだ日は毎日もらえます。1日休んでもカレンダーはリセットされません。",
+  "Day {0}": "{0} 日目",
+  "{0} min": "{0}分",
+  "Come back tomorrow for your next gift. Missing a day never resets your calendar.": "次のプレゼントはまた明日。1日休んでもカレンダーはリセットされません。",
+  "Starter Pack": "スターターパック",
+  "Open": "開く",
+  "Watch the whole ad to get the reward.": "広告を最後まで見るとごほうびがもらえます。",
+  "Cash boost": "現金ブースト",
+  "Your daily gift is ready!": "今日のプレゼントがとどいたよ!",
+  "Daily gift": "毎日プレゼント",
+  "Open today's gift: {0} skill coins": "今日のプレゼントを開ける: スキルコイン {0}",
+  "Daily challenges": "デイリーチャレンジ",
+  "Gift: {0} skill coins!": "プレゼント: スキルコイン {0}!",
+  "Collected today": "今日あつめた分",
+  "Free rewards": "無料ごほうび",
+  "Watch an ad: egg cash {0} for {1} hours": "広告を見る: たまごの現金 {0} を {1} 時間",
+  "Specials": "おトク",
+  "Egg cash {0} forever, plus the {1} (only in this pack).": "たまごの現金 {0} がずっと続く。さらに{1}も(このパックだけ)。",
+  "Egg Jar": "たまごの貯金びん",
+  "It saves {0} skill coin for every skill coin you earn while playing. Open it to get them all. It opens at {1}.": "あそんでスキルコインをかせぐたびに、{0} スキルコインがたまります。開けると全部もらえます。{1} で開きます。",
+  "Collection": "コレクション",
+  "Golden Straw Hat": "金のムギわらぼうし",
+  "You have {0} of {1} looks. Farms, achievements and the Store unlock the rest.": "{1} 個中 {0} 個の見た目を持っています。農場、実績、ストアで残りが手に入ります。",
+  "{0} (Buy farm {1})": "{0} (農場 {1} を買う)",
+  "Text size: normal": "文字サイズ: ふつう",
+  "Text size: large": "文字サイズ: 大",
+  "Text size: larger": "文字サイズ: 特大",
+  "On now: {0} {1} left. Another ad adds {2} hours, up to {3}.": "いま発動中: 残り {0} {1}。もう一度広告を見ると {2} 時間のびます(最大 {3})。",
+  "Stacks up to {0} hours. {1} ads left today.": "最大 {0} 時間までためられます。今日はあと {1} 回見られます。",
+  "The boost already has {0} hours on it.": "ブーストはすでに {0} 時間ぶんあります。",
+  "Egg cash {0} for {1} {2}!": "たまごの現金 {0} を {1} {2}!",
+  "Starter Pack: egg cash {0}, and the {1} is in your wardrobe!": "スターターパック: たまごの現金 {0}、{1}もクローゼットに入ったよ!",
+  "{0} skill coins from the Egg Jar!": "たまごの貯金びんからスキルコイン {0}!",
+  "The Egg Jar opens once it holds {0} skill coins.": "貯金びんはスキルコインが {0} たまると開きます。",
+  "Open today's gift: {0} minutes of earnings": "今日のプレゼントを開ける: {0} 分ぶんの収入",
+  "Open today's gift: egg cash {0} for {1} hours": "今日のプレゼントを開ける: たまごの現金 {0} を {1} 時間",
+  "Gift: {0} minutes of earnings!": "プレゼント: {0} 分ぶんの収入!",
+  "Gift: egg cash {0} for {1} hours!": "プレゼント: たまごの現金 {0} を {1} 時間!",
+  "[i0] <1>Golden Egg Festival</1>: Golden eggs turn up twice as often this weekend. Ends in {0} {1}.": "[i0] <1>黄金のたまご祭り</1>: 今週末は黄金のたまごが2倍出ます。あと {0} {1}。",
+  "Golden Egg Festival! Golden eggs turn up twice as often this weekend.": "黄金のたまご祭り! 今週末は黄金のたまごが2倍出ます。",
+  "[i0] <1>Farm Fair weekend</1>: Every new farm you buy this weekend gives twice the skill coins. Ends in {0} {1}.": "[i0] <1>ファームフェア週末</1>: 今週末に農場を買うと、スキルコインが2倍もらえます。あと {0} {1}。",
+  "Farm Fair weekend! Every new farm you buy this weekend gives twice the skill coins.": "ファームフェア週末! 今週末に農場を買うと、スキルコインが2倍もらえます。",
+  "{0} (In the Store)": "{0} (ストア)",
+  "{0} (Starter Pack)": "{0} (スターターパック)",
+  "{0} (Achievement: {1})": "{0} (実績: {1})",
+  "All collected!": "すべて回収ずみ!",
+  "Watch an ad: double it ({0})": "広告を見る: 2倍にする ({0})",
+  "{0} cash!": "{0} の現金!",
+  "The balloon dropped {0} skill coins!": "気球がスキルコインを {0} 落としました!",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -5833,6 +6224,58 @@ const LANG_KO = {
   "Purchase support ID (include it if you email us):": "구매 지원 ID (이메일을 보낼 때 함께 적어 주세요):",
   "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>개인정보 처리방침</1>",
   "Ad privacy choices": "광고 개인정보 선택",
+  "Open it in the Daily tab. A new gift every day you play.": "매일 탭에서 열어요. 플레이하는 날마다 새 선물이 있어요.",
+  "Open it": "열기",
+  "Later": "나중에",
+  "A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.": "선물이 기다리고 있어요! 플레이하는 날마다 와서 다음 선물을 받으세요. 하루 빠져도 달력은 처음으로 돌아가지 않아요.",
+  "Day {0}": "{0}일째",
+  "{0} min": "{0}분",
+  "Come back tomorrow for your next gift. Missing a day never resets your calendar.": "내일 다음 선물을 받으러 오세요. 하루 빠져도 달력은 처음으로 돌아가지 않아요.",
+  "Starter Pack": "스타터 팩",
+  "Open": "열기",
+  "Watch the whole ad to get the reward.": "광고를 끝까지 보면 보상을 받아요.",
+  "Cash boost": "현금 부스트",
+  "Your daily gift is ready!": "오늘의 선물이 도착했어요!",
+  "Daily gift": "매일 선물",
+  "Open today's gift: {0} skill coins": "오늘의 선물 열기: 스킬 코인 {0}개",
+  "Daily challenges": "일일 도전",
+  "Gift: {0} skill coins!": "선물: 스킬 코인 {0}개!",
+  "Collected today": "오늘 모은 것",
+  "Free rewards": "무료 보상",
+  "Watch an ad: egg cash {0} for {1} hours": "광고 보기: 알 현금 {0}, {1}시간",
+  "Specials": "특별 상품",
+  "Egg cash {0} forever, plus the {1} (only in this pack).": "알 현금 {0} 영구 적용, 그리고 {1} (이 팩에서만).",
+  "Egg Jar": "알 저금통",
+  "It saves {0} skill coin for every skill coin you earn while playing. Open it to get them all. It opens at {1}.": "플레이하며 스킬 코인을 1개 얻을 때마다 {0}개씩 모아요. 열면 모두 받아요. {1}에 열려요.",
+  "Collection": "컬렉션",
+  "Golden Straw Hat": "황금 밀짚모자",
+  "You have {0} of {1} looks. Farms, achievements and the Store unlock the rest.": "모습 {1}개 중 {0}개를 갖고 있어요. 농장, 업적, 상점에서 나머지를 얻어요.",
+  "{0} (Buy farm {1})": "{0} (농장 {1} 구매)",
+  "Text size: normal": "글자 크기: 보통",
+  "Text size: large": "글자 크기: 크게",
+  "Text size: larger": "글자 크기: 더 크게",
+  "On now: {0} {1} left. Another ad adds {2} hours, up to {3}.": "지금 적용 중: {0} {1} 남음. 광고를 또 보면 {2}시간 늘어나요 (최대 {3}).",
+  "Stacks up to {0} hours. {1} ads left today.": "최대 {0}시간까지 쌓여요. 오늘 광고 {1}번 남았어요.",
+  "The boost already has {0} hours on it.": "부스트가 이미 {0}시간 쌓여 있어요.",
+  "Egg cash {0} for {1} {2}!": "알 현금 {0}, {1} {2}!",
+  "Starter Pack: egg cash {0}, and the {1} is in your wardrobe!": "스타터 팩: 알 현금 {0}, 그리고 {1}이 옷장에 들어왔어요!",
+  "{0} skill coins from the Egg Jar!": "알 저금통에서 스킬 코인 {0}개!",
+  "The Egg Jar opens once it holds {0} skill coins.": "알 저금통은 스킬 코인이 {0}개 모이면 열려요.",
+  "Open today's gift: {0} minutes of earnings": "오늘의 선물 열기: {0}분 수익",
+  "Open today's gift: egg cash {0} for {1} hours": "오늘의 선물 열기: 알 현금 {0}, {1}시간",
+  "Gift: {0} minutes of earnings!": "선물: {0}분 수익!",
+  "Gift: egg cash {0} for {1} hours!": "선물: 알 현금 {0}, {1}시간!",
+  "[i0] <1>Golden Egg Festival</1>: Golden eggs turn up twice as often this weekend. Ends in {0} {1}.": "[i0] <1>황금 알 축제</1>: 이번 주말엔 황금 알이 두 배로 자주 나와요. {0} {1} 후 끝나요.",
+  "Golden Egg Festival! Golden eggs turn up twice as often this weekend.": "황금 알 축제! 이번 주말엔 황금 알이 두 배로 자주 나와요.",
+  "[i0] <1>Farm Fair weekend</1>: Every new farm you buy this weekend gives twice the skill coins. Ends in {0} {1}.": "[i0] <1>농장 박람회 주말</1>: 이번 주말에 새 농장을 사면 스킬 코인을 두 배로 받아요. {0} {1} 후 끝나요.",
+  "Farm Fair weekend! Every new farm you buy this weekend gives twice the skill coins.": "농장 박람회 주말! 이번 주말에 새 농장을 사면 스킬 코인을 두 배로 받아요.",
+  "{0} (In the Store)": "{0} (상점)",
+  "{0} (Starter Pack)": "{0} (스타터 팩)",
+  "{0} (Achievement: {1})": "{0} (업적: {1})",
+  "All collected!": "모두 받았어요!",
+  "Watch an ad: double it ({0})": "광고 보기: 두 배로 받기 ({0})",
+  "{0} cash!": "{0} 현금!",
+  "The balloon dropped {0} skill coins!": "열기구가 스킬 코인 {0}개를 떨어뜨렸어요!",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -6487,6 +6930,58 @@ const LANG_ZH = {
   "Purchase support ID (include it if you email us):": "购买支持 ID（给我们发邮件时请附上）：",
   "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>Privacy policy</1>": "Eggstillion {0} · © {1} Busted Plugger Studios[i0]<1>隐私政策</1>",
   "Ad privacy choices": "广告隐私选项",
+  "Open it in the Daily tab. A new gift every day you play.": "在“每日”页面打开。每天玩都有新礼物。",
+  "Open it": "打开它",
+  "Later": "稍后",
+  "A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.": "有一份礼物在等你！每天来玩就能领下一份。漏掉一天也不会重置日历。",
+  "Day {0}": "第 {0} 天",
+  "{0} min": "{0}分钟",
+  "Come back tomorrow for your next gift. Missing a day never resets your calendar.": "明天再来领下一份礼物。漏掉一天也不会重置日历。",
+  "Starter Pack": "新手礼包",
+  "Open": "打开",
+  "Watch the whole ad to get the reward.": "看完整个广告才能得到奖励。",
+  "Cash boost": "现金加成",
+  "Your daily gift is ready!": "你的每日礼物到啦！",
+  "Daily gift": "每日礼物",
+  "Open today's gift: {0} skill coins": "打开今日礼物：{0} 个技能币",
+  "Daily challenges": "每日挑战",
+  "Gift: {0} skill coins!": "礼物：{0} 个技能币！",
+  "Collected today": "今日已领取",
+  "Free rewards": "免费奖励",
+  "Watch an ad: egg cash {0} for {1} hours": "看广告：蛋现金 {0}，持续 {1} 小时",
+  "Specials": "特惠",
+  "Egg cash {0} forever, plus the {1} (only in this pack).": "蛋现金 {0} 永久有效，还送{1}（仅限此礼包）。",
+  "Egg Jar": "蛋罐",
+  "It saves {0} skill coin for every skill coin you earn while playing. Open it to get them all. It opens at {1}.": "你玩游戏时每赚 1 个技能币，它就存入 {0} 个。打开即可全部拿走。存到 {1} 时可打开。",
+  "Collection": "收藏",
+  "Golden Straw Hat": "金色草帽",
+  "You have {0} of {1} looks. Farms, achievements and the Store unlock the rest.": "你拥有 {0}/{1} 个造型。农场、成就和商店可解锁其余造型。",
+  "{0} (Buy farm {1})": "{0}（购买农场 {1}）",
+  "Text size: normal": "文字大小：正常",
+  "Text size: large": "文字大小：大",
+  "Text size: larger": "文字大小：更大",
+  "On now: {0} {1} left. Another ad adds {2} hours, up to {3}.": "正在生效：剩余 {0}{1}。再看一次广告增加 {2} 小时，最多 {3}。",
+  "Stacks up to {0} hours. {1} ads left today.": "最多叠加 {0} 小时。今天还能看 {1} 次广告。",
+  "The boost already has {0} hours on it.": "加成已有 {0} 小时。",
+  "Egg cash {0} for {1} {2}!": "蛋现金 {0}，持续 {1}{2}！",
+  "Starter Pack: egg cash {0}, and the {1} is in your wardrobe!": "新手礼包：蛋现金 {0}，{1}已放进你的衣橱！",
+  "{0} skill coins from the Egg Jar!": "蛋罐里有 {0} 个技能币！",
+  "The Egg Jar opens once it holds {0} skill coins.": "蛋罐存到 {0} 个技能币才能打开。",
+  "Open today's gift: {0} minutes of earnings": "打开今日礼物：{0} 分钟收益",
+  "Open today's gift: egg cash {0} for {1} hours": "打开今日礼物：蛋现金 {0}，持续 {1} 小时",
+  "Gift: {0} minutes of earnings!": "礼物：{0} 分钟收益！",
+  "Gift: egg cash {0} for {1} hours!": "礼物：蛋现金 {0}，持续 {1} 小时！",
+  "[i0] <1>Golden Egg Festival</1>: Golden eggs turn up twice as often this weekend. Ends in {0} {1}.": "[i0] <1>金蛋节</1>：本周末金蛋出现的次数翻倍。{0}{1}后结束。",
+  "Golden Egg Festival! Golden eggs turn up twice as often this weekend.": "金蛋节！本周末金蛋出现的次数翻倍。",
+  "[i0] <1>Farm Fair weekend</1>: Every new farm you buy this weekend gives twice the skill coins. Ends in {0} {1}.": "[i0] <1>农场集市周末</1>：本周末每买一个新农场，技能币翻倍。{0}{1}后结束。",
+  "Farm Fair weekend! Every new farm you buy this weekend gives twice the skill coins.": "农场集市周末！本周末每买一个新农场，技能币翻倍。",
+  "{0} (In the Store)": "{0}（商店）",
+  "{0} (Starter Pack)": "{0}（新手礼包）",
+  "{0} (Achievement: {1})": "{0}（成就：{1}）",
+  "All collected!": "全部领完啦！",
+  "Watch an ad: double it ({0})": "看广告：翻倍（{0}）",
+  "{0} cash!": "{0} 现金！",
+  "The balloon dropped {0} skill coins!": "热气球掉下了 {0} 个技能币！",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -7031,6 +7526,8 @@ const FARM_REWARDS = [];   // FARM_REWARDS[k - 1] = { slot, id } is unlocked by 
   FEATHERS.push(...farmItems.feather); THEMES.push(...farmItems.theme); HATS.push(...farmItems.hat);
   COSTUMES.push(...farmItems.costume); ACCS.push(...farmItems.acc); COMBS.push(...farmItems.comb);
 }
+// only in the Starter Pack (Store)
+HATS.push({ id: 'golden_straw', name: 'Golden Straw Hat', kind: 'straw', tint: { a: '#ffd84a', b: '#c0392b' }, icon: '' });
 // How each cosmetic is obtained: 'free' (everyone has it), an achievement id, or a price in US cents for an
 // in-app purchase. Cosmetics never change how the game plays. Skill coins are only spent in the skill tree.
 const SRC = {
@@ -7044,6 +7541,7 @@ const SRC = {
   'hat:pirate': 199, 'hat:tophat': 199, 'hat:wizard': 299, 'hat:viking': 299, 'hat:crown': 499,
   'costume:tuxedo': 299, 'costume:cape': 299, 'costume:pirate': 399, 'costume:armor': 499,
   'acc:monocle': 99, 'acc:phones': 199, 'acc:medal': 199,
+  'hat:golden_straw': 'starter',
   'theme:sunset': 299, 'theme:desert': 299, 'theme:night': 399, 'theme:candy': 499,
 };
 const ITEMS = { feather: FEATHERS, comb: COMBS, hat: HATS, costume: COSTUMES, acc: ACCS, theme: THEMES };
@@ -7052,7 +7550,7 @@ for (const [slotId, list] of Object.entries(ITEMS)) {
     if (it.src === 'farm') { it.product = `item_${slotId}_${it.id}`; continue; }
     const s = SRC[`${slotId}:${it.id}`];
     if (s === undefined) throw new Error(`no source for ${slotId}:${it.id}`);
-    it.src = s === 'free' ? 'free' : typeof s === 'number' ? 'iap' : 'ach';
+    it.src = s === 'free' ? 'free' : s === 'starter' ? 'starter' : typeof s === 'number' ? 'iap' : 'ach';
     if (it.src === 'iap') it.price = s;
     if (it.src === 'ach') it.ach = s;
     it.product = `item_${slotId}_${it.id}`;
@@ -7187,9 +7685,37 @@ const COIN_PACKS = [
 const firstId = (id) => `${id}_first`;
 
 // ---- Rewarded ads: opt-in only, in the Android app. A few free skill coins a day. ----
-const ADS = { coins: 2, perDay: 10 };
+const ADS = { coins: 2, perDay: 10 };   // rewarded ads (all kinds share the daily limit)
 
-return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,FARM_REWARDS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS};
+// ---- Extras (ported from Spudillion) ----
+// Cash boost from a rewarded ad: egg cash x2 for 4 hours, stacking up to 8 hours.
+const BOOST = { mult: 2, hours: 4, maxHours: 8 };
+// Starter Pack (one purchase): egg cash x2 forever, plus the Golden Straw Hat, which can't be got any other way.
+const STARTER = { id: 'starter_pack', price: 499, cashMult: 2, grants: 'hat:golden_straw' };
+// Egg Jar: fills with 1 skill coin for every skill coin earned while playing; buy it to open it. Each opening
+// makes the next jar bigger and adds a bonus.
+const JAR = { id: 'egg_jar', price: 299, min: 60, cap: 300, capPerLevel: 50, bonusPerLevel: 0.1 };
+// Daily gift calendar, a 7-day cycle. cash: minutes of earnings; boost: hours of cash x2.
+const CALENDAR = [{ coins: 10 }, { cash: 10 }, { coins: 15 }, { boost: 2 }, { coins: 20 }, { cash: 30 }, { coins: 50 }];
+// The hot-air balloon that drifts over the farm now and then (every 8-15 minutes of play). Tap it for
+// 2 minutes of earnings, and sometimes 2 skill coins.
+const VISITOR = { every: [480, 900], cross: 24, cashMinutes: 2, coinChance: 0.15, coins: 2 };
+
+// ---- Weekend events (free, Saturday and Sunday in Australian eastern time), alternating each week ----
+const EVENTS = {
+  golden: { name: 'Golden Egg Festival', desc: 'Golden eggs turn up twice as often this weekend.' },
+  farms: { name: 'Farm Fair weekend', desc: 'Every new farm you buy this weekend gives twice the skill coins.' },
+};
+function eventNow(now = Date.now()) {
+  const d = new Date(now + 10 * 3600e3), dow = d.getUTCDay();  // AEST
+  if (dow !== 6 && dow !== 0) return null;
+  const sat = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - (dow === 0 ? 1 : 0)) - 10 * 3600e3;
+  const week = Math.floor((sat + 10 * 3600e3) / (7 * 86400e3));
+  const id = week % 2 ? 'farms' : 'golden';
+  return { id, ...EVENTS[id], ends: sat + 2 * 86400e3 };
+}
+
+return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,THEMES,FARM_REWARDS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,PRODUCTS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,STARTER,JAR,CALENDAR,VISITOR,EVENTS,eventNow};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences (upgrades, skills, achievements, looks, farms), so the
@@ -7209,7 +7735,7 @@ return {gameNames};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, } = M_data;
+const { MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, } = M_data;
 
 const { rng, dayKey, setNumberStyle } = M_util;
 
@@ -7244,8 +7770,13 @@ function newState() {
     look: { ...DEFAULT_LOOK },
     owned: {},                // purchased cosmetics: { 'hat:crown': 1 }
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, textSize: 1, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
     seenIntro: false,
+    boostUntil: 0,            // ad boost: egg cash x2 until this time (ms)
+    jar: 0, jarLevel: 0,      // Egg Jar
+    cal: { day: '', n: 0 },   // daily gift calendar: last day claimed and gifts claimed so far
+    giftOffered: '',          // the day the "your gift is ready" popup was shown
+    eventSeen: 0,             // the weekend event already announced (its end time)
     tut: 0,                   // guided start step (99 = done)
     playTime: 0,              // seconds played with the game open (Me > My stats)
     seenBuild: 0,             // newest build whose "What's new" the player has seen
@@ -7289,10 +7820,13 @@ function recalc() {
   st.autoCollect = hu('autocollect') > 0;
   st.collectEvery = Math.max(0.5, COLLECT_BASE * Math.pow(0.85, hu('collector')) * M('collect'));
   st.farmMult = Math.pow(1 + FARM_BONUS + A('farmb'), s.farms);
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult;
+  st.boost = (s.boostUntil || 0) > Date.now() ? BOOST.mult : 1;
+  st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter;
   st.tapBonus = 1 + A('tap');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline'));
-  st.goldenChance = Math.min(0.15, GOLDEN_CHANCE + A('gold'));
+  const fest = eventNow() && eventNow().id === 'golden';
+  st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1));
   st.discount = Math.min(0.9, A('discount'));
   st.coopDisc = Math.min(0.9, A('coopdisc'));
   st.farmDisc = Math.min(0.9, A('farmdisc'));
@@ -7383,6 +7917,7 @@ function tapCoop(i) {
     golden = goldenValue(G.s.farms) + (G.st.fx.add.goldv || 0);
     if (Math.random() < (G.st.fx.add.jackpot || 0)) golden *= 5;
     G.s.coins += golden;
+    fillJar(golden);
     G.s.goldens++;
     dailyAdd('golden', 1);
   }
@@ -7396,6 +7931,7 @@ function collectAll() {
 }
 
 function tick(dt) {
+  if (G.st.boost > 1 && (G.s.boostUntil || 0) <= Date.now()) recalc(); // cash boost ended
   const s = G.s;
   if (G.hatchCd > 0) G.hatchCd = Math.max(0, G.hatchCd - dt);
   s.coops.forEach((c, i) => {
@@ -7502,9 +8038,10 @@ const farmCoinsAt = (n) => farmCoins(n) + (G.st.fx.add.farmcoins || 0);
 function buyFarm() {
   const s = G.s;
   if (!canBuyFarm()) return false;
-  const gain = farmCoinsAt(s.farms);
+  const gain = farmCoinsAt(s.farms) * (eventNow() && eventNow().id === 'farms' ? 2 : 1);
   s.farms++;
   s.coins += gain;
+  fillJar(gain);
   s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
   s.coops = freshCoops();
   s.hu = {};
@@ -7540,7 +8077,7 @@ function checkAchievements() {
   for (const a of ACHIEVEMENTS) {
     if (s.ach[a.id] || statValue(a.stat) < a.goal) continue;
     s.ach[a.id] = 1;
-    if (a.reward.coins) s.coins += a.reward.coins;
+    if (a.reward.coins) { s.coins += a.reward.coins; fillJar(a.reward.coins); }
     else s.owned[`${a.reward.slot}:${a.reward.id}`] = 1;
     fresh.push(a);
     emit('achievement', { a });
@@ -7569,13 +8106,78 @@ function adsLeftToday() {
   const a = G.s.ads;
   return a.day === dayKey() ? Math.max(0, ADS.perDay - a.count) : ADS.perDay;
 }
-function creditAdReward() {
+// kind: 'coins' (ADS.coins skill coins), 'boost' (cash x2 for BOOST.hours) or 'double' (doubles the cash in `off`,
+// the welcome-back summary). Returns what was given (0 when nothing could be).
+function creditAdReward(kind = 'coins', off = null) {
   if (adsLeftToday() <= 0) return 0;
+  let got = 0;
+  if (kind === 'coins') { G.s.coins += ADS.coins; got = ADS.coins; }
+  else if (kind === 'boost') got = addBoost();
+  else if (kind === 'double') got = creditOfflineDouble(off);
+  if (!got) return 0;
   const a = G.s.ads, today = dayKey();
   if (a.day !== today) { a.day = today; a.count = 0; }
   a.count++;
-  G.s.coins += ADS.coins;
-  return ADS.coins;
+  return got;
+}
+
+// ---------- cash boost (rewarded ad, daily gift) ----------
+function addBoost(now = Date.now(), hours = BOOST.hours) {
+  const s = G.s, from = Math.max(now, s.boostUntil || 0);
+  s.boostUntil = Math.min(now + BOOST.maxHours * 3600e3, from + hours * 3600e3);
+  recalc();
+  return s.boostUntil - now;
+}
+const boostLeft = (now = Date.now()) => Math.max(0, ((G.s.boostUntil || 0) - now) / 1000);
+const canBoost = (now = Date.now()) => boostLeft(now) < BOOST.maxHours * 3600 - 60;
+// welcome back: an ad doubles the cash earned while away (once)
+function creditOfflineDouble(off) {
+  if (!off || !(off.cash > 0) || off.doubled) return 0;
+  off.doubled = true; G.s.cash += off.cash; return off.cash;
+}
+// what the farm earns a second, for gifts and the balloon (at least 1)
+const incomePerSec = () => Math.max(1, G.st.cashRate);
+
+// ---------- daily gift calendar ----------
+const calReady = () => (G.s.cal || {}).day !== dayKey();
+const calIndex = () => ((G.s.cal && G.s.cal.n) || 0) % CALENDAR.length;
+function claimCal() {
+  if (!calReady()) return null;
+  const g = CALENDAR[calIndex()], s = G.s, out = { ...g };
+  if (g.coins) { s.coins += g.coins; fillJar(g.coins); }
+  if (g.cash) { out.cashAmt = incomePerSec() * 60 * g.cash; s.cash += out.cashAmt; }
+  if (g.boost) addBoost(Date.now(), g.boost);
+  s.cal = { day: dayKey(), n: ((s.cal && s.cal.n) || 0) + 1 };
+  return out;
+}
+
+// ---------- the balloon ----------
+function creditVisitor(rnd = Math.random) {
+  const cash = incomePerSec() * 60 * VISITOR.cashMinutes, coins = rnd() < VISITOR.coinChance ? VISITOR.coins : 0;
+  G.s.cash += cash;
+  if (coins) { G.s.coins += coins; fillJar(coins); }
+  return { cash, coins };
+}
+
+// ---------- Egg Jar and Starter Pack (in-app purchases) ----------
+const jarCap = () => JAR.cap + JAR.capPerLevel * (G.s.jarLevel || 0);
+const jarPayout = () => Math.floor((G.s.jar || 0) * (1 + JAR.bonusPerLevel * (G.s.jarLevel || 0)));
+const jarReady = () => (G.s.jar || 0) >= JAR.min;
+function fillJar(n) { G.s.jar = Math.min(jarCap(), (G.s.jar || 0) + n); }
+// Egg Jar bought: pay out what's in it (with its level bonus), once per store transaction.
+function creditJar(txId) {
+  if (!txId || G.s.credited[txId]) return 0;
+  G.s.credited[txId] = 1;
+  const coins = jarPayout();
+  G.s.coins += coins; G.s.jar = 0; G.s.jarLevel = (G.s.jarLevel || 0) + 1;
+  return coins;
+}
+const ownsStarter = () => !!G.s.purchases[STARTER.id];
+function grantStarter() {
+  const [slot, id] = STARTER.grants.split(':');
+  G.s.purchases[STARTER.id] = 1; G.s.owned[`${slot}:${id}`] = 1;
+  recalc();
+  return true;
 }
 // Real-money purchases (see shop.js) end up here once the store confirms them.
 function grantProduct(productId) {
@@ -7632,6 +8234,7 @@ function claimDaily(i) {
   G.s.claims++;
   const r = dailyReward(t);
   G.s.coins += r;
+  fillJar(r);
   return r;
 }
 
@@ -7743,7 +8346,7 @@ function load() {
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
-  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut']) s[k] = fix(s[k]);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut', 'boostUntil', 'jar', 'jarLevel']) s[k] = fix(s[k]);
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
   s.coops.forEach((c, i) => {
     c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
@@ -7776,7 +8379,7 @@ function sanitizeNumbers() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked'];
+const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal'];
 function resetSave() {
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
@@ -7791,7 +8394,7 @@ function resetSave() {
   sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -9420,9 +10023,9 @@ const M_shop = (() => {
 // then paste the RevenueCat public SDK key below.
 //
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
-const { PRODUCTS, COIN_PACKS, firstId, priceText } = M_data;
+const { PRODUCTS, COIN_PACKS, firstId, priceText, STARTER, JAR } = M_data;
 
-const { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward } = M_state;
+const { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, grantStarter, ownsStarter, creditJar, jarReady } = M_state;
 
 
 const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
@@ -9439,7 +10042,7 @@ const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* i
 const shop = { available: false, products: new Map(), busy: false, adReady: false, adBusy: false, consentOk: false };
 const ITEM_IDS = PRODUCTS.map((p) => p.id);
 const PACK_IDS = COIN_PACKS.flatMap((p) => [p.id, firstId(p.id)]);
-const IDS = [...ITEM_IDS, ...PACK_IDS];
+const IDS = [...ITEM_IDS, ...PACK_IDS, STARTER.id, JAR.id];
 
 // RevenueCat error codes; native rejections carry them as strings.
 const ERR = { CANCELLED: '1', STORE_PROBLEM: '2', NOT_ALLOWED: '3', UNAVAILABLE: '5', ALREADY_OWNED: '6', NETWORK: '10', PENDING: '20', CONFIG: '23' };
@@ -9465,9 +10068,11 @@ function applyCustomerInfo(info) {
   for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) ids.add(tx.productIdentifier);
   let n = 0;
   for (const id of ids) if (ITEM_IDS.includes(id) && !G.s.purchases[id] && grantProduct(id)) n++;
+  if (ids.has(STARTER.id) && !ownsStarter() && grantStarter()) n++;
   // Coin packs are consumables: each store transaction pays out exactly once.
   for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) {
     if (PACK_IDS.includes(tx.productIdentifier) && creditCoinPack(tx.productIdentifier, tx.transactionIdentifier)) n++;
+    if (tx.productIdentifier === JAR.id && creditJar(tx.transactionIdentifier)) n++;
   }
   return n;
 }
@@ -9506,16 +10111,18 @@ async function buy(thing) {
   if (!Purchases || !shop.available) return { ok: false, message: 'Purchases are available in the Android app.' };
   const product = shop.products.get(id);
   if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
+  if (id === JAR.id && !jarReady()) return { ok: false, message: `The Egg Jar opens once it holds ${JAR.min} skill coins.` };
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
     const res = await Purchases.purchaseStoreProduct({ product });
-    if (PACK_IDS.includes(id)) {
-      const txId = res.transaction && res.transaction.transactionIdentifier;
-      if (txId) creditCoinPack(id, txId);
-    } else grantProduct(id);
+    const txId = res.transaction && res.transaction.transactionIdentifier;
+    if (PACK_IDS.includes(id)) { if (txId) creditCoinPack(id, txId); }
+    else if (id === JAR.id) { if (txId) res.jarCoins = creditJar(txId); }
+    else if (id === STARTER.id) grantStarter();
+    else grantProduct(id);
     applyCustomerInfo(res.customerInfo);
-    return { ok: true, message: null };
+    return { ok: true, message: null, jarCoins: res.jarCoins || 0 };
   } catch (e) {
     return { ok: false, message: purchaseErrorMessage(e) };
   } finally {
@@ -9570,8 +10177,9 @@ async function loadAd() {
   changed();
 }
 
-// Only ever called from the player's tap on "Watch". Returns { ok, coins?, message? }.
-async function watchAd() {
+// Only ever called from the player's tap on "Watch". kind: 'coins', 'boost' or 'double' (with the welcome-back
+// summary `off`). Returns { ok, got?, message? }.
+async function watchAd(kind = 'coins', off = null) {
   const { AdMob } = P();
   if (!AdMob || !ADMOB_REWARDED_UNIT) return { ok: false, message: 'Ads are available in the Android app.' };
   if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ads for today. Come back tomorrow!' };
@@ -9582,9 +10190,9 @@ async function watchAd() {
   try {
     const reward = await AdMob.showRewardVideoAd();
     shop.adReady = false;
-    if (!reward) return { ok: false, message: 'Watch the whole ad to earn skill coins.' };
-    const coins = creditAdReward();
-    return { ok: coins > 0, coins };
+    if (!reward) return { ok: false, message: 'Watch the whole ad to get the reward.' };
+    const got = creditAdReward(kind, off);
+    return { ok: got > 0, got, coins: kind === 'coins' ? got : 0 };
   } catch (e) {
     shop.adReady = false;
     return { ok: false, message: 'The ad could not play. Try again in a moment.' };
@@ -9612,9 +10220,9 @@ return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,pur
 })();
 const M_ui = (() => {
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
-const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, capAt, BUILD, goldenValue, themeDef, itemOf, eggValue, priceText, GAME, } = M_data;
+const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, capAt, BUILD, goldenValue, themeDef, itemOf, eggValue, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS: REWARDS, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, } = M_state;
+const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex, } = M_state;
 
 const { fmt, fmtTime, setNumberStyle } = M_util;
 
@@ -9928,6 +10536,9 @@ function updateHud() {
     $('farmfill').style.width = pct + '%';
     $('farmpct').innerHTML = allFarmsOwned() ? 'All 100 farms owned!' : `Next farm ${ico('cash')} ${fmt(cost)}`;
   }
+  // cash boost: a small chip with the time left (tap it for the Store)
+  const bl = boostLeft(), chip = $('boostchip'), bkey = bl > 0 ? Math.ceil(bl / 60) : 0;
+  if (chip._k !== bkey) { chip._k = bkey; chip.hidden = !bl; if (bl) chip.innerHTML = `x${BOOST.mult} ${ico('cash')} <span>${fmtTime(bl)}</span>`; }
   // coop chips and the alert banner
   const n = ownedCount();
   const nests = s.coops.map((c, i) => (c.own ? `${c.chickens}/${st.coop[i].cap}/${Math.floor(c.eggs) >= st.coop[i].eggCap ? 1 : 0}` : '')).join(',');
@@ -9984,6 +10595,7 @@ const TITLES = { coops: 'Coops', house: 'Farmhouse', skills: 'Skill Tree', farms
 const TAB_ICONS = { coops: 'coop', house: 'house', skills: 'skills', farms: 'farm', daily: 'daily', ranks: 'ranks', me: 'me' };
 
 function initTabs() {
+  $('boostchip').onclick = () => openStore('coins');
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => openTab(b.dataset.tab); b.querySelector('span').innerHTML = ico(TAB_ICONS[b.dataset.tab]); });
   document.querySelectorAll('[data-ico]').forEach((e) => { e.innerHTML = ico(e.dataset.ico); });
   $('sheetclose').onclick = closeSheet;
@@ -10352,6 +10964,73 @@ function adRow(refresh) {
   };
   return { row, update };
 }
+// Store > Coins: an ad for a cash boost
+function boostRow(refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('cash')));
+  const info = el('div', 'info', `<b>Watch an ad: egg cash x${BOOST.mult} for ${BOOST.hours} hours</b><small class="adnote"></small>`);
+  row.appendChild(info);
+  const btn = el('button', 'buy', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    if (!canBoost()) { toast(`The boost already has ${BOOST.maxHours} hours on it.`); return; }
+    const r = await watchAd('boost');
+    if (r.ok) { sfx.golden(); toast(`Egg cash x${BOOST.mult} for ${fmtTime(boostLeft())}!`, 'cash'); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  const update = () => {
+    const left = adsLeftToday(), on = boostLeft();
+    info.querySelector('.adnote').textContent = !adsEnabled() ? 'Ads are available in the Android app.'
+      : on > 0 ? `On now: ${fmtTime(on)} left. Another ad adds ${BOOST.hours} hours, up to ${BOOST.maxHours}.` : `Stacks up to ${BOOST.maxHours} hours. ${left} ads left today.`;
+    btn.className = 'buy' + (!adsEnabled() || left <= 0 || shop.adBusy || !canBoost() ? ' no' : '');
+    btn.innerHTML = `Watch<small>x${BOOST.mult} ${ico('cash')}</small>`;
+  };
+  return { row, update };
+}
+// Store > Coins: the Starter Pack and the Egg Jar
+function starterRow(refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('star')));
+  row.appendChild(el('div', 'info', '<b>Starter Pack</b><small>Egg cash x2 forever, plus the Golden Straw Hat (only in this pack).</small>'));
+  const btn = el('button', 'buy coin', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    if (ownsStarter()) return;
+    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    const r = await buyProduct({ id: STARTER.id });
+    if (r.ok) { sfx.unlock(); toast('Starter Pack: egg cash x2, and the Golden Straw Hat is in your wardrobe!', 'star'); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  const update = () => {
+    const own = ownsStarter();
+    btn.className = 'buy' + (own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
+    btn.innerHTML = own ? `${ico('check')} Owned` : `Buy<small>${priceOf({ id: STARTER.id, price: STARTER.price })}</small>`;
+  };
+  return { row, update };
+}
+function jarRow(refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('egg')));
+  const info = el('div', 'info', '<b>Egg Jar</b><small class="jarnote"></small><div class="bar"><i></i><em></em></div>');
+  row.appendChild(info);
+  const btn = el('button', 'buy coin', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    const r = await buyProduct({ id: JAR.id });
+    if (r.ok) { sfx.unlock(); toast(`+${fmt(r.jarCoins || 0)} skill coins from the Egg Jar!`, 'coin'); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  const update = () => {
+    const jar = Math.floor(G.s.jar || 0), cap = jarCap();
+    info.querySelector('.jarnote').textContent = `It saves 1 skill coin for every skill coin you earn while playing. Open it to get them all. It opens at ${JAR.min}.`;
+    info.querySelector('i').style.width = Math.min(100, (jar / cap) * 100) + '%';
+    info.querySelector('em').textContent = `${fmt(jar)} / ${fmt(cap)}`;
+    btn.className = 'buy coin' + (!shop.available || !jarReady() ? ' no' : '');
+    btn.innerHTML = `Open<small>${priceOf({ id: JAR.id, price: JAR.price })}</small>`;
+  };
+  return { row, update };
+}
 function panelStore() {
   const root = el('div');
   const intro = el('div', 'note');
@@ -10367,17 +11046,21 @@ function panelStore() {
     privacy.onclick = async () => { if (!(await adPrivacyOptions())) toast('No ad privacy choices are needed where you are.'); };
     root.appendChild(privacy);
   }
-  let rows = [], packs = [], adUpdate = null;
+  let rows = [], packs = [], adUpdate = null, extra = [];
   const draw = () => {
-    list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; adUpdate = null;
+    list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; adUpdate = null; extra = [];
     [{ id: 'coins', label: 'Coins' }, ...SLOTS].forEach((sl) => {
       const b = el('button', 'chip' + (sl.id === storeSlot ? ' on' : ''), sl.label);
       b.onclick = () => { if (storeSlot !== sl.id) buzz('tick'); storeSlot = sl.id; draw(); fadeIn(list); };
       tabs.appendChild(b);
     });
     if (storeSlot === 'coins') {
-      list.appendChild(el('div', 'branch', 'Free skill coins'));
+      list.appendChild(el('div', 'branch', 'Free rewards'));
       const ad = adRow(draw); adUpdate = ad.update; list.appendChild(ad.row);
+      const bo = boostRow(draw); extra.push(bo.update); list.appendChild(bo.row);
+      list.appendChild(el('div', 'branch', 'Specials'));
+      const sp = starterRow(draw); extra.push(sp.update); list.appendChild(sp.row);
+      const jr = jarRow(draw); extra.push(jr.update); list.appendChild(jr.row);
       list.appendChild(el('div', 'branch', 'Skill coin packs'));
       COIN_PACKS.forEach((p) => { const r = packRow(p, draw); packs.push({ p, ...r }); list.appendChild(r.row); });
     } else {
@@ -10395,6 +11078,7 @@ function panelStore() {
       : 'Outfits and farm themes for your rooster. They only change looks and never change how the game plays. Many more can be earned for free with achievements (Me tab).';
     foot.textContent = shop.available ? 'Purchases go through Google Play. Tap Restore purchases on a new phone.' : 'Purchases are available in the Android app. You can look at everything here.';
     if (adUpdate) adUpdate();
+    extra.forEach((f) => f());
     packs.forEach(({ p, btn, offer }) => {
       const o = packOffer(p);
       btn.className = 'buy coin' + (!shop.available ? ' no' : '');
@@ -10415,8 +11099,28 @@ function panelStore() {
 }
 
 // ---------- daily / ranks ----------
+const giftText = (g) => (g.coins ? `${g.coins} skill coins` : g.cash ? `${g.cash} minutes of earnings` : `egg cash x${BOOST.mult} for ${g.boost} hours`);
 function panelDaily() {
   const root = el('div');
+  // daily gift calendar
+  root.appendChild(el('div', 'branch', `${ico('daily')} Daily gift`));
+  const giftHead = root.appendChild(el('div', 'note'));
+  const cal = root.appendChild(el('div', 'cal'));
+  const giftBtn = root.appendChild(el('button', 'big wide', ''));
+  giftBtn.onclick = () => { const g = claimCal(); if (g) { sfx.golden(); buzz('medium'); toast(`Gift: ${giftText(g)}!`, 'star'); save(); update(); } };
+  let calKey = '';
+  const giftRows = () => {
+    const at = calIndex(), ready = calReady(), key = `${at}|${ready}`;
+    if (key === calKey) return;
+    calKey = key;
+    giftHead.textContent = ready ? 'A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.' : 'Come back tomorrow for your next gift. Missing a day never resets your calendar.';
+    cal.innerHTML = CALENDAR.map((g, i) => `<div class="calday${i < at || (i === at && !ready) ? ' got' : ''}${i === at && ready ? ' now' : ''}"><small>Day ${i + 1}</small>${ico(g.coins ? 'coin' : g.cash ? 'cash' : 'star')}<b>${g.coins ? g.coins : g.cash ? `${g.cash} min` : `x${BOOST.mult}`}</b></div>`).join('');
+    giftBtn.innerHTML = ready ? `Open today's gift: ${giftText(CALENDAR[at])}` : `${ico('check')} Collected today`;
+    giftBtn.classList.toggle('no', !ready);
+  };
+  // this weekend's free event
+  const ev = root.appendChild(el('div', 'note event'));
+  root.appendChild(el('div', 'branch', `${ico('ranks')} Daily challenges`));
   const head = el('div', 'note');
   root.appendChild(head);
   const rows = G.s.daily.tasks.map((t, i) => {
@@ -10440,6 +11144,10 @@ function panelDaily() {
     const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     head.textContent = `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus coins on every claim).`;
     rows.forEach((f) => f());
+    giftRows();
+    const e = eventNow();
+    ev.hidden = !e;
+    if (e) ev.innerHTML = `${ico('star')} <b>${e.name}</b>: ${e.desc} Ends in ${fmtTime((e.ends - Date.now()) / 1000)}.`;
   };
   return { el: root, update };
 }
@@ -10487,13 +11195,14 @@ function buildCustomiser({ first = false, onDone, doneText } = {}) {
     ITEMS[sl.id].forEach((it) => {
       const own = owns(sl.id, it.id);
       if (!own && first) return;
-      const how = it.src === 'iap' ? priceText(it.price) : it.src === 'farm' ? `Farm ${it.farm + 1}` : 'Achievement';
+      const how = it.src === 'iap' ? priceText(it.price) : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
       const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${how}</small>`);
       if (own) {
         b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
         b.classList.toggle('on', G.s.look[sl.id] === it.id);
         btns.push({ b, it });
       } else if (it.src === 'iap') b.onclick = () => openStore(sl.id, it.id);
+      else if (it.src === 'starter') b.onclick = () => openStore('coins');
       else if (it.src === 'farm') b.onclick = () => toast(`Buy farm ${it.farm + 1} (the ${farmName(it.farm)}) to unlock ${it.name}.`);
       else b.onclick = () => { const a = ACHIEVEMENTS.find((x) => x.id === it.ach); toast(`Achievement: ${a.name}. ${achText(a)}.`); };
       if (own) wrap.appendChild(b); else { lockedWrap.appendChild(b); lockedCount++; }
@@ -10620,6 +11329,8 @@ function myStats() {
   modal(`<h3>${ico('ranks')} My stats</h3><p class="note">Playing on ${farmName(s.farms)}</p><div class="statgrid">${rows.map(([ic, label, v]) => `<div class="statrow">${ico(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`, 'Close');
 }
 
+// Text size (Settings): panels, popups and messages grow; the farm and top bar stay the same
+function applyTextSize() { document.documentElement.style.setProperty('--text', String(G.s.settings.textSize || 1)); }
 // High contrast (Settings): stronger outlines and solid backgrounds
 function applyContrast() { document.documentElement.classList.toggle('hc', !!G.s.settings.contrast); }
 
@@ -10674,6 +11385,12 @@ function buildSettings(card, done) {
   bat.onclick = () => { st.battery = !st.battery; batLabel(); buzz('tick'); save(); };
   batLabel();
   card.appendChild(bat);
+  const ts = el('button', 'chip', '');
+  const TS = [[1, 'Text size: normal'], [1.15, 'Text size: large'], [1.3, 'Text size: larger']];
+  const tsLabel = () => { ts.textContent = (TS.find((x) => x[0] === st.textSize) || TS[0])[1]; };
+  ts.onclick = () => { const i = TS.findIndex((x) => x[0] === st.textSize); st.textSize = TS[(i + 1) % TS.length][0]; applyTextSize(); tsLabel(); buzz('tick'); save(); };
+  tsLabel();
+  card.appendChild(ts);
   const dn = el('button', 'chip', '');
   const dnLabel = () => { dn.textContent = st.daynight !== false ? 'Day and night: on' : 'Day and night: off'; };
   dn.onclick = () => { st.daynight = st.daynight === false; dnLabel(); buzz('tick'); save(); };
@@ -10828,19 +11545,38 @@ function panelMe(opts = {}) {
   const show = (v) => {
     meView = v;
     seg.innerHTML = '';
-    [['wear', 'Wardrobe'], ['ach', 'Achievements']].forEach(([id, name]) => {
+    [['wear', 'Wardrobe'], ['book', 'Collection'], ['ach', 'Achievements']].forEach(([id, name]) => {
       const b = el('button', id === v ? 'on' : '', name);
       b.onclick = () => show(id);
       seg.appendChild(b);
     });
     body.innerHTML = '';
-    sub = v === 'ach' ? panelAchievements() : panelWardrobe();
+    sub = v === 'ach' ? panelAchievements() : v === 'book' ? panelCollection() : panelWardrobe();
     body.appendChild(sub.el);
     fadeIn(sub.el);
     if (sub.update) sub.update();
   };
   show(meView);
   return { el: root, update: () => { if (sub && sub.update) sub.update(); } };
+}
+// Me > Collection: every look in the game, how many you have, and how to get the next ones
+function panelCollection() {
+  const root = el('div');
+  const all = SLOTS.flatMap((sl) => ITEMS[sl.id].map((it) => [sl.id, it]));
+  const have = all.filter(([sl, it]) => owns(sl, it.id)).length;
+  root.appendChild(el('div', 'note', `You have ${have} of ${all.length} looks. Farms, achievements and the Store unlock the rest.`));
+  const how = (sl, it) => (it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
+  for (const sl of SLOTS) {
+    const list = ITEMS[sl.id], n = list.filter((it) => owns(sl.id, it.id)).length;
+    const box = el('div', 'row book');
+    box.innerHTML = `<div class="info"><b>${sl.label}</b><div class="bar"><i style="width:${(n / list.length) * 100}%"></i><em>${n} / ${list.length}</em></div><small class="next"></small></div>`;
+    // the next looks to get: the nearest farm rewards first, then achievements and the Store
+    const next = list.filter((it) => !owns(sl.id, it.id)).sort((a, b) => (a.src === 'farm' ? a.farm : 1e3) - (b.src === 'farm' ? b.farm : 1e3)).slice(0, 2);
+    // one span per look, so each "name (how)" is translated on its own
+    box.querySelector('.next').innerHTML = next.length ? next.map((it) => `<span>${it.name} (${how(sl.id, it)})</span>`).join(' · ') : 'All collected!';
+    root.appendChild(box);
+  }
+  return { el: root };
 }
 function panelWardrobe() {
   const root = el('div');
@@ -10854,21 +11590,21 @@ function panelWardrobe() {
   return { el: root };
 }
 
-return {readTime,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTabName,openTab,fadeIn,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyContrast,openSettings,achText};
+return {readTime,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTabName,openTab,fadeIn,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,applyContrast,openSettings,achText};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
-const { GAME, BUILD, WHATS_NEW, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } = M_data;
+const { GAME, BUILD, WHATS_NEW, VISITOR, eventNow, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN } = M_data;
 
 const { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } = M_i18n;
 
 const { gameNames } = M_names;
 
-const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, ensureDaily, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, } = M_state;
+const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, ensureDaily, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, } = M_state;
 
 const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } = M_sprites;
 
-const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, openTabName, choice } = M_ui;
+const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice } = M_ui;
 
 const { initCloud, uploadNow } = M_cloud;
 
@@ -10880,7 +11616,7 @@ const { sfx, ambient, unlockAudio, suspendAudio, resumeAudio } = M_audio;
 
 const { submitScore } = M_leaderboard;
 
-const { initShop, initAds } = M_shop;
+const { initShop, initAds, adsEnabled, watchAd } = M_shop;
 
 const { logoCanvas, signCanvas, buttonCanvas, creditCanvas } = M_pixelfont;
 
@@ -10888,7 +11624,7 @@ const { startTitle, stopTitle } = M_title;
 
 const { isNative, initNative, buzz, askForReview } = M_native;
 
-const { fmt, fmtTime, clamp } = M_util;
+const { fmt, fmtTime, clamp, dayKey } = M_util;
 
 const { dayPhase, houseLights, drawDayNight } = M_daynight;
 
@@ -10934,6 +11670,42 @@ function drawCritters() {
   }
 }
 let time = 0, crowT = 0, ambientT = 5;
+
+// A hot-air balloon drifts across the farm every 8-15 minutes of play. Tap it for 2 minutes of earnings.
+let balloon = null, balloonT = 0;
+const nextBalloon = () => VISITOR.every[0] + Math.random() * (VISITOR.every[1] - VISITOR.every[0]);
+function updateBalloon(dt, playing) {
+  if (balloon) {
+    balloon.x += balloon.vx * dt;
+    balloon.y = balloon.y0 + Math.sin(time * 1.3) * 3;
+    if (balloon.x < -30 || balloon.x > W + 30) balloon = null;
+    return;
+  }
+  if (!playing || tutorialActive()) return;
+  if (!balloonT) balloonT = nextBalloon();
+  if (window.__egg && window.__egg.balloon) { window.__egg.balloon = 0; balloonT = 0.001; } // for testing: window.__egg.balloon = 1
+  balloonT -= dt;
+  if (balloonT <= 0) {
+    balloonT = nextBalloon();
+    const right = Math.random() < 0.5, dist = W + 50;
+    balloon = { x: right ? -20 : W + 20, vx: (right ? 1 : -1) * dist / VISITOR.cross, y0: 82, y: 82 };
+  }
+}
+function drawBalloon() {
+  if (!balloon) return;
+  const bx = Math.round(balloon.x), by = Math.round(balloon.y), R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(bx + x, by + y, w, h); };
+  // envelope: a round balloon in red and yellow stripes with a dark outline
+  for (let dy = -9; dy <= 3; dy++) {
+    const hw = Math.round(6.5 * Math.sqrt(Math.max(0, 1 - ((dy + 3) / 6.8) ** 2)));
+    if (!hw) continue;
+    R(-hw - 1, dy, hw * 2 + 2, 1, '#2a1a10');
+    for (let x = -hw; x < hw; x++) R(x, dy, 1, 1, ((x + 20) >> 1) % 2 ? '#ffd84a' : '#e0402a');
+  }
+  R(-2, -8, 2, 2, 'rgba(255,255,255,.7)');
+  // ropes and the basket
+  R(-3, 4, 1, 4, '#5a3a18'); R(2, 4, 1, 4, '#5a3a18');
+  R(-4, 8, 8, 4, '#2a1a10'); R(-3, 8, 6, 3, '#b8862e'); R(-3, 8, 6, 1, '#deae4c');
+}
 
 // Saving up with nothing to buy for 3 minutes: say how long the next farm will take, once per farm.
 // The playtest bots (test/playtest.mjs) show these waits on later farms.
@@ -11052,6 +11824,7 @@ function render() {
   for (let i = 0; i < MAX_COOPS; i++) drawSlot(i, i === next, th);
 
   drawCritters();
+  drawBalloon();
 
   // rooster
   const bob = Math.round(Math.sin(time * 3) * 0.6);
@@ -11182,6 +11955,7 @@ function update(dt) {
   const playing = titleEl.classList.contains('hide') && !document.hidden;
   if (playing) G.s.playTime = (G.s.playTime || 0) + dt;   // Me > My stats
   if (playing) stuckCheck(dt);
+  updateBalloon(dt, playing);
   // background life: birds by day, crickets at night
   ambientT -= dt;
   if (playing && ambientT <= 0) {
@@ -11236,6 +12010,16 @@ canvas.addEventListener('pointerdown', (e) => {
       c.wait = 2; c.graze = false;
       return;
     }
+  }
+  // the hot-air balloon: tap it for a little cash (and sometimes skill coins)
+  if (balloon && Math.abs(p.x - balloon.x) < 10 && p.y > balloon.y - 12 && p.y < balloon.y + 12) {
+    const r = creditVisitor();
+    sfx.golden(); buzz('medium');
+    floater(balloon.x, balloon.y - 12, `+${fmt(r.cash)}`, '#ffe46a', 1.4);
+    if (r.coins) { floater(balloon.x, balloon.y - 2, `+${r.coins} coins`, '#ffd84a', 1.6); toast(`The balloon dropped ${r.coins} skill coins!`, 'coin'); }
+    for (let i = 0; i < 10; i++) pops.push({ kind: 'spark', x: balloon.x, y: balloon.y, vx: (Math.random() - 0.5) * 50, vy: -20 - Math.random() * 30, life: 0.6 });
+    balloon = null; save();
+    return;
   }
   // rooster: just for fun
   if (inBox(p, { x: HOME.x - 4, y: HOME.y - 12, w: 32, h: 40 })) { crowT = 0.5; sfx.crow(); floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.1); return; }
@@ -11334,6 +12118,12 @@ function startGame() {
   releaseModals();
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
   whatsNew();
+  // daily gift: offer it once a day, but not during the guided start
+  if (calReady() && !tutorialActive() && G.s.giftOffered !== dayKey()) {
+    G.s.giftOffered = dayKey(); save();
+    choice(`<h3>${ico('star')} Your daily gift is ready!</h3><p>Open it in the Daily tab. A new gift every day you play.</p>`,
+      [{ text: 'Open it', onClick: () => openTab('daily') }, { text: 'Later', alt: true, cancel: true, onClick: () => {} }]);
+  }
   if (G.s.taps === 0 && G.s.hatched === 0 && !tutorialActive()) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
 }
 
@@ -11359,6 +12149,7 @@ function boot() {
   if (location.protocol === 'file:' && location.hash === '#collect') window.__keys = collectKeys();
   startTranslating();
   applyContrast();
+  applyTextSize();
   const off = had ? applyOffline() : null;
   ensureDaily();
   initTabs();
@@ -11409,6 +12200,13 @@ function boot() {
 setInterval(save, 10000);
 setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
 setInterval(ensureDaily, 30000);
+// weekend event: say so once per weekend, after Play
+setInterval(() => {
+  const ev = eventNow();
+  if (!ev || !titleEl.classList.contains('hide') || tutorialActive() || G.s.eventSeen === ev.ends) return;
+  G.s.eventSeen = ev.ends; save();
+  toast(`${ev.name}! ${ev.desc}`, 'star', { tip: true });
+}, 3000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { save(); return; }
   // back from the background without a reload: pay out the time away
@@ -11432,8 +12230,15 @@ initNative({
 
 // Back after a while away: what the hens did, with the numbers counting up.
 function welcomeBack(off) {
-  modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p>`
-    + `<p>Your hens laid <b class="wb-eggs">${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b class="wb-cash">${fmt(off.cash)}</b> cash` : '. They are waiting in the nests: tap a coop to collect'}.</p>`, 'Great');
+  const html = `<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p>`
+    + `<p>Your hens laid <b class="wb-eggs">${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b class="wb-cash">${fmt(off.cash)}</b> cash` : '. They are waiting in the nests: tap a coop to collect'}.</p>`;
+  // an ad (only if the player taps it) doubles the cash earned while away
+  if (off.collected && off.cash > 0 && adsEnabled() && adsLeftToday() > 0) {
+    choice(html, [
+      { text: `Watch an ad: double it (+${fmt(off.cash)})`, onClick: async () => { const r = await watchAd('double', off); if (r.ok) { sfx.golden(); toast(`+${fmt(r.got)} cash!`, 'cash'); save(); } else if (r.message) toast(r.message); } },
+      { text: 'Great', alt: true, cancel: true, onClick: () => {} },
+    ]);
+  } else modal(html, 'Great');
   setTimeout(() => {
     countUp(document.querySelector('#modalinner .wb-eggs'), Math.floor(off.eggs), (v) => fmt(Math.floor(v)));
     if (off.collected) countUp(document.querySelector('#modalinner .wb-cash'), off.cash, fmt);

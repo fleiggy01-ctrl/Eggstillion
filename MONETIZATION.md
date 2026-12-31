@@ -23,6 +23,8 @@ Regenerate this table with `node tools/products.mjs`.
 | `coins_600_first` | Consumable | A$22.49 | 600 Skill Coins, first purchase only |
 | `coins_1500` | Consumable | A$49.99 | 1500 Skill Coins (+50%) |
 | `coins_1500_first` | Consumable | A$44.99 | 1500 Skill Coins, first purchase only |
+| `starter_pack` | Non-consumable | A$4.99 | Starter Pack: egg cash x2 forever, plus the Golden Straw Hat |
+| `egg_jar` | Consumable | A$2.99 | Egg Jar: opens the jar of skill coins saved up while playing (needs 60) |
 | `item_feather_rosy` | Non-consumable | A$0.99 | Rosy Pink |
 | `item_feather_mint` | Non-consumable | A$1.99 | Mint |
 | `item_feather_royal` | Non-consumable | A$2.99 | Royal Purple |
@@ -51,6 +53,12 @@ Regenerate this table with `node tools/products.mjs`.
   bought once (either product), then offers the normal one.
 - **Outfits and farm themes** are non-consumable and only change looks. Accessories, hats and the rest are never given
   away for free: they are earned with achievements (`ACHIEVEMENTS` in `js/data.js`) or bought here.
+- **Starter Pack** (`starter_pack`, non-consumable): egg cash x2 forever, plus the Golden Straw Hat, which can't be got
+  any other way. Restore purchases brings it back.
+- **Egg Jar** (`egg_jar`, consumable): fills with 1 skill coin for every skill coin earned while playing (golden eggs,
+  daily challenges, achievements, new farms, daily gifts, the balloon), never from purchases or ads. It can be bought
+  once it holds 60; it pays out what's inside plus 10% per earlier opening, and each opening makes the next jar 50 bigger
+  (300 to start). Each Google transaction pays out once.
 - Everyone starts with five feather colours, one comb, no hat, costume or accessory, and the Green Meadow theme.
 
 ## Setup
@@ -61,8 +69,11 @@ Regenerate this table with `node tools/products.mjs`.
 4. **Setup > License testing** in the Play Console: add your Google account so test purchases are free.
 
 ## Rewarded ads
-`js/shop.js` has the AdMob side (rewarded video). The Store's Coins tab shows "Watch an ad for 2 skill coins", up to
-10 a day (`ADS` in `js/data.js`). Ads are off until you do this:
+`js/shop.js` has the AdMob side (rewarded video). Every ad is chosen by the player, and all kinds share one limit of
+10 a day (`ADS` in `js/data.js`):
+- Store → Coins: "Watch an ad for 2 skill coins".
+- Store → Coins: "Watch an ad: egg cash x2 for 4 hours", stacking up to 8 hours (`BOOST`).
+- Welcome back: "Watch an ad: double it" doubles the cash the Egg Collector earned while the player was away. Ads are off until you do this:
 1. Create an AdMob account, add the Android app, and create a **Rewarded** ad unit (reward: 2 x Skill Coins).
 2. Paste the ad unit id into `ADMOB_REWARDED_UNIT` in `js/shop.js`, and add the AdMob **app id** to the Android manifest.
 3. Put your publisher line in `app-ads.txt` on your developer website.

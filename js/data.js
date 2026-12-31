@@ -262,6 +262,8 @@ export const FARM_REWARDS = [];   // FARM_REWARDS[k - 1] = { slot, id } is unloc
   FEATHERS.push(...farmItems.feather); THEMES.push(...farmItems.theme); HATS.push(...farmItems.hat);
   COSTUMES.push(...farmItems.costume); ACCS.push(...farmItems.acc); COMBS.push(...farmItems.comb);
 }
+// only in the Starter Pack (Store)
+HATS.push({ id: 'golden_straw', name: 'Golden Straw Hat', kind: 'straw', tint: { a: '#ffd84a', b: '#c0392b' }, icon: '' });
 // How each cosmetic is obtained: 'free' (everyone has it), an achievement id, or a price in US cents for an
 // in-app purchase. Cosmetics never change how the game plays. Skill coins are only spent in the skill tree.
 const SRC = {
@@ -275,6 +277,7 @@ const SRC = {
   'hat:pirate': 199, 'hat:tophat': 199, 'hat:wizard': 299, 'hat:viking': 299, 'hat:crown': 499,
   'costume:tuxedo': 299, 'costume:cape': 299, 'costume:pirate': 399, 'costume:armor': 499,
   'acc:monocle': 99, 'acc:phones': 199, 'acc:medal': 199,
+  'hat:golden_straw': 'starter',
   'theme:sunset': 299, 'theme:desert': 299, 'theme:night': 399, 'theme:candy': 499,
 };
 export const ITEMS = { feather: FEATHERS, comb: COMBS, hat: HATS, costume: COSTUMES, acc: ACCS, theme: THEMES };
@@ -283,7 +286,7 @@ for (const [slotId, list] of Object.entries(ITEMS)) {
     if (it.src === 'farm') { it.product = `item_${slotId}_${it.id}`; continue; }
     const s = SRC[`${slotId}:${it.id}`];
     if (s === undefined) throw new Error(`no source for ${slotId}:${it.id}`);
-    it.src = s === 'free' ? 'free' : typeof s === 'number' ? 'iap' : 'ach';
+    it.src = s === 'free' ? 'free' : s === 'starter' ? 'starter' : typeof s === 'number' ? 'iap' : 'ach';
     if (it.src === 'iap') it.price = s;
     if (it.src === 'ach') it.ach = s;
     it.product = `item_${slotId}_${it.id}`;
@@ -418,4 +421,32 @@ export const COIN_PACKS = [
 export const firstId = (id) => `${id}_first`;
 
 // ---- Rewarded ads: opt-in only, in the Android app. A few free skill coins a day. ----
-export const ADS = { coins: 2, perDay: 10 };
+export const ADS = { coins: 2, perDay: 10 };   // rewarded ads (all kinds share the daily limit)
+
+// ---- Extras (ported from Spudillion) ----
+// Cash boost from a rewarded ad: egg cash x2 for 4 hours, stacking up to 8 hours.
+export const BOOST = { mult: 2, hours: 4, maxHours: 8 };
+// Starter Pack (one purchase): egg cash x2 forever, plus the Golden Straw Hat, which can't be got any other way.
+export const STARTER = { id: 'starter_pack', price: 499, cashMult: 2, grants: 'hat:golden_straw' };
+// Egg Jar: fills with 1 skill coin for every skill coin earned while playing; buy it to open it. Each opening
+// makes the next jar bigger and adds a bonus.
+export const JAR = { id: 'egg_jar', price: 299, min: 60, cap: 300, capPerLevel: 50, bonusPerLevel: 0.1 };
+// Daily gift calendar, a 7-day cycle. cash: minutes of earnings; boost: hours of cash x2.
+export const CALENDAR = [{ coins: 10 }, { cash: 10 }, { coins: 15 }, { boost: 2 }, { coins: 20 }, { cash: 30 }, { coins: 50 }];
+// The hot-air balloon that drifts over the farm now and then (every 8-15 minutes of play). Tap it for
+// 2 minutes of earnings, and sometimes 2 skill coins.
+export const VISITOR = { every: [480, 900], cross: 24, cashMinutes: 2, coinChance: 0.15, coins: 2 };
+
+// ---- Weekend events (free, Saturday and Sunday in Australian eastern time), alternating each week ----
+export const EVENTS = {
+  golden: { name: 'Golden Egg Festival', desc: 'Golden eggs turn up twice as often this weekend.' },
+  farms: { name: 'Farm Fair weekend', desc: 'Every new farm you buy this weekend gives twice the skill coins.' },
+};
+export function eventNow(now = Date.now()) {
+  const d = new Date(now + 10 * 3600e3), dow = d.getUTCDay();  // AEST
+  if (dow !== 6 && dow !== 0) return null;
+  const sat = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - (dow === 0 ? 1 : 0)) - 10 * 3600e3;
+  const week = Math.floor((sat + 10 * 3600e3) / (7 * 86400e3));
+  const id = week % 2 ? 'farms' : 'golden';
+  return { id, ...EVENTS[id], ends: sat + 2 * 86400e3 };
+}

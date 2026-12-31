@@ -8,8 +8,8 @@
 // then paste the RevenueCat public SDK key below.
 //
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
-import { PRODUCTS, COIN_PACKS, firstId, priceText } from './data.js';
-import { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward } from './state.js';
+import { PRODUCTS, COIN_PACKS, firstId, priceText, STARTER, JAR } from './data.js';
+import { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, grantStarter, ownsStarter, creditJar, jarReady } from './state.js';
 
 export const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
 // AdMob rewarded ad unit for Eggstillion (create it in AdMob, see MONETIZATION.md). Empty keeps ads switched off.
@@ -25,7 +25,7 @@ const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* i
 export const shop = { available: false, products: new Map(), busy: false, adReady: false, adBusy: false, consentOk: false };
 const ITEM_IDS = PRODUCTS.map((p) => p.id);
 const PACK_IDS = COIN_PACKS.flatMap((p) => [p.id, firstId(p.id)]);
-const IDS = [...ITEM_IDS, ...PACK_IDS];
+const IDS = [...ITEM_IDS, ...PACK_IDS, STARTER.id, JAR.id];
 
 // RevenueCat error codes; native rejections carry them as strings.
 const ERR = { CANCELLED: '1', STORE_PROBLEM: '2', NOT_ALLOWED: '3', UNAVAILABLE: '5', ALREADY_OWNED: '6', NETWORK: '10', PENDING: '20', CONFIG: '23' };
@@ -51,9 +51,11 @@ function applyCustomerInfo(info) {
   for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) ids.add(tx.productIdentifier);
   let n = 0;
   for (const id of ids) if (ITEM_IDS.includes(id) && !G.s.purchases[id] && grantProduct(id)) n++;
+  if (ids.has(STARTER.id) && !ownsStarter() && grantStarter()) n++;
   // Coin packs are consumables: each store transaction pays out exactly once.
   for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) {
     if (PACK_IDS.includes(tx.productIdentifier) && creditCoinPack(tx.productIdentifier, tx.transactionIdentifier)) n++;
+    if (tx.productIdentifier === JAR.id && creditJar(tx.transactionIdentifier)) n++;
   }
   return n;
 }
@@ -92,16 +94,18 @@ export async function buy(thing) {
   if (!Purchases || !shop.available) return { ok: false, message: 'Purchases are available in the Android app.' };
   const product = shop.products.get(id);
   if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
+  if (id === JAR.id && !jarReady()) return { ok: false, message: `The Egg Jar opens once it holds ${JAR.min} skill coins.` };
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
     const res = await Purchases.purchaseStoreProduct({ product });
-    if (PACK_IDS.includes(id)) {
-      const txId = res.transaction && res.transaction.transactionIdentifier;
-      if (txId) creditCoinPack(id, txId);
-    } else grantProduct(id);
+    const txId = res.transaction && res.transaction.transactionIdentifier;
+    if (PACK_IDS.includes(id)) { if (txId) creditCoinPack(id, txId); }
+    else if (id === JAR.id) { if (txId) res.jarCoins = creditJar(txId); }
+    else if (id === STARTER.id) grantStarter();
+    else grantProduct(id);
     applyCustomerInfo(res.customerInfo);
-    return { ok: true, message: null };
+    return { ok: true, message: null, jarCoins: res.jarCoins || 0 };
   } catch (e) {
     return { ok: false, message: purchaseErrorMessage(e) };
   } finally {
@@ -156,8 +160,9 @@ async function loadAd() {
   changed();
 }
 
-// Only ever called from the player's tap on "Watch". Returns { ok, coins?, message? }.
-export async function watchAd() {
+// Only ever called from the player's tap on "Watch". kind: 'coins', 'boost' or 'double' (with the welcome-back
+// summary `off`). Returns { ok, got?, message? }.
+export async function watchAd(kind = 'coins', off = null) {
   const { AdMob } = P();
   if (!AdMob || !ADMOB_REWARDED_UNIT) return { ok: false, message: 'Ads are available in the Android app.' };
   if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ads for today. Come back tomorrow!' };
@@ -168,9 +173,9 @@ export async function watchAd() {
   try {
     const reward = await AdMob.showRewardVideoAd();
     shop.adReady = false;
-    if (!reward) return { ok: false, message: 'Watch the whole ad to earn skill coins.' };
-    const coins = creditAdReward();
-    return { ok: coins > 0, coins };
+    if (!reward) return { ok: false, message: 'Watch the whole ad to get the reward.' };
+    const got = creditAdReward(kind, off);
+    return { ok: got > 0, got, coins: kind === 'coins' ? got : 0 };
   } catch (e) {
     shop.adReady = false;
     return { ok: false, message: 'The ad could not play. Try again in a moment.' };

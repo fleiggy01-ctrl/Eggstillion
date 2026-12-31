@@ -357,7 +357,7 @@ html.hc .chip.on, html.hc .seg button.on, html.hc #tabs button.on { outline: 3px
 @media (min-width: 560px) and (max-width: 699px) and (min-height: 640px) {
   #app { max-width: 680px; }
   #hud, #tabs, #farmbar, #coopbar, #toasts { zoom: 1.15; }
-  #modalcard { zoom: 1.1; }
+  #modalcard { zoom: calc(1.1 * var(--text)); }
 }
 
 /* ---------- Guided start (js/tutorial.js) ---------- */
@@ -382,7 +382,33 @@ html.hc #tut .tutbubble { border-color: #000; }
   #app { max-width: 820px; }
   #hud, #tabs, #farmbar, #coopbar, #alert, #sheet, #toasts, #tut .tutbubble { zoom: 1.5; }
   #sheet { left: 6px; right: 6px; }
-  #modalcard { zoom: 1.4; }
+  #modalcard { zoom: calc(1.4 * var(--text)); }
 }
 /* link buttons (Help & questions, Send feedback) look like the other buttons */
 a.chip { display: block; box-sizing: border-box; color: var(--ink); text-decoration: none; text-align: center; }
+
+/* ---------- Text size (Settings) ---------- */
+:root { --text: 1; }
+#sheetbody, #modalcard, #toasts, #tut .tutbubble { zoom: var(--text); }
+
+/* ---------- Daily gift calendar, weekend events, the cash boost chip, the collection ---------- */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+.calday { position: relative; display: grid; justify-items: center; gap: 2px; padding: 5px 0 6px; background: var(--panel2); border: 2px solid var(--line); border-radius: 5px; }
+.calday small { font-size: 9px; color: var(--dim); }
+.calday .pi { width: 14px; height: 14px; }
+.calday b { font-family: var(--pixel); font-weight: 400; font-size: clamp(10px, 3.2vw, 13px); white-space: nowrap; }
+.calday.got { opacity: .45; }
+.calday.got::after { content: ''; position: absolute; top: 3px; right: 3px; width: 8px; height: 7px; background: var(--good);
+  clip-path: polygon(0 3px, 2px 3px, 3px 5px, 6px 0, 8px 0, 8px 1px, 3px 7px, 2px 7px, 0 4px); }
+.calday.now { border-color: var(--accent); background: #6d5030; animation: calpulse .7s infinite alternate; }
+@keyframes calpulse { to { box-shadow: 0 0 0 2px var(--accent); } }
+.big.wide { width: 100%; }
+.note.event { padding: 6px 8px; background: rgba(0,0,0,.25); border-radius: 5px; box-shadow: inset 0 0 0 2px var(--accent); color: var(--ink); }
+.note.event[hidden] { display: none; }
+#boostchip { flex: none; border: 2px solid var(--accent); background: #6d5030; color: var(--ink); border-radius: 5px; padding: 1px 6px; font: 600 11px/1.3 var(--pixel); white-space: nowrap; }
+#boostchip[hidden] { display: none; }
+#boostchip .pi { width: 12px; height: 12px; vertical-align: -2px; }
+.row.book .info { width: 100%; }
+.row.book .bar { margin: 4px 0; }
+.row.book small.next { color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .calday.now { animation: none; } }

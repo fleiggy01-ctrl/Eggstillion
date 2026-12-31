@@ -9,7 +9,7 @@ changes how it handles data, update this sheet and the privacy policy together.
 Facts these answers rest on:
 - No accounts, no sign-up, no names or emails asked for. The rooster's name is typed by the player and stays in the save.
 - The studio runs no servers. Saves stay on the phone, plus the player's own Google Play Games account if they turn on cloud saves.
-- **Google AdMob**: rewarded ads only (2 skill coins, 10 a day), and only after the player taps **Watch** in the Store. Non-personalised ads are requested, and the advertising ID permission is removed from the app (`AD_ID` with `tools:node="remove"`). Consent comes through Google's UMP form, and **Store → Ad privacy choices** reopens it.
+- **Google AdMob**: rewarded ads only (2 skill coins, a cash boost, or doubled away earnings; 10 a day in all), and only after the player taps **Watch**. Non-personalised ads are requested, and the advertising ID permission is removed from the app (`AD_ID` with `tools:node="remove"`). Consent comes through Google's UMP form, and **Store → Ad privacy choices** reopens it.
 - **RevenueCat**: purchase verification, set up anonymously (a random app user ID, no profile attributes, no advertising ID, no analytics).
 - **Google Play Games Services**: optional sign-in for cloud saves.
 - Permissions: `INTERNET`, `VIBRATE`, Google Play billing. Nothing else.
