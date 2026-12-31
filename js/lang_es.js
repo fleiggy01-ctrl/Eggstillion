@@ -593,6 +593,21 @@ export const LANG_ES = {
   "Fully upgraded.": "Mejora completa.",
   "Fully learned.": "Aprendido por completo.",
   "Built.": "Construido.",
+  "Tap the farmhouse to hatch chickens!": "¡Toca la casa de campo para incubar pollos!",
+  "Your hens lay eggs in the coop. Tap the coop to collect them!": "Tus gallinas ponen huevos en el corral. ¡Toca el corral para recogerlos!",
+  "Close this panel to see your farm.": "Cierra este panel para ver tu granja.",
+  "Your hens are laying. Hatch more chickens while you wait.": "Tus gallinas están poniendo. Incuba más pollos mientras esperas.",
+  "You earned cash! Open Coops.": "¡Ganaste dinero! Abre Corrales.",
+  "Buy {0} so Coop {1} holds more chickens.": "Compra {0} para que el corral {1} tenga más pollos.",
+  "Now open House.": "Ahora abre Casa.",
+  "Buy {0} to hatch more chickens with every tap.": "Compra {0} para incubar más pollos con cada toque.",
+  "You have enough! Open Coops and buy {0}.": "¡Ya tienes suficiente! Abre Corrales y compra {0}.",
+  "Hatch chickens and collect eggs until you have {0} cash, then buy {1}.": "Incuba pollos y recoge huevos hasta tener {0} de dinero, y luego compra {1}.",
+  "You have enough! Open House and buy {0}.": "¡Ya tienes suficiente! Abre Casa y compra {0}.",
+  "Skip": "Saltar",
+  "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "¡Ya eres todo un granjero! Sigue mejorando y construye más corrales: los últimos ponen huevos más valiosos.",
+  "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "¿Ahorrando? La próxima granja está a unos {0} {1}. Tus gallinas siguen poniendo mientras no estás, así que es buen momento para un descanso.",
+  "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "¿Ahorrando? La próxima granja está a unos {0} {1}. Toca tus corrales para encontrar huevos dorados: sus monedas de talento hacen cada granja más rápida.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {

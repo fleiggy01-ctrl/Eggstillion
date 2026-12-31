@@ -260,7 +260,7 @@ function details(title, desc, rowsHtml, costLine) {
 // How holding works: a note at the top of Coops, House and Skills, the first 3 times they open
 function holdTip(root) {
   const n = Number(G.s.holdTip) || 0;
-  if (n >= 3 || !(G.s.hatched > 0)) return;
+  if (n >= 3 || G.s.tut < 99) return; // after the guided start
   G.s.holdTip = n + 1; save();
   root.appendChild(el('div', 'note tipnote', 'Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.'));
 }
@@ -383,6 +383,7 @@ export function closeSheet() {
 const scrollMemo = {};
 const memoKey = (tab) => `${tab}:${tab === 'me' ? meView : tab === 'store' ? storeSlot : ''}`;
 function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
+export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   buzz('tick');
@@ -425,11 +426,13 @@ function panelCoops() {
   root.appendChild(el('div', 'note', 'Each coop you build costs more than the last, and so do its upgrades. Later coops lay more valuable eggs. Pick where new chickens walk with the numbers under the farm.'));
   for (let i = 0; i < MAX_COOPS; i++) {
     const row = el('div', 'row coop');
+    row.dataset.coop = i;
     row.innerHTML = `<div class="ic">${ico('coop')}</div><div class="info"><b class="t"></b><small class="a"></small><small class="b"></small></div>`;
     const sendBtn = el('button', 'buy alt', '');
     const btns = el('div', 'btns');
     const bs = COOP_UPG.map((u) => {
       const b = el('button', 'buy', '');
+      b.dataset.upg = u.id;
       holdToBuy(b, (repeat) => {
         if (buyCoopUpgrade(i, u.id, buyMode)) { bought(); update(); return true; }
         if (!repeat && G.s.coops[i][u.id] < u.max) denied(b);
@@ -498,6 +501,7 @@ function panelHouse() {
   holdTip(root);
   const mk = (u) => {
     const row = el('div', 'row');
+    row.dataset.hu = u.id;
     row.innerHTML = `<div class="ic">${icons[u.id]}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);

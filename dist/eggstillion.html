@@ -370,6 +370,21 @@ html.hc .chip.on, html.hc .seg button.on, html.hc #tabs button.on { outline: 3px
   #hud, #tabs, #farmbar, #coopbar, #toasts { zoom: 1.15; }
   #modalcard { zoom: 1.1; }
 }
+
+/* ---------- Guided start (js/tutorial.js) ---------- */
+#tut { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
+#tut[hidden] { display: none; }
+#tut .tutarrow { position: absolute; width: 24px; height: 24px; background: var(--accent); filter: drop-shadow(0 0 0 #000) drop-shadow(0 2px 0 #2a1a10);
+  clip-path: polygon(30% 0, 70% 0, 70% 50%, 100% 50%, 50% 100%, 0 50%, 30% 50%); animation: tutbob .6s ease-in-out infinite alternate; }
+#tut .tutarrow.up { transform: rotate(180deg); animation-name: tutbobup; }
+@keyframes tutbob { to { translate: 0 6px; } }
+@keyframes tutbobup { to { translate: 0 -6px; } }
+#tut .tutbubble { position: absolute; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; padding: 9px 10px; background: #fff3dc; color: #2a1a10;
+  border: 3px solid var(--accent); border-radius: 5px; box-shadow: 0 3px 0 rgba(0,0,0,.4); font-size: 14px; font-weight: 700; }
+#tut .tutbubble span { flex: 1; }
+#tut .tutskip { pointer-events: auto; flex: none; border: 0; border-radius: 5px; background: #e0cca4; color: #5a4028; font-size: 11px; padding: 5px 9px; }
+html.hc #tut .tutbubble { border-color: #000; }
+@media (prefers-reduced-motion: reduce) { #tut .tutarrow { animation: none; } }
 </style>
 </head>
 <body>
@@ -1073,6 +1088,21 @@ const LANG_ES = {
   "Fully upgraded.": "Mejora completa.",
   "Fully learned.": "Aprendido por completo.",
   "Built.": "Construido.",
+  "Tap the farmhouse to hatch chickens!": "¡Toca la casa de campo para incubar pollos!",
+  "Your hens lay eggs in the coop. Tap the coop to collect them!": "Tus gallinas ponen huevos en el corral. ¡Toca el corral para recogerlos!",
+  "Close this panel to see your farm.": "Cierra este panel para ver tu granja.",
+  "Your hens are laying. Hatch more chickens while you wait.": "Tus gallinas están poniendo. Incuba más pollos mientras esperas.",
+  "You earned cash! Open Coops.": "¡Ganaste dinero! Abre Corrales.",
+  "Buy {0} so Coop {1} holds more chickens.": "Compra {0} para que el corral {1} tenga más pollos.",
+  "Now open House.": "Ahora abre Casa.",
+  "Buy {0} to hatch more chickens with every tap.": "Compra {0} para incubar más pollos con cada toque.",
+  "You have enough! Open Coops and buy {0}.": "¡Ya tienes suficiente! Abre Corrales y compra {0}.",
+  "Hatch chickens and collect eggs until you have {0} cash, then buy {1}.": "Incuba pollos y recoge huevos hasta tener {0} de dinero, y luego compra {1}.",
+  "You have enough! Open House and buy {0}.": "¡Ya tienes suficiente! Abre Casa y compra {0}.",
+  "Skip": "Saltar",
+  "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "¡Ya eres todo un granjero! Sigue mejorando y construye más corrales: los últimos ponen huevos más valiosos.",
+  "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "¿Ahorrando? La próxima granja está a unos {0} {1}. Tus gallinas siguen poniendo mientras no estás, así que es buen momento para un descanso.",
+  "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "¿Ahorrando? La próxima granja está a unos {0} {1}. Toca tus corrales para encontrar huevos dorados: sus monedas de talento hacen cada granja más rápida.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -1694,6 +1724,21 @@ const LANG_PT = {
   "Fully upgraded.": "Totalmente melhorado.",
   "Fully learned.": "Totalmente aprendido.",
   "Built.": "Construído.",
+  "Tap the farmhouse to hatch chickens!": "Toque na casa da fazenda para chocar galinhas!",
+  "Your hens lay eggs in the coop. Tap the coop to collect them!": "Suas galinhas põem ovos no galinheiro. Toque no galinheiro para coletá-los!",
+  "Close this panel to see your farm.": "Feche este painel para ver sua fazenda.",
+  "Your hens are laying. Hatch more chickens while you wait.": "Suas galinhas estão botando. Choque mais galinhas enquanto espera.",
+  "You earned cash! Open Coops.": "Você ganhou dinheiro! Abra Aviários.",
+  "Buy {0} so Coop {1} holds more chickens.": "Compre {0} para o galinheiro {1} abrigar mais galinhas.",
+  "Now open House.": "Agora abra Casa.",
+  "Buy {0} to hatch more chickens with every tap.": "Compre {0} para chocar mais galinhas a cada toque.",
+  "You have enough! Open Coops and buy {0}.": "Você já tem o bastante! Abra Aviários e compre {0}.",
+  "Hatch chickens and collect eggs until you have {0} cash, then buy {1}.": "Choque galinhas e colete ovos até ter {0} de dinheiro, depois compre {1}.",
+  "You have enough! Open House and buy {0}.": "Você já tem o bastante! Abra Casa e compre {0}.",
+  "Skip": "Pular",
+  "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "Agora você é um verdadeiro fazendeiro! Continue melhorando e construa mais galinheiros: os próximos põem ovos mais valiosos.",
+  "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "Juntando dinheiro? A próxima fazenda está a cerca de {0} {1}. Suas galinhas continuam botando enquanto você está fora, então é um bom momento para uma pausa.",
+  "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "Juntando dinheiro? A próxima fazenda está a cerca de {0} {1}. Toque nos galinheiros para achar ovos dourados: as Moedas de Habilidade deixam cada fazenda mais rápida.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -2316,6 +2361,21 @@ const LANG_DE = {
   "Fully upgraded.": "Voll ausgebaut.",
   "Fully learned.": "Voll gelernt.",
   "Built.": "Gebaut.",
+  "Tap the farmhouse to hatch chickens!": "Tipp aufs Bauernhaus, um Hühner auszubrüten!",
+  "Your hens lay eggs in the coop. Tap the coop to collect them!": "Deine Hühner legen Eier im Stall. Tipp auf den Stall, um sie einzusammeln!",
+  "Close this panel to see your farm.": "Schließe dieses Fenster, um deinen Hof zu sehen.",
+  "Your hens are laying. Hatch more chickens while you wait.": "Deine Hühner legen gerade. Brüte währenddessen mehr Hühner aus.",
+  "You earned cash! Open Coops.": "Du hast Geld verdient! Öffne Ställe.",
+  "Buy {0} so Coop {1} holds more chickens.": "Kaufe {0}, damit in Stall {1} mehr Hühner Platz haben.",
+  "Now open House.": "Öffne jetzt Haus.",
+  "Buy {0} to hatch more chickens with every tap.": "Kaufe {0}, um mit jedem Tipp mehr Hühner auszubrüten.",
+  "You have enough! Open Coops and buy {0}.": "Du hast genug! Öffne Ställe und kaufe {0}.",
+  "Hatch chickens and collect eggs until you have {0} cash, then buy {1}.": "Brüte Hühner aus und sammle Eier, bis du {0} Geld hast, und kaufe dann {1}.",
+  "You have enough! Open House and buy {0}.": "Du hast genug! Öffne Haus und kaufe {0}.",
+  "Skip": "Überspringen",
+  "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "Jetzt bist du ein echter Bauer! Verbessere weiter und baue mehr Ställe: spätere legen wertvollere Eier.",
+  "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "Du sparst? Der nächste Hof ist in etwa {0} {1} erreicht. Deine Hühner legen weiter, während du weg bist, also passt eine Pause gut.",
+  "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "Du sparst? Der nächste Hof ist in etwa {0} {1} erreicht. Tippe auf deine Ställe für goldene Eier: ihre Skill-Münzen machen jeden Hof schneller.",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -2922,6 +2982,21 @@ const LANG_ID = {
   "Fully upgraded.": "Sudah maksimal.",
   "Fully learned.": "Sudah dipelajari.",
   "Built.": "Terbangun.",
+  "Tap the farmhouse to hatch chickens!": "Ketuk rumah ladang untuk menetaskan ayam!",
+  "Your hens lay eggs in the coop. Tap the coop to collect them!": "Ayam betinamu bertelur di kandang. Ketuk kandang untuk mengambil telurnya!",
+  "Close this panel to see your farm.": "Tutup panel ini untuk melihat ladangmu.",
+  "Your hens are laying. Hatch more chickens while you wait.": "Ayam betinamu sedang bertelur. Tetaskan lebih banyak ayam sambil menunggu.",
+  "You earned cash! Open Coops.": "Kamu dapat uang! Buka Kandang.",
+  "Buy {0} so Coop {1} holds more chickens.": "Beli {0} supaya Kandang {1} muat lebih banyak ayam.",
+  "Now open House.": "Sekarang buka Rumah.",
+  "Buy {0} to hatch more chickens with every tap.": "Beli {0} untuk menetaskan lebih banyak ayam di setiap ketukan.",
+  "You have enough! Open Coops and buy {0}.": "Uangmu cukup! Buka Kandang dan beli {0}.",
+  "Hatch chickens and collect eggs until you have {0} cash, then buy {1}.": "Tetaskan ayam dan kumpulkan telur sampai uangmu {0}, lalu beli {1}.",
+  "You have enough! Open House and buy {0}.": "Uangmu cukup! Buka Rumah dan beli {0}.",
+  "Skip": "Lewati",
+  "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "Kamu petani sejati sekarang! Terus tingkatkan dan bangun lebih banyak kandang: kandang berikutnya bertelur lebih berharga.",
+  "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "Menabung? Ladang berikutnya sekitar {0} {1} lagi. Ayam betinamu tetap bertelur saat kamu pergi, jadi waktunya istirahat.",
+  "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "Menabung? Ladang berikutnya sekitar {0} {1} lagi. Ketuk kandangmu untuk telur emas: Koin Skill-nya membuat setiap ladang lebih cepat.",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -3533,6 +3608,21 @@ const LANG_RU = {
   "Fully upgraded.": "Улучшено до максимума.",
   "Fully learned.": "Выучено полностью.",
   "Built.": "Построен.",
+  "Tap the farmhouse to hatch chickens!": "Тапни по дому фермера, чтобы вывести кур!",
+  "Your hens lay eggs in the coop. Tap the coop to collect them!": "Куры несут яйца в курятнике. Тапни по курятнику, чтобы собрать их!",
+  "Close this panel to see your farm.": "Закрой эту панель, чтобы увидеть свою ферму.",
+  "Your hens are laying. Hatch more chickens while you wait.": "Куры несутся. Выводи больше кур, пока ждёшь.",
+  "You earned cash! Open Coops.": "Ты заработал деньги! Открой «Курятник».",
+  "Buy {0} so Coop {1} holds more chickens.": "Купи «{0}», чтобы в курятнике {1} помещалось больше кур.",
+  "Now open House.": "Теперь открой «Дом».",
+  "Buy {0} to hatch more chickens with every tap.": "Купи «{0}», чтобы каждым тапом выводить больше кур.",
+  "You have enough! Open Coops and buy {0}.": "Тебе хватает! Открой «Курятник» и купи «{0}».",
+  "Hatch chickens and collect eggs until you have {0} cash, then buy {1}.": "Выводи кур и собирай яйца, пока не накопишь {0} денег, потом купи «{1}».",
+  "You have enough! Open House and buy {0}.": "Тебе хватает! Открой «Дом» и купи «{0}».",
+  "Skip": "Пропустить",
+  "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "Теперь ты настоящий фермер! Продолжай улучшать и строй больше курятников: поздние несут более ценные яйца.",
+  "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "Копишь? До следующей фермы примерно {0} {1}. Куры несутся, пока тебя нет, так что можно отдохнуть.",
+  "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "Копишь? До следующей фермы примерно {0} {1}. Тапай по курятникам за золотыми яйцами: их монеты навыков ускоряют каждую ферму.",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -4164,6 +4254,21 @@ const LANG_HI = {
   "Fully upgraded.": "पूरा अपग्रेड हो गया।",
   "Fully learned.": "पूरा सीख लिया।",
   "Built.": "बन गया।",
+  "Tap the farmhouse to hatch chickens!": "मुर्गियाँ हैच करने के लिए फ़ार्महाउस पर टैप करें!",
+  "Your hens lay eggs in the coop. Tap the coop to collect them!": "आपकी मुर्गियाँ दड़बे में अंडे देती हैं। अंडे इकट्ठा करने के लिए दड़बे पर टैप करें!",
+  "Close this panel to see your farm.": "अपना फ़ार्म देखने के लिए यह पैनल बंद करें।",
+  "Your hens are laying. Hatch more chickens while you wait.": "आपकी मुर्गियाँ अंडे दे रही हैं। इंतज़ार करते हुए और मुर्गियाँ हैच करें।",
+  "You earned cash! Open Coops.": "आपने कैश कमाया! दड़बे खोलें।",
+  "Buy {0} so Coop {1} holds more chickens.": "{0} खरीदें ताकि दड़बे {1} में ज़्यादा मुर्गियाँ आएँ।",
+  "Now open House.": "अब घर खोलें।",
+  "Buy {0} to hatch more chickens with every tap.": "हर टैप पर ज़्यादा मुर्गियाँ हैच करने के लिए {0} खरीदें।",
+  "You have enough! Open Coops and buy {0}.": "आपके पास काफ़ी है! दड़बे खोलें और {0} खरीदें।",
+  "Hatch chickens and collect eggs until you have {0} cash, then buy {1}.": "{0} कैश होने तक मुर्गियाँ हैच करें और अंडे इकट्ठा करें, फिर {1} खरीदें।",
+  "You have enough! Open House and buy {0}.": "आपके पास काफ़ी है! घर खोलें और {0} खरीदें।",
+  "Skip": "छोड़ें",
+  "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "अब आप सच्चे किसान हैं! अपग्रेड करते रहें और ज़्यादा दड़बे बनाएँ: बाद वाले दड़बे ज़्यादा कीमती अंडे देते हैं।",
+  "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "बचत कर रहे हैं? अगला फ़ार्म लगभग {0} {1} दूर है। आपके जाने पर भी मुर्गियाँ अंडे देती रहती हैं, तो ब्रेक लेने का अच्छा समय है।",
+  "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "बचत कर रहे हैं? अगला फ़ार्म लगभग {0} {1} दूर है। सुनहरे अंडों के लिए दड़बे टैप करें: उनके हुनर सिक्के हर फ़ार्म को तेज़ बनाते हैं।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -4794,6 +4899,21 @@ const LANG_JA = {
   "Fully upgraded.": "最大までアップグレード済み。",
   "Fully learned.": "すべて習得済み。",
   "Built.": "建築済み。",
+  "Tap the farmhouse to hatch chickens!": "農家をタップしてニワトリをふ化させよう!",
+  "Your hens lay eggs in the coop. Tap the coop to collect them!": "メンドリが小屋でたまごを産みます。小屋をタップしてあつめよう!",
+  "Close this panel to see your farm.": "このパネルを閉じて農場を見よう。",
+  "Your hens are laying. Hatch more chickens while you wait.": "メンドリがたまごを産んでいます。待つあいだ、ニワトリをもっとふ化させよう。",
+  "You earned cash! Open Coops.": "現金をゲット! 「小屋」を開こう。",
+  "Buy {0} so Coop {1} holds more chickens.": "{0}を買って、小屋{1}のニワトリをふやそう。",
+  "Now open House.": "つぎは「家」を開こう。",
+  "Buy {0} to hatch more chickens with every tap.": "{0}を買って、タップごとにもっとふ化させよう。",
+  "You have enough! Open Coops and buy {0}.": "じゅうぶんたまったよ! 「小屋」を開いて{0}を買おう。",
+  "Hatch chickens and collect eggs until you have {0} cash, then buy {1}.": "現金が {0} たまるまでニワトリをふ化させてたまごをあつめ、{1}を買おう。",
+  "You have enough! Open House and buy {0}.": "じゅうぶんたまったよ! 「家」を開いて{0}を買おう。",
+  "Skip": "スキップ",
+  "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "もう立派な農家さん! アップグレードを続けて小屋もふやそう。あとの小屋ほど高いたまごを産みます。",
+  "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "ためてる? 次の農場まであと約{0}{1}。留守のあいだもメンドリはたまごを産むので、ひと休みどうぞ。",
+  "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "ためてる? 次の農場まであと約{0}{1}。小屋をタップして黄金のたまごを見つけよう。スキルコインで農場がどんどん速くなります。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -5406,6 +5526,21 @@ const LANG_KO = {
   "Fully upgraded.": "최대로 업그레이드했어요.",
   "Fully learned.": "모두 배웠어요.",
   "Built.": "완성!",
+  "Tap the farmhouse to hatch chickens!": "농가를 눌러 닭을 부화하세요!",
+  "Your hens lay eggs in the coop. Tap the coop to collect them!": "암탉이 닭장에서 알을 낳아요. 닭장을 눌러 알을 모으세요!",
+  "Close this panel to see your farm.": "이 창을 닫고 농장을 보세요.",
+  "Your hens are laying. Hatch more chickens while you wait.": "암탉이 알을 낳고 있어요. 기다리는 동안 닭을 더 부화하세요.",
+  "You earned cash! Open Coops.": "현금을 벌었어요! 닭장을 열어 보세요.",
+  "Buy {0} so Coop {1} holds more chickens.": "{0}을(를) 사서 닭장 {1}에 닭이 더 들어가게 해요.",
+  "Now open House.": "이제 농가를 열어 보세요.",
+  "Buy {0} to hatch more chickens with every tap.": "{0}을(를) 사서 한 번 누를 때마다 닭을 더 부화하세요.",
+  "You have enough! Open Coops and buy {0}.": "충분해요! 닭장을 열고 {0}을(를) 사세요.",
+  "Hatch chickens and collect eggs until you have {0} cash, then buy {1}.": "현금 {0}이(가) 생길 때까지 닭을 부화하고 알을 모은 다음 {1}을(를) 사세요.",
+  "You have enough! Open House and buy {0}.": "충분해요! 농가를 열고 {0}을(를) 사세요.",
+  "Skip": "건너뛰기",
+  "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "이제 진짜 농부예요! 계속 업그레이드하고 닭장도 더 지으세요. 뒤쪽 닭장일수록 더 값진 알을 낳아요.",
+  "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "모으는 중인가요? 다음 농장까지 약 {0} {1} 남았어요. 자리를 비워도 암탉은 알을 낳으니 잠깐 쉬어도 좋아요.",
+  "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "모으는 중인가요? 다음 농장까지 약 {0} {1} 남았어요. 닭장을 눌러 황금 알을 찾으세요. 스킬 코인으로 모든 농장이 더 빨라져요.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -6010,6 +6145,21 @@ const LANG_ZH = {
   "Fully upgraded.": "已完全升级。",
   "Fully learned.": "已完全学会。",
   "Built.": "已建好。",
+  "Tap the farmhouse to hatch chickens!": "点一下农舍来孵化小鸡！",
+  "Your hens lay eggs in the coop. Tap the coop to collect them!": "母鸡会在鸡舍里下蛋。点一下鸡舍来收蛋！",
+  "Close this panel to see your farm.": "关闭这个面板，看看你的农场。",
+  "Your hens are laying. Hatch more chickens while you wait.": "母鸡正在下蛋。等待的时候，多孵化一些小鸡吧。",
+  "You earned cash! Open Coops.": "你赚到现金了！打开鸡舍。",
+  "Buy {0} so Coop {1} holds more chickens.": "购买{0}，让鸡舍 {1} 能养更多小鸡。",
+  "Now open House.": "现在打开房子。",
+  "Buy {0} to hatch more chickens with every tap.": "购买{0}，每次点击孵化更多小鸡。",
+  "You have enough! Open Coops and buy {0}.": "够钱了！打开鸡舍，购买{0}。",
+  "Hatch chickens and collect eggs until you have {0} cash, then buy {1}.": "孵化小鸡、收集蛋，攒够 {0} 现金，然后购买{1}。",
+  "You have enough! Open House and buy {0}.": "够钱了！打开房子，购买{0}。",
+  "Skip": "跳过",
+  "You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.": "你已经是真正的农夫了！继续升级，多建几个鸡舍：后面的鸡舍会下更值钱的蛋。",
+  "Saving up? The next farm is about {0} {1} away. Your hens keep laying while you're away, so it's a good time for a break.": "在攒钱吗？下一个农场大约还要 {0}{1}。你不在时母鸡也会继续下蛋，正好休息一下。",
+  "Saving up? The next farm is about {0} {1} away. Tap your coops for golden eggs: their skill coins make every farm faster.": "在攒钱吗？下一个农场大约还要 {0}{1}。点击鸡舍找金蛋：金蛋的技能币能让每个农场更快。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -6758,6 +6908,7 @@ function newState() {
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
     settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
     seenIntro: false,
+    tut: 0,                   // guided start step (99 = done)
     playTime: 0,              // seconds played with the game open (Me > My stats)
     seenBuild: 0,             // newest build whose "What's new" the player has seen
   };
@@ -6998,6 +7149,15 @@ function grantFarmRewards() {
   return fresh;
 }
 const nextFarmCost = () => (allFarmsOwned() ? Infinity : Math.ceil(farmCost(G.s.farms) * (1 - G.st.farmDisc)));
+// Is there anything the player could buy or claim right now? (for the "saving up" hint)
+function canBuyAnything() {
+  const s = G.s;
+  if (canBuyFarm() || s.cash >= nextCoopCost()) return true;
+  if (HOUSE_UPG.some((u) => (s.hu[u.id] || 0) < u.max && (u.id !== 'collector' || s.hu.autocollect) && s.cash >= houseUpgradeCost(u, s.hu[u.id] || 0))) return true;
+  if (s.coops.some((c, i) => c.own && COOP_UPG.some((u) => c[u.id] < u.max && s.cash >= coopUpgradeCost(u.id, i, c[u.id])))) return true;
+  if (SKILLS.some((k) => { const st = skillState(k.id); return st.unlocked && !st.maxed && s.coins >= st.cost; })) return true;
+  return s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target);
+}
 const canBuyFarm = () => !allFarmsOwned() && G.s.cash >= nextFarmCost();
 const farmCostAt = (n) => Math.ceil(farmCost(n) * (1 - G.st.farmDisc));
 const farmCoinsAt = (n) => farmCoins(n) + (G.st.fx.add.farmcoins || 0);
@@ -7226,6 +7386,7 @@ function load() {
       for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
     }
     if (p) {
+      if (p.tut === undefined && Number(p.hatched) > 0) p.tut = 99; // existing players skip the guided start
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
       G.s.coops = base.coops.map((b, i) => ({ ...b, ...(p.coops && p.coops[i]) }));
       if (!G.s.coops[0].own) G.s.coops[0].own = true;
@@ -7244,7 +7405,7 @@ function load() {
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
-  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild']) s[k] = fix(s[k]);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut']) s[k] = fix(s[k]);
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
   s.coops.forEach((c, i) => {
     c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
@@ -7272,7 +7433,7 @@ function sanitizeNumbers() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip'];
+const RESET_KEEPS = ['name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut'];
 function resetSave() {
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
@@ -7287,7 +7448,7 @@ function resetSave() {
   sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,skillLevel,skillLevels,recalc,coopUpgradeCost,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,tapHouse,selectCoop,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,packOf,firstOfferAvailable,creditCoinPack,adsLeftToday,creditAdReward,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -7980,6 +8141,108 @@ function nextTrophy() {
 }
 
 return {setCoinLanding,setCoinRefresh,coinDisplay,celebrate,countUp,setTrophyGate,trophy};
+})();
+const M_tutorial = (() => {
+// Guided first few minutes (ported from Spudillion): a bouncing arrow and a short tip for each step.
+// Steps advance on their own when the player does the thing. G.s.tut: 0..5, then 99 when done.
+const { G, save, coopUpgradeCost, houseUpgradeCost, coopFull } = M_state;
+
+const { HOUSE_BOX, HOUSE_UPG, slot } = M_data;
+
+const { fmt } = M_util;
+
+
+const $ = (id) => document.getElementById(id);
+// Where a point of the farm is on screen (set by main.js, which knows the canvas scale).
+let farmPoint = null;
+function setFarmPoint(fn) { farmPoint = fn; }
+const house = () => ({ farm: [HOUSE_BOX.x + HOUSE_BOX.w / 2, HOUSE_BOX.y + 10] });
+const coop1 = () => ({ farm: [slot(0).sx + 24, slot(0).y + 8] });
+const capCost = () => coopUpgradeCost('cap', 0, 0);
+const batchCost = () => houseUpgradeCost(HOUSE_UPG.find((u) => u.id === 'batch'), 0);
+// Not enough cash yet: hatch and collect (pointing at whichever has something to do), then come back to the tab.
+function short(s, open, cost, tab, enough, need) {
+  if (s.cash >= cost) return open === tab ? null : { text: enough, target: `#tabs [data-tab="${tab}"]` };
+  const text = need(fmt(cost));
+  if (open) return { text, target: '#sheetclose' };
+  return { text, target: s.coops[0].eggs >= 1 || coopFull(0) ? coop1 : house };
+}
+// target: CSS selector or { farm: [x, y] } in game pixels. done(s, open): has the player done it?
+// wait(s, open): while the step can't be done yet (not enough cash), a different tip and target.
+const STEPS = [
+  { text: 'Tap the farmhouse to hatch chickens!', target: house, done: (s) => s.hatched >= 2 },
+  { text: 'Your hens lay eggs in the coop. Tap the coop to collect them!', target: coop1, done: (s) => s.taps >= 1,
+    wait: (s, open) => (open ? { text: 'Close this panel to see your farm.', target: '#sheetclose' } : s.coops[0].eggs >= 1 ? null : { text: 'Your hens are laying. Hatch more chickens while you wait.', target: house }) },
+  { text: 'You earned cash! Open Coops.', target: '#tabs [data-tab="coops"]', done: (s, open) => open === 'coops' || s.coops[0].cap > 0 },
+  { text: 'Buy Coop Space so Coop 1 holds more chickens.', target: '[data-coop="0"] [data-upg="cap"]', done: (s) => s.coops[0].cap > 0,
+    // the first eggs are often a few coins short: say how much is needed, and point back at the coop
+    wait: (s, open) => short(s, open, capCost(), 'coops', 'You have enough! Open Coops and buy Coop Space.', (c) => `Hatch chickens and collect eggs until you have ${c} cash, then buy Coop Space.`) },
+  { text: 'Now open House.', target: '#tabs [data-tab="house"]', done: (s, open) => open === 'house' || (s.hu.batch || 0) > 0 },
+  { text: 'Buy Bigger Clutch to hatch more chickens with every tap.', target: '[data-hu="batch"] .buy', done: (s) => (s.hu.batch || 0) > 0,
+    wait: (s, open) => short(s, open, batchCost(), 'house', 'You have enough! Open House and buy Bigger Clutch.', (c) => `Hatch chickens and collect eggs until you have ${c} cash, then buy Bigger Clutch.`) },
+];
+const tutorialActive = () => G.s.tut < STEPS.length;
+let el = null, finished = null;
+function onTutorialDone(fn) { finished = fn; }
+function skip() { G.s.tut = 99; save(); if (el) el.remove(); el = null; }
+
+// openTab: the tab whose panel is open (or null). Call a few times a second.
+function tickTutorial(openTab) {
+  if (!tutorialActive()) { if (el) { el.remove(); el = null; } return; }
+  const step = STEPS[G.s.tut];
+  if (step.done(G.s, openTab)) {
+    G.s.tut++;
+    save();
+    if (!tutorialActive()) { if (el) el.remove(); el = null; if (finished) finished(); return; }
+    return tickTutorial(openTab);
+  }
+  // hidden behind the title, the rooster screen and popups
+  if (!$('title').classList.contains('hide') || !$('modal').hidden || document.querySelector('.fullscreen')) { if (el) el.hidden = true; return; }
+  const now = (step.wait && step.wait(G.s, openTab)) || step;
+  let target = typeof now.target === 'function' ? now.target() : now.target;
+  // a point on the farm while a panel covers it: point at the panel's close button instead
+  if (target.farm && openTab) target = '#sheetclose';
+  let r;
+  if (target.farm) {
+    if (!farmPoint) return;
+    const p = farmPoint(target.farm[0], target.farm[1]);
+    r = { left: p.x - 10, top: p.y, width: 20, height: 10, bottom: p.y + 10 };
+  } else {
+    const t = document.querySelector(target);
+    // a target inside a closed panel, or scrolled out of sight: point at nothing until it's visible
+    if (!t || !t.offsetParent) { if (el) el.hidden = true; return; }
+    r = t.getBoundingClientRect();
+    if (!t.closest('#tabs') && !t.closest('#sheet header')) {
+      const body = $('sheetbody').getBoundingClientRect();
+      if (r.bottom < body.top + 4 || r.top > body.bottom - 4) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    }
+  }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'tut';
+    el.innerHTML = '<div class="tutbubble"><span></span><button type="button" class="tutskip">Skip</button></div><div class="tutarrow"></div>';
+    el.querySelector('.tutskip').onclick = skip;
+    $('app').appendChild(el);
+  }
+  el.hidden = false;
+  el.querySelector('span').textContent = now.text;
+  const app = $('app').getBoundingClientRect();
+  const cx = r.left + r.width / 2 - app.left, top = r.top - app.top;
+  const arrow = el.querySelector('.tutarrow'), bubble = el.querySelector('.tutbubble');
+  // the arrow points down at the target; the tip sits above it, or below if there's no room
+  const above = top > 150;
+  arrow.style.left = `${Math.round(cx - 12)}px`;
+  arrow.classList.toggle('up', !above);
+  if (above) {
+    arrow.style.top = `${Math.round(top - 30)}px`;
+    bubble.style.top = `${Math.round(top - 30 - bubble.offsetHeight - 6)}px`;
+  } else {
+    arrow.style.top = `${Math.round(r.bottom - app.top + 4)}px`;
+    bubble.style.top = `${Math.round(r.bottom - app.top + 34)}px`;
+  }
+}
+
+return {setFarmPoint,tutorialActive,onTutorialDone,tickTutorial};
 })();
 const M_pixelfont = (() => {
 // A 5x7 pixel font and the title-screen graphics built from it: the logo, the
@@ -9093,7 +9356,7 @@ function details(title, desc, rowsHtml, costLine) {
 // How holding works: a note at the top of Coops, House and Skills, the first 3 times they open
 function holdTip(root) {
   const n = Number(G.s.holdTip) || 0;
-  if (n >= 3 || !(G.s.hatched > 0)) return;
+  if (n >= 3 || G.s.tut < 99) return; // after the guided start
   G.s.holdTip = n + 1; save();
   root.appendChild(el('div', 'note tipnote', 'Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.'));
 }
@@ -9216,6 +9479,7 @@ function closeSheet() {
 const scrollMemo = {};
 const memoKey = (tab) => `${tab}:${tab === 'me' ? meView : tab === 'store' ? storeSlot : ''}`;
 function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
+const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   buzz('tick');
@@ -9258,11 +9522,13 @@ function panelCoops() {
   root.appendChild(el('div', 'note', 'Each coop you build costs more than the last, and so do its upgrades. Later coops lay more valuable eggs. Pick where new chickens walk with the numbers under the farm.'));
   for (let i = 0; i < MAX_COOPS; i++) {
     const row = el('div', 'row coop');
+    row.dataset.coop = i;
     row.innerHTML = `<div class="ic">${ico('coop')}</div><div class="info"><b class="t"></b><small class="a"></small><small class="b"></small></div>`;
     const sendBtn = el('button', 'buy alt', '');
     const btns = el('div', 'btns');
     const bs = COOP_UPG.map((u) => {
       const b = el('button', 'buy', '');
+      b.dataset.upg = u.id;
       holdToBuy(b, (repeat) => {
         if (buyCoopUpgrade(i, u.id, buyMode)) { bought(); update(); return true; }
         if (!repeat && G.s.coops[i][u.id] < u.max) denied(b);
@@ -9331,6 +9597,7 @@ function panelHouse() {
   holdTip(root);
   const mk = (u) => {
     const row = el('div', 'row');
+    row.dataset.hu = u.id;
     row.innerHTML = `<div class="ic">${icons[u.id]}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
@@ -10000,7 +10267,7 @@ function panelWardrobe() {
   return { el: root };
 }
 
-return {readTime,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTab,fadeIn,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyContrast,openSettings,achText};
+return {readTime,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,askBuyCoop,roosterCanvas,updateHud,initTabs,closeSheet,openTabName,openTab,fadeIn,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyContrast,openSettings,achText};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
@@ -10010,11 +10277,13 @@ const { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, curre
 
 const { gameNames } = M_names;
 
-const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, ensureDaily, applyOffline, } = M_state;
+const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, ensureDaily, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, } = M_state;
 
 const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } = M_sprites;
 
-const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast } = M_ui;
+const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, openTabName } = M_ui;
+
+const { tickTutorial, onTutorialDone, tutorialActive, setFarmPoint } = M_tutorial;
 
 const { celebrate, trophy, countUp } = M_fx;
 
@@ -10076,6 +10345,25 @@ function drawCritters() {
   }
 }
 let time = 0, crowT = 0, ambientT = 5;
+
+// Saving up with nothing to buy for 3 minutes: say how long the next farm will take, once per farm.
+// The playtest bots (test/playtest.mjs) show these waits on later farms.
+const stuck = { farm: -1, idle: 0, check: 0, told: false };
+function stuckCheck(dt) {
+  const s = G.s;
+  if (tutorialActive() || allFarmsOwned()) return;
+  if (stuck.farm !== s.farms) { stuck.farm = s.farms; stuck.idle = 0; stuck.told = false; }
+  stuck.check -= dt;
+  if (stuck.check > 0 || stuck.told) return;
+  stuck.check = 1;
+  stuck.idle = canBuyAnything() ? 0 : stuck.idle + 1;
+  if (stuck.idle < 180 || !(G.st.cashRate > 0)) return;
+  stuck.told = true;
+  const eta = Math.max(60, (nextFarmCost() - s.cash) / G.st.cashRate);
+  toast(eta > 3600
+    ? `Saving up? The next farm is about ${fmtTime(eta)} away. Your hens keep laying while you're away, so it's a good time for a break.`
+    : `Saving up? The next farm is about ${fmtTime(eta)} away. Tap your coops for golden eggs: their skill coins make every farm faster.`, 'farm', { tip: true });
+}
 
 // Each hen keeps its colour for life: the one that walks out of the farmhouse is the one that joins the pen.
 // flocks[i][k] is the colour (0..3) of the k-th hen in coop i. Hens already there from a saved game get a fixed colour.
@@ -10150,7 +10438,7 @@ on((type, d) => {
     const r = d.a.reward;
     trophy(d.a.name, r.coins ? `+${r.coins} coins` : `New look: ${itemOf(r.slot, r.id).name}`, () => openTab('me', { view: 'ach' }));
   } else if (type === 'daily') {
-    toast('New daily challenges are ready!');
+    if (!tutorialActive() && G.s.hatched > 0) toast('New daily challenges are ready!'); // not on a brand-new farm
   }
 });
 
@@ -10302,6 +10590,7 @@ function update(dt) {
   updateCritters(dt);
   const playing = titleEl.classList.contains('hide') && !document.hidden;
   if (playing) G.s.playTime = (G.s.playTime || 0) + dt;   // Me > My stats
+  if (playing) stuckCheck(dt);
   // background life: birds by day, crickets at night
   ambientT -= dt;
   if (playing && ambientT <= 0) {
@@ -10454,7 +10743,7 @@ function startGame() {
   releaseModals();
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
   whatsNew();
-  if (G.s.taps === 0 && G.s.hatched === 0) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
+  if (G.s.taps === 0 && G.s.hatched === 0 && !tutorialActive()) setTimeout(() => toast('Tap the farmhouse to hatch chickens. They walk to your coop and start laying!'), 400);
 }
 
 // After an update: a short list of what's new (once). New players don't see it.
@@ -10487,6 +10776,10 @@ function boot() {
   save();
   resize();
   requestAnimationFrame(frame);
+  // guided start: points at the farm through the canvas scale
+  setFarmPoint((gx, gy) => { const r = canvas.getBoundingClientRect(), k = r.width / view.w; return { x: r.left + (gx + view.ox) * k, y: r.top + (gy + view.oy) * k }; });
+  setInterval(() => tickTutorial(openTabName()), 200);
+  onTutorialDone(() => toast("You're a real farmer now! Keep upgrading, and build more coops: later ones lay more valuable eggs.", 'star', { tip: true }));
 
   drawTitleArt();
   startTitle($('titlescene'));

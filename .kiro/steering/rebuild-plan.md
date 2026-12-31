@@ -22,11 +22,14 @@ Eggstillion. Decided 30 Dec 2026:
 2. **Engine** (PR #13, merged): Spudillion's UI shell and systems (popups with X, toast rules, panels, alerts, save system with
    autosaves and save codes, safety net, pausing, fx) with Eggstillion's rules and art on top.
 3. **Translations** (PR #14, merged): the i18n system and all 10 languages.
-4. **Feel** (PR #15): hold to buy, long-press details, fill-up Buy buttons, trophies, celebrations, What's new,
+4. **Feel** (PR #15, merged): hold to buy, long-press details, fill-up Buy buttons, trophies, celebrations, What's new,
    My stats, number style, day and night (js/daynight.js, with birds and crickets), battery saver, accessibility
    (high contrast, labels), foldables (landscape already existed), consistency rules (top of css/style.css).
    BUILD and WHATS_NEW live in js/data.js: bump BUILD with versionCode and add a WHATS_NEW entry for each update.
-5. **Guided start, playtest bots and balance.**
+5. **Guided start, playtest bots and balance** (PR #16): js/tutorial.js (6 steps, Skip, existing players skip it),
+   test/playtest.mjs (casual, regular, hardcore and idler bots over 14 days: `node test/playtest.mjs 14 [profile]`),
+   and a once-per-farm "Saving up?" hint after 3 minutes with nothing to buy. Balance questions for the owner
+   (golden egg coins, how fast the 100 farms go) are in the PR; no numbers were changed yet.
 6. **Store and launch:** cloud saves, real shop setup notes, privacy policy, Play forms, release notes,
    listings and screenshots in 10 languages, tablet shots, video, help page, website card update.
 

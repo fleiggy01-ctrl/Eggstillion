@@ -1,0 +1,159 @@
+// Playtest bots for different kinds of players, over simulated days with real offline time (ported from Spudillion).
+// Usage: node test/playtest.mjs [days=14] [profile]
+// Prints, per profile: when key moments happen, progress by day, and "stalls" (time in a session with
+// nothing affordable to buy, which is where players get bored).
+const RealDate = Date;
+let simNow = new RealDate(2027, 0, 10, 8, 0, 0).getTime();
+globalThis.Date = class extends RealDate {
+  constructor(...a) { if (a.length) super(...a); else super(simNow); }
+  static now() { return simNow; }
+};
+
+const D = await import('../js/data.js');
+const S = await import('../js/state.js');
+const { G } = S;
+
+const DAYS = Number(process.argv[2] || 14);
+const only = process.argv[3];
+
+// sessions: [hour of day, minutes]. react: seconds before tapping a ready farmhouse. tapsPerSec: coop taps a second
+// (on the coop with the most eggs). moveDelay: seconds to notice a full coop. shop: 'random' | 'cheapest' | 'smart'; shopEvery: seconds
+// between visits to the panels. farmAt: buys the next farm once it costs at most this share of what they have.
+const PROFILES = {
+  casual:   { sessions: [[8, 3], [13, 4], [20, 5]], react: 2, tapsPerSec: 0.6, moveDelay: 8, shop: 'random', shopEvery: 45, skills: true, dailies: true },
+  regular:  { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], react: 0.8, tapsPerSec: 1, moveDelay: 3, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true },
+  hardcore: { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], react: 0.2, tapsPerSec: 2, moveDelay: 0.5, shop: 'smart', shopEvery: 5, skills: true, dailies: true },
+  idler:    { sessions: [[8, 2], [20, 2]], react: 4, tapsPerSec: 0.2, moveDelay: 20, shop: 'cheapest', shopEvery: 30, skills: true, dailies: false },
+};
+
+const fmt = (n) => (n >= 1e6 ? n.toExponential(2) : Math.round(n).toLocaleString('en'));
+
+function shopOptions() {
+  const s = G.s, out = [];
+  if (S.ownedCount() < D.MAX_COOPS) out.push({ kind: 'coop', cost: S.nextCoopCost() });
+  for (const u of D.HOUSE_UPG) {
+    const l = s.hu[u.id] || 0;
+    if (l >= u.max) continue;
+    if (u.id === 'collector' && !s.hu.autocollect) continue;
+    out.push({ kind: 'house', id: u.id, cost: S.houseUpgradeCost(u, l) });
+  }
+  s.coops.forEach((c, i) => {
+    if (!c.own) return;
+    for (const u of D.COOP_UPG) if (c[u.id] < u.max) out.push({ kind: 'coopupg', coop: i, id: u.id, cost: S.coopUpgradeCost(u.id, i, c[u.id]) });
+  });
+  return out;
+}
+const buyOne = (o) => (o.kind === 'coop' ? S.buyCoop() : o.kind === 'house' ? S.buyHouseUpgrade(o.id) : S.buyCoopUpgrade(o.coop, o.id));
+
+// "smart": value = gain in cash/sec (counting room for more chickens) per cash spent, tried on a copy of the save
+const worth = () => G.st.cashRate + G.st.coop.reduce((a, q, i) => a + (G.s.coops[i].own ? (q.cap - G.s.coops[i].chickens) * q.value / q.interval * 0.5 : 0), 0);
+function score(o) {
+  const before = worth();
+  const snap = JSON.stringify(G.s);
+  if (!buyOne(o)) return -1;
+  S.recalc();
+  let gain = worth() - before;
+  if (o.kind === 'coop') gain += before * 0.5;                      // a new coop is room to grow
+  if (o.id === 'autohatch' || o.id === 'autocollect') gain += before * 0.8; // automation is worth a lot
+  G.s = JSON.parse(snap); S.recalc();
+  return gain / o.cost;
+}
+
+function shopVisit(p, rnd) {
+  let bought = 0;
+  for (let k = 0; k < 200; k++) {
+    const opts = shopOptions().filter((o) => o.cost <= G.s.cash);
+    if (!opts.length) break;
+    let pick;
+    if (p.shop === 'random') { if (rnd() < 0.3) break; pick = opts[Math.floor(rnd() * opts.length)]; }
+    else if (p.shop === 'cheapest') pick = opts.sort((a, b) => a.cost - b.cost)[0];
+    else { const sc = opts.map((o) => [score(o), o]).sort((a, b) => b[0] - a[0]); if (!(sc[0][0] > 0)) break; pick = sc[0][1]; }
+    if (!buyOne(pick)) break;
+    bought++;
+  }
+  if (p.skills) for (let k = 0; k < 50; k++) {
+    const avail = D.SKILLS.map((sk) => ({ sk, st: S.skillState(sk.id) })).filter((x) => x.st.unlocked && !x.st.maxed && x.st.cost <= G.s.coins);
+    if (!avail.length) break;
+    avail.sort((a, b) => a.st.cost - b.st.cost);
+    if (!avail.some((x) => S.buySkill(x.sk.id))) break;
+    bought++;
+  }
+  return bought;
+}
+
+function play(name, p) {
+  let seed = 12345;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  Math.random = rnd;
+  simNow = new RealDate(2027, 0, 10, 0, 0, 0).getTime();
+  G.s = S.newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; S.recalc();
+  G.s.lastSeen = simNow;
+  const ev = {}; const mark = (k, played) => { if (!(k in ev)) ev[k] = played; };
+  const daily = [];
+  let hints = 0, hintFarm = -1, idle = 0, idleT = 0, taps = 0, played = 0, maxStall = 0, stallAt = '', coinsDaily = 0, coinsGold = 0, offlineCash = 0, fullTime = 0;
+  const dt = 0.1;
+  for (let day = 0; day < DAYS; day++) {
+    for (const [hour, mins] of p.sessions) {
+      const start = new RealDate(2027, 0, 10 + day, hour, 0, 0).getTime();
+      simNow = start;
+      const off = S.applyOffline(simNow);
+      if (off) offlineCash += off.cash;
+      S.ensureDaily();
+      let readyFor = 0, fullFor = 0, collectT = 0, shopT = 0, lastBuyT = 0;
+      for (let t = 0; t < mins * 60; t += dt) {
+        simNow = start + t * 1000;
+        // farmhouse: tap when ready (after a reaction time); a full coop is noticed after moveDelay
+        if (S.coopFull(G.s.sel)) {
+          fullFor += dt; fullTime += dt;
+          if (fullFor >= p.moveDelay) { const n = S.nextOpenCoop(); if (n >= 0) S.selectCoop(n); fullFor = 0; }
+        } else fullFor = 0;
+        if (!G.st.autoHatch && G.hatchCd <= 0) { readyFor += dt; if (readyFor >= p.react) { S.tapHouse(); readyFor = 0; } }
+        // coops: the player taps the one with the most eggs, a few times a second at most
+        collectT += p.tapsPerSec * dt;
+        while (collectT >= 1) {
+          collectT--;
+          let best = -1;
+          G.s.coops.forEach((c, i) => { if (c.own && c.eggs >= 1 && (best < 0 || c.eggs > G.s.coops[best].eggs)) best = i; });
+          if (best < 0) break;
+          const r = S.tapCoop(best); taps++; if (r.golden) coinsGold += r.golden;
+        }
+        S.tick(dt);
+        shopT += dt;
+        if (shopT >= p.shopEvery) {
+          shopT = 0;
+          // a new farm once it is affordable and the bot has run out of good buys on this one
+          if (S.canBuyFarm() && G.s.farms < D.BUYABLE_FARMS && (t - lastBuyT >= 60 || shopOptions().every((o) => o.cost > G.s.cash))) { S.buyFarm(); lastBuyT = t; }
+          if (shopVisit(p, rnd) > 0) lastBuyT = t;
+          else if (t - lastBuyT > maxStall) { maxStall = t - lastBuyT; stallAt = `day ${day + 1}, ${hour}:00 session, farm ${G.s.farms + 1}`; }
+        }
+        // the game's "Saving up?" hint: 3 minutes with nothing to buy, once per farm
+        idleT += dt;
+        if (idleT >= 1) { idleT = 0; idle = S.canBuyAnything() ? 0 : idle + 1; if (idle >= 180 && hintFarm !== G.s.farms) { hintFarm = G.s.farms; hints++; } }
+        if (p.dailies) G.s.daily.tasks.forEach((_, i) => { const r = S.claimDaily(i); if (r) coinsDaily += r; });
+        played += dt;
+        if (S.ownedCount() >= 2) mark('coop 2', played);
+        if (S.ownedCount() >= 6) mark('all 6 coops', played);
+        if (G.st.autoHatch) mark('Auto Hatchery', played);
+        if (G.st.autoCollect) mark('Egg Collector', played);
+        if (Object.keys(G.s.skills).length) mark('first skill', played);
+        for (const f of [1, 2, 3, 5, 10, 20, 30, 50, 99]) if (G.s.farms >= f) mark(`farm ${f + 1}`, played);
+      }
+      G.s.lastSeen = simNow;
+    }
+    daily.push({ day: day + 1, farms: G.s.farms, total: G.s.total, coins: G.s.coins, skills: S.skillLevels(), played: played / 60, rate: G.st.cashRate });
+  }
+  const hrs = (s) => (s < 3600 ? `${(s / 60).toFixed(1)} min` : `${(s / 3600).toFixed(1)} h`) + ' played';
+  console.log(`\n=== ${name}: ${p.sessions.length} sessions/day, ${p.sessions.reduce((a, s) => a + s[1], 0)} min/day, ${p.shop} buyer ===`);
+  for (const [k, v] of Object.entries(ev)) console.log(`  ${k.padEnd(14)} ${hrs(v)}`);
+  console.log('  day  farm  eggs collected  cash/s     skill lvls  coins  hours played');
+  for (const d of daily) if ([1, 2, 3, 5, 7, 10, 14, 21, 30].includes(d.day) || d.day === DAYS)
+    console.log(`  ${String(d.day).padStart(3)}  ${String(d.farms + 1).padStart(4)}  ${fmt(d.total).padStart(14)}  ${fmt(d.rate).padStart(9)}  ${String(d.skills).padStart(10)}  ${String(Math.round(d.coins)).padStart(5)}  ${(d.played / 60).toFixed(1).padStart(5)}`);
+  console.log(`  skill tree: ${S.skillLevels()}/${D.SKILLS.reduce((a, s) => a + s.max, 0)} levels; achievements ${Object.keys(G.s.ach).length}/${D.ACHIEVEMENTS.length}`);
+  console.log(`  coop taps: ${fmt(taps)}; golden egg chance at the end ${(G.st.goldenChance * 100).toFixed(1)}%`);
+  console.log(`  coins: ${coinsGold} from golden eggs, ${coinsDaily} from dailies. Time with the chosen coop full: ${(fullTime / 60).toFixed(1)} min.`);
+  console.log(`  "Saving up?" hints shown: ${hints}`);
+  console.log(`  longest wait with nothing to buy: ${(maxStall / 60).toFixed(1)} min (${stallAt}). Offline cash: ${fmt(offlineCash)}`);
+  return { name, ev, daily, maxStall };
+}
+
+for (const [name, p] of Object.entries(PROFILES)) if (!only || only === name) play(name, p);
