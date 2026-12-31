@@ -989,6 +989,11 @@ export const LANG_RU = {
   "Land deal {0}": "Выгодная земля {0}",
   "Night shift is now {0}!": "Ночная смена: теперь {0}!",
   "Night shift {0}": "Ночная смена {0}",
+  "[i0] Congratulations!": "[i0] Поздравляем!",
+  "Congratulations!": "Поздравляем!",
+  "Tap the button at the left of the bar above your farm to join.": "Нажми кнопку слева на полосе над фермой, чтобы вступить.",
+  "Show me": "Покажи",
+  "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "Ты добрался до фермы {0} и теперь можешь вступить в <0>Коллектив</0>: объединись с другими фермерами ради недельной цели по яйцам и получай постоянные бонусы для своих ферм.",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {

@@ -989,6 +989,11 @@ export const LANG_PT = {
   "Land deal {0}": "Pechincha de terras {0}",
   "Night shift is now {0}!": "Turno da noite: agora {0}!",
   "Night shift {0}": "Turno da noite {0}",
+  "[i0] Congratulations!": "[i0] Parabéns!",
+  "Congratulations!": "Parabéns!",
+  "Tap the button at the left of the bar above your farm to join.": "Toque no botão à esquerda da barra acima da sua fazenda para entrar.",
+  "Show me": "Mostrar",
+  "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "Você chegou à fazenda {0} e já pode entrar em um <0>coletivo</0>: junte-se a outros fazendeiros para uma meta semanal de ovos e ganhe bônus permanentes para suas fazendas.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {

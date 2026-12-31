@@ -53,6 +53,8 @@ export function newState() {
     co: null,                 // Collective membership and the Collective farm (see collective.js), null until joined
     dna: {},                  // DNA Boosts won in Collectives: { value: 2 } = picked twice
     coWins: 0,                // Collective weeks won
+    coIntro: false,           // the "you can join" popup has been shown
+    coSeen: false,            // the menu has been opened since it opened up (hides its alert dot)
   };
 }
 

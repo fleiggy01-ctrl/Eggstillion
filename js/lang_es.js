@@ -989,6 +989,11 @@ export const LANG_ES = {
   "Land deal {0}": "Ganga de tierras {0}",
   "Night shift is now {0}!": "¡Turno de noche: ahora {0}!",
   "Night shift {0}": "Turno de noche {0}",
+  "[i0] Congratulations!": "[i0] ¡Felicidades!",
+  "Congratulations!": "¡Felicidades!",
+  "Tap the button at the left of the bar above your farm to join.": "Toca el botón a la izquierda de la barra sobre tu granja para unirte.",
+  "Show me": "Muéstramelo",
+  "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "Llegaste a la granja {0}, así que ya puedes unirte a un <0>colectivo</0>: forma equipo con otros granjeros para una meta semanal de huevos y gana bonos permanentes para tus granjas.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
