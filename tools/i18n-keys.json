@@ -781,5 +781,8 @@
  "Rain Maker",
  "Space Hens",
  "Egg Accountant",
- "Wind Farm"
+ "Wind Farm",
+ "Coop {0} is full! Send chickens to Coop {1}?",
+ "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.",
+ "Buy {0}"
 ]

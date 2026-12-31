@@ -320,8 +320,9 @@ export function updateHud() {
   // coop chips and the alert banner
   const n = ownedCount();
   const nests = s.coops.map((c, i) => (c.own ? `${c.chickens}/${st.coop[i].cap}/${Math.floor(c.eggs) >= st.coop[i].eggCap ? 1 : 0}` : '')).join(',');
-  const goal = s.tut >= 99 ? nextGoal() : null;
-  const bk = [s.sel, n, nests, s.cash >= nextCoopCost() ? 1 : 0, st.autoCollect ? 1 : 0, goal ? `${goal.a.id}:${Math.floor(goal.v)}` : ''].join('|');
+  // the next goal shows from the start; during the tutorial its bubble gives the instructions, so the bar doesn't repeat them
+  const goal = nextGoal(), tutDone = s.tut >= 99;
+  const bk = [tutDone ? 1 : 0, s.sel, n, nests, s.cash >= nextCoopCost() ? 1 : 0, st.autoCollect ? 1 : 0, goal ? `${goal.a.id}:${Math.floor(goal.v)}` : ''].join('|');
   if (bk === lastBar) return;
   lastBar = bk;
   const bar = $('coopbar');
@@ -370,9 +371,11 @@ export function updateHud() {
       a.className = 'goal';
       // separate pieces, so the achievement's own (already translated) text is reused
       txt.innerHTML = `Next goal: <span>${achText(goal.a)}</span> (${fmt(Math.floor(goal.v))}/${fmt(goal.a.goal)})`;
-      const b = el('button', '', 'Goals');
-      b.onclick = () => openTab('me', { view: 'ach' });
-      a.appendChild(b);
+      if (tutDone) {
+        const b = el('button', '', 'Goals');
+        b.onclick = () => openTab('me', { view: 'ach' });
+        a.appendChild(b);
+      }
     } else { a.className = ''; txt.textContent = `Tap the house to hatch chickens. Tap a coop to collect eggs.`; }
   }
 }
@@ -1040,11 +1043,14 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
   return root;
 }
 
+// First run: the rooster creator in a card over the title screen's animated farm (like Spudillion's farmer creator).
 export function buildIntro(onDone) {
-  const scr = el('div', 'fullscreen');
-  scr.appendChild(el('h2', '', 'Meet your rooster'));
-  scr.appendChild(buildCustomiser({ first: true, doneText: 'Start farming!', onDone: () => { scr.remove(); onDone(); } }));
+  const scr = el('div', 'fullscreen overscene'), card = el('div', 'creatorcard');
+  card.appendChild(el('h2', '', 'Meet your rooster'));
+  card.appendChild(buildCustomiser({ first: true, doneText: 'Start farming!', onDone: () => { scr.remove(); $('title').classList.remove('creating'); onDone(); } }));
+  scr.appendChild(card);
   $('app').appendChild(scr);
+  $('title').classList.add('creating');
 }
 
 // ---------- settings ----------

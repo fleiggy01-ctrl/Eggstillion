@@ -783,6 +783,9 @@ export const LANG_ZH = {
   "Space Hens": "太空母鸡",
   "Egg Accountant": "蛋蛋会计",
   "Wind Farm": "风车农场",
+  "Coop {0} is full! Send chickens to Coop {1}?": "鸡舍 {0} 满啦！要让小鸡去鸡舍 {1} 吗？",
+  "Your hens laid <0>{0}</0> eggs and the {1} earned <1>{2}</1> cash.": "你的母鸡下了 <0>{0}</0> 个蛋，{1}赚了 <1>{2}</1> 现金。",
+  "Buy {0}": "买 {0}",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
