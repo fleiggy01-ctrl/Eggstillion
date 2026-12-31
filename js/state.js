@@ -238,6 +238,7 @@ function collectAll() {
 export function tick(dt) {
   if ((G.st.boost > 1 && (G.s.boostUntil || 0) <= Date.now()) || (G.st.rush > 1 && (G.s.rushUntil || 0) <= Date.now()) || (G.st.frenzy > 1 && (G.s.co.frenzyUntil || 0) <= Date.now())) recalc(); // a boost ended
   const s = G.s;
+  if (s.co && s.co.active) s.co.playT = (s.co.playT || 0) + dt;   // time played on the Collective farm this week
   if (G.hatchCd > 0) G.hatchCd = Math.max(0, G.hatchCd - dt);
   s.coops.forEach((c, i) => {
     if (!c.own || c.chickens <= 0) return;
@@ -256,7 +257,7 @@ export function tick(dt) {
   if (G.st.autoHatch && G.hatchCd <= 0) hatch(false);
   // Warn once when the selected coop is full, so the player can send chickens to the next one.
   if (coopFull(s.sel) && G.alerted !== s.sel) { G.alerted = s.sel; emit('coopfull', { coop: s.sel }); }
-  s.lastSeen = Date.now();
+  s.lastSeen = Date.now(); seenNow(s.lastSeen);
 }
 
 // ---------- purchases ----------
@@ -424,10 +425,21 @@ export function creditCoinPack(productId, txId) {
   G.s.coins += pack.coins;
   return pack.coins;
 }
+// ---------- the phone clock ----------
+// The latest time this save has seen. Setting the phone clock back does not move it back, so the
+// daily challenges, the gift calendar, the ad limit and time away only ever move forward.
+// (A clock that was more than 30 days ahead is taken as a mistake that has been fixed.)
+export function seenNow(now = Date.now()) {
+  const s = G.s;
+  if (!(s.maxNow > now) || s.maxNow - now > 30 * 86400e3) s.maxNow = now;
+  return s.maxNow;
+}
+export const today = () => dayKey(new Date(seenNow()));
+
 // Rewarded ads: ADS.perDay a day (local time), ADS.coins each.
 export function adsLeftToday() {
   const a = G.s.ads;
-  return a.day === dayKey() ? Math.max(0, ADS.perDay - a.count) : ADS.perDay;
+  return a.day === today() ? Math.max(0, ADS.perDay - a.count) : ADS.perDay;
 }
 // kind: 'coins' (ADS.coins skill coins), 'boost' (cash x2 for BOOST.hours), 'double' (doubles the cash in `off`,
 // the welcome-back summary) or 'skip' (ADS.skipHours hours of earnings straight away). Returns what was given (0 when nothing could be).
@@ -439,8 +451,8 @@ export function creditAdReward(kind = 'coins', off = null) {
   else if (kind === 'double') got = creditOfflineDouble(off);
   else if (kind === 'skip') { got = incomePerSec() * 3600 * ADS.skipHours; G.s.cash += got; }
   if (!got) return 0;
-  const a = G.s.ads, today = dayKey();
-  if (a.day !== today) { a.day = today; a.count = 0; }
+  const a = G.s.ads, day = today();
+  if (a.day !== day) { a.day = day; a.count = 0; }
   a.count++;
   return got;
 }
@@ -492,7 +504,7 @@ export const ownsPro = () => !!G.s.purchases[PRO.id];
 export function grantPro() { G.s.purchases[PRO.id] = 1; recalc(); return true; }
 
 // ---------- daily gift calendar ----------
-export const calReady = () => (G.s.cal || {}).day !== dayKey();
+export const calReady = () => (G.s.cal || {}).day !== today();
 export const calIndex = () => ((G.s.cal && G.s.cal.n) || 0) % CALENDAR.length;
 export function claimCal() {
   if (!calReady()) return null;
@@ -500,7 +512,7 @@ export function claimCal() {
   if (g.coins) { s.coins += g.coins; fillJar(g.coins); }
   if (g.cash) { out.cashAmt = incomePerSec() * 60 * g.cash; s.cash += out.cashAmt; }
   if (g.boost) addBoost(Date.now(), g.boost);
-  s.cal = { day: dayKey(), n: ((s.cal && s.cal.n) || 0) + 1 };
+  s.cal = { day: today(), n: ((s.cal && s.cal.n) || 0) + 1 };
   return out;
 }
 
@@ -558,7 +570,7 @@ function prevDay(key) {
   return dayKey(new Date(y, m - 1, d - 1));
 }
 export function ensureDaily() {
-  const s = G.s, key = dayKey();
+  const s = G.s, key = today();
   if (s.daily.day === key) return false;
   const old = s.daily;
   const streak = old.day === prevDay(key) && old.tasks.some((t) => t.claimed) ? old.streak : 0;
@@ -594,18 +606,42 @@ export function claimDaily(i) {
 // ---------- offline progress ----------
 // Hens keep laying while you are away. With the Egg Collector the cash comes in at half rate; without it,
 // eggs wait in the nests until they are full.
-export function applyOffline(now = Date.now()) {
-  const s = G.s;
-  const elapsed = Math.min((now - s.lastSeen) / 1000, G.st.awayCap || OFFLINE_CAP_SEC);
-  if (elapsed < 60 || G.st.cashRate <= 0) return null;
+// How much a timed boost adds on average between from and to (ms): boosts is a list of [until, mult].
+// Boosts that overlap multiply, exactly as they do while playing.
+export function boostShare(from, to, boosts) {
+  if (!(to > from)) return 1;
+  const cuts = [...new Set([from, to, ...boosts.map((b) => b[0]).filter((u) => u > from && u < to)])].sort((a, b) => a - b);
+  let sum = 0;
+  for (let k = 0; k + 1 < cuts.length; k++) sum += (cuts[k + 1] - cuts[k]) * boosts.reduce((m, [u, x]) => (u > cuts[k] ? m * x : m), 1);
+  return sum / (to - from);
+}
+// Hens keep laying while you are away. With the Egg Collector the cash comes in at half rate; without it,
+// eggs wait in the nests until they are full. Timed boosts only count for the part of the time away
+// they were still running, and the time away is paid once (lastSeen moves on).
+// since: when the time away started (the Collective swap passes the other farm's own time).
+export function applyOffline(now = Date.now(), since = null) {
+  const s = G.s, from = since !== null ? since : Math.max(Number(s.lastSeen) || now, s.maxNow || 0);
+  s.lastSeen = now;
+  const elapsed = Math.min((now - from) / 1000, G.st.awayCap || OFFLINE_CAP_SEC);
+  // the farm at its normal rates: the multipliers in G.st may belong to boosts that ended while away
+  const keep = [s.boostUntil, s.rushUntil, s.co && s.co.frenzyUntil];
+  s.boostUntil = 0; s.rushUntil = 0; if (s.co) s.co.frenzyUntil = 0;
+  recalc();
+  const to = from + elapsed * 1000;
+  const valueShare = boostShare(from, to, [[keep[0] || 0, BOOST.mult], [keep[1] || 0, COIN_BOOSTS[0].mult]]);
+  const laying = onCoFarm() ? boostShare(from, to, [[keep[2] || 0, CO_BOOSTS[0].mult]]) : 1;
   let eggs = 0, cash = 0;
-  s.coops.forEach((c, i) => {
-    const q = G.st.coop[i];
-    if (!c.own || q.eggRate <= 0) return;
-    const made = q.eggRate * elapsed * G.st.offlineEff * (ownsPro() ? PRO.awayMult : 1);   // Pro Farmer: time away counts double
-    if (G.st.autoCollect) { eggs += made; cash += made * q.value; s.total += made; if (onCoFarm()) s.co.eggs += made; }
-    else { const add = Math.min(q.eggCap - c.eggs, made); if (add > 0) { c.eggs += add; eggs += add; } }
-  });
+  if (elapsed >= 60 && G.st.cashRate > 0) {
+    s.coops.forEach((c, i) => {
+      const q = G.st.coop[i];
+      if (!c.own || q.eggRate <= 0) return;
+      const made = q.eggRate * laying * elapsed * G.st.offlineEff * (ownsPro() ? PRO.awayMult : 1);   // Pro Farmer: time away counts double
+      if (G.st.autoCollect) { eggs += made; cash += made * q.value * valueShare; s.total += made; if (onCoFarm()) s.co.eggs += made; }
+      else { const add = Math.min(q.eggCap - c.eggs, made); if (add > 0) { c.eggs += add; eggs += add; } }
+    });
+  }
+  s.boostUntil = keep[0]; s.rushUntil = keep[1]; if (s.co) s.co.frenzyUntil = keep[2];
+  recalc();
   s.cash += cash;
   if (eggs < 1) return null;
   return { elapsed, eggs, cash, collected: G.st.autoCollect };
@@ -616,7 +652,7 @@ let saving = true; // false once another tab took over, or a save is being repla
 export function save() {
   if (!saving) return;
   try {
-    G.s.lastSeen = Date.now();
+    G.s.lastSeen = Date.now(); seenNow(G.s.lastSeen);
     const json = JSON.stringify(G.s);
     localStorage.setItem(SAVE_KEY, json);
     keepAutosave(json);
@@ -697,13 +733,17 @@ export function load() {
   grantFarmRewards();
   sanitizeLook();
   recalc();
+  // Skills, DNA and gadgets make coops bigger than their Coop Space level, so the flock is checked
+  // against the real sizes only now (checking earlier cut the extra chickens and eggs on every start).
+  G.s.coops.forEach((c, i) => { const q = G.st.coop[i]; c.chickens = Math.min(c.chickens, q.cap); c.eggs = Math.min(c.eggs, q.eggCap); });
   G.alerted = coopFull(G.s.sel) ? G.s.sel : -1;
   return !!raw;
 }
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
-  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut', 'boostUntil', 'rushUntil', 'jar', 'jarLevel']) s[k] = fix(s[k]);
+  for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut', 'boostUntil', 'rushUntil', 'jar', 'jarLevel', 'maxNow', 'coPicks', 'resetAt']) s[k] = fix(s[k]);
+  s.coPicks = Math.floor(Math.min(s.coPicks, 52));
   s.boostInv = { rush: Math.floor(fix((s.boostInv || {}).rush, 0, 999)), warp: Math.floor(fix((s.boostInv || {}).warp, 0, 999)) };
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
   s.coops.forEach((c, i) => {
@@ -711,8 +751,6 @@ function sanitizeNumbers() {
     c.cap = Math.floor(fix(c.cap, 0, 30)); c.speed = Math.floor(fix(c.speed, 0, 30));
     c.own = !!c.own && (i === 0 || s.coops[i - 1].own);
     if (!c.own) { c.chickens = 0; c.eggs = 0; }
-    c.chickens = Math.min(c.chickens, capAt(c.cap));
-    c.eggs = Math.min(c.eggs, eggCapAt(c.cap));
   });
   if (!s.hu || typeof s.hu !== 'object') s.hu = {};
   for (const u of HOUSE_UPG) s.hu[u.id] = Math.floor(fix(s.hu[u.id], 0, u.max));
@@ -752,7 +790,7 @@ function sanitizeCo() {
   c.other = farm(c.other);
   c.active = !!c.active;
   if (c.active) s.farms = Math.floor(Math.min(s.farms, CO.maxLevel));
-  for (const k of ['eggs', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined']) c[k] = fix(c[k]);
+  for (const k of ['eggs', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined', 'playT']) c[k] = fix(c[k]);
   c.picks = Math.floor(Math.min(c.picks, 52));
   if (!Array.isArray(c.inbox)) c.inbox = [];
   if (!c.sent || typeof c.sent !== 'object') c.sent = { day: '', free: 0, paid: 0 };
@@ -760,7 +798,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['co', 'dna', 'coWins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
+export const RESET_KEEPS = ['co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

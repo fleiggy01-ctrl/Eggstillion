@@ -994,6 +994,8 @@ export const LANG_PT = {
   "Tap the button at the left of the bar above your farm to join.": "Toque no botão à esquerda da barra acima da sua fazenda para entrar.",
   "Show me": "Mostrar",
   "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "Você chegou à fazenda {0} e já pode entrar em um <0>coletivo</0>: junte-se a outros fazendeiros para uma meta semanal de ovos e ganhe bônus permanentes para suas fazendas.",
+  "Farm on the Collective farm for {0} more minutes this week to share the prize.": "Jogue mais {0} minutos na fazenda coletiva esta semana para dividir o prêmio.",
+  "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "Você jogou menos de {0} minutos na fazenda coletiva, então desta vez não há Bônus de DNA para você. Ajude esta semana para dividir o próximo!",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {

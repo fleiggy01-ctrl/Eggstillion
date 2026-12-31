@@ -440,6 +440,9 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 .pairrow .chip, .creator .opts .chip { margin: 0; }
 .row .btns { display: flex; gap: 6px; flex: none; }
 .row .btns .buy { min-width: 64px; }
+/* the coop cards' two upgrade buttons share the card's width (on a 320 px phone they ran past the edge) */
+.row.coop .btns { flex: 1 1 100%; min-width: 0; }
+.row.coop .btns .buy { min-width: 0; overflow-wrap: anywhere; }
 
 /* ---------- Collective: the button at the left of the farm bar and the panel that slides down under it ---------- */
 #cobtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 0; }

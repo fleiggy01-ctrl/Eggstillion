@@ -76,3 +76,13 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] **Boost** a member: the free boost works once, then it asks for skill coins.
 - [ ] **Visit** a member: their rooster and farm show, and the "Visiting ..." bar with **Back** sits where the coop bar is (the farmhouse is not covered). Tapping a chicken or sheep only clucks or baas; tapping anything else does nothing. No "+$" appears over their farmhouse, and none of your own farm's sounds play (only music and the animals you tap). **Back** (or the phone's back button) returns, and your farm has kept earning.
 - [ ] Settings → Danger zone → **Delete online account**: after you confirm, you are out of the Collective and your farms are unchanged.
+- [ ] The Collective menu says how many more minutes to farm on the Collective farm this week to share the prize, and the number goes down while you play there.
+- [ ] An achievement earned while the Collective menu is open (or while visiting) only slides in after you close it.
+
+## Fixes from the 31 Dec audit (about 5 minutes)
+- [ ] Buy Plump Hens (Skills), fill a coop past its Coop Space size, swipe the app away and reopen it: the coop still has the same number of chickens and eggs.
+- [ ] Press Home, wait 2 minutes, come back: one "Welcome back" message, with the expected amount (not two).
+- [ ] Watch the ad for a cash boost, leave for longer than the boost has left, come back: the away cash is less than double the normal amount.
+- [ ] Claim the daily gift, set the phone's date back a day and reopen: no new gift or new challenges. Set the date back to today.
+- [ ] Signed in to Play Games: Settings → Reset all progress. After the restart the fresh farm stays (the old farm is not restored or offered).
+- [ ] On a 320 px wide phone (or the smallest you have), late game: both coop upgrade buttons fit inside each coop card.

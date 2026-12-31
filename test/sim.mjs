@@ -6,6 +6,7 @@ import {
   buyHouseUpgrade, buyFarm, load, nextFarmCost, canBuyFarm, equip, owns, claimDaily, ensureDaily, applyOffline,
   buySkill, canBuyAnything, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, skillState, checkAchievements, coopUpgradeCost, TAP_SPEEDUP, buyCoinBoost, useCoinBoost, rushLeft, grantProduct, skillLevels,
 } from '../js/state.js';
+import * as S2 from '../js/state.js';
 
 const fresh = () => { G.s = newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; recalc(); };
 
@@ -342,6 +343,41 @@ fresh(); assert.equal(G.s.tut, 0);
   }
   assert.deepEqual(D.houseParts({ house: [], farms: 3 }, 0), [], 'a bare farmhouse is allowed');
   assert.ok(!D.houseOpen('gold', 0, 0) && D.houseOpen('gold', 8, 0) && D.houseOpen('gold', 5, 3), 'golden roof: farm 9 or full upgrades');
+}
+
+// ---- audit fixes (31 Dec) ----
+{
+  // 1. restarting keeps chickens and eggs that only fit thanks to skills
+  fresh(); G.s.coops[0].cap = 10; G.s.skills = { h_cap1: 8, h_cap2: 6, h_cap3: 6, h_nest: 8 }; recalc();
+  const q = G.st.coop[0]; G.s.coops[0].chickens = q.cap; G.s.coops[0].eggs = q.eggCap;
+  const store = {}; globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
+  S2.save(); load();
+  assert.equal(G.s.coops[0].chickens, q.cap, 'chickens past the base coop size survive a restart');
+  assert.equal(G.s.coops[0].eggs, q.eggCap, 'eggs past the base nest size survive a restart');
+  delete globalThis.localStorage;
+  // 2. time away is paid once, even if two resume events arrive
+  fresh(); G.s.coops[0].chickens = 20; G.s.hu.autocollect = 1; recalc();
+  const t0 = Date.now(); G.s.lastSeen = t0 - 2 * 3600e3; G.s.maxNow = 0;
+  const a = applyOffline(t0), b = applyOffline(t0);
+  assert.ok(a && a.cash > 0); assert.equal(b, null, 'the second resume pays nothing');
+  // 3. a boost only counts for the part of the time away it was still on
+  const base = () => { G.s.lastSeen = t0 - 8 * 3600e3; G.s.boostUntil = 0; G.s.rushUntil = 0; recalc(); return applyOffline(t0).cash; };
+  const plain = base();
+  G.s.lastSeen = t0 - 8 * 3600e3; G.s.boostUntil = t0 - 4 * 3600e3; recalc();
+  const half = applyOffline(t0).cash;
+  assert.ok(Math.abs(half / plain - 1.5) < 1e-6, `x2 boost for half the time pays x1.5 (got ${half / plain})`);
+  assert.ok(Math.abs(S2.boostShare(0, 10, [[5, 2], [5, 3]]) - 3.5) < 1e-9 && S2.boostShare(0, 10, [[20, 2]]) === 2, 'boosts that overlap multiply');
+  // 6. a clock set back does not bring back the daily gift, challenges or ads
+  fresh(); const real = Date.now; let fake = real();
+  Date.now = () => fake;
+  try {
+    S2.seenNow(); assert.ok(S2.calReady()); S2.claimCal(); assert.ok(!S2.calReady());
+    ensureDaily(); const day = G.s.daily.day;
+    fake -= 3 * 86400e3;
+    assert.ok(!S2.calReady(), "clock back: no new gift"); assert.equal(ensureDaily(), false, 'clock back: same challenges'); assert.equal(G.s.daily.day, day);
+    fake += 3 * 86400e3 + 86400e3;
+    assert.ok(S2.calReady(), "the next real day brings the next gift");
+  } finally { Date.now = real; }
 }
 console.log('rules OK');
 
