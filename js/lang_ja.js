@@ -989,6 +989,11 @@ export const LANG_JA = {
   "Land deal {0}": "土地のお買い得 {0}",
   "Night shift is now {0}!": "夜勤 が {0} に!",
   "Night shift {0}": "夜勤 {0}",
+  "[i0] Congratulations!": "[i0] おめでとう!",
+  "Congratulations!": "おめでとう!",
+  "Tap the button at the left of the bar above your farm to join.": "参加するには、農場の上のバーの左にあるボタンをタップ。",
+  "Show me": "見てみる",
+  "You reached farm {0}, so you can now join a <0>Collective</0>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.": "農場 {0} に到達したので、<0>コレクティブ</0>に参加できるようになりました。ほかの農家と組んで毎週のたまご目標に挑み、農場にずっと効くボーナスを手に入れよう。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",

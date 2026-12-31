@@ -1,5 +1,5 @@
-// The Collective menu: a button at the left of the farm bar slides a panel down between the bar and the
-// farm (the farm moves down instead of being covered). Join, the week's goal, members (visit, send a
+// The Collective menu: a button at the left of the farm bar slides a panel down over the top of the
+// farm (the farm keeps its size); a dot on the button and a popup say when it opens. Join, the week's goal, members (visit, send a
 // boost, vote), boosts the group sent you, DNA Boosts and the outfits for 25 and 50 wins.
 import { CO, CO_BOOSTS, DNA, DNA_MAX, CO_OUTFITS } from './data.js';
 import { G, save, onCoFarm, mainFarms } from './state.js';
@@ -20,6 +20,7 @@ const name = (txt) => { const s = el('span', 'who', ''); s.textContent = txt; s.
 let open = false, built = '', touching = false, sig = '';
 
 export function initCollective() {
+  updateBadge();
   coHooks.close = () => { if (open) toggle(false); };
   coHooks.isOpen = () => open;
   const b = $('cobtn');
@@ -38,12 +39,30 @@ export function toggle(force) {
   p.classList.toggle('open', open);
   $('cobtn').classList.toggle('on', open);
   p.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open && !G.s.coSeen) { G.s.coSeen = true; save(); }
+  updateBadge();
   if (open) { closeSheet(); sfx.cluck(); render(true); } else sfx.cluck();
 }
 export const coPanelOpen = () => open;
 
 // ---------- the weekly check (called from the game loop) ----------
+// The menu button shows a dot from the moment Collectives open until the player has looked
+function updateBadge() {
+  const b = $('cobtn'), on = coUnlocked() && !G.s.co && !G.s.coSeen;
+  b.classList.toggle('codot', on);
+  b.setAttribute('aria-label', on ? 'Collective (new)' : 'Collective');
+}
+// Reaching farm ${CO.unlockFarms + 1}: a popup says Collectives are open, once
+function unlockedPopup() {
+  if (G.s.coIntro || G.s.co || !coUnlocked()) return;
+  G.s.coIntro = true;
+  save();
+  choice(`<h3>${ico('star')} Congratulations!</h3><p>You reached farm ${CO.unlockFarms + 1}, so you can now join a <b>Collective</b>: team up with other farmers for a weekly egg goal and win lasting bonuses for your farms.</p><p>Tap the button at the left of the bar above your farm to join.</p>`,
+    [{ text: 'Show me', onClick: () => toggle(true) }, { text: 'Later', alt: true, cancel: true, onClick: () => {} }]);
+}
 export function coTick(now = Date.now()) {
+  unlockedPopup();
+  updateBadge();
   if (!G.s.co) return;
   const r = coCheck(now);
   if (!r) return;
