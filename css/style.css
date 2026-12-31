@@ -135,7 +135,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 .swatch { width: 48px; height: 52px; border-radius: 8px; flex: none; border: 2px solid var(--line); }
 .chip.on b { color: var(--accent); }
 .chip .ico { font-size: 16px; margin-right: 4px; }
-.creator .preview { width: 144px; height: 160px; }
+.creator .preview { width: 140px; height: 160px; }
 .opts .chip { text-transform: none; }
 .farmcard { background: var(--panel2); border: 2px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; text-align: center; }
 .farmcard h3 { margin: 0 0 4px; }

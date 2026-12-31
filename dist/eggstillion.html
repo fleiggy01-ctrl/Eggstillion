@@ -146,7 +146,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 .swatch { width: 48px; height: 52px; border-radius: 8px; flex: none; border: 2px solid var(--line); }
 .chip.on b { color: var(--accent); }
 .chip .ico { font-size: 16px; margin-right: 4px; }
-.creator .preview { width: 144px; height: 160px; }
+.creator .preview { width: 140px; height: 160px; }
 .opts .chip { text-transform: none; }
 .farmcard { background: var(--panel2); border: 2px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; text-align: center; }
 .farmcard h3 { margin: 0 0 4px; }
@@ -12264,7 +12264,8 @@ function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) 
   const redraw = () => {
     prevWrap.innerHTML = '';
     const th = themeDef(G.s.look.theme);
-    const cv = roosterCanvas(G.s.look, 6, th.g1, 24, 27, { dy: -1 });
+    // 28 x 32 with the rooster centred: wide hats (cowboy) and tall ones stay inside the frame
+    const cv = roosterCanvas(G.s.look, 5, th.g1, 28, 32);
     cv.className = 'preview';
     prevWrap.appendChild(cv);
   };

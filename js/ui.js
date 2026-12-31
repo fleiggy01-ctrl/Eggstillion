@@ -985,7 +985,8 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
   const redraw = () => {
     prevWrap.innerHTML = '';
     const th = themeDef(G.s.look.theme);
-    const cv = roosterCanvas(G.s.look, 6, th.g1, 24, 27, { dy: -1 });
+    // 28 x 32 with the rooster centred: wide hats (cowboy) and tall ones stay inside the frame
+    const cv = roosterCanvas(G.s.look, 5, th.g1, 28, 32);
     cv.className = 'preview';
     prevWrap.appendChild(cv);
   };
