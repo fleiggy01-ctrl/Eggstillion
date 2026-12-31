@@ -134,7 +134,9 @@ const walkersTo = (i) => walkers.reduce((a, w) => a + (w.coop === i ? 1 : 0), 0)
 // Text drawn on the farm goes through the translator too (cached: labels are redrawn every frame).
 const tcache = new Map();
 const tt = (s) => { let v = tcache.get(s); if (v === undefined) { if (tcache.size > 400) tcache.clear(); v = t(s); tcache.set(s, v); } return v; };
-function floater(x, y, text, color = '#fff', life = 0.9) { floaters.push({ x, y, text: tt(text), color, life, max: life }); }
+// vis: belongs to the member's farm being visited (animal pats). Each farm only shows its own floating text,
+// so your own farm's "+$" and crows stay off the farm you are visiting.
+function floater(x, y, text, color = '#fff', life = 0.9, vis = false) { floaters.push({ x, y, text: tt(text), color, life, max: life, vis }); }
 function popEggs(x, y, n, gold) {
   for (let i = 0; i < n; i++) pops.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 40, life: 0.7, kind: gold ? 'gold' : 'egg' });
 }
@@ -143,7 +145,7 @@ function popEggs(x, y, n, gold) {
 on((type, d) => {
   if (type === 'hatch') {
     crowT = 0.5;
-    sfx.crow();
+    if (!G.visit) sfx.crow();
     const flock = flocks[d.coop], before = G.s.coops[d.coop].chickens - d.n;
     while (flock.length < before) flock.push(defaultKind(d.coop, flock.length));
     flock.length = before;   // anything beyond the hens already in the pen belongs to the new arrivals
@@ -155,7 +157,7 @@ on((type, d) => {
     }
     floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.3);
   } else if (type === 'coopfull') {
-    sfx.full();
+    if (!G.visit) sfx.full();
     // the bar under the farm shows "Coop N is full!" with a button, so no extra pop-up (no duplicate messages)
     updateHud(); shakeAlert();
   } else if (type === 'autoadvance') {
@@ -164,14 +166,14 @@ on((type, d) => {
     const s = slot(d.coop);
     floater(s.sx + 24, s.y + 14, `+$${fmt(d.cash)}`, '#8fe070', 1.2);
     popEggs(s.sx + 24, s.y + 24, Math.min(5, d.n), false);
-    if (!d.auto) sfx.collect();
+    if (!d.auto && !G.visit) sfx.collect();
     if (d.golden) {
       shakeT = 0.22;
       for (let k = 0; k < 8; k++) pops.push({ x: s.sx + 24 + (Math.random() - 0.5) * 20, y: s.y + 14 + (Math.random() - 0.5) * 14, vx: (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.6, kind: 'spark' });
       popEggs(s.sx + 24, s.y + 20, 1, true);
       floater(s.sx + 24, s.y - 2, `+${d.golden} coins`, '#ffd84a', 1.6);
       toast(`Golden egg! +${d.golden} coins for the Skill Tree`);
-      sfx.golden(); save();
+      if (!G.visit) sfx.golden(); save();
     }
   } else if (type === 'newcoop') {
     sfx.unlock(); save();
@@ -226,7 +228,7 @@ function renderFarm() {
   for (let i = 0; i < MAX_COOPS; i++) drawSlot(i, i === next, th);
 
   drawCritters();
-  drawBalloon();
+  if (!G.visit) drawBalloon();
 
   // rooster
   const bob = Math.round(Math.sin(time * 3) * 0.6);
@@ -250,11 +252,13 @@ function renderFarm() {
 
   // effects
   for (const p of pops) {
+    if (!!p.vis !== !!G.visit) continue;
     if (p.kind === 'spark') { ctx.fillStyle = Math.floor(p.life * 20) % 2 ? '#ffe46a' : '#ffffff'; const x = Math.round(p.x), y = Math.round(p.y); ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
     else if (p.kind === 'gold') drawCoin(ctx, p.x, p.y);
     else drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
   }
   for (const f of floaters) {   // floating "+$1.2K" and the rooster's crow, on the sharp label layer too
+    if (!!f.vis !== !!G.visit) continue;
     labelAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
     label(f.text, f.x, f.y, f.color, 'center', 11);
   }
@@ -425,17 +429,17 @@ const inBox = (p, b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
-  if (G.visit) return;   // someone else's farm: look, don't touch
   const p = toGame(e);
   if (p.x < -view.ox || p.y < -view.oy || p.x > W + view.ox || p.y > H + view.oy) return;
   for (const c of critters) {
     const bx = critterBox(c);
     if (inBox(p, { x: c.x - 3, y: c.y - 3, w: bx.w + 6, h: bx.h + 6 })) {
-      if (c.type === 'sheep') { sfx.baa(); floater(c.x + 8, c.y - 4, 'Baa!', '#fff', 0.9); } else { sfx.cluck(); floater(c.x + 5, c.y - 4, 'Bawk!', '#fff', 0.9); }
+      if (c.type === 'sheep') { sfx.baa(); floater(c.x + 8, c.y - 4, 'Baa!', '#fff', 0.9, !!G.visit); } else { sfx.cluck(); floater(c.x + 5, c.y - 4, 'Bawk!', '#fff', 0.9, !!G.visit); }
       c.wait = 2; c.graze = false;
       return;
     }
   }
+  if (G.visit) return;   // someone else's farm: pat the animals, nothing else
   // the hot-air balloon: tap it for a little cash (and sometimes skill coins)
   if (balloon && Math.abs(p.x - balloon.x) < 10 && p.y > balloon.y - 12 && p.y < balloon.y + 12) {
     const r = creditVisitor();

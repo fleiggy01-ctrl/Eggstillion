@@ -74,5 +74,5 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Join a Collective. Four players show, and the week's goal bar fills as the members' eggs come in.
 - [ ] **Go there**. The bar above the farm turns blue and the farm starts at 1. Collect some eggs: "your eggs this week" goes up. **Back to my farm** brings your own farm back exactly as you left it.
 - [ ] **Boost** a member: the free boost works once, then it asks for skill coins.
-- [ ] **Visit** a member: their rooster and farm show, tapping the farm does nothing, and **Back** (or the phone's back button) returns.
+- [ ] **Visit** a member: their rooster and farm show, and the "Visiting ..." bar with **Back** sits where the coop bar is (the farmhouse is not covered). Tapping a chicken or sheep only clucks or baas; tapping anything else does nothing. No "+$" appears over their farmhouse, and none of your own farm's sounds play (only music and the animals you tap). **Back** (or the phone's back button) returns, and your farm has kept earning.
 - [ ] Settings → Danger zone → **Delete online account**: after you confirm, you are out of the Collective and your farms are unchanged.
