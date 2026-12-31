@@ -388,6 +388,7 @@ export const SKILLS = [
   { id: 'm_col1', b: 'market', tier: 2, name: 'Quick Collector', desc: 'Egg Collector works 6% faster',      max: 10, mul: { collect: 0.94 }, req: ['m_tap', 2] },
   { id: 'm_start', b: 'market', tier: 2, name: 'Seed Money',     desc: '+25% starting cash on a new farm',   max: 10, add: { start: 0.25 }, req: ['m_val1', 3] },
   { id: 'm_off1', b: 'market', tier: 3, name: 'Night Shift',     desc: '+5% offline earnings',               max: 10, add: { offline: 0.05 }, req: ['m_val1', 4] },
+  { id: 'm_away', b: 'market', tier: 4, name: 'Long Nap',        desc: '+1 hour of away time (8 hours to start)', max: 16, add: { away: 1 }, req: ['m_off1', 2] },
   { id: 'm_val2', b: 'market', tier: 4, name: 'Brand Loyalty',   desc: '+8% egg cash',                       max: 10, add: { value: 0.08 }, req: ['m_val1', 6] },
   { id: 'm_farm', b: 'market', tier: 5, name: 'Farm Network',    desc: '+1% to every farm bonus',            max: 10, add: { farmb: 0.01 }, req: ['m_val2', 3] },
   { id: 'm_off2', b: 'market', tier: 6, name: 'Always Open',     desc: '+6% offline earnings',               max: 7,  add: { offline: 0.06 }, req: ['m_off1', 5] },
@@ -421,7 +422,7 @@ export const COIN_PACKS = [
 export const firstId = (id) => `${id}_first`;
 
 // ---- Rewarded ads: opt-in only, in the Android app. A few free skill coins a day. ----
-export const ADS = { coins: 2, perDay: 10 };   // rewarded ads (all kinds share the daily limit)
+export const ADS = { coins: 2, perDay: 10, skipHours: 2 };   // rewarded ads (all kinds share the daily limit)
 
 // ---- Extras (ported from Spudillion) ----
 // Cash boost from a rewarded ad: egg cash x2 for 4 hours, stacking up to 8 hours.

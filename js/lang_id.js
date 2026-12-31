@@ -705,6 +705,13 @@ export const LANG_ID = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "Ayam-ayammu berhenti bertelur. Ketuk kandangmu untuk mengumpulkan telur.",
   "Your daily gift is ready": "Hadiah harianmu sudah siap",
   "A new gift is waiting in the Daily tab.": "Hadiah baru menunggu di tab Harian.",
+  "Next goal:": "Target berikut:",
+  "Goals": "Target",
+  "Long Nap": "Tidur Panjang",
+  "{0} hour of away time ({1} hours to start)": "{0} jam waktu pergi ({1} jam di awal)",
+  "Watch an ad: {0} hours of earnings now": "Tonton iklan: penghasilan {0} jam sekarang",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "Sekitar {0} uang dengan kecepatan ladangmu. Sisa {1} iklan hari ini.",
+  "Now: {0} hours away": "Sekarang: {0} jam pergi",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {

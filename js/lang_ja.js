@@ -705,6 +705,13 @@ export const LANG_JA = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "めんどりがたまごを産むのをやめました。小屋をタップしてたまごをあつめましょう。",
   "Your daily gift is ready": "毎日のプレゼントが届きました",
   "A new gift is waiting in the Daily tab.": "新しいプレゼントが「毎日」タブで待っています。",
+  "Next goal:": "次の目標:",
+  "Goals": "目標",
+  "Long Nap": "ながいおひるね",
+  "{0} hour of away time ({1} hours to start)": "{0} 時間ぶんの留守時間(はじめは {1} 時間)",
+  "Watch an ad: {0} hours of earnings now": "広告を見る: {0} 時間ぶんの収入を今すぐ",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "農場のペースで約 {0} の現金です。今日はあと {1} 回。",
+  "Now: {0} hours away": "いま: {0} 時間の留守",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",

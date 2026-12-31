@@ -320,7 +320,8 @@ export function updateHud() {
   // coop chips and the alert banner
   const n = ownedCount();
   const nests = s.coops.map((c, i) => (c.own ? `${c.chickens}/${st.coop[i].cap}/${Math.floor(c.eggs) >= st.coop[i].eggCap ? 1 : 0}` : '')).join(',');
-  const bk = [s.sel, n, nests, s.cash >= nextCoopCost() ? 1 : 0, st.autoCollect ? 1 : 0].join('|');
+  const goal = s.tut >= 99 ? nextGoal() : null;
+  const bk = [s.sel, n, nests, s.cash >= nextCoopCost() ? 1 : 0, st.autoCollect ? 1 : 0, goal ? `${goal.a.id}:${Math.floor(goal.v)}` : ''].join('|');
   if (bk === lastBar) return;
   lastBar = bk;
   const bar = $('coopbar');
@@ -364,7 +365,15 @@ export function updateHud() {
   } else {
     const full = s.coops.findIndex((c, i) => c.own && Math.floor(c.eggs) >= st.coop[i].eggCap);
     if (full >= 0 && !st.autoCollect) { a.className = 'warn'; txt.textContent = `Nests in Coop ${full + 1} are full. Tap it to collect eggs!`; }
-    else { a.className = ''; txt.textContent = `Tap the house to hatch chickens. Tap a coop to collect eggs.`; }
+    else if (goal) {
+      // nothing urgent: show the nearest achievement to work towards
+      a.className = 'goal';
+      // separate pieces, so the achievement's own (already translated) text is reused
+      txt.innerHTML = `Next goal: <span>${achText(goal.a)}</span> (${fmt(Math.floor(goal.v))}/${fmt(goal.a.goal)})`;
+      const b = el('button', '', 'Goals');
+      b.onclick = () => openTab('me', { view: 'ach' });
+      a.appendChild(b);
+    } else { a.className = ''; txt.textContent = `Tap the house to hatch chickens. Tap a coop to collect eggs.`; }
   }
 }
 
@@ -620,6 +629,7 @@ const effectText = (k, l) => {
     if (['twin', 'crow'].includes(key)) return `+${Math.round(v * 100)}%`;
     if (['discount', 'coopdisc', 'farmdisc'].includes(key)) return `-${Math.round(v * 100)}%`;
     if (key === 'farmb') return `+${Math.round(v * 100)}% per farm`;
+    if (key === 'away') return `${8 + v} hours away`;
     return `+${v}`;
   }).join(', ') : `Now: -${Math.round((1 - Math.pow(Object.values(k.mul)[0], l)) * 100)}%`;
 };
@@ -765,6 +775,27 @@ function boostRow(refresh) {
   };
   return { row, update };
 }
+// Store > Coins: an ad for a few hours of earnings straight away
+function skipRow(refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('daily')));
+  const info = el('div', 'info', `<b>Watch an ad: ${ADS.skipHours} hours of earnings now</b><small class="adnote"></small>`);
+  row.appendChild(info);
+  const btn = el('button', 'buy', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    const r = await watchAd('skip');
+    if (r.ok) { sfx.golden(); toast(`+${fmt(r.got)} cash!`, 'cash'); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  const update = () => {
+    const left = adsLeftToday();
+    info.querySelector('.adnote').textContent = !adsEnabled() ? 'Ads are available in the Android app.' : `That's about ${fmt(G.st.cashRate * 3600 * ADS.skipHours)} cash at your farm's pace. ${left} ads left today.`;
+    btn.className = 'buy' + (!adsEnabled() || left <= 0 || shop.adBusy ? ' no' : '');
+    btn.innerHTML = `Watch<small>${ADS.skipHours}h ${ico('cash')}</small>`;
+  };
+  return { row, update };
+}
 // Store > Coins: the Starter Pack and the Egg Jar
 function starterRow(refresh) {
   const row = el('div', 'row');
@@ -836,6 +867,7 @@ function panelStore() {
       list.appendChild(el('div', 'branch', 'Free rewards'));
       const ad = adRow(draw); adUpdate = ad.update; list.appendChild(ad.row);
       const bo = boostRow(draw); extra.push(bo.update); list.appendChild(bo.row);
+      const sk = skipRow(draw); extra.push(sk.update); list.appendChild(sk.row);
       list.appendChild(el('div', 'branch', 'Specials'));
       const sp = starterRow(draw); extra.push(sp.update); list.appendChild(sp.row);
       const jr = jarRow(draw); extra.push(jr.update); list.appendChild(jr.row);
@@ -1294,6 +1326,16 @@ function confirmReplace(p) {
       { text: 'Keep my farm', alt: true, cancel: true, onClick: () => saveBackup() }]);
 }
 
+// The achievement closest to done (by share of its goal), for the "Next goal" line.
+function nextGoal() {
+  let best = null;
+  for (const a of ACHIEVEMENTS) {
+    if (G.s.ach[a.id]) continue;
+    const v = Math.min(a.goal, statValue(a.stat)), f = v / a.goal;
+    if (!best || f > best.f) best = { a, v, f };
+  }
+  return best;
+}
 export const achText = (a) => STAT_TEXT[a.stat].replace('{n}', fmt(a.goal)).replace('{s}', a.goal === 1 ? '' : 's');
 const rewardText = (r) => (r.coins ? `${r.coins} skill coins` : itemOf(r.slot, r.id).name);
 function panelAchievements() {

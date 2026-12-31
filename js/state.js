@@ -91,6 +91,7 @@ export function recalc() {
   st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter;
   st.tapBonus = 1 + A('tap');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline'));
+  st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
   const fest = eventNow() && eventNow().id === 'golden';
   st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1));
   st.discount = Math.min(0.9, A('discount'));
@@ -372,14 +373,15 @@ export function adsLeftToday() {
   const a = G.s.ads;
   return a.day === dayKey() ? Math.max(0, ADS.perDay - a.count) : ADS.perDay;
 }
-// kind: 'coins' (ADS.coins skill coins), 'boost' (cash x2 for BOOST.hours) or 'double' (doubles the cash in `off`,
-// the welcome-back summary). Returns what was given (0 when nothing could be).
+// kind: 'coins' (ADS.coins skill coins), 'boost' (cash x2 for BOOST.hours), 'double' (doubles the cash in `off`,
+// the welcome-back summary) or 'skip' (ADS.skipHours hours of earnings straight away). Returns what was given (0 when nothing could be).
 export function creditAdReward(kind = 'coins', off = null) {
   if (adsLeftToday() <= 0) return 0;
   let got = 0;
   if (kind === 'coins') { G.s.coins += ADS.coins; got = ADS.coins; }
   else if (kind === 'boost') got = addBoost();
   else if (kind === 'double') got = creditOfflineDouble(off);
+  else if (kind === 'skip') { got = incomePerSec() * 3600 * ADS.skipHours; G.s.cash += got; }
   if (!got) return 0;
   const a = G.s.ads, today = dayKey();
   if (a.day !== today) { a.day = today; a.count = 0; }
@@ -509,7 +511,7 @@ export function claimDaily(i) {
 // eggs wait in the nests until they are full.
 export function applyOffline(now = Date.now()) {
   const s = G.s;
-  const elapsed = Math.min((now - s.lastSeen) / 1000, OFFLINE_CAP_SEC);
+  const elapsed = Math.min((now - s.lastSeen) / 1000, G.st.awayCap || OFFLINE_CAP_SEC);
   if (elapsed < 60 || G.st.cashRate <= 0) return null;
   let eggs = 0, cash = 0;
   s.coops.forEach((c, i) => {

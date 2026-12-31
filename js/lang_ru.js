@@ -705,6 +705,13 @@ export const LANG_RU = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "Куры перестали нестись. Нажми на курятники, чтобы собрать яйца.",
   "Your daily gift is ready": "Ежедневный подарок готов",
   "A new gift is waiting in the Daily tab.": "Новый подарок ждёт на вкладке «Сегодня».",
+  "Next goal:": "Следующая цель:",
+  "Goals": "Цели",
+  "Long Nap": "Долгий сон",
+  "{0} hour of away time ({1} hours to start)": "{0} ч времени отсутствия (сначала {1} ч)",
+  "Watch an ad: {0} hours of earnings now": "Посмотри рекламу: заработок за {0} ч сразу",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "Это примерно {0} денег в темпе твоей фермы. Сегодня ещё реклам: {1}.",
+  "Now: {0} hours away": "Сейчас: {0} ч",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
