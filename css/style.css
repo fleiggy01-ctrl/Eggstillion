@@ -412,3 +412,6 @@ a.chip { display: block; box-sizing: border-box; color: var(--ink); text-decorat
 .row.book .bar { margin: 4px 0; }
 .row.book small.next { color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .calday.now { animation: none; } }
+/* the alert bar's "Next goal" line when nothing needs doing */
+#alert.goal { border-color: var(--accent); }
+#alert.goal button { border-color: #8a6a10; background: #c49a14; }

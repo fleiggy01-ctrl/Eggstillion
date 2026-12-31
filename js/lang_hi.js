@@ -705,6 +705,13 @@ export const LANG_HI = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "आपकी मुर्गियों ने अंडे देना बंद कर दिया है। अंडे इकट्ठा करने के लिए अपने दड़बों को टैप करें।",
   "Your daily gift is ready": "आपका रोज़ का तोहफ़ा तैयार है",
   "A new gift is waiting in the Daily tab.": "रोज़ाना टैब में एक नया तोहफ़ा आपका इंतज़ार कर रहा है।",
+  "Next goal:": "अगला लक्ष्य:",
+  "Goals": "लक्ष्य",
+  "Long Nap": "लंबी झपकी",
+  "{0} hour of away time ({1} hours to start)": "{0} घंटा दूर रहने का समय (शुरू में {1} घंटे)",
+  "Watch an ad: {0} hours of earnings now": "विज्ञापन देखें: अभी {0} घंटे की कमाई",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "आपके फ़ार्म की रफ़्तार से यह लगभग {0} कैश है। आज {1} विज्ञापन बचे हैं।",
+  "Now: {0} hours away": "अभी: {0} घंटे दूर",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },

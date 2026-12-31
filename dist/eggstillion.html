@@ -423,6 +423,9 @@ a.chip { display: block; box-sizing: border-box; color: var(--ink); text-decorat
 .row.book .bar { margin: 4px 0; }
 .row.book small.next { color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .calday.now { animation: none; } }
+/* the alert bar's "Next goal" line when nothing needs doing */
+#alert.goal { border-color: var(--accent); }
+#alert.goal button { border-color: #8a6a10; background: #c49a14; }
 </style>
 </head>
 <body>
@@ -1239,6 +1242,13 @@ const LANG_ES = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "Tus gallinas dejaron de poner. Toca tus corrales para recoger los huevos.",
   "Your daily gift is ready": "Tu regalo diario está listo",
   "A new gift is waiting in the Daily tab.": "Un regalo nuevo te espera en la pestaña Diario.",
+  "Next goal:": "Próxima meta:",
+  "Goals": "Metas",
+  "Long Nap": "Siesta larga",
+  "{0} hour of away time ({1} hours to start)": "{0} hora de tiempo fuera ({1} horas al inicio)",
+  "Watch an ad: {0} hours of earnings now": "Mira un anuncio: {0} horas de ganancias ya",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "Son unos {0} de dinero al ritmo de tu granja. Quedan {1} anuncios hoy.",
+  "Now: {0} hours away": "Ahora: {0} horas fuera",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -1972,6 +1982,13 @@ const LANG_PT = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "Suas galinhas pararam de botar. Toque nos aviários para coletar os ovos.",
   "Your daily gift is ready": "Seu presente diário está pronto",
   "A new gift is waiting in the Daily tab.": "Um presente novo espera na aba Diárias.",
+  "Next goal:": "Próxima meta:",
+  "Goals": "Metas",
+  "Long Nap": "Soneca longa",
+  "{0} hour of away time ({1} hours to start)": "{0} hora de tempo fora ({1} horas no início)",
+  "Watch an ad: {0} hours of earnings now": "Veja um anúncio: {0} horas de ganhos agora",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "Dá cerca de {0} de dinheiro no ritmo da sua fazenda. Restam {1} anúncios hoje.",
+  "Now: {0} hours away": "Agora: {0} horas fora",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -2706,6 +2723,13 @@ const LANG_DE = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "Deine Hühner legen nicht mehr. Tippe auf deine Ställe, um die Eier zu sammeln.",
   "Your daily gift is ready": "Dein Tagesgeschenk ist bereit",
   "A new gift is waiting in the Daily tab.": "Ein neues Geschenk wartet im Tab Täglich.",
+  "Next goal:": "Nächstes Ziel:",
+  "Goals": "Ziele",
+  "Long Nap": "Langer Schlaf",
+  "{0} hour of away time ({1} hours to start)": "{0} Stunde Abwesenheit ({1} Stunden am Anfang)",
+  "Watch an ad: {0} hours of earnings now": "Sieh dir Werbung an: {0} Stunden Einnahmen sofort",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "Das sind etwa {0} Geld im Tempo deines Hofs. Heute noch {1} Werbungen.",
+  "Now: {0} hours away": "Jetzt: {0} Stunden weg",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -3424,6 +3448,13 @@ const LANG_ID = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "Ayam-ayammu berhenti bertelur. Ketuk kandangmu untuk mengumpulkan telur.",
   "Your daily gift is ready": "Hadiah harianmu sudah siap",
   "A new gift is waiting in the Daily tab.": "Hadiah baru menunggu di tab Harian.",
+  "Next goal:": "Target berikut:",
+  "Goals": "Target",
+  "Long Nap": "Tidur Panjang",
+  "{0} hour of away time ({1} hours to start)": "{0} jam waktu pergi ({1} jam di awal)",
+  "Watch an ad: {0} hours of earnings now": "Tonton iklan: penghasilan {0} jam sekarang",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "Sekitar {0} uang dengan kecepatan ladangmu. Sisa {1} iklan hari ini.",
+  "Now: {0} hours away": "Sekarang: {0} jam pergi",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -4147,6 +4178,13 @@ const LANG_RU = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "Куры перестали нестись. Нажми на курятники, чтобы собрать яйца.",
   "Your daily gift is ready": "Ежедневный подарок готов",
   "A new gift is waiting in the Daily tab.": "Новый подарок ждёт на вкладке «Сегодня».",
+  "Next goal:": "Следующая цель:",
+  "Goals": "Цели",
+  "Long Nap": "Долгий сон",
+  "{0} hour of away time ({1} hours to start)": "{0} ч времени отсутствия (сначала {1} ч)",
+  "Watch an ad: {0} hours of earnings now": "Посмотри рекламу: заработок за {0} ч сразу",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "Это примерно {0} денег в темпе твоей фермы. Сегодня ещё реклам: {1}.",
+  "Now: {0} hours away": "Сейчас: {0} ч",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -4890,6 +4928,13 @@ const LANG_HI = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "आपकी मुर्गियों ने अंडे देना बंद कर दिया है। अंडे इकट्ठा करने के लिए अपने दड़बों को टैप करें।",
   "Your daily gift is ready": "आपका रोज़ का तोहफ़ा तैयार है",
   "A new gift is waiting in the Daily tab.": "रोज़ाना टैब में एक नया तोहफ़ा आपका इंतज़ार कर रहा है।",
+  "Next goal:": "अगला लक्ष्य:",
+  "Goals": "लक्ष्य",
+  "Long Nap": "लंबी झपकी",
+  "{0} hour of away time ({1} hours to start)": "{0} घंटा दूर रहने का समय (शुरू में {1} घंटे)",
+  "Watch an ad: {0} hours of earnings now": "विज्ञापन देखें: अभी {0} घंटे की कमाई",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "आपके फ़ार्म की रफ़्तार से यह लगभग {0} कैश है। आज {1} विज्ञापन बचे हैं।",
+  "Now: {0} hours away": "अभी: {0} घंटे दूर",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -5632,6 +5677,13 @@ const LANG_JA = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "めんどりがたまごを産むのをやめました。小屋をタップしてたまごをあつめましょう。",
   "Your daily gift is ready": "毎日のプレゼントが届きました",
   "A new gift is waiting in the Daily tab.": "新しいプレゼントが「毎日」タブで待っています。",
+  "Next goal:": "次の目標:",
+  "Goals": "目標",
+  "Long Nap": "ながいおひるね",
+  "{0} hour of away time ({1} hours to start)": "{0} 時間ぶんの留守時間(はじめは {1} 時間)",
+  "Watch an ad: {0} hours of earnings now": "広告を見る: {0} 時間ぶんの収入を今すぐ",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "農場のペースで約 {0} の現金です。今日はあと {1} 回。",
+  "Now: {0} hours away": "いま: {0} 時間の留守",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -6356,6 +6408,13 @@ const LANG_KO = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "암탉이 알 낳기를 멈췄어요. 닭장을 눌러 알을 모으세요.",
   "Your daily gift is ready": "오늘의 선물이 준비됐어요",
   "A new gift is waiting in the Daily tab.": "새 선물이 매일 탭에서 기다리고 있어요.",
+  "Next goal:": "다음 목표:",
+  "Goals": "목표",
+  "Long Nap": "긴 낮잠",
+  "{0} hour of away time ({1} hours to start)": "{0}시간 자리 비움 ({1}시간에서 시작)",
+  "Watch an ad: {0} hours of earnings now": "광고 보기: 지금 {0}시간 수익",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "농장 속도로 약 {0} 현금이에요. 오늘 광고 {1}번 남음.",
+  "Now: {0} hours away": "현재: {0}시간 자리 비움",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -7072,6 +7131,13 @@ const LANG_ZH = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "你的母鸡不再下蛋了。点鸡舍来收蛋吧。",
   "Your daily gift is ready": "你的每日礼物准备好了",
   "A new gift is waiting in the Daily tab.": "每日标签里有一份新礼物在等你。",
+  "Next goal:": "下一个目标：",
+  "Goals": "目标",
+  "Long Nap": "长午睡",
+  "{0} hour of away time ({1} hours to start)": "{0} 小时离线时间（初始 {1} 小时）",
+  "Watch an ad: {0} hours of earnings now": "看广告：立刻获得 {0} 小时收益",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "按你农场的速度约为 {0} 现金。今天还剩 {1} 次广告。",
+  "Now: {0} hours away": "当前：离开 {0} 小时",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -7742,6 +7808,7 @@ const SKILLS = [
   { id: 'm_col1', b: 'market', tier: 2, name: 'Quick Collector', desc: 'Egg Collector works 6% faster',      max: 10, mul: { collect: 0.94 }, req: ['m_tap', 2] },
   { id: 'm_start', b: 'market', tier: 2, name: 'Seed Money',     desc: '+25% starting cash on a new farm',   max: 10, add: { start: 0.25 }, req: ['m_val1', 3] },
   { id: 'm_off1', b: 'market', tier: 3, name: 'Night Shift',     desc: '+5% offline earnings',               max: 10, add: { offline: 0.05 }, req: ['m_val1', 4] },
+  { id: 'm_away', b: 'market', tier: 4, name: 'Long Nap',        desc: '+1 hour of away time (8 hours to start)', max: 16, add: { away: 1 }, req: ['m_off1', 2] },
   { id: 'm_val2', b: 'market', tier: 4, name: 'Brand Loyalty',   desc: '+8% egg cash',                       max: 10, add: { value: 0.08 }, req: ['m_val1', 6] },
   { id: 'm_farm', b: 'market', tier: 5, name: 'Farm Network',    desc: '+1% to every farm bonus',            max: 10, add: { farmb: 0.01 }, req: ['m_val2', 3] },
   { id: 'm_off2', b: 'market', tier: 6, name: 'Always Open',     desc: '+6% offline earnings',               max: 7,  add: { offline: 0.06 }, req: ['m_off1', 5] },
@@ -7775,7 +7842,7 @@ const COIN_PACKS = [
 const firstId = (id) => `${id}_first`;
 
 // ---- Rewarded ads: opt-in only, in the Android app. A few free skill coins a day. ----
-const ADS = { coins: 2, perDay: 10 };   // rewarded ads (all kinds share the daily limit)
+const ADS = { coins: 2, perDay: 10, skipHours: 2 };   // rewarded ads (all kinds share the daily limit)
 
 // ---- Extras (ported from Spudillion) ----
 // Cash boost from a rewarded ad: egg cash x2 for 4 hours, stacking up to 8 hours.
@@ -7915,6 +7982,7 @@ function recalc() {
   st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter;
   st.tapBonus = 1 + A('tap');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline'));
+  st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
   const fest = eventNow() && eventNow().id === 'golden';
   st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1));
   st.discount = Math.min(0.9, A('discount'));
@@ -8196,14 +8264,15 @@ function adsLeftToday() {
   const a = G.s.ads;
   return a.day === dayKey() ? Math.max(0, ADS.perDay - a.count) : ADS.perDay;
 }
-// kind: 'coins' (ADS.coins skill coins), 'boost' (cash x2 for BOOST.hours) or 'double' (doubles the cash in `off`,
-// the welcome-back summary). Returns what was given (0 when nothing could be).
+// kind: 'coins' (ADS.coins skill coins), 'boost' (cash x2 for BOOST.hours), 'double' (doubles the cash in `off`,
+// the welcome-back summary) or 'skip' (ADS.skipHours hours of earnings straight away). Returns what was given (0 when nothing could be).
 function creditAdReward(kind = 'coins', off = null) {
   if (adsLeftToday() <= 0) return 0;
   let got = 0;
   if (kind === 'coins') { G.s.coins += ADS.coins; got = ADS.coins; }
   else if (kind === 'boost') got = addBoost();
   else if (kind === 'double') got = creditOfflineDouble(off);
+  else if (kind === 'skip') { got = incomePerSec() * 3600 * ADS.skipHours; G.s.cash += got; }
   if (!got) return 0;
   const a = G.s.ads, today = dayKey();
   if (a.day !== today) { a.day = today; a.count = 0; }
@@ -8333,7 +8402,7 @@ function claimDaily(i) {
 // eggs wait in the nests until they are full.
 function applyOffline(now = Date.now()) {
   const s = G.s;
-  const elapsed = Math.min((now - s.lastSeen) / 1000, OFFLINE_CAP_SEC);
+  const elapsed = Math.min((now - s.lastSeen) / 1000, G.st.awayCap || OFFLINE_CAP_SEC);
   if (elapsed < 60 || G.st.cashRate <= 0) return null;
   let eggs = 0, cash = 0;
   s.coops.forEach((c, i) => {
@@ -10686,7 +10755,8 @@ function updateHud() {
   // coop chips and the alert banner
   const n = ownedCount();
   const nests = s.coops.map((c, i) => (c.own ? `${c.chickens}/${st.coop[i].cap}/${Math.floor(c.eggs) >= st.coop[i].eggCap ? 1 : 0}` : '')).join(',');
-  const bk = [s.sel, n, nests, s.cash >= nextCoopCost() ? 1 : 0, st.autoCollect ? 1 : 0].join('|');
+  const goal = s.tut >= 99 ? nextGoal() : null;
+  const bk = [s.sel, n, nests, s.cash >= nextCoopCost() ? 1 : 0, st.autoCollect ? 1 : 0, goal ? `${goal.a.id}:${Math.floor(goal.v)}` : ''].join('|');
   if (bk === lastBar) return;
   lastBar = bk;
   const bar = $('coopbar');
@@ -10730,7 +10800,15 @@ function updateHud() {
   } else {
     const full = s.coops.findIndex((c, i) => c.own && Math.floor(c.eggs) >= st.coop[i].eggCap);
     if (full >= 0 && !st.autoCollect) { a.className = 'warn'; txt.textContent = `Nests in Coop ${full + 1} are full. Tap it to collect eggs!`; }
-    else { a.className = ''; txt.textContent = `Tap the house to hatch chickens. Tap a coop to collect eggs.`; }
+    else if (goal) {
+      // nothing urgent: show the nearest achievement to work towards
+      a.className = 'goal';
+      // separate pieces, so the achievement's own (already translated) text is reused
+      txt.innerHTML = `Next goal: <span>${achText(goal.a)}</span> (${fmt(Math.floor(goal.v))}/${fmt(goal.a.goal)})`;
+      const b = el('button', '', 'Goals');
+      b.onclick = () => openTab('me', { view: 'ach' });
+      a.appendChild(b);
+    } else { a.className = ''; txt.textContent = `Tap the house to hatch chickens. Tap a coop to collect eggs.`; }
   }
 }
 
@@ -10986,6 +11064,7 @@ const effectText = (k, l) => {
     if (['twin', 'crow'].includes(key)) return `+${Math.round(v * 100)}%`;
     if (['discount', 'coopdisc', 'farmdisc'].includes(key)) return `-${Math.round(v * 100)}%`;
     if (key === 'farmb') return `+${Math.round(v * 100)}% per farm`;
+    if (key === 'away') return `${8 + v} hours away`;
     return `+${v}`;
   }).join(', ') : `Now: -${Math.round((1 - Math.pow(Object.values(k.mul)[0], l)) * 100)}%`;
 };
@@ -11131,6 +11210,27 @@ function boostRow(refresh) {
   };
   return { row, update };
 }
+// Store > Coins: an ad for a few hours of earnings straight away
+function skipRow(refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('daily')));
+  const info = el('div', 'info', `<b>Watch an ad: ${ADS.skipHours} hours of earnings now</b><small class="adnote"></small>`);
+  row.appendChild(info);
+  const btn = el('button', 'buy', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    const r = await watchAd('skip');
+    if (r.ok) { sfx.golden(); toast(`+${fmt(r.got)} cash!`, 'cash'); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  const update = () => {
+    const left = adsLeftToday();
+    info.querySelector('.adnote').textContent = !adsEnabled() ? 'Ads are available in the Android app.' : `That's about ${fmt(G.st.cashRate * 3600 * ADS.skipHours)} cash at your farm's pace. ${left} ads left today.`;
+    btn.className = 'buy' + (!adsEnabled() || left <= 0 || shop.adBusy ? ' no' : '');
+    btn.innerHTML = `Watch<small>${ADS.skipHours}h ${ico('cash')}</small>`;
+  };
+  return { row, update };
+}
 // Store > Coins: the Starter Pack and the Egg Jar
 function starterRow(refresh) {
   const row = el('div', 'row');
@@ -11202,6 +11302,7 @@ function panelStore() {
       list.appendChild(el('div', 'branch', 'Free rewards'));
       const ad = adRow(draw); adUpdate = ad.update; list.appendChild(ad.row);
       const bo = boostRow(draw); extra.push(bo.update); list.appendChild(bo.row);
+      const sk = skipRow(draw); extra.push(sk.update); list.appendChild(sk.row);
       list.appendChild(el('div', 'branch', 'Specials'));
       const sp = starterRow(draw); extra.push(sp.update); list.appendChild(sp.row);
       const jr = jarRow(draw); extra.push(jr.update); list.appendChild(jr.row);
@@ -11660,6 +11761,16 @@ function confirmReplace(p) {
       { text: 'Keep my farm', alt: true, cancel: true, onClick: () => saveBackup() }]);
 }
 
+// The achievement closest to done (by share of its goal), for the "Next goal" line.
+function nextGoal() {
+  let best = null;
+  for (const a of ACHIEVEMENTS) {
+    if (G.s.ach[a.id]) continue;
+    const v = Math.min(a.goal, statValue(a.stat)), f = v / a.goal;
+    if (!best || f > best.f) best = { a, v, f };
+  }
+  return best;
+}
 const achText = (a) => STAT_TEXT[a.stat].replace('{n}', fmt(a.goal)).replace('{s}', a.goal === 1 ? '' : 's');
 const rewardText = (r) => (r.coins ? `${r.coins} skill coins` : itemOf(r.slot, r.id).name);
 function panelAchievements() {
@@ -12396,12 +12507,13 @@ function remind() {
   if (!s.settings.notify) return;
   const list = [];
   if (st.autoCollect) {
-    list.push({ at: now + OFFLINE_CAP_SEC * 1000, title: 'Your hens have been busy!', body: 'Your farm has been earning for 8 hours. Come back and spend it.' });
+    const h = Math.round(st.awayCap / 3600);
+    list.push({ at: now + st.awayCap * 1000, title: 'Your hens have been busy!', body: `Your farm has been earning for ${h} hours. Come back and spend it.` });
   } else {
     // the first coop whose nests fill up while you're away
     let soon = Infinity;
     s.coops.forEach((c, i) => { const q = st.coop[i]; if (c.own && q.eggRate > 0) soon = Math.min(soon, (q.eggCap - c.eggs) / (q.eggRate * st.offlineEff)); });
-    if (isFinite(soon)) list.push({ at: now + Math.min(soon, OFFLINE_CAP_SEC) * 1000, title: 'Your nests are full', body: 'Your hens have stopped laying. Tap your coops to collect the eggs.' });
+    if (isFinite(soon)) list.push({ at: now + Math.min(soon, st.awayCap) * 1000, title: 'Your nests are full', body: 'Your hens have stopped laying. Tap your coops to collect the eggs.' });
   }
   const d = new Date(); d.setHours(10, 0, 0, 0);
   if (!calReady() || d.getTime() < now) d.setDate(d.getDate() + 1);

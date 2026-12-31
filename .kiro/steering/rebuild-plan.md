@@ -48,5 +48,5 @@ No loot boxes, no forced ads, no season passes, nothing that needs a server.
    daily gift calendar, weekend events (Golden Egg Festival, Farm Fair), Collection page in Me, a hot-air balloon to tap,
    text size setting.
 2. **Notifications in both games** (opt-in, scheduled on the phone, no server): Eggstillion PR #23, Spudillion PR #49.
-3. **Both games:** away time that can be upgraded past 8 hours, a "next goals" strip, a time-skip ad.
+3. **Both games:** away time that can be upgraded past 8 hours (Long Nap skill, up to 24 h), a "Next goal" line, a time-skip ad: Eggstillion PR #24, Spudillion PR #50.
 4. **Spudillion:** late-game balance pass (farms 22-24).

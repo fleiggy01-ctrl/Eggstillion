@@ -705,6 +705,13 @@ export const LANG_PT = {
   "Your hens have stopped laying. Tap your coops to collect the eggs.": "Suas galinhas pararam de botar. Toque nos aviários para coletar os ovos.",
   "Your daily gift is ready": "Seu presente diário está pronto",
   "A new gift is waiting in the Daily tab.": "Um presente novo espera na aba Diárias.",
+  "Next goal:": "Próxima meta:",
+  "Goals": "Metas",
+  "Long Nap": "Soneca longa",
+  "{0} hour of away time ({1} hours to start)": "{0} hora de tempo fora ({1} horas no início)",
+  "Watch an ad: {0} hours of earnings now": "Veja um anúncio: {0} horas de ganhos agora",
+  "That's about {0} cash at your farm's pace. {1} ads left today.": "Dá cerca de {0} de dinheiro no ritmo da sua fazenda. Restam {1} anúncios hoje.",
+  "Now: {0} hours away": "Agora: {0} horas fora",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {

@@ -224,6 +224,12 @@ fresh(); assert.equal(G.s.tut, 0);
   fresh(); G.s.coops[0].chickens = 4; recalc(); const v = G.st.coop[0].value; S.grantStarter(); assert.equal(G.st.coop[0].value, v * D.STARTER.cashMult);
   assert.ok(owns('hat', 'golden_straw'), 'starter hat');
   fresh(); G.s.coops[0].chickens = 4; recalc(); const r = S.creditVisitor(() => 0); assert.ok(r.cash > 0 && r.coins === D.VISITOR.coins);
+  // Long Nap: more away time; the time-skip ad pays hours of earnings
+  fresh(); G.s.coops[0].chickens = 4; G.s.hu.autocollect = 1; recalc(); assert.equal(G.st.awayCap, 8 * 3600);
+  G.s.skills.m_away = 16; recalc(); assert.equal(G.st.awayCap, 24 * 3600, 'Long Nap reaches 24 hours');
+  G.s.lastSeen = Date.now() - 30 * 3600e3; const off24 = applyOffline(); assert.ok(Math.abs(off24.elapsed - 24 * 3600) < 1, 'away time capped at 24 h');
+  const c0 = G.s.cash, got = creditAdReward('skip'); assert.ok(got > 0 && Math.abs(G.s.cash - c0 - G.st.cashRate * 3600 * D.ADS.skipHours) < 1e-6, 'skip pays 2 h');
+  fresh();
   assert.equal(creditAdReward('boost') > 0, true); assert.equal(G.s.ads.count, 1, 'every ad kind counts toward the daily limit');
 }
 console.log('rules OK');

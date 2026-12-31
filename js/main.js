@@ -629,12 +629,13 @@ function remind() {
   if (!s.settings.notify) return;
   const list = [];
   if (st.autoCollect) {
-    list.push({ at: now + OFFLINE_CAP_SEC * 1000, title: 'Your hens have been busy!', body: 'Your farm has been earning for 8 hours. Come back and spend it.' });
+    const h = Math.round(st.awayCap / 3600);
+    list.push({ at: now + st.awayCap * 1000, title: 'Your hens have been busy!', body: `Your farm has been earning for ${h} hours. Come back and spend it.` });
   } else {
     // the first coop whose nests fill up while you're away
     let soon = Infinity;
     s.coops.forEach((c, i) => { const q = st.coop[i]; if (c.own && q.eggRate > 0) soon = Math.min(soon, (q.eggCap - c.eggs) / (q.eggRate * st.offlineEff)); });
-    if (isFinite(soon)) list.push({ at: now + Math.min(soon, OFFLINE_CAP_SEC) * 1000, title: 'Your nests are full', body: 'Your hens have stopped laying. Tap your coops to collect the eggs.' });
+    if (isFinite(soon)) list.push({ at: now + Math.min(soon, st.awayCap) * 1000, title: 'Your nests are full', body: 'Your hens have stopped laying. Tap your coops to collect the eggs.' });
   }
   const d = new Date(); d.setHours(10, 0, 0, 0);
   if (!calReady() || d.getTime() < now) d.setDate(d.getDate() + 1);

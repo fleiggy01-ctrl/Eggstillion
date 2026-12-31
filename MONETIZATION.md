@@ -73,6 +73,7 @@ Regenerate this table with `node tools/products.mjs`.
 10 a day (`ADS` in `js/data.js`):
 - Store → Coins: "Watch an ad for 2 skill coins".
 - Store → Coins: "Watch an ad: egg cash x2 for 4 hours", stacking up to 8 hours (`BOOST`).
+- Store → Coins: "Watch an ad: 2 hours of earnings now" (`ADS.skipHours`), worth 2 hours at the farm's current pace.
 - Welcome back: "Watch an ad: double it" doubles the cash the Egg Collector earned while the player was away. Ads are off until you do this:
 1. Create an AdMob account, add the Android app, and create a **Rewarded** ad unit (reward: 2 x Skill Coins).
 2. Paste the ad unit id into `ADMOB_REWARDED_UNIT` in `js/shop.js`, and add the AdMob **app id** to the Android manifest.
