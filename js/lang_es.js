@@ -712,6 +712,23 @@ export const LANG_ES = {
   "Watch an ad: {0} hours of earnings now": "Mira un anuncio: {0} horas de ganancias ya",
   "That's about {0} cash at your farm's pace. {1} ads left today.": "Son unos {0} de dinero al ritmo de tu granja. Quedan {1} anuncios hoy.",
   "Now: {0} hours away": "Ahora: {0} horas fuera",
+  "Clothes": "Ropa",
+  "Themes": "Temas",
+  "Left": "Izquierda",
+  "Right": "Derecha",
+  "Flower box": "Jardinera",
+  "Door lantern": "Farol de puerta",
+  "Shutters": "Postigos",
+  "Weathervane": "Veleta",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "Tu casa de campo se ve así en todas las granjas. Toca Izquierda o Derecha para poner ventanas, jardineras, faroles y postigos a un lado, al otro o a ambos, o toca Automático para volver.",
+  "[i0] Automatic": "[i0] Automático",
+  "[i0] My stats": "[i0] Mis datos",
+  "Rooster": "Gallo",
+  "Window": "Ventana",
+  "Golden roof": "Tejado dorado",
+  "Reach farm {0} to unlock this.": "Llega a la granja {0} para desbloquearlo.",
+  "Farm themes change the colours of your whole farm.": "Los temas de granja cambian los colores de toda tu granja.",
+  "Automatic: your farmhouse gets nicer as you upgrade it and buy new farms. Tap any part to switch it on or off and make the farmhouse your own.": "Automático: tu casa de granja se vuelve más bonita al mejorarla y al comprar granjas nuevas. Toca cualquier parte para activarla o quitarla y hacer la casa a tu gusto.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {

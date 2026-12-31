@@ -47,6 +47,12 @@ speed. This list takes about 15 minutes.
 - [ ] With them on and no Egg Collector, leave the game: a "Your nests are full" reminder arrives about when the nests fill (never between 21:00 and 8:00). Opening the game clears any waiting reminders.
 - [ ] The reminder's small icon in the status bar is the hen's outline.
 
+## Me tab and farmhouse
+- [ ] Me has six buttons (Rooster, Clothes, Themes, House, Collection, Achievements) and each one opens its own page.
+- [ ] Me > House: tap Left or Right on a part and the farmhouse on the farm changes straight away. Tap Automatic to go back.
+- [ ] Parts you haven't reached show a lock and their farm number. Tapping one says which farm unlocks it.
+- [ ] At night, a lit window or lantern you switched off doesn't glow.
+
 ## Speed on an older phone
 - [ ] Play for 5 minutes with six coops full of hens: the farm stays smooth and the phone doesn't get hot.
 - [ ] Settings > Battery saver: on still looks smooth.

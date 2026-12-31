@@ -1,7 +1,8 @@
-/* Pixelify Sans (SIL Open Font License 1.1, see css/fonts/OFL-PixelifySans.txt): crisp pixel lettering for headings,
-   buttons, tabs and numbers. Longer text stays in the plain font. */
-@font-face { font-family: 'Pixelify'; src: url('fonts/PixelifySans.ttf') format('truetype'); font-weight: 400 700; font-display: swap; }
-:root { --pixel: 'Pixelify', ui-rounded, "Trebuchet MS", system-ui, sans-serif; }
+/* Jersey 10 (SIL Open Font License 1.1, see css/fonts/OFL-Jersey10.txt), the same pixel font as Spudillion: headings,
+   buttons, tabs and numbers. Longer text stays in the plain font. It is a tall, narrow font with one weight, so
+   pixel text is set a little larger and never bold. */
+@font-face { font-family: 'Pixel'; src: url('fonts/Jersey10.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+:root { --pixel: 'Pixel', system-ui, sans-serif; }
 :root {
   --bg: #2d2014; --panel: #4a3522; --panel2: #5e4530; --line: #7a5a3a; --ink: #fff3dc; --dim: #cbb592;
   --accent: #f1c40f; --good: #5fbf4a; --bad: #c0392b;
@@ -214,8 +215,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 
 /* ---- polish: pixel lettering, crisper buttons, tidy HUD ---- */
 h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, #tabs button, .stat b, #farmname, #farmpct, #alert,
-#coopbar button, .row .info b, .lvl, .rank b, .rank .n, .creator label, .bar em, .toast { font-family: var(--pixel); font-weight: 600; letter-spacing: .2px; }
-.buy small, .chip small, #coopbar button small { font-family: var(--pixel); font-weight: 500; }
+#coopbar button, .row .info b, .lvl, .rank b, .rank .n, .creator label, .bar em, .toast { font-family: var(--pixel); font-weight: 400; letter-spacing: .3px; font-size-adjust: 0.5; }
+.buy small, .chip small, #coopbar button small { font-family: var(--pixel); font-weight: 400; font-size-adjust: 0.5; }
 #tabs button { font-size: 11px; }
 .stat b { font-size: 15px; }
 .big, .buy, .chip, .seg button, #coopbar button, #alert, .row, .farmcard, .toast { border-radius: 5px; }
@@ -291,7 +292,9 @@ textarea.savecode { display: block; width: 100%; margin: 6px 0; padding: 8px; re
 #crash .card { max-width: 340px; padding: 16px; }
 /* languages: Hindi, Japanese, Korean and Chinese use the phone's own fonts (Android's Noto fonts
    cover every language the game ships in) */
-html.nonlatin:is([lang=hi], [lang=ja], [lang=ko], [lang=zh]) { --pixel: system-ui, "Noto Sans", sans-serif; }
+/* Jersey 10 covers Latin only: Russian, Hindi, Japanese, Korean and Chinese use the phone's own fonts */
+html.nonlatin:is([lang=ru], [lang=hi], [lang=ja], [lang=ko], [lang=zh]) { --pixel: system-ui, "Noto Sans", sans-serif; }
+html.nonlatin :is(h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, #tabs button, .stat b, #alert, #coopbar button, .row .info b, .toast) { font-weight: 600; font-size-adjust: none; }
 html[lang=hi] body { line-height: 1.45; }
 .langrow select { flex: 1; font: inherit; padding: 6px; background: var(--bg); color: var(--ink); border: 2px solid var(--line); border-radius: 6px; }
 .stat b.long { font-size: 13px; letter-spacing: -0.2px; }
@@ -405,7 +408,7 @@ a.chip { display: block; box-sizing: border-box; color: var(--ink); text-decorat
 .big.wide { width: 100%; }
 .note.event { padding: 6px 8px; background: rgba(0,0,0,.25); border-radius: 5px; box-shadow: inset 0 0 0 2px var(--accent); color: var(--ink); }
 .note.event[hidden] { display: none; }
-#boostchip { flex: none; border: 2px solid var(--accent); background: #6d5030; color: var(--ink); border-radius: 5px; padding: 1px 6px; font: 600 11px/1.3 var(--pixel); white-space: nowrap; }
+#boostchip { flex: none; border: 2px solid var(--accent); background: #6d5030; color: var(--ink); border-radius: 5px; padding: 1px 6px; font: 400 12px/1.3 var(--pixel); white-space: nowrap; }
 #boostchip[hidden] { display: none; }
 #boostchip .pi { width: 12px; height: 12px; vertical-align: -2px; }
 .row.book .info { width: 100%; }
@@ -415,3 +418,12 @@ a.chip { display: block; box-sizing: border-box; color: var(--ink); text-decorat
 /* the alert bar's "Next goal" line when nothing needs doing */
 #alert.goal { border-color: var(--accent); }
 #alert.goal button { border-color: #8a6a10; background: #c49a14; }
+
+/* ---------- Me tab: sub-pages and the farmhouse picker ---------- */
+.seg.metabs { flex-wrap: wrap; }
+.seg.metabs button { flex: 1 1 30%; }
+canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; align-self: center; }
+.housepairs { display: grid; gap: 4px; margin: 6px 0; }
+.pairrow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; align-items: center; }
+.pairrow .pairname { font-size: 13px; color: var(--ink); text-align: left; }
+.pairrow .chip, .creator .opts .chip { margin: 0; }

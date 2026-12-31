@@ -710,5 +710,22 @@
  "{0} hour of away time ({1} hours to start)",
  "Watch an ad: {0} hours of earnings now",
  "That's about {0} cash at your farm's pace. {1} ads left today.",
- "Now: {0} hours away"
+ "Now: {0} hours away",
+ "Rooster",
+ "Clothes",
+ "Themes",
+ "Window",
+ "Left",
+ "Right",
+ "Flower box",
+ "Door lantern",
+ "Shutters",
+ "Weathervane",
+ "Golden roof",
+ "Reach farm {0} to unlock this.",
+ "Farm themes change the colours of your whole farm.",
+ "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.",
+ "Automatic: your farmhouse gets nicer as you upgrade it and buy new farms. Tap any part to switch it on or off and make the farmhouse your own.",
+ "[i0] Automatic",
+ "[i0] My stats"
 ]

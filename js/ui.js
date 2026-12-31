@@ -1,7 +1,7 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
   MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
-  farmName, farmStartCash, capAt, BUILD, goldenValue, themeDef, itemOf, eggValue, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS as REWARDS,
+  farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS as REWARDS,
 } from './data.js';
 import {
   G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount,
@@ -11,7 +11,7 @@ import {
   boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex,
 } from './state.js';
 import { fmt, fmtTime, setNumberStyle } from './util.js';
-import { drawRooster, ico } from './sprites.js';
+import { drawRooster, drawHouse, ico } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
 import { sfx, applyVolumes, unlockAudio } from './audio.js';
 import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases, supportId, adPrivacyOptions } from './shop.js';
@@ -976,7 +976,8 @@ function panelRanks() {
 }
 
 // ---------- rooster customiser (Me tab) ----------
-export function buildCustomiser({ first = false, onDone, doneText } = {}) {
+// only: the slots to show (Me tab sub-pages); the first-run screen shows the name and feathers.
+export function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) {
   const root = el('div', 'creator');
   const prevWrap = el('div');
   prevWrap.style.alignSelf = 'center';
@@ -988,12 +989,14 @@ export function buildCustomiser({ first = false, onDone, doneText } = {}) {
     cv.className = 'preview';
     prevWrap.appendChild(cv);
   };
-  root.appendChild(el('label', '', 'Name'));
-  const name = el('input');
-  name.type = 'text'; name.maxLength = 16; name.value = G.s.name;
-  name.oninput = () => { G.s.name = name.value.trim().slice(0, 16) || 'Rooster'; };
-  root.appendChild(name);
-  const slots = first ? SLOTS.filter((s) => s.id === 'feather') : SLOTS;
+  if (first || !only || only.includes('feather')) {
+    root.appendChild(el('label', '', 'Name'));
+    const name = el('input');
+    name.type = 'text'; name.maxLength = 16; name.value = G.s.name;
+    name.oninput = () => { G.s.name = name.value.trim().slice(0, 16) || 'Rooster'; };
+    root.appendChild(name);
+  }
+  const slots = first ? SLOTS.filter((s) => s.id === 'feather') : only ? SLOTS.filter((s) => only.includes(s.id)) : SLOTS;
   slots.forEach((sl) => {
     const have = ITEMS[sl.id].filter((it) => owns(sl.id, it.id));
     root.appendChild(el('label', '', `${sl.label} (${have.length} of ${ITEMS[sl.id].length} owned)`));
@@ -1367,24 +1370,27 @@ function panelAchievements() {
   const update = () => { head.textContent = `${Object.keys(G.s.ach).length} of ${ACHIEVEMENTS.length} achievements earned. Rewards unlock by themselves.`; rows.forEach((f) => f()); };
   return { el: root, update };
 }
-let meView = 'wear';
+// Me tab: sub-pages for the rooster, clothes, farm themes and the farmhouse, like Spudillion's
+const ME_VIEWS = [['rooster', 'Rooster'], ['clothes', 'Clothes'], ['themes', 'Themes'], ['house', 'House'], ['book', 'Collection'], ['ach', 'Achievements']];
+let meView = 'rooster';
 function panelMe(opts = {}) {
   if (opts.view) meView = opts.view;
+  if (!ME_VIEWS.some(([id]) => id === meView)) meView = 'rooster';
   const root = el('div');
-  const seg = el('div', 'seg');
+  const seg = el('div', 'seg metabs');
   const body = el('div');
   root.append(seg, body);
   let sub = null;
   const show = (v) => {
     meView = v;
     seg.innerHTML = '';
-    [['wear', 'Wardrobe'], ['book', 'Collection'], ['ach', 'Achievements']].forEach(([id, name]) => {
+    ME_VIEWS.forEach(([id, name]) => {
       const b = el('button', id === v ? 'on' : '', name);
-      b.onclick = () => show(id);
+      b.onclick = () => { if (meView !== id) buzz('tick'); rememberScroll(); show(id); $('sheetbody').scrollTop = scrollMemo[memoKey('me')] || 0; };
       seg.appendChild(b);
     });
     body.innerHTML = '';
-    sub = v === 'ach' ? panelAchievements() : v === 'book' ? panelCollection() : panelWardrobe();
+    sub = v === 'ach' ? panelAchievements() : v === 'book' ? panelCollection() : v === 'house' ? panelHouseLook() : panelWardrobe(v);
     body.appendChild(sub.el);
     fadeIn(sub.el);
     if (sub.update) sub.update();
@@ -1411,14 +1417,83 @@ function panelCollection() {
   }
   return { el: root };
 }
-function panelWardrobe() {
+const WARDROBE = { rooster: ['feather', 'comb'], clothes: ['hat', 'costume', 'acc'], themes: ['theme'] };
+function panelWardrobe(view = 'rooster') {
   const root = el('div');
-  root.appendChild(buildCustomiser());
-  const stats = el('button', 'chip', `${ico('ranks')} My stats`);
-  stats.onclick = myStats;
-  root.appendChild(stats);
-  const set = el('button', 'chip', 'Settings: sound, vibration, save backup');
-  set.onclick = openSettings;
-  root.appendChild(set);
+  root.appendChild(buildCustomiser({ only: WARDROBE[view] || WARDROBE.rooster }));
+  if (view === 'themes') root.appendChild(el('div', 'note', 'Farm themes change the colours of your whole farm.'));
+  if (view === 'rooster') {
+    const stats = el('button', 'chip', `${ico('ranks')} My stats`);
+    stats.onclick = myStats;
+    root.appendChild(stats);
+    const set = el('button', 'chip', 'Settings: sound, vibration, save backup');
+    set.onclick = openSettings;
+    root.appendChild(set);
+  }
+  return { el: root };
+}
+
+// Me > House: pick the farmhouse's windows, flower boxes, lanterns, shutters and more, or leave it automatic
+function panelHouseLook() {
+  const s = G.s, root = el('div', 'creator');
+  const prev = el('canvas', 'preview house');
+  prev.width = 76; prev.height = 66;
+  root.appendChild(prev);
+  const tier = () => houseTier(s.hu.batch || 0, s.hu.hatch || 0, s.farms);
+  const parts = () => houseParts(s, tier());
+  const reached = (p) => houseOpen(p, s.farms, tier());
+  const redraw = () => {
+    const g = prev.getContext('2d'), th = themeDef(s.look.theme);
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = th.sky[1]; g.fillRect(0, 0, 76, 66);
+    g.fillStyle = th.g1; g.fillRect(0, 52, 76, 14);
+    g.save(); g.translate(-HOUSE_BOX.x + 4, -HOUSE_BOX.y + 8);
+    drawHouse(g, th, tier(), 0, false, 1, true, parts());
+    g.restore();
+  };
+  const toggle = (p) => {
+    if (!reached(p)) { buzz('denied'); toast(`Reach farm ${housePartFarm(p)} to unlock this.`, 'lock'); return; }
+    const cur = parts();
+    s.house = cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p];
+    buzz('tick'); save(); refresh();
+  };
+  const auto = el('button', 'chip', '');
+  auto.onclick = () => { s.house = null; buzz('tick'); save(); refresh(); };
+  root.appendChild(auto);
+  const btns = [];
+  const pairs = el('div', 'housepairs');
+  for (const h of HOUSE_PAIRS) {
+    const row = el('div', 'pairrow');
+    row.appendChild(el('span', 'pairname', h.name));
+    for (const [sd, label] of [['L', 'Left'], ['R', 'Right']]) {
+      const b = el('button', 'chip', '');
+      const p = h.id + sd;
+      b.onclick = () => toggle(p);
+      row.appendChild(b);
+      btns.push([b, p, label]);
+    }
+    pairs.appendChild(row);
+  }
+  root.appendChild(pairs);
+  const singles = el('div', 'opts');
+  for (const h of HOUSE_SINGLES) { const b = el('button', 'chip', ''); b.onclick = () => toggle(h.id); singles.appendChild(b); btns.push([b, h.id, h.name]); }
+  root.appendChild(singles);
+  const note = root.appendChild(el('div', 'note'));
+  const refresh = () => {
+    const on = parts();
+    auto.innerHTML = `${ico('check')} Automatic`;
+    auto.classList.toggle('on', !Array.isArray(s.house));
+    for (const [b, p, label] of btns) {
+      const ok = reached(p);
+      b.classList.toggle('locked', !ok);
+      b.classList.toggle('on', ok && on.includes(p));
+      b.innerHTML = ok ? label : `${ico('lock')} ${label}<small>Farm ${housePartFarm(p)}</small>`;
+    }
+    note.textContent = Array.isArray(s.house)
+      ? 'Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.'
+      : 'Automatic: your farmhouse gets nicer as you upgrade it and buy new farms. Tap any part to switch it on or off and make the farmhouse your own.';
+    redraw();
+  };
+  refresh();
   return { el: root };
 }
