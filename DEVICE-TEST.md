@@ -100,3 +100,8 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Monday to Saturday the Collective menu says "Farming ends in …". At Saturday midnight (AEST) the week's result pops up and you are moved back to your own farm.
 - [ ] On Sunday the menu says "Collection day", the Collective farm can't be entered, there are no Boost or Vote buttons, and a won DNA Boost can be picked.
 - [ ] On Monday a fresh Collective farm opens.
+
+## More looks (1 Jan)
+- [ ] Me → Rooster: a Pets row. The Kitten comes with 100K chickens hatched, the Puppy with 20K coop taps; the pet sits by the rooster's feet on the farm.
+- [ ] Store → Costumes: four full costumes at A$4.99 (Astronaut, Superhero, Firefighter, Scarecrow). Buying one gives every piece; "Wear all" puts them on.
+- [ ] Store: single looks A$1.49, four pets A$1.49 in the Pets tab.

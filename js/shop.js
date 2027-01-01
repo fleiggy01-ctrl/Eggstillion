@@ -8,7 +8,7 @@
 // then paste the RevenueCat public SDK key below.
 //
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
-import { PRODUCTS, COIN_PACKS, firstId, priceText, STARTER, JAR, PRO, dailyOnSale } from './data.js';
+import { PRODUCTS, COSTUME_SETS, COIN_PACKS, firstId, priceText, STARTER, JAR, PRO, dailyOnSale } from './data.js';
 import { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, grantStarter, ownsStarter, creditJar, jarReady, ownsPro, grantPro, owns } from './state.js';
 
 export const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
@@ -23,7 +23,7 @@ export const onShopChange = (fn) => listeners.add(fn);
 const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } });
 
 export const shop = { available: false, products: new Map(), busy: false, adReady: false, adBusy: false, consentOk: false };
-const ITEM_IDS = PRODUCTS.map((p) => p.id);
+const ITEM_IDS = [...PRODUCTS.map((p) => p.id), ...COSTUME_SETS.map((p) => p.id)];   // non-consumables, restored from the store
 const PACK_IDS = COIN_PACKS.flatMap((p) => [p.id, firstId(p.id)]);
 const IDS = [...ITEM_IDS, ...PACK_IDS, STARTER.id, JAR.id, PRO.id];
 

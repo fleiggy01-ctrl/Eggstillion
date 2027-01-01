@@ -34,6 +34,7 @@ export function drawRooster(c, look, px, py, o = {}) {
   // cape sits behind the body
   const cos = itemOf('costume', look.costume), cosKind = (cos && cos.kind) || look.costume;
   if (cosKind === 'robe') { R(c, 2, 13 + bob, 7, 13, '#5a2a8a'); R(c, 1, 22 + bob, 3, 4, '#5a2a8a'); R(c, 1, 25 + bob, 3, 1, '#f4f0e6'); R(c, 3, 14 + bob, 2, 10, '#3e1a62'); }
+  if (cosKind === 'herosuit') { R(c, 2, 13 + bob, 7, 13, '#d02828'); R(c, 1, 22 + bob, 3, 4, '#d02828'); R(c, 3, 14 + bob, 2, 10, '#a01818'); }   // superhero cape
   if (cosKind === 'cape') { const m = (cos && cos.tint && cos.tint.a) || '#c0392b'; R(c, 2, 13 + bob, 7, 13, m); R(c, 1, 22 + bob, 3, 4, m); R(c, 3, 14 + bob, 2, 10, shade(m, -28)); }
 
   // tail
@@ -64,6 +65,7 @@ export function drawRooster(c, look, px, py, o = {}) {
   drawComb(c, (comb && comb.kind) || look.comb, bob + hy, comb && comb.tint);
   drawAcc(c, (acc2 && acc2.kind) || look.acc, bob + hy, acc2 && acc2.tint);
   drawHat(c, (hat && hat.kind) || look.hat, bob + hy, hat && hat.tint);
+  drawPet(c, look.pet, 0, 22, t);
 
   c.restore();
 }
@@ -89,6 +91,13 @@ function drawCostume(c, kind, b, v) {
     case 'pirate': R(c, 5, 15 + b, 12, 8, '#7a1f1f'); R(c, 5, 21 + b, 12, 1, '#222'); R(c, 14, 16 + b, 1, 1, '#ffd84a'); R(c, 14, 18 + b, 1, 1, '#ffd84a'); R(c, 12, 15 + b, 5, 1, '#e8d8a8'); break;
     case 'armor': R(c, 5, 15 + b, 12, 8, '#9aa4b0'); R(c, 5, 18 + b, 12, 1, '#6c7480'); R(c, 5, 21 + b, 12, 1, '#6c7480'); R(c, 13, 13 + b, 5, 3, '#9aa4b0'); R(c, 7, 16 + b, 3, 1, '#d8e0e8'); R(c, 12, 15 + b, 1, 8, '#6c7480'); break;
     case 'sash': { R(c, 5, 15 + b, 12, 8, '#2a4a8a'); R(c, 5, 22 + b, 12, 1, '#1a2a5a'); for (let i = 0; i < 8; i++) R(c, 6 + i, 15 + b + i, 2, 1, '#ffd84a'); R(c, 13, 13 + b, 5, 2, '#2a4a8a'); R(c, 14, 13 + b, 2, 1, '#ffd84a'); break; }
+    // full costumes (Store)
+    case 'spacesuit': R(c, 3, 15 + b, 2, 6, '#b8c4d0'); R(c, 5, 15 + b, 12, 8, '#eef2f6'); R(c, 5, 21 + b, 12, 1, '#b8c4d0'); R(c, 11, 17 + b, 4, 3, '#3a70b0'); R(c, 11, 17 + b, 1, 1, '#e04a3a'); R(c, 14, 17 + b, 1, 1, '#ffd84a'); R(c, 13, 13 + b, 5, 3, '#dfe6ee'); break;
+    case 'herosuit': R(c, 5, 15 + b, 12, 8, '#2a5ad0'); R(c, 5, 21 + b, 12, 1, '#ffd84a'); R(c, 12, 16 + b, 3, 3, '#ffd84a'); R(c, 13, 17 + b, 1, 1, '#d02828'); R(c, 13, 13 + b, 5, 2, '#2a5ad0'); R(c, 6, 17 + b, 5, 3, '#1a3a9a'); break;
+    case 'firecoat': R(c, 5, 15 + b, 12, 8, '#d8a020'); R(c, 5, 18 + b, 12, 1, '#e8e8e8'); R(c, 5, 21 + b, 12, 1, '#e8e8e8'); R(c, 11, 15 + b, 1, 8, '#2a2a2a'); R(c, 13, 13 + b, 5, 2, '#a87818'); break;
+    case 'burlap':
+      R(c, 5, 15 + b, 12, 8, '#c8a050'); R(c, 7, 16 + b, 3, 2, '#c83a3a'); R(c, 13, 19 + b, 2, 2, '#5a8a3a'); R(c, 5, 20 + b, 12, 1, '#8a6a3a');
+      R(c, 8, 16 + b, 1, 1, '#6a4a2a'); R(c, 4, 22 + b, 1, 2, '#f0d070'); R(c, 16, 22 + b, 1, 2, '#f0d070'); R(c, 13, 13 + b, 5, 2, '#c8a050'); break;
     case 'robe': { R(c, 5, 14 + b, 12, 9, '#5a2a8a'); R(c, 5, 14 + b, 12, 2, '#f4f0e6'); R(c, 5, 22 + b, 12, 1, '#f4f0e6'); [[7, 14], [11, 15], [15, 14], [9, 22], [14, 22]].forEach(([x, yy]) => R(c, x, yy + b, 1, 1, '#222')); R(c, 13, 12 + b, 5, 2, '#f4f0e6'); R(c, 10, 17 + b, 1, 5, '#ffd84a'); break; }
     default: break;
   }
@@ -110,6 +119,8 @@ function drawAcc(c, kind, y, v) {
     case 'pearls': [[13, 13], [14, 14], [15, 15], [17, 15], [18, 14], [19, 13]].forEach(([x, yy]) => R(c, x, yy + y, 1, 1, '#fff8f0')); break;
     case 'goggles': R(c, 14, 4 + y, 8, 1, '#555'); R(c, 16, 5 + y, 5, 1, '#555'); R(c, 16, 9 + y, 5, 1, '#555'); R(c, 16, 5 + y, 1, 5, '#555'); R(c, 20, 5 + y, 1, 5, '#555'); R(c, 17, 6 + y, 3, 3, '#9ae0f8'); break;
     case 'rosette': R(c, 13, 15 + y, 4, 4, '#3a6ea5'); R(c, 14, 16 + y, 2, 2, '#ffd84a'); R(c, 13, 19 + y, 1, 3, '#3a6ea5'); R(c, 16, 19 + y, 1, 3, '#3a6ea5'); R(c, 12, 16 + y, 1, 2, '#2a4a8a'); R(c, 17, 16 + y, 1, 2, '#2a4a8a'); break;
+    case 'heromask': R(c, 15, 5 + y, 7, 4, '#1a3a9a'); R(c, 13, 6 + y, 2, 1, '#1a3a9a'); R(c, 17, 6 + y, 3, 3, '#ffffff'); R(c, 18, 7 + y, 2, 2, '#111'); break;
+    case 'strawtuft': R(c, 12, 12 + y, 2, 3, '#f0d070'); R(c, 19, 12 + y, 2, 2, '#f0d070'); R(c, 14, 13 + y, 1, 2, '#e0c050'); R(c, 11, 14 + y, 1, 2, '#e0c050'); break;
     case 'chain': R(c, 12, 13 + y, 8, 1, '#ffd84a'); R(c, 13, 14 + y, 1, 1, '#ffd84a'); R(c, 18, 14 + y, 1, 1, '#ffd84a'); R(c, 14, 15 + y, 1, 1, '#ffd84a'); R(c, 17, 15 + y, 1, 1, '#ffd84a'); R(c, 15, 16 + y, 2, 2, '#ffd84a'); R(c, 15, 16 + y, 1, 1, '#fff6c0'); R(c, 16, 17 + y, 1, 1, '#c08a10'); break;
     default: break;
   }
@@ -134,11 +145,40 @@ function drawHat(c, kind, y, v) {
     case 'sailor': R(c, 14, 1 + y, 7, 3, '#fff'); R(c, 13, 3 + y, 9, 2, '#fff'); R(c, 13, 4 + y, 9, 1, '#3b6fb5'); R(c, 17, 0 + y, 2, 1, '#d0301f'); break;
     case 'santa': R(c, 14, 1 + y, 7, 3, '#d0301f'); R(c, 13, 3 + y, 9, 2, '#fff'); R(c, 20, 0 + y, 2, 2, '#fff'); R(c, 21, 1 + y, 2, 3, '#d0301f'); R(c, 22, 3 + y, 2, 2, '#fff'); break;
     case 'bunny': { const m = T(v, 'a', '#f4f0e6'); R(c, 15, 0 + y, 2, 4, m); R(c, 18, 0 + y, 2, 4, m); R(c, 16, 1 + y, 1, 2, '#f8b0c0'); R(c, 19, 1 + y, 1, 2, '#f8b0c0'); R(c, 14, 4 + y, 7, 1, shade(m, -20)); break; }
+    // full costumes (Store)
+    case 'spacehelm':
+      R(c, 12, 1 + y, 11, 12, 'rgba(150,205,255,0.30)'); R(c, 13, 0 + y, 9, 1, '#dfe6ee'); R(c, 12, 1 + y, 1, 11, '#dfe6ee'); R(c, 22, 1 + y, 1, 11, '#dfe6ee');
+      R(c, 13, 12 + y, 9, 1, '#8a96a4'); R(c, 14, 2 + y, 2, 1, '#fff'); R(c, 13, 3 + y, 1, 2, '#fff'); break;
+    case 'firehelm': R(c, 14, 1 + y, 7, 4, '#d02828'); R(c, 13, 4 + y, 10, 1, '#a01818'); R(c, 11, 4 + y, 3, 2, '#a01818'); R(c, 17, 1 + y, 2, 2, '#ffd84a'); R(c, 15, 1 + y, 1, 1, '#ff6a6a'); break;
+    case 'strawfloppy':
+      R(c, 14, 0 + y, 7, 3, '#d8b060'); R(c, 10, 3 + y, 15, 2, '#d8b060'); R(c, 10, 5 + y, 2, 1, '#d8b060'); R(c, 23, 5 + y, 2, 1, '#d8b060');
+      R(c, 14, 2 + y, 7, 1, '#8a6a3a'); R(c, 12, 5 + y, 1, 2, '#f0d070'); R(c, 21, 5 + y, 1, 2, '#f0d070'); R(c, 15, 0 + y, 2, 1, '#e8c878'); break;
     // Collective outfits
     case 'laurel': { const g = '#3a8a2a', l = '#6ac04a'; R(c, 13, 4 + y, 2, 2, g); R(c, 12, 2 + y, 2, 2, l); R(c, 14, 1 + y, 2, 1, g); R(c, 16, 0 + y, 3, 1, l); R(c, 19, 1 + y, 2, 1, g); R(c, 21, 2 + y, 2, 2, l); R(c, 21, 4 + y, 2, 2, g); R(c, 17, 1 + y, 1, 1, '#ffd84a'); R(c, 13, 3 + y, 1, 1, '#ffd84a'); R(c, 22, 3 + y, 1, 1, '#ffd84a'); break; }
     case 'starcrown': { const s = '#d8e0e8'; R(c, 14, 2 + y, 7, 3, s); R(c, 14, 0 + y, 1, 2, s); R(c, 20, 0 + y, 1, 2, s); R(c, 14, 4 + y, 7, 1, '#9aa4b0'); R(c, 17, -1 + y, 1, 3, '#ffd84a'); R(c, 16, 0 + y, 3, 1, '#ffd84a'); R(c, 15, 3 + y, 1, 1, '#3a6ea5'); R(c, 19, 3 + y, 1, 1, '#d0301f'); R(c, 17, 3 + y, 1, 1, '#6ac04a'); break; }
     default: break;
   }
+}
+
+// ---------- pets (8x7, facing right, drawn beside the rooster's feet) ----------
+// Letters: B body, H head, E ears, K eyes, N nose/beak, T tail, L legs, W wing/white, P patch.
+const QUAD = ['.....E.E', '....HHHH', 'T...HKHK', '.BBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'];
+const PET_ART = {
+  kitten: { g: ['....E..E', '....HHHH', 'T...HKHK', 'TBBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#9a9aa8', H: '#aaaab8', E: '#9a9aa8', K: '#3a8a3a', N: '#ff9ab0', T: '#9a9aa8', L: '#f0f0f0' } },
+  puppy: { g: QUAD, pal: { B: '#b07a44', H: '#c08a50', E: '#6a4424', K: '#2a1a10', N: '#2a1a10', T: '#b07a44', L: '#6a4424' } },
+  parrot: { g: ['...HHH..', '..HHHHH.', '..HHKHNN', 'TBBBBBB.', 'TTBWWBB.', '..BBBB..', '...L.L..'], pal: { H: '#e83a3a', B: '#e83a3a', W: '#3a8ae0', T: '#ffd84a', K: '#1a1a1a', N: '#f0e0c0', L: '#6a6a6a' } },
+  bunny: { g: ['.....E.E', '.....E.E', '....HHHH', 'T...HKHN', '.BBBBHH.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#f4f0f2', H: '#ffffff', E: '#ffc0d0', K: '#2a1a10', N: '#ff8aa8', T: '#ffffff', L: '#e8e0e4' } },
+  hedgehog: { g: ['........', '..PQPP..', '.PPPQPP.', 'PQPPPPHH', 'PPPQPHKH', '.PPPPHHN', '..L..L..'], pal: { P: '#6a4a2a', Q: '#a8805a', H: '#e0c090', K: '#1a1a1a', N: '#1a1a1a', L: '#a8805a' } },
+  tortoise: { g: ['........', '........', '..SSSS..', '.SPSSPS.', '.SSSSSHH', '.SSSSSHK', '.LL..LL.'], pal: { S: '#5a8a3a', P: '#8ab05a', H: '#a8b870', K: '#1a1a1a', L: '#8a9a60' } },
+};
+// x, y: top-left of the 8x7 pet, in the rooster's own pixels; it hops a little.
+function drawPet(c, id, x, y, t) {
+  const art = PET_ART[id];
+  if (!art) return;
+  const hop = Math.round(Math.max(0, Math.sin(t * 5)) * 1), on = (xx, yy) => yy >= 0 && yy < 7 && xx >= 0 && xx < 8 && art.g[yy][xx] !== '.';
+  R(c, x + 1, y + 7, 7, 1, 'rgba(0,0,0,.22)');
+  for (let yy = -1; yy <= 7; yy++) for (let xx = -1; xx <= 8; xx++) if (!on(xx, yy) && (on(xx - 1, yy) || on(xx + 1, yy) || on(xx, yy - 1) || on(xx, yy + 1))) R(c, x + xx, y + yy - hop, 1, 1, '#2a1a10');
+  art.g.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch !== '.') R(c, x + xx, y + yy - hop, 1, 1, art.pal[ch] || '#000'); }));
 }
 
 // ---------- hens, eggs, coins ----------

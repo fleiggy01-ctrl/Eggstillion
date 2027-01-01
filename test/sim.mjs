@@ -93,7 +93,10 @@ assert.ok(buyFarm());
 assert.equal(G.s.farms, 1); assert.equal(ownedCount(), 1); assert.ok(G.s.coins > 0);
 assert.ok(G.st.valueMult > 1, 'farm bonus');
 // cosmetics: every item has exactly one source; achievements and purchases unlock them
-for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap', 'farm', 'starter', 'daily', 'co'].includes(it.src), `${slot}:${it.id} source`);
+for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap', 'farm', 'starter', 'daily', 'co', 'set'].includes(it.src), `${slot}:${it.id} source`);
+for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'set')) assert.ok(D.COSTUME_SETS.some((st) => st.id === it.set && st.grants.some(([, id]) => id === it.id)), `full costume for ${it.id}`);
+for (const st of D.COSTUME_SETS) assert.ok(st.price === 499 && st.grants.length >= 2, `${st.id}: A$4.99, two or more pieces`);
+for (const p of D.PRODUCTS) assert.ok(p.slot === 'theme' ? true : p.price === 149, `${p.id}: single looks are A$1.49`);
 for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'co')) assert.ok(D.CO_OUTFITS.some((o) => o.wins === it.wins && o.items.some(([, id]) => id === it.id)), `Collective outfit for ${it.id}`);
 for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'ach')) assert.ok(D.ACHIEVEMENTS.some((a) => a.id === it.ach && a.reward.id === it.id), `achievement for ${it.id}`);
 for (const a of D.ACHIEVEMENTS) if (a.reward.slot) assert.equal(D.itemOf(a.reward.slot, a.reward.id).src, 'ach', `${a.id} rewards an achievement item`);
@@ -405,6 +408,10 @@ fresh(); assert.equal(G.s.tut, 0);
   fresh(); const bad = JSON.parse(JSON.stringify(G.s)); bad.daily = { day: 'x', tasks: 'oops', streak: -3 }; store[D.SAVE_KEY || 'eggstillion_save_v1'] = JSON.stringify(bad);
   load(); assert.ok(Array.isArray(G.s.daily.tasks) && G.s.daily.streak === 0, 'damaged challenges are reset'); ensureDaily(); assert.equal(G.s.daily.tasks.length, 3);
   delete globalThis.localStorage; }
+// a full costume grants every piece, and pets can be worn
+{ fresh(); const S3 = await import('../js/state.js'); const st = D.COSTUME_SETS[3];
+  assert.ok(S3.grantProduct(st.id)); for (const [sl, id] of st.grants) assert.ok(S3.owns(sl, id) && S3.equip(sl, id), `${st.id} gives ${id}`);
+  assert.equal(S3.equip('pet', 'parrot'), false, 'shop pets need buying'); assert.ok(S3.grantProduct('item_pet_parrot') && S3.equip('pet', 'parrot')); }
 console.log('rules OK');
 
 // ---- economy bot ----
