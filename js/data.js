@@ -285,7 +285,8 @@ export const PET_IDS = Object.keys(PET_TABLE);
 export const petInfo = (id) => { const r = PET_TABLE[id]; return r ? { id, name: PETS.find((p) => p.id === id).name, rarity: r[0], skills: r[1] } : null; };
 // Fox Watch: the mini game. XP from the first MINI.perDay games each AEST day. Failing gives half the XP;
 // a score of 1.5x what a casual player usually gets (test/fox-sim.mjs) gives 1.5x.
-export const MINI = { secs: 40, lives: 10, xp: 100, perDay: 5, fail: 0.5, great: 1.5, casual: 1270 };   // casual: test/fox-sim.mjs (2 Jan)
+export const MINI = { secs: 40, lives: 10, xp: 100, perDay: 5, fail: 0.5, great: 1.5, greatScore: 950, perfect: 2, casual: 1670 };   // greatScore: half of 1.5x casual (2 Jan); perfect: nothing got away
+// casual: test/fox-sim.mjs, with foxes at 75% of their old speed (2 Jan)
 export const petXpFor = (L) => 100 + 50 * (L - 1);   // XP from level L to L + 1; every level gives one pet skill point
 // Themes recolour the whole farm. fx: weather or sky particles drawn on top.
 export const THEMES = [

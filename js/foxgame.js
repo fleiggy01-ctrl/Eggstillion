@@ -28,7 +28,7 @@ export function newGame(coops = [0], rnd = Math.random) {
 }
 export function pace(t) {
   const f = Math.min(1, t / MINI.secs);
-  return { every: lerp(0.8, 0.4, f), speed: lerp(130, 200, f), most: Math.round(lerp(3, 6, f)) };
+  return { every: lerp(0.8, 0.4, f), speed: lerp(97.5, 150, f), most: Math.round(lerp(3, 6, f)) };
 }
 export const activeFoxes = (g) => g.foxes.filter((x) => !x.hit && !x.gone);
 // a fox's position at the game's current time
@@ -56,7 +56,7 @@ export function step(g, dt) {
   }
   g.foxes = g.foxes.filter((x) => !((x.hit || x.gone) && g.t - (x.hit ? x.hitAt : x.goneAt) > 0.8));
   if (g.lives <= 0) { g.lives = 0; g.over = true; g.result = 'fail'; }
-  else if (g.t >= MINI.secs) { g.over = true; g.result = MINI.casual > 0 && g.score >= MINI.casual * MINI.great ? 'great' : 'done'; }
+  else if (g.t >= MINI.secs) { g.over = true; g.result = g.escaped === 0 ? 'perfect' : g.score >= MINI.greatScore ? 'great' : 'done'; }
   return out;
 }
 export function tapAt(g, x, y) {

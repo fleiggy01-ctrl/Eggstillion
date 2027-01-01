@@ -1111,7 +1111,6 @@ export const LANG_ID = {
   "Play Fox Watch": "Main Jaga Rubah",
   "Legendary pet": "Peliharaan legendaris",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "Pakai peliharaan dulu: ia membantu mengusir rubah dan mendapat XP-nya.",
-  "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "Rubah mengendap-endap di sekitar kandang! Ketuk mereka untuk mengusirnya selama {0} detik. XP dari {1} permainan lagi hari ini: {2} XP kalau selesai, setengahnya kalau rubah membawa kabur {3} ayam, dan {4} XP untuk skor {5} atau lebih.",
   "Warm Fur": "Bulu Hangat",
   "Helping Paw": "Cakar Penolong",
   "Cosy Coops": "Kandang Nyaman",
@@ -1195,6 +1194,10 @@ export const LANG_ID = {
   "Pick your Collective name, name your pet, and report unkind names.": "Pilih namamu di Kolektif, beri nama hewan peliharaanmu, dan laporkan nama yang kasar.",
   "Get a pet first": "Dapatkan hewan peliharaan dulu",
   "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "Belum ada peliharaan. Anak kucing didapat di kebun 2, anak anjing dari pencapaian, dan peliharaan langka serta legendaris ada di Toko.",
+  "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, {4} XP for {5} points or more, and {6} XP for a perfect game (no hens lost).": "Rubah mengendap-endap di sekitar kandang! Ketuk mereka untuk mengusirnya selama {0} detik. XP dari {1} permainan lagi hari ini: {2} XP kalau selesai, setengahnya kalau rubah membawa kabur {3} ayam, {4} XP untuk skor {5} atau lebih, dan {6} XP untuk permainan sempurna (tak ada ayam yang hilang).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} XP untuk peliharaanmu: {1} karena permainan sempurna!",
+  "Perfect watch!": "Jaga sempurna!",
+  "Keep every hen safe for {0} XP.": "Lindungi semua ayam untuk {0} XP.",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {

@@ -1111,7 +1111,6 @@ export const LANG_ZH = {
   "Play Fox Watch": "玩狐狸看守",
   "Legendary pet": "传说宠物",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "先带上宠物：它会帮你赶狐狸，还能拿经验。",
-  "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "狐狸在鸡舍附近鬼鬼祟祟！{0} 秒内点它们把它们赶走。今天还有 {1} 局能拿经验：坚持到最后得 {2} 经验，被狐狸叼走 {3} 只母鸡只得一半，得分达到 {5} 得 {4} 经验。",
   "Warm Fur": "暖毛",
   "Helping Paw": "帮忙爪",
   "Cosy Coops": "温馨鸡舍",
@@ -1195,6 +1194,10 @@ export const LANG_ZH = {
   "Pick your Collective name, name your pet, and report unkind names.": "选择你的集体名字,给宠物起名字,并举报恶意的名字。",
   "Get a pet first": "先去领养一只宠物",
   "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "还没有宠物。小猫在第 2 座农场到来，小狗来自成就，稀有和传说宠物在商店里。",
+  "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, {4} XP for {5} points or more, and {6} XP for a perfect game (no hens lost).": "狐狸在鸡舍附近鬼鬼祟祟！{0} 秒内点它们把它们赶走。今天还有 {1} 局能拿经验：坚持到最后得 {2} 经验，被狐狸叼走 {3} 只母鸡只得一半，得分达到 {5} 得 {4} 经验，完美一局（一只母鸡都没丢）得 {6} 经验。",
+  "{0} XP for your pet: {1} for a perfect game!": "宠物获得 {0} 经验：完美一局奖励 {1}！",
+  "Perfect watch!": "完美看守！",
+  "Keep every hen safe for {0} XP.": "保护好每一只母鸡可获得 {0} 经验。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },

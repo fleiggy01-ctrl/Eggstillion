@@ -1111,7 +1111,6 @@ export const LANG_JA = {
   "Play Fox Watch": "キツネ見張りで遊ぶ",
   "Legendary pet": "レジェンドペット",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "まずペットをつけてね: キツネを追いはらうのを手伝って、XPをもらいます。",
-  "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "キツネが小屋のまわりをうろついています! {0}秒のあいだタップして追いはらってね。今日あと{1}回XPがもらえます: 最後まで遊ぶと{2} XP、めんどりを{3}羽取られたら半分、{5}点以上なら{4} XP。",
   "Warm Fur": "ぬくぬく毛皮",
   "Helping Paw": "お手伝いパウ",
   "Cosy Coops": "ぽかぽか小屋",
@@ -1195,6 +1194,10 @@ export const LANG_JA = {
   "Pick your Collective name, name your pet, and report unkind names.": "コレクティブの名前を決めて、ペットに名前をつけて、意地悪な名前を通報しよう。",
   "Get a pet first": "まずペットをむかえよう",
   "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "まだペットがいません。子ネコは農場2で、子イヌは実績でもらえます。レアとレジェンドのペットはストアにいます。",
+  "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, {4} XP for {5} points or more, and {6} XP for a perfect game (no hens lost).": "キツネが小屋のまわりをうろついています! {0}秒のあいだタップして追いはらってね。今日あと{1}回XPがもらえます: 最後まで遊ぶと{2} XP、めんどりを{3}羽取られたら半分、{5}点以上なら{4} XP、パーフェクト(めんどりを1羽も取られない)なら{6} XP。",
+  "{0} XP for your pet: {1} for a perfect game!": "ペットに{0} XP: パーフェクトで{1}!",
+  "Perfect watch!": "パーフェクトな見張り!",
+  "Keep every hen safe for {0} XP.": "めんどりを1羽も取られなければ{0} XP。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",

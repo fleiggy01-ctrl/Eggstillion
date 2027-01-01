@@ -1111,7 +1111,6 @@ export const LANG_RU = {
   "Play Fox Watch": "Играть в Лисий дозор",
   "Legendary pet": "Легендарный питомец",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "Сначала возьми питомца: он помогает гонять лис и получает ОП.",
-  "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "Лисы крадутся к курятникам! Нажимай на них {0} секунд, чтобы прогнать. ОП ещё за {1} игр сегодня: {2} ОП за игру до конца, половина, если лисы утащат {3} кур, и {4} ОП за {5} очков и больше.",
   "Warm Fur": "Тёплая шёрстка",
   "Helping Paw": "Лапа помощи",
   "Cosy Coops": "Уютные курятники",
@@ -1195,6 +1194,10 @@ export const LANG_RU = {
   "Pick your Collective name, name your pet, and report unkind names.": "Выбери своё имя в Коллективе, назови питомца и жалуйся на обидные имена.",
   "Get a pet first": "Сначала заведи питомца",
   "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "Питомца пока нет. Котёнок появится на ферме 2, щенок — за достижение, а редкие и легендарные — в магазине.",
+  "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, {4} XP for {5} points or more, and {6} XP for a perfect game (no hens lost).": "Лисы крадутся к курятникам! Нажимай на них {0} секунд, чтобы прогнать. ОП ещё за {1} игр сегодня: {2} ОП за игру до конца, половина, если лисы утащат {3} кур, {4} ОП за {5} очков и больше и {6} ОП за идеальную игру (ни одной курицы не пропало).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} ОП питомцу: {1} за идеальную игру!",
+  "Perfect watch!": "Идеальная охрана!",
+  "Keep every hen safe for {0} XP.": "Сбереги всех кур, чтобы получить {0} ОП.",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
