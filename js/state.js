@@ -496,7 +496,7 @@ export function namePet(id, name) {
 }
 export const petShownName = (id) => peekPet(id).name || (petInfo(id) || {}).name || '';
 export const petGamesLeft = () => (G.s.petGames.day === today() ? Math.max(0, MINI.perDay - G.s.petGames.n) : MINI.perDay);
-export const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : 1));
+export const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : res === 'perfect' ? MINI.perfect : 1));
 export function awardPetXp(res, score = 0) {
   G.s.petBest = Math.max(G.s.petBest || 0, Math.floor(score));
   const id = wornPet();

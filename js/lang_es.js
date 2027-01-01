@@ -1111,7 +1111,6 @@ export const LANG_ES = {
   "Play Fox Watch": "Jugar a Vigilancia de zorros",
   "Legendary pet": "Mascota legendaria",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "Primero lleva una mascota: te ayuda a espantar a los zorros y gana los PE.",
-  "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "¡Los zorros merodean por los corrales! Tócalos para espantarlos durante {0} segundos. PE en {1} partidas más hoy: {2} PE por terminar, la mitad si los zorros se llevan {3} gallinas, y {4} PE con {5} puntos o más.",
   "Warm Fur": "Pelaje cálido",
   "Helping Paw": "Patita amiga",
   "Cosy Coops": "Corrales acogedores",
@@ -1195,6 +1194,10 @@ export const LANG_ES = {
   "Pick your Collective name, name your pet, and report unkind names.": "Elige tu nombre en el Colectivo, ponle nombre a tu mascota y denuncia nombres hirientes.",
   "Get a pet first": "Consigue primero una mascota",
   "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "Aún no tienes mascota. El gatito llega con la granja 2, el cachorro con un logro, y las mascotas raras y legendarias están en la tienda.",
+  "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, {4} XP for {5} points or more, and {6} XP for a perfect game (no hens lost).": "¡Los zorros merodean por los corrales! Tócalos para espantarlos durante {0} segundos. PE en {1} partidas más hoy: {2} PE por terminar, la mitad si los zorros se llevan {3} gallinas, {4} PE con {5} puntos o más, y {6} PE por una partida perfecta (sin perder ninguna gallina).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} PE para tu mascota: ¡{1} por una partida perfecta!",
+  "Perfect watch!": "¡Guardia perfecta!",
+  "Keep every hen safe for {0} XP.": "Protege a todas las gallinas para {0} PE.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {

@@ -125,7 +125,9 @@ S.resetSave(); assert.ok(S.owns('pet', 'dragon'), 'kept after Reset all progress
     const f = F.activeFoxes(g).find((x) => { const p = F.foxAt(g, x); return p.x > 0 && p.x < D.W; });
     if (f) { const p = F.foxAt(g, f); F.tapAt(g, p.x, p.y - 3); }
   }
-  assert.ok(g.over); assert.equal(g.result, 'great', `a perfect player scores high (${g.score})`);
+  assert.ok(g.over); assert.ok(g.score >= D.MINI.greatScore, `a perfect player scores high (${g.score})`);
+  assert.equal(g.result, g.escaped === 0 ? 'perfect' : 'great', 'no hens lost is a perfect game');
+  assert.equal(S.xpForResult('perfect'), 200); assert.equal(S.xpForResult('great'), 150);
   const g2 = F.newGame([0], () => 0.3);
   while (!g2.over) F.step(g2, 1 / 30);
   assert.equal(g2.result, 'fail'); assert.ok(g2.t < D.MINI.secs);

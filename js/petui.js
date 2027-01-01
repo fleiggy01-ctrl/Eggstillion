@@ -73,7 +73,7 @@ function panelPets() {
     play.onclick = () => { if (!wornPet()) { toast('Wear a pet first: it helps you chase the foxes and gets the XP.'); return; } startMini(); };
     root.appendChild(play);
     root.appendChild(el('div', 'note', left > 0
-      ? `Foxes are sneaking around the coops! Tap them to shoo them away for ${MINI.secs} seconds. XP from ${left} more games today: ${xpForResult('done')} XP for finishing, half if the foxes run off with ${MINI.lives} hens, and ${xpForResult('great')} XP for ${fmt(Math.round(MINI.casual * MINI.great))} points or more.`
+      ? `Foxes are sneaking around the coops! Tap them to shoo them away for ${MINI.secs} seconds. XP from ${left} more games today: ${xpForResult('done')} XP for finishing, half if the foxes run off with ${MINI.lives} hens, ${xpForResult('great')} XP for ${fmt(MINI.greatScore)} points or more, and ${xpForResult('perfect')} XP for a perfect game (no hens lost).`
       : `You have had today's ${MINI.perDay} games with XP. Play for fun, or come back tomorrow for more XP.`));
     if (G.s.petBest) root.appendChild(el('div', 'note', `Your best score: ${fmt(G.s.petBest)}`));
     if (id) {
@@ -295,15 +295,16 @@ function endMini(quit) {
   const a = awardPetXp(g.result, g.score);
   save();
   const name = id ? petShownName(id) : '', id0 = id;
-  const head = g.result === 'fail' ? `${ico('hen')} The foxes ran off with ${MINI.lives} hens!` : g.result === 'great' ? `${ico('star')} Amazing watch!` : `${ico('check')} Foxes shooed away!`;
+  const head = g.result === 'fail' ? `${ico('hen')} The foxes ran off with ${MINI.lives} hens!` : g.result === 'perfect' ? `${ico('star')} Perfect watch!` : g.result === 'great' ? `${ico('star')} Amazing watch!` : `${ico('check')} Foxes shooed away!`;
   const lines = [`<p>Score <b>${fmt(g.score)}</b> · ${g.hits} foxes shooed · best run ${g.best}</p>`];
-  if (a.xp > 0) lines.push(`${G.s.pets[id0] && G.s.pets[id0].name ? `<p class="who" data-noi18n>${escapeHtml(name)}</p>` : ''}<p>${g.result === 'fail' ? `+${a.xp} XP for your pet. Half XP: next time, shoo the foxes before they reach the coops.` : g.result === 'great' ? `+${a.xp} XP for your pet: x1.5 for a great score!` : `+${a.xp} XP for your pet.`}</p>`);
+  if (a.xp > 0) lines.push(`${G.s.pets[id0] && G.s.pets[id0].name ? `<p class="who" data-noi18n>${escapeHtml(name)}</p>` : ''}<p>${g.result === 'fail' ? `+${a.xp} XP for your pet. Half XP: next time, shoo the foxes before they reach the coops.` : g.result === 'perfect' ? `+${a.xp} XP for your pet: x2 for a perfect game!` : g.result === 'great' ? `+${a.xp} XP for your pet: x1.5 for a great score!` : `+${a.xp} XP for your pet.`}</p>`);
   else lines.push(`<p class="note">No XP for this game: ${id ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${ico('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
-  if (g.result !== 'great') lines.push(`<p class="note">Score ${fmt(Math.round(MINI.casual * MINI.great))} or more for x1.5 XP.</p>`);
+  if (g.result === 'done' || g.result === 'fail') lines.push(`<p class="note">Score ${fmt(MINI.greatScore)} or more for x1.5 XP.</p>`);
+  if (g.result !== 'perfect') lines.push(`<p class="note">Keep every hen safe for x2 XP.</p>`);
   const btns = [{ text: 'Pet skills', onClick: () => togglePets(true) }, { text: 'Play again', hold: true, onClick: () => { if (!startMini()) holdForMiniGame(false); } }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
-  if (g.result === 'great') sfx.unlock(); else sfx.collect();
+  if (g.result === 'great' || g.result === 'perfect') sfx.unlock(); else sfx.collect();
   choice(`<h3>${head}</h3>${lines.join('')}`, btns, { first: true });
   holdForMiniGame(false);
 }

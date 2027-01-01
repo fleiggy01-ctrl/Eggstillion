@@ -1111,7 +1111,6 @@ export const LANG_PT = {
   "Play Fox Watch": "Jogar Vigia das Raposas",
   "Legendary pet": "Bichinho lendário",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "Use um bichinho primeiro: ele ajuda a espantar as raposas e ganha o XP.",
-  "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "As raposas estão rondando os aviários! Toque nelas para espantá-las por {0} segundos. XP em mais {1} partidas hoje: {2} XP por terminar, metade se as raposas levarem {3} galinhas, e {4} XP com {5} pontos ou mais.",
   "Warm Fur": "Pelo Quentinho",
   "Helping Paw": "Patinha Amiga",
   "Cosy Coops": "Aviários Aconchegantes",
@@ -1195,6 +1194,10 @@ export const LANG_PT = {
   "Pick your Collective name, name your pet, and report unkind names.": "Escolha seu nome no Coletivo, dê um nome ao seu bichinho e denuncie nomes ofensivos.",
   "Get a pet first": "Arranje um bichinho primeiro",
   "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "Nenhum bichinho ainda. O gatinho vem com a fazenda 2, o filhote com uma conquista, e os raros e lendários estão na loja.",
+  "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, {4} XP for {5} points or more, and {6} XP for a perfect game (no hens lost).": "As raposas estão rondando os aviários! Toque nelas para espantá-las por {0} segundos. XP em mais {1} partidas hoje: {2} XP por terminar, metade se as raposas levarem {3} galinhas, {4} XP com {5} pontos ou mais, e {6} XP por uma partida perfeita (sem perder nenhuma galinha).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} XP para o seu bichinho: {1} por uma partida perfeita!",
+  "Perfect watch!": "Vigia perfeita!",
+  "Keep every hen safe for {0} XP.": "Proteja todas as galinhas para {0} XP.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {

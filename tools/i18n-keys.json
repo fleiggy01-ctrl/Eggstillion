@@ -1100,7 +1100,7 @@
  "Legendary pet",
  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.",
  "Wear a pet first: it helps you chase the foxes and gets the XP.",
- "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.",
+ "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, {4} XP for {5} points or more, and {6} XP for a perfect game (no hens lost).",
  "Warm Fur",
  "Helping Paw",
  "Cosy Coops",
@@ -1179,5 +1179,8 @@
  "Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.",
  "Other players will see it once online Collectives launch. The first name is free.",
  "Pick your Collective name, name your pet, and report unkind names.",
- "Get a pet first"
+ "Get a pet first",
+ "{0} XP for your pet: {1} for a perfect game!",
+ "Perfect watch!",
+ "Keep every hen safe for {0} XP."
 ]
