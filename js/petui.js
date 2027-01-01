@@ -25,10 +25,10 @@ const skillOf = (id) => PET_SKILLS.find((k) => k.id === id);
 const rarityName = (id) => PET_RARITY[petInfo(id).rarity].name;
 function petCanvas(id, scale = 3, cls = 'pv') {
   const cv = document.createElement('canvas');
-  cv.width = 12 * scale; cv.height = 11 * scale; cv.className = cls;
+  cv.width = 20 * scale; cv.height = 18 * scale; cv.className = cls;
   const c = cv.getContext('2d');
   c.imageSmoothingEnabled = false; c.scale(scale, scale);
-  drawPetAt(c, id, 2, 10, 0, 1);
+  drawPetAt(c, id, 10, 16, 0, 1, true);
   return cv;
 }
 function earnText(lp) {
@@ -49,7 +49,7 @@ function panelPets() {
     const card = el('div', 'petcard');
     if (id) {
       const info = petInfo(id), p = petRecord(id);
-      card.appendChild(petCanvas(id, 5, 'petbig'));
+      card.appendChild(petCanvas(id, 4, 'petbig'));
       const meta = el('div', 'info');
       const nm = el('b', '');
       nm.appendChild(petNameEl(id));

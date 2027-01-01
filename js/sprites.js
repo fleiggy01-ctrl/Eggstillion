@@ -65,7 +65,6 @@ export function drawRooster(c, look, px, py, o = {}) {
   drawComb(c, (comb && comb.kind) || look.comb, bob + hy, comb && comb.tint);
   drawAcc(c, (acc2 && acc2.kind) || look.acc, bob + hy, acc2 && acc2.tint);
   drawHat(c, (hat && hat.kind) || look.hat, bob + hy, hat && hat.tint);
-  drawPet(c, look.pet, 0, 22, t);
 
   c.restore();
 }
@@ -160,43 +159,41 @@ function drawHat(c, kind, y, v) {
   }
 }
 
-// ---------- pets (8x7, facing right, drawn beside the rooster's feet) ----------
-// Letters: B body, H head, E ears, K eyes, N nose/beak, T tail, L legs, W wing/white, P patch.
-const QUAD = ['.....E.E', '....HHHH', 'T...HKHK', '.BBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'];
+// ---------- pets (16x14, facing right; 2 Jan: twice the pixels of the first 8x7 pets) ----------
+// They wander the farm on their own (main.js); the same art as Spudillion's pets.
 const PET_ART = {
-  kitten: { g: ['....E..E', '....HHHH', 'T...HKHK', 'TBBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#9a9aa8', H: '#aaaab8', E: '#9a9aa8', K: '#3a8a3a', N: '#ff9ab0', T: '#9a9aa8', L: '#f0f0f0' } },
-  puppy: { g: QUAD, pal: { B: '#b07a44', H: '#c08a50', E: '#6a4424', K: '#2a1a10', N: '#2a1a10', T: '#b07a44', L: '#6a4424' } },
-  parrot: { g: ['...HHH..', '..HHHHH.', '..HHKHNN', 'TBBBBBB.', 'TTBWWBB.', '..BBBB..', '...L.L..'], pal: { H: '#e83a3a', B: '#e83a3a', W: '#3a8ae0', T: '#ffd84a', K: '#1a1a1a', N: '#f0e0c0', L: '#6a6a6a' } },
-  bunny: { g: ['.....E.E', '.....E.E', '....HHHH', 'T...HKHN', '.BBBBHH.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#f4f0f2', H: '#ffffff', E: '#ffc0d0', K: '#2a1a10', N: '#ff8aa8', T: '#ffffff', L: '#e8e0e4' } },
-  hedgehog: { g: ['........', '..PQPP..', '.PPPQPP.', 'PQPPPPHH', 'PPPQPHKH', '.PPPPHHN', '..L..L..'], pal: { P: '#6a4a2a', Q: '#a8805a', H: '#e0c090', K: '#1a1a1a', N: '#1a1a1a', L: '#a8805a' } },
-  tortoise: { g: ['........', '........', '..SSSS..', '.SPSSPS.', '.SSSSSHH', '.SSSSSHK', '.LL..LL.'], pal: { S: '#5a8a3a', P: '#8ab05a', H: '#a8b870', K: '#1a1a1a', L: '#8a9a60' } },
-  // 2 Jan: legendary pets, with a twinkle
-  dragon: { g: ['.....E.E', '...WHHHH', '.WWWHKHK', 'TBBBBHHN', 'TBBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#d8402a', H: '#e85a3a', E: '#ffd84a', W: '#ffb040', T: '#a82a1a', L: '#8a2010', K: '#1a1a1a', N: '#ffd84a' }, legend: true },
-  phoenix: { g: ['...YHH..', '..HHHHH.', '..HHKHNN', 'TBBBBBB.', 'TTBWWBB.', 'T.BBBB..', '...L.L..'], pal: { H: '#ff7a1a', Y: '#ffd84a', B: '#e84a1a', W: '#ffd84a', T: '#ffb020', N: '#ffe080', K: '#1a1a1a', L: '#a83a10' }, legend: true },
-  pegasus: { g: ['.....E..', '....HHH.', 'T.W.HKHN', 'TBWWBHH.', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#f4f4ff', H: '#ffffff', E: '#d0d8f0', W: '#a8d8ff', T: '#c8d0ff', K: '#2a2a4a', N: '#e0c0d0', L: '#c0c8e0' }, legend: true },
-  unicorn: { g: ['......Y.', '....MHH.', 'T..MHKHN', 'TBBMBHH.', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#fff4fa', H: '#ffffff', Y: '#ffd84a', M: '#ff8ad0', T: '#b08aff', K: '#2a1a3a', N: '#ffc0d8', L: '#e8d8f0' }, legend: true },
+  kitten: { g: ['................', '..........E...E.', '..........EE.EE.', '..........HHHHH.', '.........HHHHHHH', '.T.......HKGHKGH', 'TT.......HHHNHHH', 'T........HHMMHH.', 'T..BBBBBBBBBHH..', 'T.BBBBBBBBBBB...', '.TBBBBBBBBBBB...', '..BBWWWWBBBBB...', '..LL.LL...LL.LL.', '..PP.PP...PP.PP.'], pal: {E: '#9a9aa8', H: '#aaaab8', B: '#9a9aa8', W: '#e8e8f0', T: '#9a9aa8', K: '#2a7a3a', G: '#ffffff', N: '#ff9ab0', M: '#e8e8f0', L: '#9a9aa8', P: '#f0f0f0'} },
+  puppy: { g: ['................', '................', '...........EE...', '..........EHHHE.', '..........HHHHHH', '.T........HKGHHH', 'TT........HHHHNN', 'T...BBBBBBBHHMN.', 'T..BBBBBBBBBHH..', '.TBBBBBBBBBBB...', '..BBWWWBBBBBB...', '..BBBBBBBBBBB...', '..LL.LL...LL.LL.', '..PP.PP...PP.PP.'], pal: {E: '#6a4424', H: '#c08a50', B: '#b07a44', W: '#e8c890', T: '#b07a44', K: '#1a1a1a', G: '#ffffff', N: '#2a1a10', M: '#e87090', L: '#b07a44', P: '#6a4424'} },
+  parrot: { g: ['................', '........YY......', '.......HHHH.....', '......HHHHHH....', '......HHGKHHNN..', '......HHKKHHNNN.', '......HHHHHHNN..', '.....BBBBBBH....', '....BBWWWBBB....', '...BBWWUUWBB....', '..TTBWWUUWB.....', '.TTT.BBBBB......', 'TTT....L.L......', 'TT.....LL.LL....'], pal: {Y: '#ffd84a', H: '#e83a3a', B: '#d82a2a', W: '#3a8ae0', U: '#2a6ac0', T: '#ffd84a', N: '#f0e0c0', K: '#1a1a1a', G: '#ffffff', L: '#6a6a6a'} },
+  bunny: { g: ['................', '..........EE.EE.', '..........EI.EI.', '..........EI.EI.', '..........EE.EE.', '.........HHHHHH.', '.........HHHKGHH', '.........HHHHHHN', '...BBBBBBBHHHHH.', '.TTBBBBBBBBBHH..', 'TTTBBBBBBBBBB...', '.TTBBBBBBBBBB...', '...LL.....LLL...', '..LLL.....LL....'], pal: {E: '#f4f0f2', I: '#ffc0d0', H: '#ffffff', B: '#f4f0f2', T: '#ffffff', K: '#1a1a1a', G: '#8a6a7a', N: '#ff8aa8', L: '#e8e0e4'} },
+  hedgehog: { g: ['................', '................', '................', '................', '....PQPQPQP.....', '...PQPQPQPQP....', '..PQPQPQPQPQFF..', '.PQPQPQPQPQFFFF.', '.QPQPQPQPQFFKGF.', '.PQPQPQPQPFFFFFN', '..PQPQPQPQFFFF..', '...PPPPPPPPFF...', '....LL....LL....', '....LL....LL....'], pal: {P: '#6a4a2a', Q: '#a8805a', F: '#f0d0a0', K: '#1a1a1a', G: '#ffffff', N: '#2a1a10', L: '#a8805a'} },
+  tortoise: { g: ['................', '................', '................', '................', '................', '.....SSSSSS.....', '...SSPSSSSPSS...', '..SPPPSPPSPPPS..', '.SSPSSSPPSSSPSHH', '.SSSSPSSSSPSSHKH', '..SSSSSSSSSSSHHH', '..DDDDDDDDDDD...', '..LLL.....LLL...', '..LL.......LL...'], pal: {S: '#5a8a3a', P: '#8ab05a', D: '#3a6a2a', H: '#a8b870', K: '#1a1a1a', L: '#8a9a60'} },
+  dragon: { g: ['..........E..E..', '..........EE.EE.', '.W.......HHHHHH.', 'WWW......HKGHHHH', 'WWWW.....HHHHHNN', 'WWWWW....HHHHHHH', '.WWWWW..HHHHHFF.', 'T.WWWBBBBBHHH...', 'TT.BBBBBBBBBB...', 'TTBBVVVVVVBBB...', '.TBBVVVVVVBBB...', '..BBBBBBBBBBB...', '..LL.LL...LL.LL.', '..CC.CC...CC.CC.'], pal: {E: '#ffd84a', H: '#e85a3a', B: '#d8402a', V: '#ffb040', W: '#ffb040', T: '#a82a1a', K: '#1a1a1a', G: '#ffffff', N: '#ffd84a', F: '#ff9a2a', L: '#a82a1a', C: '#ffffff'}, legend: true },
+  phoenix: { g: ['.......Y..Y.....', '........YYY.....', '.......HHHH.....', '......HHHHHH....', '......HHGKHHNN..', '......HHKKHHNNN.', '.R....HHHHHH....', 'RRR..BBBBBBB....', 'RYRRBBWWWWBBB...', '.RYRRBWWWWWBB...', '.RRYRRWWWWWB....', 'RYYRRRRBBBB.....', 'RRY.RR..L.L.....', '.R.....LL.LL....'], pal: {Y: '#ffe060', H: '#ff7a1a', B: '#e84a1a', W: '#ffb020', R: '#ff5a1a', N: '#ffe080', K: '#1a1a1a', G: '#ffffff', L: '#a83a10'}, legend: true },
+  pegasus: { g: ['...........E....', '..........MEE...', '.WW......MHHHH..', 'WWWW.....MHKGHH.', 'WWWWW...MMHHHHHN', '.WWWWW..MHHH.HH.', '..WWWW.MHHH.....', '.T.WWWMBBBB.....', 'TT.BBBBBBBB.....', 'T.BBBBBBBBB.....', 'T.BBBBBBBBB.....', '..BBBBBBBBB.....', '..L.L....L.L....', '..F.F....F.F....'], pal: {E: '#d0d8f0', M: '#a8c8ff', H: '#ffffff', B: '#f4f4ff', W: '#c8e4ff', T: '#a8c8ff', K: '#2a2a4a', G: '#ffffff', N: '#e0c0d0', L: '#e8e8f8', F: '#a8b0c8'}, legend: true },
+  unicorn: { g: ['.............Y..', '...........EY...', '..........MEE...', '.........RHHHH..', '.........MHKGHH.', '........RMHHHHHN', '........MHHH.HH.', '.T.....RHHH.....', 'TR....MBBBB.....', 'R..BBBBBBBB.....', 'T.BBBBBBBBB.....', '..BBBBBBBBB.....', '..L.L....L.L....', '..Y.Y....Y.Y....'], pal: {Y: '#ffd84a', E: '#ffe0f0', M: '#ff8ad0', R: '#b08aff', H: '#ffffff', B: '#fff4fa', T: '#ff8ad0', K: '#2a1a3a', G: '#ffffff', N: '#ffc0d8', L: '#f8e8f4'}, legend: true },
 };
-// x, y: top-left of the 8x7 pet, in the rooster's own pixels; it hops a little.
-function drawPet(c, id, x, y, t) {
+// x, y: top-left of the 16x14 pet; it hops a little unless still.
+function drawPet(c, id, x, y, t, still = false) {
   const art = PET_ART[id];
   if (!art) return;
-  const hop = Math.round(Math.max(0, Math.sin(t * 5)) * 1), on = (xx, yy) => yy >= 0 && yy < 7 && xx >= 0 && xx < 8 && art.g[yy][xx] !== '.';
-  R(c, x + 1, y + 7, 7, 1, 'rgba(0,0,0,.22)');
-  for (let yy = -1; yy <= 7; yy++) for (let xx = -1; xx <= 8; xx++) if (!on(xx, yy) && (on(xx - 1, yy) || on(xx + 1, yy) || on(xx, yy - 1) || on(xx, yy + 1))) R(c, x + xx, y + yy - hop, 1, 1, '#2a1a10');
+  const hop = still ? 0 : Math.round(Math.max(0, Math.sin(t * 5)) * 2), on = (xx, yy) => yy >= 0 && yy < 14 && xx >= 0 && xx < 16 && art.g[yy][xx] !== '.';
+  R(c, x + 2, y + 14, 12, 1, 'rgba(0,0,0,.22)');
+  for (let yy = -1; yy <= 14; yy++) for (let xx = -1; xx <= 16; xx++) if (!on(xx, yy) && (on(xx - 1, yy) || on(xx + 1, yy) || on(xx, yy - 1) || on(xx, yy + 1))) R(c, x + xx, y + yy - hop, 1, 1, '#2a1a10');
   art.g.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch !== '.') R(c, x + xx, y + yy - hop, 1, 1, art.pal[ch] || '#000'); }));
   if (art.legend) {
-    const k = Math.floor(t * 3) % 4, sx = x + [0, 7, 2, 8][k], sy = y - 2 - hop + [0, 2, -1, 4][k];
+    const k = Math.floor(t * 3) % 4, sx = x + [1, 14, 5, 16][k], sy = y - 2 - hop + [0, 3, -1, 7][k];
     R(c, sx, sy, 1, 1, '#fff6b0');
-    if (Math.floor(t * 6) % 2) { R(c, sx - 1, sy, 1, 1, 'rgba(255,246,176,.6)'); R(c, sx + 1, sy, 1, 1, 'rgba(255,246,176,.6)'); }
+    if (Math.floor(t * 6) % 2) { R(c, sx - 1, sy, 1, 1, 'rgba(255,246,176,.6)'); R(c, sx + 1, sy, 1, 1, 'rgba(255,246,176,.6)'); R(c, sx, sy - 1, 1, 1, 'rgba(255,246,176,.6)'); R(c, sx, sy + 1, 1, 1, 'rgba(255,246,176,.6)'); }
   }
 }
-// A pet on its own (the Pets screen and Fox Watch). x, y: where its feet are; facing 1 right, -1 left.
-export function drawPetAt(c, id, x, y, t = 0, facing = 1) {
+// A pet on its own (the farm, the Pets menu, Fox Watch). x, y: the middle of its feet; facing 1 right, -1 left.
+export function drawPetAt(c, id, x, y, t = 0, facing = 1, still = false) {
   if (!PET_ART[id]) return;
   c.save();
-  c.translate(Math.round(x), Math.round(y) - 8);
-  if (facing < 0) { c.translate(9, 0); c.scale(-1, 1); }
-  drawPet(c, id, 0, 0, t);
+  c.translate(Math.round(x) - 8, Math.round(y) - 14);
+  if (facing < 0) { c.translate(16, 0); c.scale(-1, 1); }
+  drawPet(c, id, 0, 0, t, still);
   c.restore();
 }
 // ---------- Fox Watch: a fox running along the paths (14x9, facing right) ----------
