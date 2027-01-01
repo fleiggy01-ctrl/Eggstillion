@@ -21,15 +21,17 @@ function chunk(type, data) {
   const c = Buffer.alloc(4); c.writeUInt32BE(crc(td));
   return Buffer.concat([len, td, c]);
 }
-function png(size, pixel) {
+function png(size, pixel, opaque = false) {
   const raw = Buffer.alloc((size * 4 + 1) * size);
   for (let y = 0; y < size; y++) {
     raw[y * (size * 4 + 1)] = 0;
     for (let x = 0; x < size; x++) raw.set(pixel(x, y), y * (size * 4 + 1) + 1 + x * 4);
   }
   const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4); ihdr[8] = 8; ihdr[9] = 6;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+  ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4); ihdr[8] = 8; ihdr[9] = opaque ? 2 : 6;
+  // opaque = RGB without an alpha channel (the App Store rejects icons that have one)
+  const data = opaque ? Buffer.concat(Array.from({ length: size }, (_, y) => { const row = raw.subarray(y * (size * 4 + 1), (y + 1) * (size * 4 + 1)); const o = Buffer.alloc(size * 3 + 1); for (let x = 0; x < size; x++) { o[1 + x * 3] = row[1 + x * 4]; o[2 + x * 3] = row[2 + x * 4]; o[3 + x * 3] = row[3 + x * 4]; } return o; })) : raw;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(data)), chunk('IEND', Buffer.alloc(0))]);
 }
 const write = (rel, buf) => { const url = new URL(rel, root); mkdirSync(new URL('./', url), { recursive: true }); writeFileSync(url, buf); };
 
@@ -60,6 +62,7 @@ write('icons/icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${
 write('icons/icon-192.png', fullIcon(192));
 write('icons/icon-512.png', fullIcon(512));
 write('store/icon-512.png', fullIcon(512));
+if (existsSync(new URL('ios/App/App/Assets.xcassets/AppIcon.appiconset/', root))) write('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', png(1024, (x, y) => henAt(x, y, 1024, 512, 512) || bgAt(x, y, 1024), true));   // iOS: one 1024 px icon, no alpha
 
 const DENS = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 if (existsSync(new URL('android/app/src/main/res/', root))) {
