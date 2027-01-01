@@ -135,3 +135,5 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Settings > Reset all progress: the Show progress, pass and season looks are kept; Heritage Breeds are cleared. The Reset text says so.
 - [ ] From farm 30, tapping the farmhouse now and then hatches a rare hen (a toast, and the hen walks out in its own colours). Me > Breeds shows the 24 breeds in 6 sets with their bonuses; owned breeds wander the pens among the normal hens.
 - [ ] A breed found again gives 5 skill coins. Breeds stay through new farms.
+
+For iPhone, see the test list at the end of `IOS.md` (it cannot be tested until a Mac and an Apple account exist).

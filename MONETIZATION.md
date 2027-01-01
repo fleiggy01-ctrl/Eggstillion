@@ -4,6 +4,8 @@ The game code is done (`js/shop.js`, the Store panel in `js/ui.js`, payout rules
 setup to do in the Google Play Console and RevenueCat before release. Until `REVENUECAT_API_KEY` in `js/shop.js` is
 filled in, the Store lists everything but cannot sell anything.
 
+iOS: the same products with the same types go in App Store Connect and RevenueCat (`REVENUECAT_API_KEY_IOS`, `ADMOB_REWARDED_UNIT_IOS`). See `IOS.md`.
+
 Prices are Australian list prices (the same price points as Spudillion). Google Play converts them to local prices and
 the game shows whatever Play reports.
 
