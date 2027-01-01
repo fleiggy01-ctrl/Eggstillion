@@ -1,6 +1,6 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
-  BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, COIN_PACKS, ADS, firstId,
+  BRANCHES, ITEMS, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, purchasedKeys, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS,
@@ -130,7 +130,8 @@ export function recalc() {
   st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm'));
   st.coop = s.coops.map((c, i) => {
     const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay) / (1 + dnaBonus('lay')) / st.frenzy * (1 - pf.guard)), value = eggValue(i) * st.valueMult;
-    const cap = Math.floor((capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap')) * (1 + pf.cosy));
+    const space = (capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap'));
+    const cap = pf.cosy > 0 ? Math.max(Math.floor(space * (1 + pf.cosy)), Math.floor(space) + 1) : Math.floor(space);   // Cosy Coops always adds at least one
     const eggRate = c.own ? c.chickens / interval : 0;
     return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest') + tf.nest + pf.farmhand) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
   });
@@ -346,6 +347,8 @@ export function grantFarmRewards() {
     const r = FARM_REWARDS[k - 1], key = `${r.slot}:${r.id}`;
     if (!G.s.owned[key]) { G.s.owned[key] = 1; fresh.push(r); }
   }
+  // pets that come with a farm (the kitten at farm 2): keepPets() announces them, so they are not in `fresh`
+  for (const p of ITEMS.pet) if (p.src === 'farm' && mainFarms() >= p.farm) G.s.owned[`pet:${p.id}`] = 1;
   return fresh;
 }
 export const nextFarmCost = () => (allFarmsOwned() ? Infinity : farmCostAt(G.s.farms));
@@ -860,6 +863,7 @@ export function load() {
   }
   sanitizeNumbers();
   sanitizeCo();
+  for (const k of purchasedKeys(G.s.purchases)) G.s.owned[k] = 1;   // heal: a bought bundle always has all its pieces
   // farmhouse picks: only known parts
   G.s.techHide = Array.isArray(G.s.techHide) ? [...new Set(G.s.techHide.filter((id) => COOP_TECH.some((t) => t.id === id)))] : [];
   if (Array.isArray(G.s.house)) G.s.house = [...new Set(G.s.house.filter((p) => typeof p === 'string' && isFinite(housePartFarm(p))))]; else G.s.house = null;
@@ -915,7 +919,7 @@ function sanitizeNumbers() {
   if (!s.skills || typeof s.skills !== 'object') s.skills = {};
   // a skill whose top level was lowered in an update (Heavy Yolk: 5 -> 2) gives back the coins for the levels it lost
   for (const k of SKILLS) {
-    const had = Math.floor(fix(s.skills[k.id], 0, 1000));
+    const had = Math.floor(fix(s.skills[k.id], 0, Number.isFinite(k.max) ? 1000 : 1e9));   // Legend skills have no top level
     for (let l = k.max; l < had; l++) s.coins += skillCost(k, l);
     s.skills[k.id] = Math.min(had, k.max);
   }
@@ -940,6 +944,7 @@ function sanitizeCo() {
   c.active = !!c.active; c.settled = !!c.settled;
   if (!c.result || typeof c.result !== 'object') c.result = null;
   if (c.active) s.farms = Math.floor(Math.min(s.farms, CO.maxLevel));
+  c.petBonus = fix(c.petBonus, 0, 1);
   for (const k of ['eggs', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined', 'playT']) c[k] = fix(c[k]);
   c.picks = Math.floor(Math.min(c.picks, 52));
   if (!Array.isArray(c.inbox)) c.inbox = [];

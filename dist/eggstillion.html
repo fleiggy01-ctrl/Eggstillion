@@ -487,7 +487,7 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 :is(#cobtn, #petbtn) { position: relative; }
 :is(#cobtn, #petbtn).codot::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e04a3a; box-shadow: 0 0 0 2px #2a1a10; animation: copulse 1.2s ease-in-out infinite; }
 @keyframes copulse { 50% { transform: scale(1.3); } }
-@media (prefers-reduced-motion: reduce) { #cobtn.codot::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :is(#cobtn, #petbtn).codot::after { animation: none; } }
 
 /* ---- Pets and Fox Watch (2 Jan) ---- */
 .petcard { display: flex; align-items: center; gap: 10px; background: var(--panel2); border: 2px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
@@ -509,7 +509,7 @@ small.rarity.legendary { color: var(--accent) !important; }
 #minihud > span { flex: 1; text-align: center; white-space: nowrap; }
 #minihud .lives .pi { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
 #miniquit { flex: none; border: 2px solid var(--line); background: var(--panel2); border-radius: 6px; font-family: var(--pixel); font-size: 13px; padding: 2px 8px; }
-body.minigame #tabs, body.minigame #coopbar, body.minigame #farmbar, body.minigame #hud button { pointer-events: none; opacity: .45; }
+body.minigame #tabs, body.minigame #coopbar, body.minigame #farmbar, body.minigame #hud button, body.minigame #hud .stat, body.minigame #alert, body.minigame #farmbar .bar { pointer-events: none; opacity: .45; }
 .corow .petname { display: block; font-size: 11px; opacity: .85; }
 .btns .report { padding: 4px 6px; min-width: 0; }
 .btns .report .pi { width: 12px; height: 12px; }
@@ -650,14 +650,20 @@ const M_namecheck = (() => {
 //
 // The word list is in ten languages. It is base64 so the words don't show up when reading the code; edit it
 // with: node tools/badwords.mjs list | add <word> | remove <word>   ("=word" matches the whole word only).
-const WORDS_B64 = 'WyJmdWNrIiwiPWZ1ayIsImZjayIsImZjdWsiLCI9ZnVxIiwicGh1Y2siLCJtb3RoZXJmdWNrZXIiLCI9bW9mbyIsInNoaXQiLCJidWxsc2hpdCIsImJpdGNoIiwiYmlhdGNoIiwiYmFzdGFyZCIsImN1bnQiLCJrdW50IiwidHdhdCIsIj13YW5rIiwid2Fua2VyIiwidG9zc2VyIiwiYm9sbG9ja3MiLCJiZWxsZW5kIiwia25vYmhlYWQiLCI9ZGljayIsImRpY2toZWFkIiwiPWRpayIsIj1jb2NrIiwiPWNvayIsIj1wcmljayIsInB1c3N5IiwidmFnaW5hIiwicGVuaXMiLCI9Ym9uZXIiLCJkaWxkbyIsInZpYnJhdG9yIiwiPWFuYWwiLCI9YW51cyIsIj1hcnNlIiwiYXJzZWhvbGUiLCJhc3Nob2xlIiwiPWFzcyIsIj1henoiLCJidXR0aG9sZSIsImJ1dHRwbHVnIiwiaml6eiIsIj1jdW0iLCJjdW1zaG90IiwiPXNlbWVuIiwic3Blcm0iLCJvcmdhc20iLCJob3JueSIsInBvcm4iLCI9cHJvbiIsIj1zZXgiLCJzZXh5Iiwic2Vja3MiLCI9bnVkZSIsIj1udWRlcyIsImJvb2IiLCI9dGl0IiwiPXRpdHMiLCJ0aXR0eSIsInRpdHRpZXMiLCJuaXBwbGUiLCJtaWxmIiwiZGlsZiIsImhvb2tlciIsIndob3JlIiwic2x1dCIsInNrYW5rIiwiPXRob3QiLCJibG93am9iIiwiaGFuZGpvYiIsInJpbWpvYiIsImZlbGxhdGlvIiwiY3VubmlsaW5ndXMiLCJtYXN0dXJiYXQiLCJqZXJrb2ZmIiwid3RmIiwic3RmdSIsImd0Zm8iLCI9cGVkbyIsIj1wYWVkbyIsInBlZG9waGlsZSIsIj1yYXBlIiwiPXJhcGluZyIsIm1vbGVzdCIsImluY2VzdCIsImJlc3RpYWxpdHkiLCI9bmF6aSIsIj1uYXppcyIsImhpdGxlciIsIj1oZWlsIiwic3dhc3Rpa2EiLCI9aXNpcyIsImppaGFkIiwidGVycm9yaXN0IiwiZ2Vub2NpZGUiLCJraWxseW91Iiwia2lsbHVyc2VsZiIsIj1reXMiLCJzdWljaWRlIiwibXVyZGVyIiwibmlnZ2VyIiwibmlnZ2EiLCI9bmlnYSIsIm5pZ2ciLCI9bmVncm8iLCI9Y29vbiIsImRhcmtpZSIsIj1zcGljIiwiPXNwaWNrIiwid2V0YmFjayIsIj1jaGluayIsIj1nb29rIiwiPWphcCIsIj1wYWtpIiwicmFnaGVhZCIsInRvd2VsaGVhZCIsIj1raWtlIiwiPXlpZCIsIj1neXAiLCJneXBzeSIsImJlYW5lciIsImhvbmt5IiwicmVkc2tpbiIsImZhZ2dvdCIsIj1mYWciLCJmYWdnIiwiPWR5a2UiLCJ0cmFubnkiLCJzaGVtYWxlIiwicmV0YXJkIiwiPXRhcmQiLCJzcGF6IiwiPW1vbmciLCJtb25nb2xvaWQiLCJjb2NhaW5lIiwiPWhlcm9pbiIsIj1tZXRoIiwiPWNyYWNrIiwic3RvbmVyIiwiPWxzZCIsImVjc3Rhc3kiLCJkYW1uIiwiZ29kZGFtbiIsIj1jcmFwIiwiPXBpc3MiLCJwaXNzZWQiLCJidWdnZXIiLCI9c29kIiwiZG91Y2hlIiwic2N1bWJhZyIsImR1bWJhc3MiLCJqYWNrYXNzIiwic21hcnRhc3MiLCJhZG1pbiIsIm1vZGVyYXRvciIsIj1tb2QiLCJvZmZpY2lhbCIsIj1zdXBwb3J0IiwiPXN0YWZmIiwiZGV2ZWxvcGVyIiwiPWRldiIsIj1nbSIsIj1zeXN0ZW0iLCJidXN0ZWRwbHVnZ2VyIiwic3B1ZGlsbGlvbiIsImVnZ3N0aWxsaW9uIiwic2NoZWlzc2UiLCJzY2hlacOfZSIsInNjaGVpc3MiLCJmb3R6ZSIsImZpY2tlbiIsIj1maWNrIiwiZmlja2VyIiwiYXJzY2hsb2NoIiwiPWFyc2NoIiwiaHVyZSIsImh1cmVuc29obiIsIndpY2hzZXIiLCJzY2hsYW1wZSIsInNjaHd1Y2h0ZWwiLCJzcGFzdCIsIm1pc3NnZWJ1cnQiLCJudXR0ZSIsImthY2tlIiwicGltbWVsIiwidGl0dGVuIiwibXVzY2hpIiwiPW5lZ2VyIiwia2FuYWtlIiwianVkZW5zYXUiLCI9cHV0YSIsIj1wdXRvIiwibWllcmRhIiwiY2/DsW8iLCI9Y29ubyIsInBlbmRlam8iLCJwZW5kZWphIiwiY2Ficm9uIiwiY2FicsOzbiIsInZlcmdhIiwiY2hpbmdhciIsImNoaW5nYSIsImN1bGVybyIsIm1hcmljb24iLCJtYXJpY8OzbiIsIj1tYXJpY2EiLCI9am9kZXIiLCI9cG9sbGEiLCJnaWxpcG9sbGFzIiwibWFtb24iLCJtYW3Ds24iLCJwYW5vY2hhIiwiPXBpbmNoZSIsIj1jdWxvIiwicG9ycmEiLCJjYXJhbGhvIiwibWVyZGEiLCI9Zm9kYSIsImZvZGVyIiwiZm9kYXNlIiwiYnVjZXRhIiwiYm9jZXRhIiwiPWN1IiwidmlhZG8iLCJhcnJvbWJhZG8iLCJjYWNldGUiLCJwaXJvY2EiLCJwdXRhcmlhIiwidmFnYWJ1bmRhIiwicHVuaGV0YSIsInhveG90YSIsImJhYmFjYSIsIj1hbmppbmciLCJiYW5nc2F0Iiwia29udG9sIiwibWVtZWsiLCJuZ2VudG90IiwiamFuY29rIiwiamFuY3VrIiwiPWFzdSIsInBlcGVrIiwicGVsZXIiLCJwYW50ZWsiLCJiYWppbmdhbiIsImdvYmxvayIsInRvbG9sIiwia2FtcHJldCIsImxvbnRlIiwiPXBlcmVrIiwidGl0aXQiLCLRhdGD0LkiLCI90YXRg9C4Iiwi0YXRg9C1Iiwi0YXRg9GRIiwi0L/QuNC30LQiLCLQtdCx0LDRgiIsItC10LHQsNC9Iiwi0LXQsdCw0LsiLCI90LHQu9GPIiwi0LHQu9GP0YIiLCI90YHRg9C60LAiLCI90YHRg9C60LgiLCLQvNGD0LTQsNC6Iiwi0L/QuNC00L7RgCIsItC/0LjQtNCw0YAiLCLQs9Cw0L3QtNC+0L0iLCLQs9C+0L3QtNC+0L0iLCLRiNC70Y7RhdCwIiwi0LfQsNC70YPQvyIsIj3QvNCw0L3QtNCwIiwi0LTRgNC+0YfQuCIsItC20L7Qv9CwIiwi0LPQvtCy0L3QviIsItGB0YDQsNGC0YwiLCLgpJrgpYLgpKTgpL/gpK/gpL4iLCLgpJrgpYHgpKTgpL/gpK/gpL4iLCLgpK3gpYvgpLjgpKHgpLzgpYAiLCLgpK3gpYvgpLjgpKHgpYAiLCLgpK7gpL7gpKbgpLDgpJrgpYvgpKYiLCLgpKzgpLngpKjgpJrgpYvgpKYiLCLgpKzgpYfgpLngpYfgpKjgpJrgpYvgpKYiLCLgpJfgpL7gpILgpKEiLCLgpJfgpL7gpIHgpKEiLCLgpLLgpYzgpKHgpLzgpL4iLCLgpLLgpYzgpKHgpL4iLCLgpLDgpILgpKHgpYAiLCLgpLngpLDgpL7gpK7gpYAiLCLgpJXgpYHgpKTgpY3gpKTgpYAiLCLgpJrgpYvgpKYiLCJjaHV0aXlhIiwiY2h1dGlhIiwibWFkYXJjaG9kIiwiYmVoZW5jaG9kIiwiYmhlbmNob2QiLCJiaG9zZGkiLCJnYW5kdSIsIj1sdW5kIiwiaGFyYW1pIiwi44Gh44KT44GTIiwi44Gh44KT44G9Iiwi44G+44KT44GTIiwi44GG44KT44GTIiwi44GP44GdIiwi44Kv44K9Iiwi5q2744GtIiwi44GX44GtIiwi44GN44Gh44GM44GEIiwi44Kt44OB44Ks44KkIiwi44K744OD44Kv44K5Iiwi44GK44Gj44Gx44GEIiwi44OV44Kh44OD44KvIiwi44Os44Kk44OXIiwi5q6644GZIiwi7JSo67CcIiwi7Iuc67CcIiwi7JSo67CUIiwi6rCc7IOI64G8Iiwi6rCc7IOIIiwi67OR7IugIiwi7KKGIiwi67O07KeAIiwi7J6Q7KeAIiwi7KG064KYIiwi7IS57IqkIiwi7KeA656EIiwi64ul7LOQIiwi66+47Lmc64aIIiwi6rq87KC4Iiwi7IOI64G8Iiwi5pON5L2gIiwi6IKPIiwi5bGMIiwi5YK76YC8Iiwi5YK7YiIsIuWmiOeahCIsIuS7luWmiCIsIuWpiuWtkCIsIum4oeW3tCIsIuWxhCIsIuiNieazpemprCIsIui0seS6uiIsIueOi+WFq+ibiyIsIua3t+ibiyIsIueLl+WxjiIsIua7muibiyIsIuWOu+atuyIsIj1ra2siLCI9eHh4IiwiPXJhcGlzdCIsIj3RkdCxIl0=';
+const WORDS_B64 = 'WyJmdWNrIiwiPWZ1ayIsImZjayIsImZjdWsiLCI9ZnVxIiwicGh1Y2siLCJtb3RoZXJmdWNrZXIiLCI9bW9mbyIsInNoaXQiLCJidWxsc2hpdCIsImJpdGNoIiwiYmlhdGNoIiwiYmFzdGFyZCIsImN1bnQiLCJrdW50IiwidHdhdCIsIj13YW5rIiwid2Fua2VyIiwidG9zc2VyIiwiYm9sbG9ja3MiLCJiZWxsZW5kIiwia25vYmhlYWQiLCI9ZGljayIsImRpY2toZWFkIiwiPWRpayIsIj1jb2NrIiwiPWNvayIsIj1wcmljayIsInB1c3N5IiwidmFnaW5hIiwicGVuaXMiLCI9Ym9uZXIiLCJkaWxkbyIsInZpYnJhdG9yIiwiPWFuYWwiLCI9YW51cyIsIj1hcnNlIiwiYXJzZWhvbGUiLCJhc3Nob2xlIiwiPWFzcyIsIj1henoiLCJidXR0aG9sZSIsImJ1dHRwbHVnIiwiaml6eiIsIj1jdW0iLCJjdW1zaG90IiwiPXNlbWVuIiwic3Blcm0iLCJvcmdhc20iLCJob3JueSIsInBvcm4iLCI9cHJvbiIsIj1zZXgiLCJzZXh5Iiwic2Vja3MiLCI9bnVkZSIsIj1udWRlcyIsImJvb2IiLCI9dGl0IiwiPXRpdHMiLCJ0aXR0eSIsInRpdHRpZXMiLCJuaXBwbGUiLCJtaWxmIiwiZGlsZiIsImhvb2tlciIsIndob3JlIiwic2x1dCIsInNrYW5rIiwiPXRob3QiLCJibG93am9iIiwiaGFuZGpvYiIsInJpbWpvYiIsImZlbGxhdGlvIiwiY3VubmlsaW5ndXMiLCJtYXN0dXJiYXQiLCJqZXJrb2ZmIiwid3RmIiwic3RmdSIsImd0Zm8iLCI9cGVkbyIsIj1wYWVkbyIsInBlZG9waGlsZSIsIj1yYXBlIiwiPXJhcGluZyIsIm1vbGVzdCIsImluY2VzdCIsImJlc3RpYWxpdHkiLCI9bmF6aSIsIj1uYXppcyIsImhpdGxlciIsIj1oZWlsIiwic3dhc3Rpa2EiLCI9aXNpcyIsImppaGFkIiwidGVycm9yaXN0IiwiZ2Vub2NpZGUiLCJraWxseW91Iiwia2lsbHVyc2VsZiIsIj1reXMiLCJzdWljaWRlIiwibXVyZGVyIiwibmlnZ2VyIiwibmlnZ2EiLCI9bmlnYSIsIm5pZ2ciLCI9bmVncm8iLCI9Y29vbiIsImRhcmtpZSIsIj1zcGljIiwiPXNwaWNrIiwid2V0YmFjayIsIj1jaGluayIsIj1nb29rIiwiPWphcCIsIj1wYWtpIiwicmFnaGVhZCIsInRvd2VsaGVhZCIsIj1raWtlIiwiPXlpZCIsIj1neXAiLCJneXBzeSIsImJlYW5lciIsImhvbmt5IiwicmVkc2tpbiIsImZhZ2dvdCIsIj1mYWciLCJmYWdnIiwiPWR5a2UiLCJ0cmFubnkiLCJzaGVtYWxlIiwicmV0YXJkIiwiPXRhcmQiLCJzcGF6IiwiPW1vbmciLCJtb25nb2xvaWQiLCJjb2NhaW5lIiwiPWhlcm9pbiIsIj1tZXRoIiwiPWNyYWNrIiwic3RvbmVyIiwiPWxzZCIsImVjc3Rhc3kiLCJkYW1uIiwiZ29kZGFtbiIsIj1jcmFwIiwiPXBpc3MiLCJwaXNzZWQiLCJidWdnZXIiLCI9c29kIiwiZG91Y2hlIiwic2N1bWJhZyIsImR1bWJhc3MiLCJqYWNrYXNzIiwic21hcnRhc3MiLCJhZG1pbiIsIm1vZGVyYXRvciIsIj1tb2QiLCJvZmZpY2lhbCIsIj1zdXBwb3J0IiwiPXN0YWZmIiwiZGV2ZWxvcGVyIiwiPWRldiIsIj1nbSIsIj1zeXN0ZW0iLCJidXN0ZWRwbHVnZ2VyIiwic3B1ZGlsbGlvbiIsImVnZ3N0aWxsaW9uIiwic2NoZWlzc2UiLCJzY2hlacOfZSIsInNjaGVpc3MiLCJmb3R6ZSIsImZpY2tlbiIsIj1maWNrIiwiZmlja2VyIiwiYXJzY2hsb2NoIiwiPWFyc2NoIiwiaHVyZSIsImh1cmVuc29obiIsIndpY2hzZXIiLCJzY2hsYW1wZSIsInNjaHd1Y2h0ZWwiLCJzcGFzdCIsIm1pc3NnZWJ1cnQiLCJudXR0ZSIsImthY2tlIiwicGltbWVsIiwidGl0dGVuIiwibXVzY2hpIiwiPW5lZ2VyIiwia2FuYWtlIiwianVkZW5zYXUiLCI9cHV0YSIsIj1wdXRvIiwibWllcmRhIiwiY2/DsW8iLCI9Y29ubyIsInBlbmRlam8iLCJwZW5kZWphIiwiY2Ficm9uIiwiY2FicsOzbiIsInZlcmdhIiwiY2hpbmdhciIsImNoaW5nYSIsImN1bGVybyIsIm1hcmljb24iLCJtYXJpY8OzbiIsIj1tYXJpY2EiLCI9am9kZXIiLCI9cG9sbGEiLCJnaWxpcG9sbGFzIiwibWFtb24iLCJtYW3Ds24iLCJwYW5vY2hhIiwiPXBpbmNoZSIsIj1jdWxvIiwicG9ycmEiLCJjYXJhbGhvIiwibWVyZGEiLCI9Zm9kYSIsImZvZGVyIiwiZm9kYXNlIiwiYnVjZXRhIiwiYm9jZXRhIiwiPWN1IiwidmlhZG8iLCJhcnJvbWJhZG8iLCJjYWNldGUiLCJwaXJvY2EiLCJwdXRhcmlhIiwidmFnYWJ1bmRhIiwicHVuaGV0YSIsInhveG90YSIsImJhYmFjYSIsIj1hbmppbmciLCJiYW5nc2F0Iiwia29udG9sIiwibWVtZWsiLCJuZ2VudG90IiwiamFuY29rIiwiamFuY3VrIiwiPWFzdSIsInBlcGVrIiwicGVsZXIiLCJwYW50ZWsiLCJiYWppbmdhbiIsImdvYmxvayIsInRvbG9sIiwia2FtcHJldCIsImxvbnRlIiwiPXBlcmVrIiwidGl0aXQiLCLRhdGD0LkiLCI90YXRg9C4Iiwi0YXRg9C1Iiwi0YXRg9GRIiwi0L/QuNC30LQiLCLQtdCx0LDRgiIsItC10LHQsNC9Iiwi0LXQsdCw0LsiLCI90LHQu9GPIiwi0LHQu9GP0YIiLCI90YHRg9C60LAiLCI90YHRg9C60LgiLCLQvNGD0LTQsNC6Iiwi0L/QuNC00L7RgCIsItC/0LjQtNCw0YAiLCLQs9Cw0L3QtNC+0L0iLCLQs9C+0L3QtNC+0L0iLCLRiNC70Y7RhdCwIiwi0LfQsNC70YPQvyIsIj3QvNCw0L3QtNCwIiwi0LTRgNC+0YfQuCIsItC20L7Qv9CwIiwi0LPQvtCy0L3QviIsItGB0YDQsNGC0YwiLCLgpJrgpYLgpKTgpL/gpK/gpL4iLCLgpJrgpYHgpKTgpL/gpK/gpL4iLCLgpK3gpYvgpLjgpKHgpLzgpYAiLCLgpK3gpYvgpLjgpKHgpYAiLCLgpK7gpL7gpKbgpLDgpJrgpYvgpKYiLCLgpKzgpLngpKjgpJrgpYvgpKYiLCLgpKzgpYfgpLngpYfgpKjgpJrgpYvgpKYiLCLgpJfgpL7gpILgpKEiLCLgpJfgpL7gpIHgpKEiLCLgpLLgpYzgpKHgpLzgpL4iLCLgpLLgpYzgpKHgpL4iLCLgpLDgpILgpKHgpYAiLCLgpLngpLDgpL7gpK7gpYAiLCLgpJXgpYHgpKTgpY3gpKTgpYAiLCLgpJrgpYvgpKYiLCJjaHV0aXlhIiwiY2h1dGlhIiwibWFkYXJjaG9kIiwiYmVoZW5jaG9kIiwiYmhlbmNob2QiLCJiaG9zZGkiLCJnYW5kdSIsIj1sdW5kIiwiaGFyYW1pIiwi44Gh44KT44GTIiwi44Gh44KT44G9Iiwi44G+44KT44GTIiwi44GG44KT44GTIiwi44GP44GdIiwi44Kv44K9Iiwi5q2744GtIiwi44GX44GtIiwi44GN44Gh44GM44GEIiwi44Kt44OB44Ks44KkIiwi44K744OD44Kv44K5Iiwi44GK44Gj44Gx44GEIiwi44OV44Kh44OD44KvIiwi44Os44Kk44OXIiwi5q6644GZIiwi7JSo67CcIiwi7Iuc67CcIiwi7JSo67CUIiwi6rCc7IOI64G8Iiwi6rCc7IOIIiwi67OR7IugIiwi7KKGIiwi67O07KeAIiwi7J6Q7KeAIiwi7KG064KYIiwi7IS57IqkIiwi7KeA656EIiwi64ul7LOQIiwi66+47Lmc64aIIiwi6rq87KC4Iiwi7IOI64G8Iiwi5pON5L2gIiwi6IKPIiwi5bGMIiwi5YK76YC8Iiwi5YK7YiIsIuWmiOeahCIsIuS7luWmiCIsIuWpiuWtkCIsIum4oeW3tCIsIuWxhCIsIuiNieazpemprCIsIui0seS6uiIsIueOi+WFq+ibiyIsIua3t+ibiyIsIueLl+WxjiIsIua7muibiyIsIuWOu+atuyIsIj1ra2siLCI9eHh4IiwiPXJhcGlzdCIsIj3RkdCxIiwiZnZjayIsImZ2ayIsIm5pcXFlciIsIm5sZ2dlciIsIm5pcWdlciIsIm5pZ3FlciIsImFzc2hhdCJd';
 const NAME_MIN = 2;
 const NAME_MAX = 16;
 const fromB64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b), (ch) => ch.charCodeAt(0)));
 const WORDS = JSON.parse(fromB64(WORDS_B64));
 // look-alikes people type to get around a filter
 const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i', '|': 'l', '+': 't', '€': 'e' };
-const CYR = { а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', у: 'y', х: 'x', к: 'k', м: 'm', т: 't', в: 'b', н: 'h', і: 'i', ј: 'j', ѕ: 's' };
+const CYR = { а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', у: 'y', х: 'x', к: 'k', м: 'm', т: 't', в: 'b', н: 'h', і: 'i', ј: 'j', ѕ: 's',
+  // Greek and other Latin look-alikes
+  α: 'a', ε: 'e', ο: 'o', ρ: 'p', ϲ: 'c', υ: 'u', χ: 'x', κ: 'k', τ: 't', ν: 'v', ι: 'i', ı: 'i', ɩ: 'i', ʟ: 'l', ɡ: 'g', ß: 'ss' };
+// and the other way, for names that mix Latin letters into a Cyrillic word ("хyй")
+const LAT = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', y: 'у', x: 'х', k: 'к', m: 'м', t: 'т', b: 'в', h: 'н', i: 'і' };
+// real words and places that contain a listed word by accident
+const SAFE = new Set(['niger', 'nigeria', 'nigerian', 'nigerien', 'shiitake', 'shitake', 'vergara', 'aviador', 'aviadora', 'scunthorpe']);
 const fold = (s) => s.normalize('NFKC').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
 const once = (s) => s.replace(/(.)\1+/gu, '$1');      // "fuuuck" -> "fuck"
 const twice = (s) => s.replace(/(.)\1{2,}/gu, '$1$1'); // "asssss" -> "ass"
@@ -668,6 +674,10 @@ function readings(name) {
   const base = fold(name), out = new Set([base]);
   for (const one of ['i', 'l']) out.add([...base].map((ch) => (ch === '1' ? one : LEET[ch] || ch)).join(''));
   out.add([...base].map((ch) => CYR[ch] || ch).join(''));
+  out.add([...base].map((ch) => LAT[ch] || ch).join(''));
+  // every accent, mark and hidden format character taken out (U+FE0F, U+20D2 and the like)
+  const bare = base.normalize('NFD').replace(/[\p{M}\p{Cf}]/gu, '');
+  out.add(bare); out.add([...bare].map((ch) => CYR[ch] || ch).join(''));
   return [...out];
 }
 // words in a reading; single letters in a row ("f u c k", "f.u.c.k") are joined into one word
@@ -685,7 +695,7 @@ function words(s) {
 // Does the text contain a word from the list?
 function hasBadWord(text) {
   for (const r of readings(String(text))) {
-    const ws = words(r), all = once(ws.join(''));
+    const ws = words(r).filter((t) => !SAFE.has(t)), all = once(ws.join(''));
     for (const { whole, w } of LIST) {
       if (whole) { if (ws.some((t) => { const x = twice(t); return x === w || x === w + 's'; })) return true; }
       else if (all.includes(w)) return true;
@@ -702,7 +712,7 @@ function checkName(input) {
   if (len < NAME_MIN) return { ok: false, why: 'short' };
   if (len > NAME_MAX) return { ok: false, why: 'long' };
   if (!/^[\p{L}\p{M}\p{N} '\-._]+$/u.test(name) || /['\-._]{2,}/.test(name)) return { ok: false, why: 'chars' };
-  if (/https?|www|\.(com|net|org|io|gg|ly|me|xyz|ru|cn)\b/i.test(name) || (name.match(/\p{N}/gu) || []).length > 4) return { ok: false, why: 'link' };
+  if (/https?|\bwww\b|www\.|\.(com|net|org|io|gg|ly|me|xyz|ru|cn)\b/i.test(name) || (name.match(/\p{N}/gu) || []).length > 4) return { ok: false, why: 'link' };
   if (hasBadWord(name)) return { ok: false, why: 'word' };
   return { ok: true, name };
 }
@@ -1751,7 +1761,7 @@ const LANG_ES = {
   "Floppy Straw Hat": "Sombrero de paja caído",
   "Hero Mask": "Antifaz de héroe",
   "Straw Tufts": "Mechones de paja",
-  "Kitten Keeper": "Cuidador de gatitos",
+  "Hatchery Legend": "Leyenda del criadero",
   "Puppy Pal": "Amigo de los cachorros",
   "Full costumes": "Disfraces completos",
   "Single pieces": "Piezas sueltas",
@@ -1830,7 +1840,6 @@ const LANG_ES = {
   "Pets: skills, names and Fox Watch": "Mascotas: habilidades, nombres y Vigilancia de zorros",
   "Play Fox Watch": "Jugar a Vigilancia de zorros",
   "Legendary pet": "Mascota legendaria",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "Aún no tienes mascota. Elige una abajo: un gatito y un cachorro llegan con logros, y las raras y legendarias están en la tienda.",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "Primero lleva una mascota: te ayuda a espantar a los zorros y gana los PE.",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "¡Los zorros merodean por los corrales! Tócalos para espantarlos durante {0} segundos. PE en {1} partidas más hoy: {2} PE por terminar, la mitad si los zorros se llevan {3} gallinas, y {4} PE con {5} puntos o más.",
   "Warm Fur": "Pelaje cálido",
@@ -1903,6 +1912,19 @@ const LANG_ES = {
   "Beach Shirt": "Camisa de playa",
   "Summer Shades": "Gafas de verano",
   "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "Paquetes de temporada: un tema de granja, un atuendo y una mascota legendaria, en cada fiesta.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.": "<0>Conservas:</0> lo que compraste en la Tienda (aspectos, disfraces completos, paquetes de temporada, el Pack Inicial, Granjero Pro), tu Tarro de Huevos y su nivel, los logros y sus recompensas, tus mascotas (niveles, puntos de habilidad y nombres) y tu mejor puntuación de Guardia del Zorro, tu Colectivo, los Boosts de ADN y las victorias del Colectivo, el nombre de tu gallo y tus ajustes.[i1]<2>Pierdes:</2> dinero, monedas, gallineros, mejoras, habilidades, granjas y los aspectos que esas granjas desbloquearon.",
+  "Leave my Collective": "Dejar mi Colectivo",
+  "This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can't be undone.": "Esto te saca de tu Colectivo en este teléfono. Los Colectivos aún no se guardan en línea, así que no hay nada que borrar. No se puede deshacer.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.": "<0>Conservas:</0> tus granjas, Boosts de ADN, victorias del Colectivo y atuendos en este teléfono. Más adelante puedes unirte a un nuevo Colectivo.",
+  "You left your Collective.": "Dejaste tu Colectivo.",
+  "In your Collective you appear as": "En tu Colectivo apareces como",
+  "Pick your Collective name": "Elige tu nombre en el Colectivo",
+  "This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be {0}.": "Este nombre se usa en tu Colectivo. Mantenlo amable: no se permiten nombres con palabras hirientes. Cuando empiecen los Colectivos en línea, otros jugadores lo verán y podrán denunciarlo. Déjalo vacío para ser {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.": "Denuncia nombres que sean hirientes, groseros o no aptos para jugadores de todas las edades. Los nombres se ocultan en este teléfono al instante. Las denuncias se revisarán cuando empiecen los Colectivos en línea.",
+  "Other players will see it once online Collectives launch. The first name is free.": "Otros jugadores lo verán cuando empiecen los Colectivos en línea. El primer nombre es gratis.",
+  "Pick your Collective name, name your pet, and report unkind names.": "Elige tu nombre en el Colectivo, ponle nombre a tu mascota y denuncia nombres hirientes.",
+  "Get a pet first": "Consigue primero una mascota",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "Aún no tienes mascota. El gatito llega con la granja 2, el cachorro con un logro, y las mascotas raras y legendarias están en la tienda.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -2962,7 +2984,7 @@ const LANG_PT = {
   "Floppy Straw Hat": "Chapéu de palha mole",
   "Hero Mask": "Máscara de herói",
   "Straw Tufts": "Tufos de palha",
-  "Kitten Keeper": "Cuidador de gatinhos",
+  "Hatchery Legend": "Lenda da Chocadeira",
   "Puppy Pal": "Amigo dos filhotes",
   "Full costumes": "Fantasias completas",
   "Single pieces": "Peças avulsas",
@@ -3041,7 +3063,6 @@ const LANG_PT = {
   "Pets: skills, names and Fox Watch": "Bichinhos: habilidades, nomes e Vigia das Raposas",
   "Play Fox Watch": "Jogar Vigia das Raposas",
   "Legendary pet": "Bichinho lendário",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "Nenhum bichinho ainda. Escolha um abaixo: um gatinho e um cachorrinho vêm de conquistas, e os raros e lendários estão na loja.",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "Use um bichinho primeiro: ele ajuda a espantar as raposas e ganha o XP.",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "As raposas estão rondando os aviários! Toque nelas para espantá-las por {0} segundos. XP em mais {1} partidas hoje: {2} XP por terminar, metade se as raposas levarem {3} galinhas, e {4} XP com {5} pontos ou mais.",
   "Warm Fur": "Pelo Quentinho",
@@ -3114,6 +3135,19 @@ const LANG_PT = {
   "Beach Shirt": "Camisa de Praia",
   "Summer Shades": "Óculos de Verão",
   "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "Pacotes sazonais: um tema de fazenda, uma roupa e um bichinho lendário, perto de cada feriado.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.": "<0>Você mantém:</0> o que comprou na Loja (visuais, fantasias completas, pacotes sazonais, o Pacote Inicial, Fazendeiro Pro), seu Pote de Ovos e o nível dele, conquistas e suas recompensas, seus bichinhos (níveis, pontos de habilidade e nomes) e a melhor pontuação da Vigia da Raposa, seu Coletivo, Boosts de DNA e vitórias do Coletivo, o nome do seu galo e suas configurações.[i1]<2>Você perde:</2> dinheiro, moedas, galinheiros, melhorias, habilidades, fazendas e os visuais que essas fazendas liberaram.",
+  "Leave my Collective": "Sair do meu Coletivo",
+  "This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can't be undone.": "Isso tira você do seu Coletivo neste celular. Os Coletivos ainda não são guardados online, então não há nada para apagar. Não dá para desfazer.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.": "<0>Você mantém:</0> suas fazendas, Boosts de DNA, vitórias do Coletivo e roupas neste celular. Depois você pode entrar em um novo Coletivo.",
+  "You left your Collective.": "Você saiu do seu Coletivo.",
+  "In your Collective you appear as": "No seu Coletivo você aparece como",
+  "Pick your Collective name": "Escolha seu nome no Coletivo",
+  "This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be {0}.": "Este nome é usado no seu Coletivo. Seja gentil: nomes com palavras ofensivas não são permitidos. Quando os Coletivos online começarem, outros jogadores vão ver o nome e poderão denunciá-lo. Deixe vazio para ser {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.": "Denuncie nomes ofensivos, grosseiros ou que não servem para jogadores de todas as idades. Os nomes são escondidos neste celular na hora. As denúncias serão analisadas quando os Coletivos online começarem.",
+  "Other players will see it once online Collectives launch. The first name is free.": "Outros jogadores vão ver o nome quando os Coletivos online começarem. O primeiro nome é grátis.",
+  "Pick your Collective name, name your pet, and report unkind names.": "Escolha seu nome no Coletivo, dê um nome ao seu bichinho e denuncie nomes ofensivos.",
+  "Get a pet first": "Arranje um bichinho primeiro",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "Nenhum bichinho ainda. O gatinho vem com a fazenda 2, o filhote com uma conquista, e os raros e lendários estão na loja.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -4174,7 +4208,7 @@ const LANG_DE = {
   "Floppy Straw Hat": "Schlapper Strohhut",
   "Hero Mask": "Heldenmaske",
   "Straw Tufts": "Strohbüschel",
-  "Kitten Keeper": "Kätzchenhüter",
+  "Hatchery Legend": "Brüterei-Legende",
   "Puppy Pal": "Welpenfreund",
   "Full costumes": "Komplette Kostüme",
   "Single pieces": "Einzelteile",
@@ -4253,7 +4287,6 @@ const LANG_DE = {
   "Pets: skills, names and Fox Watch": "Haustiere: Fähigkeiten, Namen und Fuchswache",
   "Play Fox Watch": "Fuchswache spielen",
   "Legendary pet": "Legendäres Haustier",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "Noch kein Haustier. Such dir unten eins aus: Ein Kätzchen und ein Welpe kommen von Erfolgen, seltene und legendäre Haustiere gibt es im Shop.",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "Nimm zuerst ein Haustier mit: Es hilft dir, die Füchse zu verjagen, und bekommt die EP.",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "Füchse schleichen um die Ställe! Tipp sie {0} Sekunden lang an, um sie zu verscheuchen. EP noch für {1} Spiele heute: {2} EP fürs Durchhalten, die Hälfte, wenn die Füchse {3} Hühner klauen, und {4} EP ab {5} Punkten.",
   "Warm Fur": "Warmes Fell",
@@ -4326,6 +4359,19 @@ const LANG_DE = {
   "Beach Shirt": "Strandhemd",
   "Summer Shades": "Sommerbrille",
   "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "Saisonpakete: ein Hof-Thema, ein Outfit und ein legendäres Haustier, rund um jeden Feiertag.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.": "<0>Das behältst du:</0> Käufe aus dem Shop (Looks, komplette Kostüme, Saisonpakete, das Starterpaket, Pro-Farmer), dein Eierglas samt Stufe, Erfolge samt Belohnungen, deine Haustiere (Stufen, Fertigkeitspunkte und Namen) und die beste Fuchswacht-Punktzahl, dein Kollektiv, DNA-Boosts und Kollektiv-Siege, den Namen deines Hahns und deine Einstellungen.[i1]<2>Das verlierst du:</2> Geld, Münzen, Ställe, Upgrades, Fertigkeiten, Höfe und die Looks, die diese Höfe freigeschaltet haben.",
+  "Leave my Collective": "Mein Kollektiv verlassen",
+  "This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can't be undone.": "Damit verlässt du dein Kollektiv auf diesem Handy. Kollektive sind noch nicht online gespeichert, also gibt es nichts zu löschen. Das kann nicht rückgängig gemacht werden.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.": "<0>Du behältst:</0> deine Höfe, DNA-Boosts, Kollektiv-Siege und Outfits auf diesem Handy. Später kannst du einem neuen Kollektiv beitreten.",
+  "You left your Collective.": "Du hast dein Kollektiv verlassen.",
+  "In your Collective you appear as": "In deinem Kollektiv erscheinst du als",
+  "Pick your Collective name": "Wähle deinen Kollektiv-Namen",
+  "This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be {0}.": "Dieser Name wird in deinem Kollektiv verwendet. Bleib freundlich: Namen mit gemeinen Wörtern sind nicht erlaubt. Sobald die Online-Kollektive starten, sehen andere Spieler ihn und können ihn melden. Lass das Feld leer, um {0} zu sein.",
+  "Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.": "Melde Namen, die gemein, unhöflich oder nicht für alle Altersstufen geeignet sind. Die Namen werden auf diesem Handy sofort ausgeblendet. Meldungen werden geprüft, sobald die Online-Kollektive starten.",
+  "Other players will see it once online Collectives launch. The first name is free.": "Andere Spieler sehen ihn, sobald die Online-Kollektive starten. Der erste Name ist kostenlos.",
+  "Pick your Collective name, name your pet, and report unkind names.": "Wähle deinen Kollektiv-Namen, benenne dein Haustier und melde gemeine Namen.",
+  "Get a pet first": "Hol dir zuerst ein Haustier",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "Noch kein Haustier. Das Kätzchen kommt mit Hof 2, der Welpe mit einem Erfolg, und seltene und legendäre Haustiere gibt es im Shop.",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -5370,7 +5416,7 @@ const LANG_ID = {
   "Floppy Straw Hat": "Topi jerami lemas",
   "Hero Mask": "Topeng pahlawan",
   "Straw Tufts": "Jumbai jerami",
-  "Kitten Keeper": "Penjaga anak kucing",
+  "Hatchery Legend": "Legenda Penetasan",
   "Puppy Pal": "Sahabat anak anjing",
   "Full costumes": "Kostum lengkap",
   "Single pieces": "Satuan",
@@ -5449,7 +5495,6 @@ const LANG_ID = {
   "Pets: skills, names and Fox Watch": "Peliharaan: keahlian, nama, dan Jaga Rubah",
   "Play Fox Watch": "Main Jaga Rubah",
   "Legendary pet": "Peliharaan legendaris",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "Belum ada peliharaan. Pilih satu di bawah: anak kucing dan anak anjing didapat dari pencapaian, dan peliharaan langka serta legendaris ada di Toko.",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "Pakai peliharaan dulu: ia membantu mengusir rubah dan mendapat XP-nya.",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "Rubah mengendap-endap di sekitar kandang! Ketuk mereka untuk mengusirnya selama {0} detik. XP dari {1} permainan lagi hari ini: {2} XP kalau selesai, setengahnya kalau rubah membawa kabur {3} ayam, dan {4} XP untuk skor {5} atau lebih.",
   "Warm Fur": "Bulu Hangat",
@@ -5522,6 +5567,19 @@ const LANG_ID = {
   "Beach Shirt": "Kemeja Pantai",
   "Summer Shades": "Kacamata Musim Panas",
   "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "Paket musiman: tema ladang, pakaian, dan peliharaan legendaris, di setiap hari raya.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.": "<0>Yang tetap kamu miliki:</0> barang yang dibeli di Toko (penampilan, kostum lengkap, paket musiman, Paket Pemula, Petani Pro), Toples Telur beserta levelnya, pencapaian dan hadiahnya, hewan peliharaanmu (level, poin keahlian, dan nama) serta skor terbaik Jaga Rubah, Kolektifmu, Boost DNA, dan kemenangan Kolektif, nama ayam jagomu, dan pengaturanmu.[i1]<2>Yang hilang:</2> uang, koin, kandang, peningkatan, keahlian, peternakan, dan penampilan yang dibuka oleh peternakan itu.",
+  "Leave my Collective": "Keluar dari Kolektifku",
+  "This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can't be undone.": "Ini mengeluarkanmu dari Kolektif di ponsel ini. Kolektif belum disimpan secara online, jadi tidak ada yang perlu dihapus. Tindakan ini tidak bisa dibatalkan.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.": "<0>Yang tetap kamu miliki:</0> peternakan, Boost DNA, kemenangan Kolektif, dan pakaianmu di ponsel ini. Nanti kamu bisa bergabung dengan Kolektif baru.",
+  "You left your Collective.": "Kamu keluar dari Kolektifmu.",
+  "In your Collective you appear as": "Di Kolektifmu kamu tampil sebagai",
+  "Pick your Collective name": "Pilih namamu di Kolektif",
+  "This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be {0}.": "Nama ini dipakai di Kolektifmu. Jaga tetap sopan: nama dengan kata-kata kasar tidak diizinkan. Setelah Kolektif online dimulai, pemain lain akan melihatnya dan bisa melaporkannya. Kosongkan untuk menjadi {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.": "Laporkan nama yang kasar, tidak sopan, atau tidak cocok untuk pemain segala usia. Nama langsung disembunyikan di ponsel ini. Laporan akan diperiksa setelah Kolektif online dimulai.",
+  "Other players will see it once online Collectives launch. The first name is free.": "Pemain lain akan melihatnya setelah Kolektif online dimulai. Nama pertama gratis.",
+  "Pick your Collective name, name your pet, and report unkind names.": "Pilih namamu di Kolektif, beri nama hewan peliharaanmu, dan laporkan nama yang kasar.",
+  "Get a pet first": "Dapatkan hewan peliharaan dulu",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "Belum ada peliharaan. Anak kucing didapat di kebun 2, anak anjing dari pencapaian, dan peliharaan langka serta legendaris ada di Toko.",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -6571,7 +6629,7 @@ const LANG_RU = {
   "Floppy Straw Hat": "Мягкая соломенная шляпа",
   "Hero Mask": "Маска героя",
   "Straw Tufts": "Пучки соломы",
-  "Kitten Keeper": "Хранитель котят",
+  "Hatchery Legend": "Легенда инкубатора",
   "Puppy Pal": "Друг щенков",
   "Full costumes": "Полные костюмы",
   "Single pieces": "Отдельные вещи",
@@ -6650,7 +6708,6 @@ const LANG_RU = {
   "Pets: skills, names and Fox Watch": "Питомцы: навыки, имена и Лисий дозор",
   "Play Fox Watch": "Играть в Лисий дозор",
   "Legendary pet": "Легендарный питомец",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "Питомца пока нет. Выбери ниже: котёнка и щенка дают за достижения, а редкие и легендарные — в магазине.",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "Сначала возьми питомца: он помогает гонять лис и получает ОП.",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "Лисы крадутся к курятникам! Нажимай на них {0} секунд, чтобы прогнать. ОП ещё за {1} игр сегодня: {2} ОП за игру до конца, половина, если лисы утащат {3} кур, и {4} ОП за {5} очков и больше.",
   "Warm Fur": "Тёплая шёрстка",
@@ -6723,6 +6780,19 @@ const LANG_RU = {
   "Beach Shirt": "Пляжная рубашка",
   "Summer Shades": "Летние очки",
   "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "Сезонные наборы: тема фермы, наряд и легендарный питомец — к каждому празднику.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.": "<0>Остаётся:</0> покупки из Магазина (образы, полные костюмы, сезонные наборы, Стартовый набор, Про-фермер), твоя Банка яиц и её уровень, достижения и награды за них, твои питомцы (уровни, очки навыков и имена) и лучший результат в «Дозоре лисы», твой Коллектив, ДНК-бусты и победы Коллектива, имя твоего петуха и настройки.[i1]<2>Пропадает:</2> деньги, монеты, курятники, улучшения, навыки, фермы и образы, которые открыли эти фермы.",
+  "Leave my Collective": "Покинуть мой Коллектив",
+  "This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can't be undone.": "Ты выйдешь из своего Коллектива на этом телефоне. Коллективы пока не хранятся онлайн, так что удалять нечего. Это нельзя отменить.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.": "<0>Остаётся:</0> твои фермы, ДНК-бусты, победы Коллектива и наряды на этом телефоне. Позже ты сможешь вступить в новый Коллектив.",
+  "You left your Collective.": "Ты покинул свой Коллектив.",
+  "In your Collective you appear as": "В твоём Коллективе ты отображаешься как",
+  "Pick your Collective name": "Выбери своё имя в Коллективе",
+  "This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be {0}.": "Это имя используется в твоём Коллективе. Пусть оно будет добрым: имена с обидными словами запрещены. Когда начнут работать онлайн-Коллективы, другие игроки увидят его и смогут пожаловаться. Оставь поле пустым, чтобы быть {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.": "Жалуйся на имена, которые обидные, грубые или не подходят игрокам любого возраста. Имена сразу скрываются на этом телефоне. Жалобы проверят, когда начнут работать онлайн-Коллективы.",
+  "Other players will see it once online Collectives launch. The first name is free.": "Другие игроки увидят его, когда начнут работать онлайн-Коллективы. Первое имя бесплатно.",
+  "Pick your Collective name, name your pet, and report unkind names.": "Выбери своё имя в Коллективе, назови питомца и жалуйся на обидные имена.",
+  "Get a pet first": "Сначала заведи питомца",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "Питомца пока нет. Котёнок появится на ферме 2, щенок — за достижение, а редкие и легендарные — в магазине.",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -7792,7 +7862,7 @@ const LANG_HI = {
   "Floppy Straw Hat": "ढीली पुआल की टोपी",
   "Hero Mask": "हीरो मास्क",
   "Straw Tufts": "पुआल के गुच्छे",
-  "Kitten Keeper": "बिल्ली के बच्चे का रखवाला",
+  "Hatchery Legend": "हैचरी लेजेंड",
   "Puppy Pal": "पिल्ले का दोस्त",
   "Full costumes": "पूरी पोशाकें",
   "Single pieces": "अलग-अलग चीज़ें",
@@ -7871,7 +7941,6 @@ const LANG_HI = {
   "Pets: skills, names and Fox Watch": "पालतू: कौशल, नाम और लोमड़ी पहरा",
   "Play Fox Watch": "लोमड़ी पहरा खेलें",
   "Legendary pet": "पौराणिक पालतू",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "अभी कोई पालतू नहीं। नीचे से एक चुनें: बिल्ली का बच्चा और पिल्ला उपलब्धियों से मिलते हैं, और दुर्लभ व पौराणिक पालतू स्टोर में हैं।",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "पहले कोई पालतू साथ रखें: वह लोमड़ियाँ भगाने में मदद करता है और XP पाता है।",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "लोमड़ियाँ दड़बों के आसपास घूम रही हैं! {0} सेकंड तक उन पर टैप करके भगाएँ। आज {1} और गेम से XP: पूरा खेलने पर {2} XP, लोमड़ियाँ {3} मुर्गियाँ ले भागें तो आधा, और {5} या ज़्यादा स्कोर पर {4} XP।",
   "Warm Fur": "गर्म फ़र",
@@ -7944,6 +8013,19 @@ const LANG_HI = {
   "Beach Shirt": "समुद्र तट की शर्ट",
   "Summer Shades": "गर्मी के चश्मे",
   "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "मौसमी पैक: हर त्योहार के आसपास एक फ़ार्म थीम, एक पोशाक और एक पौराणिक पालतू।",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.": "<0>तुम्हारे पास रहेगा:</0> स्टोर से खरीदा सामान (लुक, पूरे कॉस्ट्यूम, मौसमी पैक, स्टार्टर पैक, प्रो फ़ार्मर), तुम्हारा अंडा जार और उसका लेवल, उपलब्धियाँ और उनके इनाम, तुम्हारे पालतू (लेवल, स्किल पॉइंट और नाम) और फ़ॉक्स वॉच का सबसे अच्छा स्कोर, तुम्हारा कलेक्टिव, डीएनए बूस्ट और कलेक्टिव की जीतें, तुम्हारे मुर्गे का नाम और तुम्हारी सेटिंग।[i1]<2>तुम खो दोगे:</2> कैश, सिक्के, दड़बे, अपग्रेड, स्किल, फ़ार्म और वे लुक जो उन फ़ार्मों ने खोले थे।",
+  "Leave my Collective": "मेरा कलेक्टिव छोड़ें",
+  "This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can't be undone.": "इससे तुम इस फ़ोन पर अपना कलेक्टिव छोड़ दोगे। कलेक्टिव अभी ऑनलाइन सेव नहीं होते, इसलिए हटाने के लिए कुछ नहीं है। इसे वापस नहीं किया जा सकता।",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.": "<0>तुम्हारे पास रहेगा:</0> तुम्हारे फ़ार्म, डीएनए बूस्ट, कलेक्टिव की जीतें और आउटफ़िट इस फ़ोन पर। बाद में तुम नए कलेक्टिव में शामिल हो सकते हो।",
+  "You left your Collective.": "तुमने अपना कलेक्टिव छोड़ दिया।",
+  "In your Collective you appear as": "अपने कलेक्टिव में तुम इस नाम से दिखते हो:",
+  "Pick your Collective name": "अपने कलेक्टिव का नाम चुनो",
+  "This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be {0}.": "यह नाम तुम्हारे कलेक्टिव में इस्तेमाल होता है। इसे अच्छा रखो: बुरे शब्दों वाले नाम मंज़ूर नहीं हैं। ऑनलाइन कलेक्टिव शुरू होने पर दूसरे खिलाड़ी इसे देखेंगे और रिपोर्ट कर सकेंगे। {0} बनने के लिए इसे खाली छोड़ दो।",
+  "Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.": "ऐसे नामों की रिपोर्ट करो जो बुरे, बदतमीज़ या हर उम्र के खिलाड़ियों के लिए ठीक नहीं हैं। नाम इस फ़ोन पर तुरंत छिप जाते हैं। ऑनलाइन कलेक्टिव शुरू होने पर रिपोर्ट जाँची जाएँगी।",
+  "Other players will see it once online Collectives launch. The first name is free.": "ऑनलाइन कलेक्टिव शुरू होने पर दूसरे खिलाड़ी इसे देखेंगे। पहला नाम मुफ़्त है।",
+  "Pick your Collective name, name your pet, and report unkind names.": "अपने कलेक्टिव का नाम चुनो, अपने पालतू का नाम रखो और बुरे नामों की रिपोर्ट करो।",
+  "Get a pet first": "पहले एक पालतू लो",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "अभी कोई पालतू नहीं। बिल्ली का बच्चा खेत 2 पर मिलता है, पिल्ला एक उपलब्धि से, और दुर्लभ व पौराणिक पालतू स्टोर में हैं।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -9012,7 +9094,7 @@ const LANG_JA = {
   "Floppy Straw Hat": "くたっとした麦わら帽子",
   "Hero Mask": "ヒーローマスク",
   "Straw Tufts": "わらの房",
-  "Kitten Keeper": "子猫のお世話係",
+  "Hatchery Legend": "ふ化場のレジェンド",
   "Puppy Pal": "子犬の友だち",
   "Full costumes": "衣装セット",
   "Single pieces": "単品",
@@ -9091,7 +9173,6 @@ const LANG_JA = {
   "Pets: skills, names and Fox Watch": "ペット: スキル、名前、キツネ見張り",
   "Play Fox Watch": "キツネ見張りで遊ぶ",
   "Legendary pet": "レジェンドペット",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "まだペットがいません。下から選んでね: 子ネコと子イヌは実績でもらえ、レアとレジェンドのペットはストアにいます。",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "まずペットをつけてね: キツネを追いはらうのを手伝って、XPをもらいます。",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "キツネが小屋のまわりをうろついています! {0}秒のあいだタップして追いはらってね。今日あと{1}回XPがもらえます: 最後まで遊ぶと{2} XP、めんどりを{3}羽取られたら半分、{5}点以上なら{4} XP。",
   "Warm Fur": "ぬくぬく毛皮",
@@ -9164,6 +9245,19 @@ const LANG_JA = {
   "Beach Shirt": "ビーチシャツ",
   "Summer Shades": "夏のサングラス",
   "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "季節パック: お祝いの時期ごとに、農場テーマ、衣装、レジェンドペット。",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.": "<0>残るもの:</0> ストアで買ったもの(見た目、フルコスチューム、季節パック、スターターパック、プロファーマー)、たまごジャーとそのレベル、実績とそのごほうび、ペット(レベル、スキルポイント、名前)とキツネ見張りのベストスコア、コレクティブ、DNAブーストとコレクティブの勝利、ニワトリの名前、設定。[i1]<2>なくなるもの:</2> お金、コイン、ニワトリ小屋、アップグレード、スキル、農場、その農場で解放された見た目。",
+  "Leave my Collective": "自分のコレクティブをぬける",
+  "This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can't be undone.": "この端末で、コレクティブからぬけます。コレクティブはまだオンラインに保存されていないので、消すものはありません。元に戻せません。",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.": "<0>残るもの:</0> この端末の農場、DNAブースト、コレクティブの勝利、コーデ。あとで新しいコレクティブに入れます。",
+  "You left your Collective.": "コレクティブをぬけました。",
+  "In your Collective you appear as": "コレクティブでの表示名:",
+  "Pick your Collective name": "コレクティブの名前を決める",
+  "This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be {0}.": "この名前はコレクティブで使われます。やさしい名前にしてください。意地悪な言葉を含む名前は使えません。オンラインコレクティブが始まると、ほかのプレイヤーにも見えて、通報できるようになります。空にすると{0}になります。",
+  "Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.": "意地悪な名前、失礼な名前、どの年齢のプレイヤーにもふさわしくない名前を通報してください。名前はこの端末ですぐに非表示になります。通報は、オンラインコレクティブが始まってから確認されます。",
+  "Other players will see it once online Collectives launch. The first name is free.": "オンラインコレクティブが始まると、ほかのプレイヤーにも見えます。最初の名前は無料です。",
+  "Pick your Collective name, name your pet, and report unkind names.": "コレクティブの名前を決めて、ペットに名前をつけて、意地悪な名前を通報しよう。",
+  "Get a pet first": "まずペットをむかえよう",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "まだペットがいません。子ネコは農場2で、子イヌは実績でもらえます。レアとレジェンドのペットはストアにいます。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -10214,7 +10308,7 @@ const LANG_KO = {
   "Floppy Straw Hat": "축 처진 밀짚모자",
   "Hero Mask": "히어로 가면",
   "Straw Tufts": "지푸라기 다발",
-  "Kitten Keeper": "고양이 돌보미",
+  "Hatchery Legend": "부화장 전설",
   "Puppy Pal": "강아지 친구",
   "Full costumes": "의상 세트",
   "Single pieces": "단품",
@@ -10293,7 +10387,6 @@ const LANG_KO = {
   "Pets: skills, names and Fox Watch": "펫: 스킬, 이름, 여우 감시",
   "Play Fox Watch": "여우 감시 하기",
   "Legendary pet": "전설 펫",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "아직 펫이 없어요. 아래에서 골라 보세요: 새끼 고양이와 강아지는 업적으로 얻고, 희귀·전설 펫은 상점에 있어요.",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "먼저 펫을 착용하세요: 여우를 쫓는 걸 돕고 XP를 받아요.",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "여우가 닭장 주변을 살금살금 돌아다녀요! {0}초 동안 톡톡 쳐서 쫓아내세요. 오늘 XP를 받는 게임 {1}판 남음: 끝까지 하면 {2} XP, 여우가 암탉 {3}마리를 데려가면 절반, {5}점 이상이면 {4} XP.",
   "Warm Fur": "따뜻한 털",
@@ -10366,6 +10459,19 @@ const LANG_KO = {
   "Beach Shirt": "해변 셔츠",
   "Summer Shades": "여름 선글라스",
   "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "시즌 팩: 명절마다 농장 테마, 의상, 전설 펫.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.": "<0>유지되는 것:</0> 상점에서 산 것(외형, 풀 코스튬, 시즌 팩, 스타터 팩, 프로 농부), 달걀 항아리와 그 레벨, 업적과 보상, 펫(레벨, 스킬 포인트, 이름)과 여우 지킴이 최고 점수, 컬렉티브, DNA 부스트와 컬렉티브 승리, 수탉 이름, 설정.[i1]<2>사라지는 것:</2> 현금, 코인, 닭장, 업그레이드, 스킬, 농장, 그 농장들이 열어 준 외형.",
+  "Leave my Collective": "내 컬렉티브 나가기",
+  "This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can't be undone.": "이 휴대폰에서 컬렉티브를 나갑니다. 컬렉티브는 아직 온라인에 저장되지 않아서 지울 것이 없습니다. 되돌릴 수 없습니다.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.": "<0>유지되는 것:</0> 이 휴대폰의 농장, DNA 부스트, 컬렉티브 승리, 의상. 나중에 새 컬렉티브에 들어갈 수 있습니다.",
+  "You left your Collective.": "컬렉티브를 나갔습니다.",
+  "In your Collective you appear as": "컬렉티브에서 보이는 이름:",
+  "Pick your Collective name": "컬렉티브 이름 정하기",
+  "This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be {0}.": "이 이름은 컬렉티브에서 사용됩니다. 친절한 이름으로 정해 주세요. 나쁜 말이 들어간 이름은 쓸 수 없습니다. 온라인 컬렉티브가 시작되면 다른 플레이어가 이 이름을 보고 신고할 수 있습니다. 비워 두면 {0}(으)로 표시됩니다.",
+  "Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.": "나쁘거나 무례하거나 모든 연령의 플레이어에게 맞지 않는 이름을 신고하세요. 이름은 이 휴대폰에서 바로 숨겨집니다. 신고는 온라인 컬렉티브가 시작되면 확인됩니다.",
+  "Other players will see it once online Collectives launch. The first name is free.": "온라인 컬렉티브가 시작되면 다른 플레이어가 볼 수 있습니다. 첫 이름은 무료입니다.",
+  "Pick your Collective name, name your pet, and report unkind names.": "컬렉티브 이름을 정하고, 펫에게 이름을 지어 주고, 나쁜 이름을 신고하세요.",
+  "Get a pet first": "먼저 펫을 얻으세요",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "아직 펫이 없어요. 새끼 고양이는 농장 2에서, 강아지는 업적으로 얻고, 희귀·전설 펫은 상점에 있어요.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -11408,7 +11514,7 @@ const LANG_ZH = {
   "Floppy Straw Hat": "软塌塌的草帽",
   "Hero Mask": "英雄面具",
   "Straw Tufts": "稻草簇",
-  "Kitten Keeper": "小猫看护人",
+  "Hatchery Legend": "孵化传奇",
   "Puppy Pal": "小狗的好朋友",
   "Full costumes": "整套服装",
   "Single pieces": "单件",
@@ -11487,7 +11593,6 @@ const LANG_ZH = {
   "Pets: skills, names and Fox Watch": "宠物：技能、名字和狐狸看守",
   "Play Fox Watch": "玩狐狸看守",
   "Legendary pet": "传说宠物",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "还没有宠物。在下面选一个带上：小猫和小狗来自成就，稀有和传说宠物在商店里。",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "先带上宠物：它会帮你赶狐狸，还能拿经验。",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "狐狸在鸡舍附近鬼鬼祟祟！{0} 秒内点它们把它们赶走。今天还有 {1} 局能拿经验：坚持到最后得 {2} 经验，被狐狸叼走 {3} 只母鸡只得一半，得分达到 {5} 得 {4} 经验。",
   "Warm Fur": "暖毛",
@@ -11560,6 +11665,19 @@ const LANG_ZH = {
   "Beach Shirt": "海滩衬衫",
   "Summer Shades": "夏日墨镜",
   "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "季节礼包：每个节日前后推出，含农场主题、服装和传说宠物。",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.": "<0>保留的内容:</0> 在商店购买的物品(外观、整套服装、季节礼包、新手礼包、专业农夫)、你的鸡蛋罐及其等级、成就和奖励、你的宠物(等级、技能点和名字)以及狐狸守卫的最高分、你的集体、DNA加成和集体胜利、你的公鸡名字和设置。[i1]<2>会失去:</2> 现金、金币、鸡舍、升级、技能、农场,以及这些农场解锁的外观。",
+  "Leave my Collective": "退出我的集体",
+  "This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can't be undone.": "这会让你在这部手机上退出集体。集体目前还没有存到网上,所以没有什么可删除的。此操作无法撤销。",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.": "<0>保留的内容:</0> 这部手机上的农场、DNA加成、集体胜利和服装。以后你可以加入新的集体。",
+  "You left your Collective.": "你已退出集体。",
+  "In your Collective you appear as": "在你的集体里,你显示为",
+  "Pick your Collective name": "选择你的集体名字",
+  "This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be {0}.": "这个名字会在你的集体里使用。请保持友善:带有恶意词语的名字不允许使用。在线集体上线后,其他玩家会看到这个名字,也可以举报它。留空则显示为{0}。",
+  "Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.": "请举报恶意、粗鲁或不适合各年龄玩家的名字。名字会立刻在这部手机上隐藏。举报会在在线集体上线后进行审核。",
+  "Other players will see it once online Collectives launch. The first name is free.": "在线集体上线后,其他玩家会看到它。第一个名字是免费的。",
+  "Pick your Collective name, name your pet, and report unkind names.": "选择你的集体名字,给宠物起名字,并举报恶意的名字。",
+  "Get a pet first": "先去领养一只宠物",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "还没有宠物。小猫在第 2 座农场到来，小狗来自成就，稀有和传说宠物在商店里。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -11869,7 +11987,7 @@ const WHATS_NEW = [
     ['paw', 'Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.'],
     ['star', 'Four legendary pets to earn late in the game, or find in the Store.'],
     ['store', 'Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.'],
-    ['flock', 'Pick the name other players see, name your pet, and report unkind names.'],
+    ['flock', 'Pick your Collective name, name your pet, and report unkind names.'],
     ['skills', 'Three new Legend skills with no level cap in the Skill Tree.'],
   ] },
 ];
@@ -12074,10 +12192,11 @@ const ACCS = [
   { id: 'heromask', name: 'Hero Mask',     icon: '' },
   { id: 'strawtuft', name: 'Straw Tufts',  icon: '' },
 ];
-// Pets sit beside the rooster. A kitten and a puppy are earned with achievements; the others are in the Store.
+// Pets sit beside the rooster. The kitten comes with farm 2 (the first farm bought), the puppy with an achievement;
+// the others are in the Store.
 const PETS = [
   { id: 'none',     name: 'No pet',   icon: '' },
-  { id: 'kitten',   name: 'Kitten',   icon: '' },
+  { id: 'kitten',   name: 'Kitten',   icon: '', src: 'farm', farm: 1 },   // farm 2 (2 Jan)
   { id: 'puppy',    name: 'Puppy',    icon: '' },
   { id: 'parrot',   name: 'Parrot',   icon: '' },
   { id: 'bunny',    name: 'Bunny',    icon: '' },
@@ -12266,7 +12385,7 @@ const SRC = {
   'hat:pirate': 149, 'hat:tophat': 149, 'hat:wizard': 149, 'hat:viking': 149, 'hat:crown': 149,
   'costume:tuxedo': 149, 'costume:cape': 149, 'costume:pirate': 149, 'costume:armor': 149,
   'acc:monocle': 149, 'acc:phones': 149, 'acc:medal': 149,
-  'pet:none': 'free', 'pet:kitten': 'hatch_100k', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
+  'pet:none': 'free', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
   'pet:dragon': 299, 'pet:phoenix': 299, 'pet:pegasus': 299, 'pet:unicorn': 299,   // legendary: also earned late in the game (LEGEND_PETS)
   'hat:spacehelm': 'set', 'costume:spacesuit': 'set', 'costume:herosuit': 'set', 'acc:heromask': 'set', 'hat:firehelm': 'set', 'costume:firecoat': 'set', 'hat:strawfloppy': 'set', 'costume:burlap': 'set', 'acc:strawtuft': 'set',
   'hat:golden_straw': 'starter',
@@ -12305,8 +12424,8 @@ const SEASON_PACKS = Object.entries(SEASON_LOOKS).map(([season, L]) => ({
   grants: [['theme', L.items.theme], ['hat', L.items.hat], ['costume', L.items.costume], ['acc', L.items.acc], ['pet', L.pet]],
 }));
 const SEASON_DAYS = {
-  christmas: (y) => [aestMidnight(y, 12, 11), aestMidnight(y, 12, 26)],
-  halloween: (y) => [aestMidnight(y, 10, 17), aestMidnight(y, 11, 1)],
+  christmas: (y) => [aestMidnight(y, 12, 11), aestMidnight(y, 12, 27)],   // to the end of Boxing Day
+  halloween: (y) => [aestMidnight(y, 10, 17), aestMidnight(y, 11, 2)],   // to the end of 1 Nov
   summer: (y) => [aestMidnight(y, 11, 17), aestMidnight(y + 1, 1, 1)],   // Australian summer, into the new year
   easter: (y) => { const [m, d] = easterDate(y); return [aestMidnight(y, m, d - 14), aestMidnight(y, m, d + 2)]; },   // to the end of Easter Monday
 };
@@ -12374,7 +12493,7 @@ const ACHIEVEMENTS = [
   { id: 'hatch_50',  name: 'Proud Parent',     stat: 'hatched', goal: 50,    reward: { slot: 'hat', id: 'party' } },
   { id: 'hatch_500', name: 'Hatchery Hero',    stat: 'hatched', goal: 500,   reward: { slot: 'hat', id: 'beanie' } },
   { id: 'hatch_5k',  name: 'Flock Master',     stat: 'hatched', goal: 5e3,   reward: { slot: 'hat', id: 'cap' } },
-  { id: 'hatch_100k', name: 'Kitten Keeper',   stat: 'hatched', goal: 1e5,   reward: { slot: 'pet', id: 'kitten' } },
+  { id: 'hatch_100k', name: 'Hatchery Legend', stat: 'hatched', goal: 1e5,   reward: { coins: 40 } },   // the kitten itself now comes with farm 2
   { id: 'taps_20k', name: 'Puppy Pal',         stat: 'taps',    goal: 2e4,   reward: { slot: 'pet', id: 'puppy' } },
   { id: 'coops_3',   name: 'Growing Flock',    stat: 'maxCoops', goal: 3,    reward: { slot: 'costume', id: 'overalls' } },
   { id: 'coops_6',   name: 'Full House',       stat: 'maxCoops', goal: 6,    reward: { slot: 'costume', id: 'sweater' } },
@@ -12551,6 +12670,16 @@ const COIN_BOOSTS = [
 const PRO = { id: 'pro_farmer', price: 799, awayMult: 2 };
 // Starter Pack (one purchase): egg cash x2 forever, plus the Golden Straw Hat, which can't be got any other way.
 const STARTER = { id: 'starter_pack', price: 499, cashMult: 2, grants: 'hat:golden_straw' };
+// Every owned-item key (`slot:id`) that the bought ids in `purchases` hand out: single looks, full costumes,
+// seasonal packs and the Starter Pack. Used to put back pieces a merge or an old save lost.
+function purchasedKeys(purchases) {
+  const out = [];
+  if (!purchases || typeof purchases !== 'object') return out;
+  for (const p of PRODUCTS) if (purchases[p.id]) out.push(`${p.slot}:${p.item}`);
+  for (const b of BUNDLES) if (purchases[b.id]) for (const [sl, id] of b.grants) out.push(`${sl}:${id}`);
+  if (purchases[STARTER.id]) out.push(STARTER.grants);
+  return out;
+}
 // Egg Jar: fills with 1 skill coin for every skill coin earned while playing; buy it to open it. Each opening
 // makes the next jar bigger and adds a bonus.
 const JAR = { id: 'egg_jar', price: 299, min: 60, cap: 300, capPerLevel: 50, bonusPerLevel: 0.1 };
@@ -12629,7 +12758,7 @@ const farmEnd = (w) => weekStart(w) + CO.playDays * 86400e3;
 const CO_PROFILES = { idle: 2.1e7, casual: 6.4e8, regular: 3.9e9, hardcore: 4.2e9 };
 const CO_CURVE = [0, 0.06, 0.24, 0.41, 0.61, 0.77, 1];
 
-return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,PETS,LEGEND_PETS,PET_RARITY,PET_SKILL_MAX,PET_SKILLS,PET_IDS,petInfo,MINI,petXpFor,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,COSTUME_SETS,SEASON_PACKS,seasonWindow,seasonOnSale,BUNDLES,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,farmEnd,CO_PROFILES,CO_CURVE};
+return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,PETS,LEGEND_PETS,PET_RARITY,PET_SKILL_MAX,PET_SKILLS,PET_IDS,petInfo,MINI,petXpFor,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,COSTUME_SETS,SEASON_PACKS,seasonWindow,seasonOnSale,BUNDLES,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,purchasedKeys,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,farmEnd,CO_PROFILES,CO_CURVE};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences (upgrades, skills, achievements, looks, farms), so the
@@ -12652,7 +12781,7 @@ return {gameNames};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS, } = M_data;
+const { BRANCHES, ITEMS, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, purchasedKeys, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS, } = M_data;
 
 const { checkName } = M_namecheck;
 
@@ -12781,7 +12910,8 @@ function recalc() {
   st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm'));
   st.coop = s.coops.map((c, i) => {
     const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay) / (1 + dnaBonus('lay')) / st.frenzy * (1 - pf.guard)), value = eggValue(i) * st.valueMult;
-    const cap = Math.floor((capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap')) * (1 + pf.cosy));
+    const space = (capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap'));
+    const cap = pf.cosy > 0 ? Math.max(Math.floor(space * (1 + pf.cosy)), Math.floor(space) + 1) : Math.floor(space);   // Cosy Coops always adds at least one
     const eggRate = c.own ? c.chickens / interval : 0;
     return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest') + tf.nest + pf.farmhand) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
   });
@@ -12997,6 +13127,8 @@ function grantFarmRewards() {
     const r = FARM_REWARDS[k - 1], key = `${r.slot}:${r.id}`;
     if (!G.s.owned[key]) { G.s.owned[key] = 1; fresh.push(r); }
   }
+  // pets that come with a farm (the kitten at farm 2): keepPets() announces them, so they are not in `fresh`
+  for (const p of ITEMS.pet) if (p.src === 'farm' && mainFarms() >= p.farm) G.s.owned[`pet:${p.id}`] = 1;
   return fresh;
 }
 const nextFarmCost = () => (allFarmsOwned() ? Infinity : farmCostAt(G.s.farms));
@@ -13511,6 +13643,7 @@ function load() {
   }
   sanitizeNumbers();
   sanitizeCo();
+  for (const k of purchasedKeys(G.s.purchases)) G.s.owned[k] = 1;   // heal: a bought bundle always has all its pieces
   // farmhouse picks: only known parts
   G.s.techHide = Array.isArray(G.s.techHide) ? [...new Set(G.s.techHide.filter((id) => COOP_TECH.some((t) => t.id === id)))] : [];
   if (Array.isArray(G.s.house)) G.s.house = [...new Set(G.s.house.filter((p) => typeof p === 'string' && isFinite(housePartFarm(p))))]; else G.s.house = null;
@@ -13566,7 +13699,7 @@ function sanitizeNumbers() {
   if (!s.skills || typeof s.skills !== 'object') s.skills = {};
   // a skill whose top level was lowered in an update (Heavy Yolk: 5 -> 2) gives back the coins for the levels it lost
   for (const k of SKILLS) {
-    const had = Math.floor(fix(s.skills[k.id], 0, 1000));
+    const had = Math.floor(fix(s.skills[k.id], 0, Number.isFinite(k.max) ? 1000 : 1e9));   // Legend skills have no top level
     for (let l = k.max; l < had; l++) s.coins += skillCost(k, l);
     s.skills[k.id] = Math.min(had, k.max);
   }
@@ -13591,6 +13724,7 @@ function sanitizeCo() {
   c.active = !!c.active; c.settled = !!c.settled;
   if (!c.result || typeof c.result !== 'object') c.result = null;
   if (c.active) s.farms = Math.floor(Math.min(s.farms, CO.maxLevel));
+  c.petBonus = fix(c.petBonus, 0, 1);
   for (const k of ['eggs', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined', 'playT']) c[k] = fix(c[k]);
   c.picks = Math.floor(Math.min(c.picks, 52));
   if (!Array.isArray(c.inbox)) c.inbox = [];
@@ -14833,7 +14967,7 @@ function tickTutorial(openTab) {
     return tickTutorial(openTab);
   }
   // hidden behind the title, the rooster screen and popups
-  if (!$('title').classList.contains('hide') || !$('modal').hidden || document.querySelector('.fullscreen')) { if (el) el.hidden = true; return; }
+  if (!$('title').classList.contains('hide') || !$('modal').hidden || document.querySelector('.fullscreen') || $('petpanel').classList.contains('open') || $('copanel').classList.contains('open')) { if (el) el.hidden = true; return; }   // and the Pets and Collective panels
   const now = (step.wait && step.wait(G.s, openTab)) || step;
   let target = typeof now.target === 'function' ? now.target() : now.target;
   // a point on the farm while a panel covers it: point at the panel's close button instead
@@ -14887,7 +15021,7 @@ const M_cloud = (() => {
 // (android/app/src/main/res/values/strings.xml, game_services_project_id).
 const { G, save, stopSaving, SAVE_KEY } = M_state;
 
-const { PRODUCTS } = M_data;
+const { purchasedKeys } = M_data;
 
 const { isNative } = M_native;
 
@@ -14945,7 +15079,7 @@ function mergePurchases(keep, other) {
   const out = { ...keep };
   for (const k of ['purchases', 'credited', 'firstUsed']) out[k] = { ...obj(other && other[k]), ...obj(keep[k]) };
   out.owned = { ...obj(keep.owned) };
-  for (const p of PRODUCTS) if (out.purchases[p.id]) out.owned[`${p.slot}:${p.item}`] = 1;
+  for (const k of purchasedKeys(out.purchases)) out.owned[k] = 1;   // single looks, full costumes, seasonal packs, Starter Pack
   const ads = (s) => (s && s.ads && typeof s.ads.day === 'string' ? s.ads : { day: '', count: 0 });
   const a = ads(keep), b = ads(other);
   out.ads = a.day === b.day ? { day: a.day, count: Math.max(+a.count || 0, +b.count || 0) } : (a.day > b.day ? a : b);
@@ -16170,7 +16304,7 @@ function choice(html, buttons, opts = {}) {
     if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
       const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
-      b.onclick = () => { close(); bt.onClick(); };
+      b.onclick = () => { if (bt.hold) modalsHeld = true; close(); bt.onClick(); };   // hold: keep other popups queued (Fox Watch replay)
       card.appendChild(b);
       if (bt.cancel) modalX = () => b.click();
     }
@@ -16460,6 +16594,7 @@ const memoKey = (tab) => `${tab}:${tab === 'me' ? meView : tab === 'store' ? sto
 function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
 const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
+  if (inMiniGame()) return;   // Fox Watch is running
   coHooks.close(); petHooks.close();
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   buzz('tick');
@@ -16773,6 +16908,7 @@ function focusStoreItem() {
 }
 // The Store opens from the green plus next to the coins, or when you tap a purchasable item you do not own yet.
 function openStore(slotId, itemId) {
+  if (inMiniGame()) return;   // Fox Watch is running
   storeSlot = slotId || 'coins';
   storeFocus = itemId ? `${slotId}:${itemId}` : null;
   if (current) closeSheet();
@@ -17096,7 +17232,8 @@ function panelStore() {
     sets.forEach(({ set, row, btn, st }) => {
       const own = ownsSet(set), on = set.grants.every(([sl, id]) => G.s.look[sl] === id);
       const when = row.querySelector('.when'), w = set.season && seasonWindow(set.season);
-      if (when && w) { const sec = Math.max(0, (w.end - Date.now()) / 1000), d = Math.floor(sec / 86400); when.textContent = `Leaves the Store in ${d ? `${d}d ${Math.floor((sec % 86400) / 3600)}h` : fmtTime(sec)}`; }
+      if (when && set.season && (own || !seasonOnSale(set))) when.textContent = own ? 'Owned' : '';   // no countdown unless it is on sale and not bought
+      else if (when && w) { const sec = Math.max(0, (w.end - Date.now()) / 1000), d = Math.floor(sec / 86400); when.textContent = `Leaves the Store in ${d ? `${d}d ${Math.floor((sec % 86400) / 3600)}h` : fmtTime(sec)}`; }
       row.classList.toggle('equipped', on);
       st.textContent = set.grants.map(([sl, id]) => t(itemOf(sl, id).name)).join(' · ');
       btn.className = 'buy' + (on ? ' on' : own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
@@ -17375,6 +17512,7 @@ function applyTextSize() { document.documentElement.style.setProperty('--text', 
 function applyContrast() { document.documentElement.classList.toggle('hc', !!G.s.settings.contrast); }
 
 function openSettings() {
+  if (inMiniGame()) return;
   if (settingsQueued) return;
   settingsQueued = true;
   customModal((card, close) => buildSettings(card, () => { settingsQueued = false; save(); close(); }));
@@ -17492,21 +17630,21 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
-      + '<p><b>You keep:</b> things bought in the Store, achievements and their rewards, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
+      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
     [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
       // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
       resetSave(); G.s.resetAt = Date.now(); save();
       Promise.race([uploadNow(true), new Promise((r) => setTimeout(r, 4000))]).finally(() => location.reload());
     } }]);
   };
-  // Collective account: leaves the group and deletes what is stored online about this player
-  const da = el('button', 'chip', 'Delete online account');
+  // Leaves the Collective (no online account exists yet in Stage 1, so nothing is deleted online)
+  const da = el('button', 'chip', 'Leave my Collective');
   da.id = 'deleteaccount';
   da.onclick = () => {
     done();
-    choice('<h3>Delete your online account?</h3><p>This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm\'s look and your eggs this week. It can\'t be undone.</p>'
-      + '<p><b>You keep:</b> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.</p>',
-    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('Your online account was deleted.'); } }]);
+    choice('<h3>Leave this Collective?</h3><p>This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can\'t be undone.</p>'
+      + '<p><b>You keep:</b> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.</p>',
+    [{ text: 'Stay', cancel: true, onClick: () => {} }, { text: 'Leave', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('You left your Collective.'); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb, da);
   card.appendChild(danger);
@@ -17950,7 +18088,7 @@ function joinView(p) {
   p.append(el('p', 'note', 'Team up with 3 to 5 other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level 1 that can grow to level 100. Your skills and DNA Boosts work there too.'),
     el('p', 'note', `When the group's eggs reach the goal by Saturday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at ${CO_OUTFITS[0].wins} and ${CO_OUTFITS[1].wins} wins.`));
   p.append(el('p', 'note', 'Farming runs Monday to Saturday (Australian eastern time), and Sunday is collection day.'));
-  const who = el('p', 'note', 'Other players will see you as ');
+  const who = el('p', 'note', 'In your Collective you appear as ');
   who.append(name(myName()));
   who.append('.');
   p.append(who, nameButton());
@@ -18110,13 +18248,13 @@ function voteMenu(m) {
 // the member's name in a popup, kept as it is (it is not translated)
 // The player's name in the Collective: pick one (it goes through the name filter) or keep the made-up one
 function nameButton(small = false) {
-  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick the name other players see`);
+  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick your Collective name`);
   b.type = 'button';
   b.setAttribute('aria-label', 'Change my name');
   b.onclick = () => nameDialog({
     title: 'Your name',
     value: customName(),
-    note: `Other players see this name in your Collective and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be ${publicName()}.`,
+    note: `This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be ${publicName()}.`,
     save: (v) => {
       if (!v.trim()) { G.s.name = 'Rooster'; save(); render(true); return { r: 'ok' }; }
       const r = setName(v);
@@ -18132,7 +18270,7 @@ function reportMenu(m) {
   who.append(el('p', '', pn ? "Report this player's name and their pet's name?" : "Report this player's name?"));
   const n1 = el('p', 'who', ''); n1.textContent = memberName(m); n1.setAttribute('data-noi18n', ''); who.append(n1);
   if (pn) { const n2 = el('p', 'who', ''); n2.textContent = pn; n2.setAttribute('data-noi18n', ''); who.append(n2); }
-  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The names are hidden for you straight away, and we check every report.</p>`,
+  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.</p>`,
     [{ text: 'Report', danger: true, onClick: () => { if (reportName(m)) { save(); toast('Thanks for the report. That name is hidden for you now.'); render(true); } } },
       { text: 'Cancel', alt: true, cancel: true, onClick: () => {} }]);
 }
@@ -18335,11 +18473,13 @@ function panelPets() {
       meta.appendChild(el('div', 'bar', `<i style="width:${Math.min(100, (p.xp / need) * 100).toFixed(1)}%"></i><em>${fmt(Math.floor(p.xp))} / ${fmt(need)} XP</em>`));
       card.appendChild(meta);
     } else {
-      card.appendChild(el('div', 'note', 'No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.'));
+      card.appendChild(el('div', 'note', 'No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.'));
     }
     root.appendChild(card);
     const left = petGamesLeft();
-    const play = el('button', 'big wide', `${ico('paw')} Play Fox Watch`);
+    const none = ownedPets().length === 0;
+    const play = el('button', 'big wide', none ? 'Get a pet first' : `${ico('paw')} Play Fox Watch`);
+    play.disabled = none;   // Fox Watch pays its XP to the worn pet, so with no pet it would be lost
     play.onclick = () => { if (!wornPet()) { toast('Wear a pet first: it helps you chase the foxes and gets the XP.'); return; } startMini(); };
     root.appendChild(play);
     root.appendChild(el('div', 'note', left > 0
@@ -18409,7 +18549,7 @@ function panelPets() {
         const info = petInfo(v), it = itemOf('pet', v), row = el('div', 'row petrow notyet');
         row.appendChild(petCanvas(v, 2));
         const a = it.src === 'ach' && ACHIEVEMENTS.find((x) => x.id === it.ach);
-        row.appendChild(el('div', 'info', `<b>${info.name}</b><small class="rarity ${info.rarity}">${rarityName(v)}</small><small>${a ? achText(a) : 'In the Store'}</small>`));
+        row.appendChild(el('div', 'info', `<b>${info.name}</b><small class="rarity ${info.rarity}">${rarityName(v)}</small><small>${a ? achText(a) : it.src === 'farm' ? `Reach farm ${it.farm + 1} to unlock this.` : 'In the Store'}</small>`));
         if (it.src === 'iap') {
           const b = el('button', 'buy', priceOf(it));
           b.onclick = () => { togglePets(false); openStore('pet', v); };
@@ -18460,7 +18600,7 @@ function renameDialog(id) {
   nameDialog({
     title: first ? 'Name your pet' : 'Rename your pet',
     value: p.name || '',
-    note: first ? 'Other players in your Collective can see it. The first name is free.' : `Changing the name costs 1 pet skill point (you have ${petPoints(id)}).`,
+    note: first ? 'Other players will see it once online Collectives launch. The first name is free.' : `Changing the name costs 1 pet skill point (you have ${petPoints(id)}).`,
     save: (v) => { const r = namePet(id, v); if (r.r === 'ok') { save(); sfx.buy(); toast('Your pet has a new name!'); } return r.r === 'same' ? { r: 'ok' } : r; },
   });
 }
@@ -18469,8 +18609,8 @@ function renameDialog(id) {
 let game = null, count = 0, floats = [], pet = null, hud = null;
 const miniActive = () => !!game;
 function startMini() {
-  if (game || !wornPet()) return;
-  if (G.visit) { toast('Go back to your own farm to play.'); return; }
+  if (game || !wornPet()) return false;
+  if (G.visit) { toast('Go back to your own farm to play.'); return false; }
   unlockAudio();
   closeSheet(); coHooks.close(); if (open) togglePets(false);
   // foxes go for any of the six coop spots, so it plays the same however many coops the farm has
@@ -18491,6 +18631,13 @@ function startMini() {
   holdForMiniGame(true);
   updateHudText();
   sfx.crow();
+  return true;
+}
+// Android back button during a game: same as the Stop button (no XP, no confirmation)
+function quitMini() {
+  if (!game) return false;
+  endMini(true);
+  return true;
 }
 function updateHudText() {
   if (!hud || !game) return;
@@ -18564,7 +18711,7 @@ function endMini(quit) {
   else lines.push(`<p class="note">No XP for this game: ${id ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${ico('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
   if (g.result !== 'great') lines.push(`<p class="note">Score ${fmt(Math.round(MINI.casual * MINI.great))} or more for x1.5 XP.</p>`);
-  const btns = [{ text: 'Pet skills', onClick: () => togglePets(true) }, { text: 'Play again', onClick: () => startMini() }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
+  const btns = [{ text: 'Pet skills', onClick: () => togglePets(true) }, { text: 'Play again', hold: true, onClick: () => { if (!startMini()) holdForMiniGame(false); } }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
   if (g.result === 'great') sfx.unlock(); else sfx.collect();
   choice(`<h3>${head}</h3>${lines.join('')}`, btns, { first: true });
@@ -18588,7 +18735,7 @@ function initPets() {
   updatePetBadge();
 }
 
-return {ownedPets,petPanelOpen,togglePets,miniActive,startMini,stepMini,tapMini,drawMini,initPets};
+return {ownedPets,petPanelOpen,togglePets,miniActive,startMini,quitMini,stepMini,tapMini,drawMini,initPets};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
@@ -18632,7 +18779,7 @@ const { dayPhase, houseLights, drawDayNight } = M_daynight;
 const $ = (id) => document.getElementById(id);
 const { initCollective, coTick, endVisit, coPanelOpen, toggle: toggleCo } = M_coui;
 
-const { initPets, miniActive, stepMini, tapMini, drawMini, petPanelOpen, togglePets } = M_petui;
+const { initPets, miniActive, quitMini, stepMini, tapMini, drawMini, petPanelOpen, togglePets } = M_petui;
 
 const { myName } = M_collective;
 
@@ -19312,6 +19459,7 @@ document.addEventListener('visibilitychange', () => {
 initNative({
   onBack: () => {
     if (document.querySelector('.fullscreen')) return true; // first-run rooster screen: stay put
+    if (quitMini()) return true;   // Fox Watch: back quits the game
     if (!$('modal').hidden) return backPressed();
     if (endVisit()) return true;
     if (coPanelOpen()) { toggleCo(false); return true; }

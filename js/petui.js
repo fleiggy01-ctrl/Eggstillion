@@ -63,11 +63,13 @@ function panelPets() {
       meta.appendChild(el('div', 'bar', `<i style="width:${Math.min(100, (p.xp / need) * 100).toFixed(1)}%"></i><em>${fmt(Math.floor(p.xp))} / ${fmt(need)} XP</em>`));
       card.appendChild(meta);
     } else {
-      card.appendChild(el('div', 'note', 'No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.'));
+      card.appendChild(el('div', 'note', 'No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.'));
     }
     root.appendChild(card);
     const left = petGamesLeft();
-    const play = el('button', 'big wide', `${ico('paw')} Play Fox Watch`);
+    const none = ownedPets().length === 0;
+    const play = el('button', 'big wide', none ? 'Get a pet first' : `${ico('paw')} Play Fox Watch`);
+    play.disabled = none;   // Fox Watch pays its XP to the worn pet, so with no pet it would be lost
     play.onclick = () => { if (!wornPet()) { toast('Wear a pet first: it helps you chase the foxes and gets the XP.'); return; } startMini(); };
     root.appendChild(play);
     root.appendChild(el('div', 'note', left > 0
@@ -137,7 +139,7 @@ function panelPets() {
         const info = petInfo(v), it = itemOf('pet', v), row = el('div', 'row petrow notyet');
         row.appendChild(petCanvas(v, 2));
         const a = it.src === 'ach' && ACHIEVEMENTS.find((x) => x.id === it.ach);
-        row.appendChild(el('div', 'info', `<b>${info.name}</b><small class="rarity ${info.rarity}">${rarityName(v)}</small><small>${a ? achText(a) : 'In the Store'}</small>`));
+        row.appendChild(el('div', 'info', `<b>${info.name}</b><small class="rarity ${info.rarity}">${rarityName(v)}</small><small>${a ? achText(a) : it.src === 'farm' ? `Reach farm ${it.farm + 1} to unlock this.` : 'In the Store'}</small>`));
         if (it.src === 'iap') {
           const b = el('button', 'buy', priceOf(it));
           b.onclick = () => { togglePets(false); openStore('pet', v); };
@@ -188,7 +190,7 @@ function renameDialog(id) {
   nameDialog({
     title: first ? 'Name your pet' : 'Rename your pet',
     value: p.name || '',
-    note: first ? 'Other players in your Collective can see it. The first name is free.' : `Changing the name costs 1 pet skill point (you have ${petPoints(id)}).`,
+    note: first ? 'Other players will see it once online Collectives launch. The first name is free.' : `Changing the name costs 1 pet skill point (you have ${petPoints(id)}).`,
     save: (v) => { const r = namePet(id, v); if (r.r === 'ok') { save(); sfx.buy(); toast('Your pet has a new name!'); } return r.r === 'same' ? { r: 'ok' } : r; },
   });
 }
@@ -197,8 +199,8 @@ function renameDialog(id) {
 let game = null, count = 0, floats = [], pet = null, hud = null;
 export const miniActive = () => !!game;
 export function startMini() {
-  if (game || !wornPet()) return;
-  if (G.visit) { toast('Go back to your own farm to play.'); return; }
+  if (game || !wornPet()) return false;
+  if (G.visit) { toast('Go back to your own farm to play.'); return false; }
   unlockAudio();
   closeSheet(); coHooks.close(); if (open) togglePets(false);
   // foxes go for any of the six coop spots, so it plays the same however many coops the farm has
@@ -219,6 +221,13 @@ export function startMini() {
   holdForMiniGame(true);
   updateHudText();
   sfx.crow();
+  return true;
+}
+// Android back button during a game: same as the Stop button (no XP, no confirmation)
+export function quitMini() {
+  if (!game) return false;
+  endMini(true);
+  return true;
 }
 function updateHudText() {
   if (!hud || !game) return;
@@ -292,7 +301,7 @@ function endMini(quit) {
   else lines.push(`<p class="note">No XP for this game: ${id ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${ico('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
   if (g.result !== 'great') lines.push(`<p class="note">Score ${fmt(Math.round(MINI.casual * MINI.great))} or more for x1.5 XP.</p>`);
-  const btns = [{ text: 'Pet skills', onClick: () => togglePets(true) }, { text: 'Play again', onClick: () => startMini() }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
+  const btns = [{ text: 'Pet skills', onClick: () => togglePets(true) }, { text: 'Play again', hold: true, onClick: () => { if (!startMini()) holdForMiniGame(false); } }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
   if (g.result === 'great') sfx.unlock(); else sfx.collect();
   choice(`<h3>${head}</h3>${lines.join('')}`, btns, { first: true });

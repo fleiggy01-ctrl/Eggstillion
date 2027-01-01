@@ -128,7 +128,7 @@ function joinView(p) {
   p.append(el('p', 'note', 'Team up with 3 to 5 other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level 1 that can grow to level 100. Your skills and DNA Boosts work there too.'),
     el('p', 'note', `When the group's eggs reach the goal by Saturday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at ${CO_OUTFITS[0].wins} and ${CO_OUTFITS[1].wins} wins.`));
   p.append(el('p', 'note', 'Farming runs Monday to Saturday (Australian eastern time), and Sunday is collection day.'));
-  const who = el('p', 'note', 'Other players will see you as ');
+  const who = el('p', 'note', 'In your Collective you appear as ');
   who.append(name(myName()));
   who.append('.');
   p.append(who, nameButton());
@@ -288,13 +288,13 @@ function voteMenu(m) {
 // the member's name in a popup, kept as it is (it is not translated)
 // The player's name in the Collective: pick one (it goes through the name filter) or keep the made-up one
 function nameButton(small = false) {
-  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick the name other players see`);
+  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick your Collective name`);
   b.type = 'button';
   b.setAttribute('aria-label', 'Change my name');
   b.onclick = () => nameDialog({
     title: 'Your name',
     value: customName(),
-    note: `Other players see this name in your Collective and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be ${publicName()}.`,
+    note: `This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be ${publicName()}.`,
     save: (v) => {
       if (!v.trim()) { G.s.name = 'Rooster'; save(); render(true); return { r: 'ok' }; }
       const r = setName(v);
@@ -310,7 +310,7 @@ function reportMenu(m) {
   who.append(el('p', '', pn ? "Report this player's name and their pet's name?" : "Report this player's name?"));
   const n1 = el('p', 'who', ''); n1.textContent = memberName(m); n1.setAttribute('data-noi18n', ''); who.append(n1);
   if (pn) { const n2 = el('p', 'who', ''); n2.textContent = pn; n2.setAttribute('data-noi18n', ''); who.append(n2); }
-  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The names are hidden for you straight away, and we check every report.</p>`,
+  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.</p>`,
     [{ text: 'Report', danger: true, onClick: () => { if (reportName(m)) { save(); toast('Thanks for the report. That name is hidden for you now.'); render(true); } } },
       { text: 'Cancel', alt: true, cancel: true, onClick: () => {} }]);
 }

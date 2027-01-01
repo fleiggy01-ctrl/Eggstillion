@@ -27,7 +27,7 @@ export const WHATS_NEW = [
     ['paw', 'Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.'],
     ['star', 'Four legendary pets to earn late in the game, or find in the Store.'],
     ['store', 'Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.'],
-    ['flock', 'Pick the name other players see, name your pet, and report unkind names.'],
+    ['flock', 'Pick your Collective name, name your pet, and report unkind names.'],
     ['skills', 'Three new Legend skills with no level cap in the Skill Tree.'],
   ] },
 ];
@@ -232,10 +232,11 @@ export const ACCS = [
   { id: 'heromask', name: 'Hero Mask',     icon: '' },
   { id: 'strawtuft', name: 'Straw Tufts',  icon: '' },
 ];
-// Pets sit beside the rooster. A kitten and a puppy are earned with achievements; the others are in the Store.
+// Pets sit beside the rooster. The kitten comes with farm 2 (the first farm bought), the puppy with an achievement;
+// the others are in the Store.
 export const PETS = [
   { id: 'none',     name: 'No pet',   icon: '' },
-  { id: 'kitten',   name: 'Kitten',   icon: '' },
+  { id: 'kitten',   name: 'Kitten',   icon: '', src: 'farm', farm: 1 },   // farm 2 (2 Jan)
   { id: 'puppy',    name: 'Puppy',    icon: '' },
   { id: 'parrot',   name: 'Parrot',   icon: '' },
   { id: 'bunny',    name: 'Bunny',    icon: '' },
@@ -424,7 +425,7 @@ const SRC = {
   'hat:pirate': 149, 'hat:tophat': 149, 'hat:wizard': 149, 'hat:viking': 149, 'hat:crown': 149,
   'costume:tuxedo': 149, 'costume:cape': 149, 'costume:pirate': 149, 'costume:armor': 149,
   'acc:monocle': 149, 'acc:phones': 149, 'acc:medal': 149,
-  'pet:none': 'free', 'pet:kitten': 'hatch_100k', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
+  'pet:none': 'free', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
   'pet:dragon': 299, 'pet:phoenix': 299, 'pet:pegasus': 299, 'pet:unicorn': 299,   // legendary: also earned late in the game (LEGEND_PETS)
   'hat:spacehelm': 'set', 'costume:spacesuit': 'set', 'costume:herosuit': 'set', 'acc:heromask': 'set', 'hat:firehelm': 'set', 'costume:firecoat': 'set', 'hat:strawfloppy': 'set', 'costume:burlap': 'set', 'acc:strawtuft': 'set',
   'hat:golden_straw': 'starter',
@@ -463,8 +464,8 @@ export const SEASON_PACKS = Object.entries(SEASON_LOOKS).map(([season, L]) => ({
   grants: [['theme', L.items.theme], ['hat', L.items.hat], ['costume', L.items.costume], ['acc', L.items.acc], ['pet', L.pet]],
 }));
 const SEASON_DAYS = {
-  christmas: (y) => [aestMidnight(y, 12, 11), aestMidnight(y, 12, 26)],
-  halloween: (y) => [aestMidnight(y, 10, 17), aestMidnight(y, 11, 1)],
+  christmas: (y) => [aestMidnight(y, 12, 11), aestMidnight(y, 12, 27)],   // to the end of Boxing Day
+  halloween: (y) => [aestMidnight(y, 10, 17), aestMidnight(y, 11, 2)],   // to the end of 1 Nov
   summer: (y) => [aestMidnight(y, 11, 17), aestMidnight(y + 1, 1, 1)],   // Australian summer, into the new year
   easter: (y) => { const [m, d] = easterDate(y); return [aestMidnight(y, m, d - 14), aestMidnight(y, m, d + 2)]; },   // to the end of Easter Monday
 };
@@ -532,7 +533,7 @@ export const ACHIEVEMENTS = [
   { id: 'hatch_50',  name: 'Proud Parent',     stat: 'hatched', goal: 50,    reward: { slot: 'hat', id: 'party' } },
   { id: 'hatch_500', name: 'Hatchery Hero',    stat: 'hatched', goal: 500,   reward: { slot: 'hat', id: 'beanie' } },
   { id: 'hatch_5k',  name: 'Flock Master',     stat: 'hatched', goal: 5e3,   reward: { slot: 'hat', id: 'cap' } },
-  { id: 'hatch_100k', name: 'Kitten Keeper',   stat: 'hatched', goal: 1e5,   reward: { slot: 'pet', id: 'kitten' } },
+  { id: 'hatch_100k', name: 'Hatchery Legend', stat: 'hatched', goal: 1e5,   reward: { coins: 40 } },   // the kitten itself now comes with farm 2
   { id: 'taps_20k', name: 'Puppy Pal',         stat: 'taps',    goal: 2e4,   reward: { slot: 'pet', id: 'puppy' } },
   { id: 'coops_3',   name: 'Growing Flock',    stat: 'maxCoops', goal: 3,    reward: { slot: 'costume', id: 'overalls' } },
   { id: 'coops_6',   name: 'Full House',       stat: 'maxCoops', goal: 6,    reward: { slot: 'costume', id: 'sweater' } },
@@ -709,6 +710,16 @@ export const COIN_BOOSTS = [
 export const PRO = { id: 'pro_farmer', price: 799, awayMult: 2 };
 // Starter Pack (one purchase): egg cash x2 forever, plus the Golden Straw Hat, which can't be got any other way.
 export const STARTER = { id: 'starter_pack', price: 499, cashMult: 2, grants: 'hat:golden_straw' };
+// Every owned-item key (`slot:id`) that the bought ids in `purchases` hand out: single looks, full costumes,
+// seasonal packs and the Starter Pack. Used to put back pieces a merge or an old save lost.
+export function purchasedKeys(purchases) {
+  const out = [];
+  if (!purchases || typeof purchases !== 'object') return out;
+  for (const p of PRODUCTS) if (purchases[p.id]) out.push(`${p.slot}:${p.item}`);
+  for (const b of BUNDLES) if (purchases[b.id]) for (const [sl, id] of b.grants) out.push(`${sl}:${id}`);
+  if (purchases[STARTER.id]) out.push(STARTER.grants);
+  return out;
+}
 // Egg Jar: fills with 1 skill coin for every skill coin earned while playing; buy it to open it. Each opening
 // makes the next jar bigger and adds a bonus.
 export const JAR = { id: 'egg_jar', price: 299, min: 60, cap: 300, capPerLevel: 50, bonusPerLevel: 0.1 };

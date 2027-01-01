@@ -3,7 +3,7 @@
 // Everything here is a no-op in a browser or until Play Games is set up in the app
 // (android/app/src/main/res/values/strings.xml, game_services_project_id).
 import { G, save, stopSaving, SAVE_KEY } from './state.js';
-import { PRODUCTS } from './data.js';
+import { purchasedKeys } from './data.js';
 import { isNative } from './native.js';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
@@ -59,7 +59,7 @@ export function mergePurchases(keep, other) {
   const out = { ...keep };
   for (const k of ['purchases', 'credited', 'firstUsed']) out[k] = { ...obj(other && other[k]), ...obj(keep[k]) };
   out.owned = { ...obj(keep.owned) };
-  for (const p of PRODUCTS) if (out.purchases[p.id]) out.owned[`${p.slot}:${p.item}`] = 1;
+  for (const k of purchasedKeys(out.purchases)) out.owned[k] = 1;   // single looks, full costumes, seasonal packs, Starter Pack
   const ads = (s) => (s && s.ads && typeof s.ads.day === 'string' ? s.ads : { day: '', count: 0 });
   const a = ads(keep), b = ads(other);
   out.ads = a.day === b.day ? { day: a.day, count: Math.max(+a.count || 0, +b.count || 0) } : (a.day > b.day ? a : b);

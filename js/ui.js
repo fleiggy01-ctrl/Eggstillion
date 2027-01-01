@@ -170,7 +170,7 @@ export function choice(html, buttons, opts = {}) {
     if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
       const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
-      b.onclick = () => { close(); bt.onClick(); };
+      b.onclick = () => { if (bt.hold) modalsHeld = true; close(); bt.onClick(); };   // hold: keep other popups queued (Fox Watch replay)
       card.appendChild(b);
       if (bt.cancel) modalX = () => b.click();
     }
@@ -460,6 +460,7 @@ const memoKey = (tab) => `${tab}:${tab === 'me' ? meView : tab === 'store' ? sto
 function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
 export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
+  if (inMiniGame()) return;   // Fox Watch is running
   coHooks.close(); petHooks.close();
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   buzz('tick');
@@ -773,6 +774,7 @@ function focusStoreItem() {
 }
 // The Store opens from the green plus next to the coins, or when you tap a purchasable item you do not own yet.
 export function openStore(slotId, itemId) {
+  if (inMiniGame()) return;   // Fox Watch is running
   storeSlot = slotId || 'coins';
   storeFocus = itemId ? `${slotId}:${itemId}` : null;
   if (current) closeSheet();
@@ -1096,7 +1098,8 @@ function panelStore() {
     sets.forEach(({ set, row, btn, st }) => {
       const own = ownsSet(set), on = set.grants.every(([sl, id]) => G.s.look[sl] === id);
       const when = row.querySelector('.when'), w = set.season && seasonWindow(set.season);
-      if (when && w) { const sec = Math.max(0, (w.end - Date.now()) / 1000), d = Math.floor(sec / 86400); when.textContent = `Leaves the Store in ${d ? `${d}d ${Math.floor((sec % 86400) / 3600)}h` : fmtTime(sec)}`; }
+      if (when && set.season && (own || !seasonOnSale(set))) when.textContent = own ? 'Owned' : '';   // no countdown unless it is on sale and not bought
+      else if (when && w) { const sec = Math.max(0, (w.end - Date.now()) / 1000), d = Math.floor(sec / 86400); when.textContent = `Leaves the Store in ${d ? `${d}d ${Math.floor((sec % 86400) / 3600)}h` : fmtTime(sec)}`; }
       row.classList.toggle('equipped', on);
       st.textContent = set.grants.map(([sl, id]) => t(itemOf(sl, id).name)).join(' · ');
       btn.className = 'buy' + (on ? ' on' : own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
@@ -1375,6 +1378,7 @@ export function applyTextSize() { document.documentElement.style.setProperty('--
 export function applyContrast() { document.documentElement.classList.toggle('hc', !!G.s.settings.contrast); }
 
 export function openSettings() {
+  if (inMiniGame()) return;
   if (settingsQueued) return;
   settingsQueued = true;
   customModal((card, close) => buildSettings(card, () => { settingsQueued = false; save(); close(); }));
@@ -1492,21 +1496,21 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
-      + '<p><b>You keep:</b> things bought in the Store, achievements and their rewards, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
+      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
     [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
       // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
       resetSave(); G.s.resetAt = Date.now(); save();
       Promise.race([uploadNow(true), new Promise((r) => setTimeout(r, 4000))]).finally(() => location.reload());
     } }]);
   };
-  // Collective account: leaves the group and deletes what is stored online about this player
-  const da = el('button', 'chip', 'Delete online account');
+  // Leaves the Collective (no online account exists yet in Stage 1, so nothing is deleted online)
+  const da = el('button', 'chip', 'Leave my Collective');
   da.id = 'deleteaccount';
   da.onclick = () => {
     done();
-    choice('<h3>Delete your online account?</h3><p>This removes you from your Collective and deletes everything stored online for Collectives: your public name, your farm\'s look and your eggs this week. It can\'t be undone.</p>'
-      + '<p><b>You keep:</b> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later with a new account.</p>',
-    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('Your online account was deleted.'); } }]);
+    choice('<h3>Leave this Collective?</h3><p>This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can\'t be undone.</p>'
+      + '<p><b>You keep:</b> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.</p>',
+    [{ text: 'Stay', cancel: true, onClick: () => {} }, { text: 'Leave', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('You left your Collective.'); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb, da);
   card.appendChild(danger);
