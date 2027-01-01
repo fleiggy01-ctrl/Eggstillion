@@ -152,7 +152,8 @@ function play(name, p) {
           // a new farm once it is affordable and the bot has run out of good buys on this one
           if (S.canBuyFarm() && G.s.farms < D.BUYABLE_FARMS && (t - lastBuyT >= 60 || shopOptions().every((o) => o.cost > G.s.cash))) { S.buyFarm(); lastBuyT = t; }
           if (shopVisit(p, rnd) > 0) lastBuyT = t;
-          else if (t - lastBuyT > maxStall) { maxStall = t - lastBuyT; stallAt = `day ${day + 1}, ${hour}:00 session, farm ${G.s.farms + 1}`; }
+          // farm 100 is the end of the game: nothing left to save for, so it isn't a wait
+          else if (G.s.farms < D.BUYABLE_FARMS && t - lastBuyT > maxStall) { maxStall = t - lastBuyT; stallAt = `day ${day + 1}, ${hour}:00 session, farm ${G.s.farms + 1}`; }
         }
         // the game's "Saving up?" hint: 3 minutes with nothing to buy, once per farm
         idleT += dt;

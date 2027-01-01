@@ -138,12 +138,17 @@ export const houseParts = (s, tier) => (Array.isArray(s.house) ? s.house.filter(
 // ---- Prestige: buy a new farm (100 farms in all, 99 to buy; each purchase unlocks a cosmetic) ----
 export const MAX_FARMS = 100;                    // farms in all: the one you start on plus 99 to buy
 export const BUYABLE_FARMS = MAX_FARMS - 1;
-// Price of farm number n + 2 (n = farms already bought). Each farm costs x1.5 the last for the first 10, then x1.55,
-// so a regular player (about an hour a day) reaches farm 100 in about 3.5 months and a hardcore one in about 5 weeks
-// (playtest bots: test/playtest.mjs). A price step that keeps growing made a wall instead, so it stays constant.
-const FARM_LATE = 1.55;
+// Price of farm number n + 2 (n = farms already bought). Each farm costs x1.5 the last for the first 10 and x1.55 up
+// to farm 50. From there the step eases to x1.29 by farm 75 and stays there (2 Jan): with a constant x1.55 the
+// late farms got slower and slower (farm prices rise faster than income once everything on a farm is bought), so a
+// hardcore player waited a whole 90-minute session with nothing to buy around farm 70 and reached only farm 80 in
+// 45 days. Now a hardcore player (about 2.5 h a day) reaches farm 100 in about 3 weeks with waits under an hour, and
+// a regular one (about an hour a day) within 2 months. Early farms are unchanged (test/playtest.mjs).
+const FARM_LATE = 1.55, FARM_EASE_FROM = 50, FARM_EASE_TO = 75, FARM_END_STEP = 1.29;
+const farmStep = (n) => (n <= 10 ? 1.5 : n <= FARM_EASE_FROM ? FARM_LATE : n >= FARM_EASE_TO ? FARM_END_STEP
+  : FARM_LATE + (FARM_END_STEP - FARM_LATE) * (n - FARM_EASE_FROM) / (FARM_EASE_TO - FARM_EASE_FROM));
 const FARM_PRICES = [1.5e6];
-for (let n = 1; n < 100; n++) FARM_PRICES.push(FARM_PRICES[n - 1] * (n <= 10 ? 1.5 : FARM_LATE));
+for (let n = 1; n < 100; n++) FARM_PRICES.push(FARM_PRICES[n - 1] * farmStep(n));
 export const farmCost = (n) => Math.round(FARM_PRICES[Math.min(n, 99)]);
 export const FARM_BONUS = 0.25;                 // every farm owned multiplies egg cash by 1.25 (compounding)
 export const farmCoins = (n) => 5 + 3 * n;      // skill coins for starting farm number n + 2
@@ -820,17 +825,17 @@ export const SHOW = {
   sets: 13,                                             // season looks repeat after 13 seasons (one year)
 };
 export const SHOW_BASE_KEYS = ['taps', 'eggs', 'hatch', 'buy', 'golden'];   // counted by dailyAdd
-// Weekly task kinds. text(n) reuses the daily challenge wording where there is one. target(coopsOwned - 1, farms) sizes it for the player.
+// Weekly task kinds (goals halved on 2 Jan at the owner's request; odd numbers round up). text(n) reuses the daily challenge wording where there is one. target(coopsOwned - 1, farms) sizes it for the player.
 export const SHOW_TASKS = {
-  taps:   { text: (n) => `Tap coops to collect ${n} times`, target: () => 350 },
-  eggs:   { text: (n) => `Collect ${n} eggs`,               target: (c, f) => 7 * Math.round(60 * Math.pow(2.2, c) * (1 + f)) },
-  hatch:  { text: (n) => `Hatch ${n} chickens`,             target: (c) => 150 + 50 * c },
-  buy:    { text: (n) => `Buy ${n} upgrades`,               target: () => 30 },
-  golden: { text: (n) => `Find ${n} golden eggs`,           target: () => 3 },
-  daily:  { text: (n) => `Claim ${n} daily challenges`,     target: () => 7 },
-  gift:   { text: (n) => `Open the daily gift ${n} times`,  target: () => 5 },
-  mini:   { text: (n) => `Finish ${n} Fox Watch games`,     target: () => 5 },
-  play:   { text: (n) => `Play for ${n} minutes`,           target: () => 45 },
+  taps:   { text: (n) => `Tap coops to collect ${n} times`, target: () => 175 },
+  eggs:   { text: (n) => `Collect ${n} eggs`,               target: (c, f) => Math.ceil(3.5 * Math.round(60 * Math.pow(2.2, c) * (1 + f))) },
+  hatch:  { text: (n) => `Hatch ${n} chickens`,             target: (c) => 75 + 25 * c },
+  buy:    { text: (n) => `Buy ${n} upgrades`,               target: () => 15 },
+  golden: { text: (n) => `Find ${n} golden eggs`,           target: () => 2 },
+  daily:  { text: (n) => `Claim ${n} daily challenges`,     target: () => 4 },
+  gift:   { text: (n) => `Open the daily gift ${n} times`,  target: () => 3 },
+  mini:   { text: (n) => `Finish ${n} Fox Watch games`,     target: () => 3 },
+  play:   { text: (n) => `Play for ${n} minutes`,           target: () => 23 },
 };
 // Ten weekly themes in turn, three tasks each (easy, medium, hard). Everything here is something the game already counts.
 export const SHOW_WEEKS = [
