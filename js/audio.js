@@ -87,6 +87,8 @@ export const sfx = {
   baa: () => { beep(300, 260, 0.35, 'sawtooth', 0.04); beep(320, 240, 0.3, 'square', 0.02, 0.05); },
   crow: () => { beep(500, 900, 0.12, 'sawtooth', 0.04); beep(900, 600, 0.1, 'sawtooth', 0.04, 0.12); beep(700, 1100, 0.25, 'sawtooth', 0.04, 0.24); },
   full: () => beep(140, 100, 0.15, 'sawtooth', 0.04),
+  // Rooster Chorus: each coop clucks on its own note (a rising "bwok")
+  note: (i) => { const f = [392, 523, 659, 784, 587, 440][i % 6]; beep(f * 1.3, f, 0.2, 'triangle', 0.09); beep(f * 2, f * 2, 0.07, 'square', 0.015, 0.02); },
   golden: () => [988, 1319, 1568].forEach((f, i) => beep(f, f, i === 2 ? 0.3 : 0.08, 'square', 0.05, i * 0.08)),
   buy: () => beep(400, 700, 0.1, 'square', 0.04),
   unlock: () => [392, 523, 659, 784].forEach((f, i) => beep(f, f, 0.2, 'triangle', 0.07, i * 0.12)),

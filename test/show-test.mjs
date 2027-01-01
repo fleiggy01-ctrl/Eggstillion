@@ -78,15 +78,22 @@ assert.ok(D.isShowKey('hat:sunny_hat')); assert.ok(!D.isShowKey('hat:straw'));
   // the daily gift: once a day
   S.claimCal(); assert.equal(G.s.show.points, D.SHOW.pts.daily + D.SHOW.pts.gift);
   assert.equal(S.claimCal(), null); assert.equal(G.s.show.points, D.SHOW.pts.daily + D.SHOW.pts.gift, 'the gift gives Rosettes once a day');
-  // Fox Watch: only the 5 games a day that give XP
+  // the pet games (any of the three): only the 5 games a day that give XP
   G.s.owned['pet:kitten'] = 1; G.s.look.pet = 'kitten';
   const p0 = G.s.show.points;
-  for (let k = 0; k < 7; k++) S.awardPetXp('done', 1000);
+  for (let k = 0; k < 7; k++) S.awardPetXp('done', 1000, ['fox', 'egg', 'chorus'][k % 3]);
   assert.equal(G.s.show.points - p0, 5 * D.SHOW.pts.mini, 'only the first 5 games a day give Rosettes');
   // next day: five more
   now += DAY; S.ensureDaily();
   const p1 = G.s.show.points;
-  S.awardPetXp('fail', 10); assert.equal(G.s.show.points - p1, D.SHOW.pts.mini, 'a failed game still counts');
+  S.awardPetXp('fail', 10, 'chorus'); assert.equal(G.s.show.points - p1, D.SHOW.pts.mini, 'a failed game still counts');
+  // the weekly "pet games" task counts all three games
+  G.s.show.tasks.push({ kind: 'mini', prog: 0, target: 3, pts: 1, done: false });
+  const mt = G.s.show.tasks[G.s.show.tasks.length - 1];
+  for (const game of ['fox', 'egg', 'chorus']) S.awardPetXp('done', 10, game);
+  assert.equal(mt.prog, 3, 'Fox Watch, Egg Drop and Rooster Chorus all count for the weekly task'); assert.ok(mt.done);
+  G.s.show.tasks.pop();
+  assert.equal(D.SHOW_TASKS.mini.text(15), 'Finish 15 pet games'); assert.equal(D.SHOW_TASKS.mini.target(), 15);
   // time on the farm: a minute at a time, capped per day
   const sh = G.s.show; sh.playDay = ''; sh.playPts = 0; sh.playAcc = 0;
   const p2 = sh.points;

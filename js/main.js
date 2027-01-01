@@ -24,7 +24,7 @@ import { dayPhase, houseLights, drawDayNight } from './daynight.js';
 
 const $ = (id) => document.getElementById(id);
 import { initCollective, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js';
-import { initPets, miniActive, quitMini, stepMini, tapMini, drawMini, petPanelOpen, togglePets } from './petui.js';
+import { initPets, miniActive, quitMini, stepMini, tapMini, dragMini, releaseMini, drawMini, petPanelOpen, togglePets } from './petui.js';
 import { myName } from './collective.js';
 import { initShow, showTick, showPanelOpen, toggleShow } from './showui.js';
 const canvas = $('game');
@@ -67,7 +67,7 @@ function drawCritters() {
   }
 }
 // The pet wanders the open path below the farmhouse, stops to sniff around,
-// and hops when tapped. While Fox Watch runs, petui.js draws it on the farm instead.
+// and hops when tapped. While a pet game runs, petui.js draws it on the farm instead.
 const PET_ZONES = () => ({ lane: { x0: 10, x1: W - 10, y0: LANE1 - 4, y1: LANE1 + 6 } });
 const pw = { zone: 'lane', x: 60, y: LANE1 + 2, tx: 60, ty: LANE1 + 2, face: 1, wait: 1, walk: false, hop: 0 };
 function updatePet(dt) {
@@ -284,7 +284,7 @@ function renderFarm() {
 
   // rooster
   const bob = Math.round(Math.sin(time * 3) * 0.6);
-  drawRooster(ctx, miniActive() && !G.visit ? { ...s.look, pet: 'none' } : s.look, HOME.x, HOME.y + bob - 8, { t: time, crow: crowT, facing: 1 });   // in Fox Watch the pet runs around instead
+  drawRooster(ctx, miniActive() && !G.visit ? { ...s.look, pet: 'none' } : s.look, HOME.x, HOME.y + bob - 8, { t: time, crow: crowT, facing: 1 });   // in the pet games the pet runs around instead
 
   // chickens walking to their coop
   for (const w of walkers) {
@@ -298,7 +298,7 @@ function renderFarm() {
     drawDayNight(ctx, time, dayPhase(), lights, { x0: -view.ox, x1: view.w - view.ox, y0: -view.oy, y1: view.h - view.oy }, th.fx === 'stars');
   }
 
-  if (!G.visit) drawMini(ctx, time, label);   // Fox Watch, over the farm
+  if (!G.visit) drawMini(ctx, time, label);   // the pet games, over the farm
   ctx.restore();
   drawFx(th);
   ctx.save(); ctx.translate(view.ox, view.oy);
@@ -381,7 +381,7 @@ function drawSlot(i, isNext, th) {
   const q = G.st.coop[i], full = coopFull(i);
   const eggs = Math.floor(c.eggs);
   const sel = s.sel === i;
-  // Fox Watch: only the coops, the hens, the foxes and the pet show (no gadgets, numbers or effects)
+  // Pet games: only the coops, the hens, the game and the pet show (no gadgets, numbers or effects)
   const mini = miniActive() && !G.visit;
   drawCoop(ctx, x, y, coopTier(c), th, { eggs, tech: mini ? {} : techShown(s.ach, s.techHide) });
   // pen: a roomy yard for the flock to wander in
@@ -505,7 +505,7 @@ canvas.addEventListener('pointerdown', (e) => {
   unlockAudio();
   const p = toGame(e);
   if (p.x < -view.ox || p.y < -view.oy || p.x > W + view.ox || p.y > H + view.oy) return;
-  if (miniActive()) { tapMini(p); return; }   // Fox Watch: taps go to the foxes
+  if (miniActive()) { tapMini(p); return; }   // a pet game: taps go to the game
   // the pet: a hop and a heart
   if (G.s.look.pet && G.s.look.pet !== 'none' && Math.abs(p.x - pw.x) <= 9 && p.y <= pw.y + 3 && p.y >= pw.y - 17) { pw.hop = 0.5; sfx.cluck(); floater(pw.x, pw.y - 18, '♥', '#ff6a9a', 1.1, !!G.visit); return; }
   for (const c of critters) {
@@ -553,6 +553,10 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
 });
+// Egg Drop: the basket follows a finger dragged across the farm
+window.addEventListener('pointermove', (e) => { if (miniActive()) dragMini(toGame(e)); });
+window.addEventListener('pointerup', releaseMini);
+window.addEventListener('pointercancel', releaseMini);
 function shakeAlert() { const a = $('alert'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); }
 
 // ---------- layout ----------
@@ -736,7 +740,7 @@ document.addEventListener('visibilitychange', () => {
 initNative({
   onBack: () => {
     if (document.querySelector('.fullscreen')) return true; // first-run rooster screen: stay put
-    if (quitMini()) return true;   // Fox Watch: back quits the game
+    if (quitMini()) return true;   // pet games: back quits the game
     if (!$('modal').hidden) return backPressed();
     if (endVisit()) return true;
     if (coPanelOpen()) { toggleCo(false); return true; }

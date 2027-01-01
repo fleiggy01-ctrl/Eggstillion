@@ -109,6 +109,9 @@ Send Kiro anything that looks wrong, with the phone model.
 ## Pets, names and Legend skills (2 Jan)
 - [ ] The paw button at the right of the farm bar drops the Pets menu down over the farm, like the Collective menu (only one of them is open at a time; Back closes it). It shows the worn pet with its rarity, level and XP bar. Tap the pencil to name it; a rude name is refused, a friendly one is kept. Renaming later costs 1 pet skill point.
 - [ ] Play Fox Watch: a 3-2-1 countdown, then foxes run along the paths to the coops for 40 seconds. Tap them to shoo them; the pet jumps to where you tap. A fox that reaches a coop takes a hen (the count at the top). No popups or messages appear until the game ends.
+- [ ] Pets menu: three rows (Fox Watch, Egg Drop, Rooster Chorus), each with how to play, your best score, the score for x1.5 XP and a Play button. One XP line above them: the 5 games a day are shared by all three.
+- [ ] Play Egg Drop: hens on a perch lay eggs. Drag the basket (or tap a spot) to catch them; golden eggs give x3; a rotten grey-green egg costs a life if caught, a missed good egg costs a life. It speeds up. The pet runs under the basket. Stop and Android Back both quit with no XP.
+- [ ] Play Rooster Chorus: four coops light up and cluck in turn, then "Your turn!": tap them in the same order. Each round adds one. A mistake costs a life (3) and the same sequence is shown again. The pads are big enough for a thumb on a small phone.
 - [ ] The result popup shows the score and the XP. Only the first 5 games a day give XP. Losing 10 hens ends the game early with half XP.
 - [ ] Learn a pet skill with a skill point. Its effect works only while that pet is worn.
 - [ ] Collective menu: pick your name (pencil next to "You"). Other members show their pet's name, and the flag button reports a name (it is hidden for you at once).
@@ -128,8 +131,8 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] A ribbon button sits at the right of the farm bar (after the paw). It is hidden before 4 Jan 2027. Tapping it drops the County Show panel over the farm; the Collective and Pets menus close when it opens, and it closes when they open. Back closes it. On a 320 px wide phone the bar still shows "Next farm" and its price.
 - [ ] The panel shows the season name and time left, the tier bar, this week's theme with 3 tasks, the Free and Pass rows (scroll sideways), this season's 5 looks and the Show Pass box. Nothing is clipped or overlaps.
 - [ ] Claim a reward by tapping a glowing cell, and **Claim all**. A red dot sits on the ribbon button while something can be claimed.
-- [ ] Rosettes grow from: a daily challenge claimed, the daily gift, Fox Watch games (only the first 5 a day), time on the farm (a few a minute, capped per day) and finished weekly tasks. Watching an ad never gives Rosettes.
-- [ ] No Show popups or toasts appear during a Fox Watch game; they wait until it ends.
+- [ ] Rosettes grow from: a daily challenge claimed, the daily gift, pet games (only the first 5 a day, shared by all three), time on the farm (a few a minute, capped per day) and finished weekly tasks. Watching an ad never gives Rosettes.
+- [ ] No Show popups or toasts appear during a pet game; they wait until it ends.
 - [ ] Store > Coins lists **Show Pass** (A$4.99, a consumable). Buy it (test account): the Pass row opens, every tier already reached can be claimed, and the button says Owned. Buying again the same season says you already have it. Restore purchases after a reinstall brings it back on the same season.
 - [ ] Set the phone clock to after the season's end and open the game: one popup lists everything that was given automatically (free, and pass rows if you had the pass). The new season starts at tier 0 with new tasks.
 - [ ] Settings > Reset all progress: the Show progress, pass and season looks are kept; Heritage Breeds are cleared. The Reset text says so.

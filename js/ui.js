@@ -64,7 +64,7 @@ function releaseToasts() {
   const now = Date.now(), list = heldToasts.splice(0).filter((h) => now - h.at < 60e3);
   list.forEach((h, i) => setTimeout(() => toast(h.msg, h.icon, h.opts), 300 + i * 200));
 }
-// Fox Watch (petui.js) holds every message and popup until the game ends
+// The pet games (petui.js) hold every message and popup until the game ends
 const inMiniGame = () => document.body.classList.contains('minigame');
 export const inMiniGameNow = () => inMiniGame();
 export function holdForMiniGame(on) { modalsHeld = on; if (!on) { releaseToasts(); showNextModal(); } }
@@ -175,7 +175,7 @@ export function choice(html, buttons, opts = {}) {
     if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
       const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
-      b.onclick = () => { if (bt.hold) modalsHeld = true; close(); bt.onClick(); };   // hold: keep other popups queued (Fox Watch replay)
+      b.onclick = () => { if (bt.hold) modalsHeld = true; close(); bt.onClick(); };   // hold: keep other popups queued (pet game replay)
       card.appendChild(b);
       if (bt.cancel) modalX = () => b.click();
     }
@@ -205,7 +205,7 @@ export function nameDialog({ title, value = '', note = '', save: onSave }) {
       const r = onSave(inp.value);
       if (r && r.r === 'ok') { close(); return; }
       err.hidden = false;
-      err.textContent = r && r.r === 'bad' ? NAME_WHY[r.why] : r && r.r === 'points' ? 'Changing a name costs 1 pet skill point. Level your pet up in Fox Watch to get one.' : 'That name did not change.';
+      err.textContent = r && r.r === 'bad' ? NAME_WHY[r.why] : r && r.r === 'points' ? 'Changing a name costs 1 pet skill point. Level your pet up in the pet games to get one.' : 'That name did not change.';
       sfx.full(); buzz('light');
     };
     const no = el('button', 'big wide alt', 'Cancel');
@@ -469,7 +469,7 @@ const memoKey = (tab) => `${tab}:${tab === 'me' ? meView : tab === 'store' ? sto
 function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
 export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
-  if (inMiniGame()) return;   // Fox Watch is running
+  if (inMiniGame()) return;   // a pet game is running
   coHooks.close(); petHooks.close(); showHooks.close();
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   buzz('tick');
@@ -864,7 +864,7 @@ function focusStoreItem() {
 }
 // The Store opens from the green plus next to the coins, or when you tap a purchasable item you do not own yet.
 export function openStore(slotId, itemId) {
-  if (inMiniGame()) return;   // Fox Watch is running
+  if (inMiniGame()) return;   // a pet game is running
   storeSlot = slotId || 'coins';
   storeFocus = itemId ? `${slotId}:${itemId}` : null;
   if (current) closeSheet();
@@ -1614,7 +1614,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
-      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
+      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best pet game scores, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
     [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
       // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
       resetSave(); G.s.resetAt = Date.now(); save();
