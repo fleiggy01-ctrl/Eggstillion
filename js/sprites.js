@@ -1,5 +1,5 @@
 // Pixel art drawn with rectangles: the rooster, hens, coops, farmhouse and farm backgrounds.
-import { W, H, HOUSE_BOX, DOOR, LANE1, LANE2, GAPS, FEATHERS, themeDef, itemOf } from './data.js';
+import { W, H, HOUSE_BOX, DOOR, LANE1, LANE2, GAPS, FEATHERS, themeDef, itemOf, breedInfo } from './data.js';
 import { rng } from './util.js';
 
 const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -15,7 +15,7 @@ export function shade(hex, amt) {
 export const ROOSTER_BOX = { w: 24, h: 30 };
 
 export function drawRooster(c, look, px, py, o = {}) {
-  const f = FEATHERS.find((x) => x.id === look.feather) || FEATHERS[0];
+  const f = FEATHERS.find((x) => x.id === look.feather) || itemOf('feather', look.feather) || FEATHERS[0];   // (County Show feathers are not in FEATHERS)
   const main = f.c, dark = shade(main, -38), light = shade(main, 28), tail = shade(main, -55), acc = f.acc;
   const t = o.t || 0;
   const step = o.walk ? Math.floor(t * 8) % 2 : 0;
@@ -222,7 +222,9 @@ export function drawFox(c, x, y, { face = 1, t = 0, gold = false, dazed = false 
 export const HEN_COLORS = [
   { b: '#f4f0e6', w: '#d8d0c0' }, { b: '#b0703a', w: '#8a5228' }, { b: '#f0c850', w: '#d0a030' }, { b: '#6a6a74', w: '#4a4a54' },
 ];
+// o.kind: 0..3 (the four plain colours), or a Heritage Breed id (a string, see BREED_TABLE in data.js)
 export function drawHen(c, x, y, o = {}) {
+  if (typeof o.kind === 'string') { const br = breedInfo(o.kind); if (br) { drawBreed(c, x, y, br.look, o); return; } }
   const col = HEN_COLORS[(o.kind || 0) % HEN_COLORS.length];
   const step = o.walk ? Math.floor((o.t || 0) * 10) % 2 : 0;
   const peck = o.peck ? 1 : 0;
@@ -236,6 +238,44 @@ export function drawHen(c, x, y, o = {}) {
   R(c, 9, 3 + peck * 2, 1, 1, '#f0a020');
   R(c, 7, 0 + peck * 2, 2, 1, '#d0301f'); R(c, 7, 5 + peck * 2, 1, 1, '#d0301f');
   R(c, 8, 2 + peck * 2, 1, 1, '#111');
+  c.restore();
+}
+// A Heritage Breed: the same hen, recoloured and patterned, some with a crest, a beard, feathered feet or a fluffy coat (look: data.js BREED_LIST)
+function drawBreed(c, x, y, L, o = {}) {
+  const has = (f) => L.shape.includes(f), step = o.walk ? Math.floor((o.t || 0) * 10) % 2 : 0, pk = o.peck ? 2 : 0;
+  const b = L.b, w = L.w, comb = L.k || '#d0301f', leg = L.leg || '#e8a020', pc = L.pc, cc = L.cc || b;
+  const round = has('round'), tall = has('tall') ? 1 : 0, by = 3, bh = round ? 6 : 5;
+  c.save();
+  c.translate(Math.round(x), Math.round(y));
+  if (o.facing === -1) { c.translate(10, 0); c.scale(-1, 1); }
+  // legs (feathered feet are drawn over them)
+  const ly = round ? 9 : 8;
+  R(c, 3, ly, 1, 2 - step - (round ? 1 : 0) + tall, leg); R(c, 6, ly, 1, 1 + step - (round ? 1 : 0) + tall, leg);
+  // tail
+  if (has('tailup')) { R(c, 0, 1, 2, 5, w); R(c, 1, 0, 1, 1, w); if (pc) R(c, 0, 3, 1, 1, pc); }
+  else if (!has('rumpless')) { R(c, 0, 3, 2, 3, w); if (pc && (L.pat === 'collar' || L.pat === 'sheen')) R(c, 0, 3, 2, 3, pc); }
+  // body and wing
+  R(c, 1, by, 7, bh, b);
+  if (has('fluff')) { R(c, 1, 2, 7, 1, b); R(c, 0, 4, 1, 3, b); R(c, 2, 2, 1, 1, shade(b, 22)); R(c, 5, 2, 1, 1, shade(b, 22)); R(c, 1, by + bh, 7, 1, b); R(c, 3, by + bh, 2, 1, shade(b, -14)); }
+  if (round) { R(c, 0, 4, 1, 4, b); }
+  R(c, 2, 4, 4, round ? 4 : 3, w); R(c, 3, 4, 2, 1, b);
+  // patterns on the body
+  if (L.pat === 'bar') { for (const px of [2, 4, 6]) R(c, px, by, 1, bh, pc); }
+  else if (L.pat === 'spot') { for (const [px, py] of [[2, 3], [5, 3], [3, 5], [6, 5], [4, 7], [1, 6]]) R(c, px, py, 1, 1, pc); }
+  else if (L.pat === 'lace') { R(c, 1, by, 7, 1, pc); R(c, 1, by + bh - 1, 7, 1, pc); R(c, 1, by, 1, bh, pc); R(c, 5, 5, 1, 1, pc); R(c, 3, 6, 1, 1, pc); }
+  else if (L.pat === 'mille') { for (const [px, py] of [[2, 4], [4, 3], [6, 5], [3, 6], [5, 7], [7, 4], [1, 5]]) R(c, px, py, 1, 1, pc); }
+  else if (L.pat === 'sheen') { R(c, 2, by, 5, 1, pc); R(c, 1, 5, 1, 1, pc); }
+  // head, neck hackle, crest, comb, beard, beak, eye
+  const head = L.pat === 'collar' ? pc : b;
+  R(c, 6, 1 + pk, 3, 4, head);
+  if (L.pat === 'collar') R(c, 5, 3, 2, 2, pc);
+  if (has('crest')) { R(c, 6, -1 + pk, 4, 2, cc); R(c, 7, -2 + pk, 2, 1, cc); R(c, 6, 0 + pk, 1, 2, cc); }
+  else if (has('bigcomb')) { R(c, 6, -1 + pk, 4, 2, comb); R(c, 7, -2 + pk, 2, 1, comb); }
+  else R(c, 7, 0 + pk, 2, 1, comb);
+  if (has('beard')) R(c, 6, 4 + pk, 3, 3, shade(L.b, L.b < '#888888' ? 34 : -20)); else R(c, 7, 5 + pk, 1, 1, comb);
+  R(c, 9, 3 + pk, 1, 1, '#f0a020');
+  R(c, 8, 2 + pk, 1, 1, '#111');
+  if (has('feet')) { R(c, 2, 9, 3, 1, w); R(c, 5, 9, 3, 1, w); }
   c.restore();
 }
 export function drawEgg(c, x, y, gold) {
@@ -524,6 +564,7 @@ const ICONS = {
   me: ['...r.r....', '..rrrrr...', '..ccccc...', '.ccwkcc...', '.cccckcoo.', '.ccccccoo.', '.ccccccr..', '..cccccr..', '...ccc....', '....oo....'],
   flock: ['..rr....rr..', '.wwww..wwww.', '.wkwwowkwwoo', 'wwwww.wwwww.', 'wwwwwwwwwww.', 'wwwwwwwwwww.', '.wwwwwwwwww.', '..o.o..o.o..'],
   paw: ['.b..b..b.', '.b..b..b.', '.........', 'b..bbb..b', '..bbbbb..', '.bbbbbbb.', '.bbbbbbb.', '..bb.bb..'],
+  ribbon: ['...rrrr...', '..rrrrrr..', '.rrrwwrrr.', '.rrwyywrr.', '.rrwyywrr.', '.rrrwwrrr.', '..rrrrrr..', '..rr..rr..', '..rr..rr..', '.rR....Rr.'],
   flag: ['S.........', 'Srrrrrr...', 'Srrrrrrr..', 'Srrrrrr...', 'Srrrrr....', 'S.........', 'S.........', 'S.........', 'S.........'],
   pencil: ['......rr', '.....ryr', '....yyy.', '...yyy..', '..yyy...', '.syy....', '.ks.....', 'k.......'],
   hen: ['...rr.....', '..wwwwr...', '..wkwwoo..', 'sswwwww...', 'swwwwwww..', 'swwwwwww..', '.wwwwww...', '..wwwws...', '...o.o....', '...o.o....'],

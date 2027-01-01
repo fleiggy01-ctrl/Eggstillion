@@ -1,5 +1,7 @@
 // Playtest bots for different kinds of players, over simulated days with real offline time (ported from Spudillion).
-// Usage: node test/playtest.mjs [days=14] [profile]
+// Usage: node test/playtest.mjs [days=14] [profile|all] [aligned]
+// aligned: the run starts on Monday 4 Jan 2027 00:00 AEST (the first day of County Show season 1), so the season tiers line up with 28-day seasons.
+// Env NOSHOW=1: the bots do not open the daily gift, play Fox Watch or claim County Show rewards (the game as the old playtest saw it).
 // Prints, per profile: when key moments happen, progress by day, and "stalls" (time in a session with
 // nothing affordable to buy, which is where players get bored).
 const RealDate = Date;
@@ -14,18 +16,25 @@ const S = await import('../js/state.js');
 const { G } = S;
 
 const DAYS = Number(process.argv[2] || 14);
-const only = process.argv[3];
+// (experiments) ALLBREEDS=k: every breed is owned from farm 30 and every breed bonus is multiplied by k
+const ALLBREEDS = Number(process.env.ALLBREEDS || 0);
+if (ALLBREEDS > 1) for (const st of D.BREEDS.sets) { st.per *= ALLBREEDS; st.bonus *= ALLBREEDS; }
+const only = process.argv[3] && process.argv[3] !== 'all' ? process.argv[3] : '';
+const ALIGNED = process.argv[4] === 'aligned';
+const SHOWBOT = !process.env.NOSHOW;
+const DAYMS = 86400e3, ALIGN0 = Date.UTC(2027, 0, 3, 14, 0, 0);   // Monday 4 Jan 2027 00:00 AEST
+const dayStartMs = (day) => (ALIGNED ? ALIGN0 + day * DAYMS : new RealDate(2027, 0, 10 + day, 0, 0, 0).getTime());
 
 // sessions: [hour of day, minutes]. react: seconds before tapping a ready farmhouse. tapsPerSec: coop taps a second
 // (on the coop with the most eggs). moveDelay: seconds to notice a full coop. shop: 'random' | 'cheapest' | 'smart'; shopEvery: seconds
 // between visits to the panels. farmAt: buys the next farm once it costs at most this share of what they have.
 const PROFILES = {
-  casual:   { sessions: [[8, 3], [13, 4], [20, 5]], react: 2, tapsPerSec: 0.6, houseTaps: 0.5, moveDelay: 8, shop: 'random', shopEvery: 45, skills: true, dailies: true },
-  regular:  { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], react: 0.8, tapsPerSec: 1, houseTaps: 1, moveDelay: 3, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true },
-  hardcore: { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], react: 0.2, tapsPerSec: 2, houseTaps: 3, moveDelay: 0.5, shop: 'smart', shopEvery: 5, skills: true, dailies: true },
-  'hardcore-no-house-taps': { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], react: 0.2, tapsPerSec: 2, houseTaps: 0, moveDelay: 0.5, shop: 'smart', shopEvery: 5, skills: true, dailies: true },
-  'regular-pro': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], react: 0.8, tapsPerSec: 1, houseTaps: 1, moveDelay: 3, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, pro: true },
-  'regular-buys-boosts': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], react: 0.8, tapsPerSec: 1, houseTaps: 1, moveDelay: 3, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, boosts: true },
+  casual:   { sessions: [[8, 3], [13, 4], [20, 5]], react: 2, tapsPerSec: 0.6, houseTaps: 0.5, moveDelay: 8, shop: 'random', shopEvery: 45, skills: true, dailies: true, minis: 0.5 },
+  regular:  { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], react: 0.8, tapsPerSec: 1, houseTaps: 1, moveDelay: 3, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, minis: 3 },
+  hardcore: { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], react: 0.2, tapsPerSec: 2, houseTaps: 3, moveDelay: 0.5, shop: 'smart', shopEvery: 5, skills: true, dailies: true, minis: 5 },
+  'hardcore-no-house-taps': { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], react: 0.2, tapsPerSec: 2, houseTaps: 0, moveDelay: 0.5, shop: 'smart', shopEvery: 5, skills: true, dailies: true, minis: 5 },
+  'regular-pro': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], react: 0.8, tapsPerSec: 1, houseTaps: 1, moveDelay: 3, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, pro: true, minis: 3 },
+  'regular-buys-boosts': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], react: 0.8, tapsPerSec: 1, houseTaps: 1, moveDelay: 3, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, boosts: true, minis: 3 },
   idler:    { sessions: [[8, 2], [20, 2]], react: 4, tapsPerSec: 0.2, houseTaps: 0, moveDelay: 20, shop: 'cheapest', shopEvery: 30, skills: true, dailies: false },
   'idler-pro': { sessions: [[8, 2], [20, 2]], react: 4, tapsPerSec: 0.2, houseTaps: 0, moveDelay: 20, shop: 'cheapest', shopEvery: 30, skills: true, dailies: false, pro: true },
 };
@@ -89,7 +98,7 @@ function play(name, p) {
   let seed = 12345;
   const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
   Math.random = rnd;
-  simNow = new RealDate(2027, 0, 10, 0, 0, 0).getTime();
+  simNow = dayStartMs(0);
   G.s = S.newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; S.recalc();
   G.s.lastSeen = simNow;
   if (p.pro) S.grantPro();
@@ -98,13 +107,24 @@ function play(name, p) {
   const daily = [];
   let hints = 0, hintFarm = -1, idle = 0, idleT = 0, taps = 0, played = 0, maxStall = 0, stallAt = '', coinsDaily = 0, coinsGold = 0, offlineCash = 0, fullTime = 0;
   const dt = 0.1;
+  const tiers = [], breedDay = {}, ch0 = { v: 0 };
+  let minisToday = 0;
   for (let day = 0; day < DAYS; day++) {
+    minisToday = 0;
     for (const [hour, mins] of p.sessions) {
-      const start = new RealDate(2027, 0, 10 + day, hour, 0, 0).getTime();
+      const start = dayStartMs(day) + hour * 3600e3;
       simNow = start;
       const off = S.applyOffline(simNow);
       if (off) offlineCash += off.cash;
       S.ensureDaily();
+      S.showSync();
+      if (ALLBREEDS && G.s.farms >= D.BREEDS.startFarms) { for (const id of D.BREED_IDS) G.s.breeds[id] = 1; S.recalc(); }
+      if (SHOWBOT) {
+        if (S.calReady()) S.claimCal();
+        if (!G.s.look.pet || G.s.look.pet === 'none') { if (S.owns('pet', 'kitten')) { G.s.look.pet = 'kitten'; S.recalc(); } }
+        // Fox Watch games for the day (the first session of the day)
+        if (p.minis && G.s.look.pet === 'kitten') while (S.petGamesLeft() > 0 && minisToday < (p.minis >= 1 ? p.minis : day % 2 === 0 ? 1 : 0)) { S.awardPetXp('done', 1500); minisToday++; }
+      }
       if (p.boosts && G.s.coins >= 15 && S.buyCoinBoost('rush') && S.useCoinBoost('rush', simNow)) boostsUsed++;
       let houseT = 0, readyFor = 0, fullFor = 0, collectT = 0, shopT = 0, lastBuyT = 0;
       for (let t = 0; t < mins * 60; t += dt) {
@@ -146,8 +166,12 @@ function play(name, p) {
         if (Object.keys(G.s.skills).length) mark('first skill', played);
         for (const f of [1, 2, 3, 5, 10, 20, 30, 50, 99]) if (G.s.farms >= f) mark(`farm ${f + 1}`, played);
       }
+      if (process.env.STALLDBG) console.log(`day ${day + 1} ${hour}:00 ${mins}min farm ${G.s.farms + 1} buy-gap ${((mins * 60 - lastBuyT) / 60).toFixed(0)}min cash ${fmt(G.s.cash)} nextFarm ${fmt(S.nextFarmCost())} rate ${fmt(G.st.cashRate)}/s`);
       G.s.lastSeen = simNow;
+      if (SHOWBOT) S.showClaimAll();   // the player opens the County Show after a session
     }
+    { const n = S.breedsOwned().length; for (const k of [6, 12, 18, 24]) if (n >= k && !(k in breedDay)) breedDay[k] = day + 1; }
+    tiers.push(G.s.show.season >= 1 ? [G.s.show.season, S.showTier(), G.s.show.points] : [0, 0, 0]);
     daily.push({ day: day + 1, farms: G.s.farms, total: G.s.total, coins: G.s.coins, skills: S.skillLevels(), played: played / 60, rate: G.st.cashRate });
   }
   const hrs = (s) => (s < 3600 ? `${(s / 60).toFixed(1)} min` : `${(s / 3600).toFixed(1)} h`) + ' played';
@@ -162,7 +186,14 @@ function play(name, p) {
   console.log(`  coins: ${coinsGold} from golden eggs, ${coinsDaily} from dailies. Time with the chosen coop full: ${(fullTime / 60).toFixed(1)} min.`);
   console.log(`  "Saving up?" hints shown: ${hints}`);
   console.log(`  longest wait with nothing to buy: ${(maxStall / 60).toFixed(1)} min (${stallAt}). Offline cash: ${fmt(offlineCash)}`);
-  return { name, ev, daily, maxStall };
+  const nb = S.breedsOwned().length;
+  console.log(`  Heritage Breeds: ${nb}/24 at the end; ${Object.entries(breedDay).map(([k, d]) => `${k} by day ${d}`).join(', ') || 'none yet'}; hatched ${fmt(G.s.hatched)}; breed bonuses: ${Object.entries(G.st.breed).filter(([, v]) => v).map(([k, v]) => `${k} +${(v * 100).toFixed(1)}%`).join(', ') || 'none'}`);
+  // County Show: the tier (of 30) at the end of each day in the list, per season
+  const fmtT = (d) => { const t = tiers[d - 1]; return t ? `d${d}: s${t[0]} tier ${t[1]} (${fmt(t[2])})` : ''; };
+  console.log(`  County Show: ${[7, 14, 21, 28, DAYS].filter((d, i, a) => d <= DAYS && a.indexOf(d) === i).map(fmtT).join(' | ')}`);
+  const first30 = tiers.findIndex((t) => t[1] >= 30);
+  console.log(`  County Show: tier 30 ${first30 >= 0 ? `reached on day ${first30 + 1}` : 'not reached'}; season 1 ends with tier ${(tiers.filter((t) => t[0] === (tiers[0] || [0])[0]).slice(-1)[0] || [0, 0])[1]}`);
+  return { name, ev, daily, maxStall, tiers };
 }
 
 for (const [name, p] of Object.entries(PROFILES)) if (!only || only === name) play(name, p);

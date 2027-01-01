@@ -29,6 +29,8 @@ export const WHATS_NEW = [
     ['store', 'Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.'],
     ['flock', 'Pick your Collective name, name your pet, and report unkind names.'],
     ['skills', 'Three new Legend skills with no level cap in the Skill Tree.'],
+    ['ribbon', 'The County Show: weekly tasks and a 30-tier reward track that resets every 4 weeks. Tap the ribbon button by the farm name.'],
+    ['hen', 'Heritage Breeds: from farm 30, rare hens hatch now and then. Collect 24 breeds for lasting bonuses (Me > Breeds).'],
   ] },
 ];
 
@@ -446,7 +448,10 @@ for (const [slotId, list] of Object.entries(ITEMS)) {
     it.product = `item_${slotId}_${it.id}`;
   }
 }
-export const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id);
+// County Show season looks (filled in at the end of this file): not in ITEMS, so they are never sold, never worn by
+// made-up Collective members and only show in the wardrobe once earned.
+export const SHOW_ITEMS = { feather: [], comb: [], hat: [], costume: [], acc: [], theme: [] };
+export const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id) || (SHOW_ITEMS[slotId] || []).find((x) => x.id === id);
 export const DEFAULT_LOOK = { feather: 'classic', comb: 'single', hat: 'none', costume: 'none', acc: 'none', pet: 'none', theme: 'meadow' };
 export const isFree = (slotId, id) => { const it = itemOf(slotId, id); return !!it && it.src === 'free'; };
 export const priceText = (cents) => `A$${(cents / 100).toFixed(2)}`;   // list price; Google Play shows the local price
@@ -519,7 +524,7 @@ export const DAILY_TEMPLATES = [
 ];
 
 // ---- Farm backgrounds: decor placement is seeded so each theme looks the same every run ----
-export const themeDef = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
+export const themeDef = (id) => THEMES.find((t) => t.id === id) || SHOW_ITEMS.theme.find((t) => t.id === id) || THEMES[0];
 
 // ---- Achievements: earning them unlocks cosmetics (or a few skill coins) ----
 // stat: which counter is checked. reward: { slot, id } for a cosmetic, or { coins }.
@@ -798,3 +803,161 @@ export const farmEnd = (w) => weekStart(w) + CO.playDays * 86400e3;
 // day by day over the 6 farming days (share of the week's eggs by the end of day 0..6). From test/collective-sim.mjs (1 Jan).
 export const CO_PROFILES = { idle: 2.1e7, casual: 6.4e8, regular: 3.9e9, hardcore: 4.2e9 };
 export const CO_CURVE = [0, 0.06, 0.24, 0.41, 0.61, 0.77, 1];
+
+// ---- The County Show (weekly tasks and a 30-tier reward track; Spudillion's twin is the Harvest Fair) ----
+// A season is 4 weeks (Monday 00:00 AEST, the same weeks as Collectives: weekOf/weekStart). Season 1 is the four weeks that
+// contain Monday 4 Jan 2027; the season number comes from the week number, so no server is needed. Players earn Rosettes from
+// normal play (never from ads). The free track has something on every tier; the Show Pass (A$4.99 a season) adds a second track.
+// Every number is here so it can be tuned against the playtest bots (test/playtest.mjs prints the tier each profile reaches).
+export const SHOW = {
+  firstWeek: weekOf(Date.UTC(2027, 0, 3, 14, 0, 0)),   // Monday 4 Jan 2027, 00:00 AEST
+  weeks: 4,
+  tiers: 30,
+  perTier: 200,                                         // Rosettes for each tier (fixed)
+  pts: { daily: 10, gift: 20, mini: 60, perMin: 1, playCap: 30 },   // a daily challenge claimed, the daily gift, a Fox Watch game with XP (5 a day), active play a minute (up to playCap a day)
+  taskPts: [100, 150, 200],                             // an easy, a medium and a hard weekly task
+  passId: 'show_pass', passPrice: 499,
+  sets: 13,                                             // season looks repeat after 13 seasons (one year)
+};
+export const SHOW_BASE_KEYS = ['taps', 'eggs', 'hatch', 'buy', 'golden'];   // counted by dailyAdd
+// Weekly task kinds. text(n) reuses the daily challenge wording where there is one. target(coopsOwned - 1, farms) sizes it for the player.
+export const SHOW_TASKS = {
+  taps:   { text: (n) => `Tap coops to collect ${n} times`, target: () => 350 },
+  eggs:   { text: (n) => `Collect ${n} eggs`,               target: (c, f) => 7 * Math.round(60 * Math.pow(2.2, c) * (1 + f)) },
+  hatch:  { text: (n) => `Hatch ${n} chickens`,             target: (c) => 150 + 50 * c },
+  buy:    { text: (n) => `Buy ${n} upgrades`,               target: () => 30 },
+  golden: { text: (n) => `Find ${n} golden eggs`,           target: () => 3 },
+  daily:  { text: (n) => `Claim ${n} daily challenges`,     target: () => 7 },
+  gift:   { text: (n) => `Open the daily gift ${n} times`,  target: () => 5 },
+  mini:   { text: (n) => `Finish ${n} Fox Watch games`,     target: () => 5 },
+  play:   { text: (n) => `Play for ${n} minutes`,           target: () => 45 },
+};
+// Ten weekly themes in turn, three tasks each (easy, medium, hard). Everything here is something the game already counts.
+export const SHOW_WEEKS = [
+  { id: 'tap',    name: 'Tap Week',     tasks: ['taps', 'golden', 'buy'] },
+  { id: 'golden', name: 'Golden Week',  tasks: ['golden', 'taps', 'eggs'] },
+  { id: 'build',  name: 'Builder Week', tasks: ['daily', 'hatch', 'buy'] },
+  { id: 'hatch',  name: 'Hatch Week',   tasks: ['gift', 'eggs', 'hatch'] },
+  { id: 'pet',    name: 'Pet Week',     tasks: ['mini', 'taps', 'daily'] },
+  { id: 'daily',  name: 'Daily Week',   tasks: ['gift', 'buy', 'daily'] },
+  { id: 'egg',    name: 'Egg Week',     tasks: ['taps', 'hatch', 'eggs'] },
+  { id: 'lucky',  name: 'Lucky Week',   tasks: ['gift', 'mini', 'golden'] },
+  { id: 'farmer', name: 'Farmer Week',  tasks: ['play', 'daily', 'buy'] },
+  { id: 'busy',   name: 'Busy Week',    tasks: ['buy', 'hatch', 'taps'] },
+];
+export const showWeekNo = (now = Date.now()) => weekOf(now);
+export const seasonOf = (now = Date.now()) => Math.floor((weekOf(now) - SHOW.firstWeek) / SHOW.weeks) + 1;
+export const seasonStart = (season) => weekStart(SHOW.firstWeek + (season - 1) * SHOW.weeks);
+export const seasonEnd = (season) => seasonStart(season + 1);
+export const weekInSeason = (now = Date.now()) => ((weekOf(now) - SHOW.firstWeek) % SHOW.weeks + SHOW.weeks) % SHOW.weeks + 1;   // 1..4
+export const showThemeOf = (week) => SHOW_WEEKS[((week % SHOW_WEEKS.length) + SHOW_WEEKS.length) % SHOW_WEEKS.length];
+export const showActive = (now = Date.now()) => seasonOf(now) >= 1;
+export const tierOf = (points) => Math.max(0, Math.min(SHOW.tiers, Math.floor(points / SHOW.perTier)));
+
+// Season looks: 13 sets, one for each season of the year (season number modulo 13). Colour and pattern variants of the
+// existing drawings, like the daily shop looks. Free: Feathers (tier 15) and a Scarf (tier 30). Pass: Hat (10), Farm (20), Outfit (30).
+export const SHOW_SETS = [
+  ['Sunny', 48, 'day', 'none'], ['Coral', 8, 'day', 'none'], ['Harvest', 35, 'dusk', 'leaves'], ['Maple', 14, 'day', 'leaves'],
+  ['Amber', 40, 'dusk', 'none'], ['Lantern', 25, 'night', 'stars'], ['Frost', 195, 'grey', 'snow'], ['Starlight', 250, 'night', 'stars'],
+  ['Lilac', 275, 'day', 'petals'], ['Blossom', 330, 'day', 'petals'], ['Mint', 150, 'day', 'none'], ['Meadow', 110, 'day', 'petals'], ['Berry', 340, 'dusk', 'none'],
+];
+const SHOW_HAT_KINDS = ['beanie', 'cap', 'party', 'tophat', 'bucket', 'sailor', 'straw', 'wizard', 'beanie', 'cap', 'tophat', 'party', 'wizard'];
+const SHOW_COSTUME_KINDS = ['hoodie', 'sweater', 'overalls', 'cape', 'tuxedo', 'labcoat', 'sweater', 'cape', 'hoodie', 'overalls', 'labcoat', 'tuxedo', 'sweater'];
+export const SHOW_LOOKS = SHOW_SETS.map(([name, h, mood, fx], i) => {
+  const feather = { id: slug(`${name} Feathers`), name: `${name} Feathers`, c: hex(h, 75, 62), acc: hex(h + 150, 70, 46), icon: '' };
+  const acc = { id: slug(`${name} Scarf`), name: `${name} Scarf`, kind: 'scarf', tint: { a: hex(h, 72, 52), b: hex(h + 40, 55, 86) }, icon: '' };
+  const hat = { id: slug(`${name} Hat`), name: `${name} Hat`, kind: SHOW_HAT_KINDS[i], tint: { a: hex(h, 70, 50), b: hex(h + 35, 70, 78) }, icon: '' };
+  const costume = { id: slug(`${name} Outfit`), name: `${name} Outfit`, kind: SHOW_COSTUME_KINDS[i], tint: { a: hex(h, 62, 46) }, icon: '' };
+  const theme = makeTheme(`${name} Farm`, h, mood, fx);
+  const items = { feather, acc, hat, costume, theme };
+  for (const [slotId, it] of Object.entries(items)) { it.src = 'show'; it.showSet = i; SHOW_ITEMS[slotId].push(it); }
+  return { name: `${name} Show`, free: [[15, 'feather', feather.id], [30, 'acc', acc.id]], paid: [[10, 'hat', hat.id], [20, 'theme', theme.id], [30, 'costume', costume.id]] };
+});
+{
+  const seen = new Set();
+  for (const [slotId, list] of Object.entries(SHOW_ITEMS)) for (const it of list) {
+    const k = `${slotId}:${it.id}`;
+    if (seen.has(k) || (ITEMS[slotId] || []).some((x) => x.id === it.id)) throw new Error(`show look id clash: ${k}`);
+    seen.add(k);
+  }
+}
+export const showSetOf = (season) => SHOW_LOOKS[(((season - 1) % SHOW.sets) + SHOW.sets) % SHOW.sets];
+export const isShowKey = (key) => { const [slotId, id] = String(key).split(':'); return (SHOW_ITEMS[slotId] || []).some((x) => x.id === id); };
+
+// The track. Each tier's reward: { coins, cash (minutes of earnings), xp (pet XP), rush, warp (boosts kept in the bag), item: [slot, id] }.
+// Free: every tier has something, about 80 skill coins in all. Pass: coins on every tier (about 3x the free coins), some more cash and XP, and three looks.
+export function showReward(track, tier, season) {
+  const set = showSetOf(season), i = (tier - 1) % 5, r = {};
+  if (track === 'free') {
+    if (i === 0) r.coins = 3 + Math.floor(tier / 10);
+    else if (i === 1) r.cash = 10 + 2 * tier;
+    else if (i === 2) r.xp = 50 + 10 * tier;
+    else if (i === 3) r.coins = 4 + Math.floor(tier / 10);
+    else if (tier === 10 || tier === 20) r.warp = 1;
+    else r.rush = 1;
+    const it = set.free.find((x) => x[0] === tier);
+    if (it) { r.item = [it[1], it[2]]; if (tier === 15) r.coins = (r.coins || 0) + 10; if (tier === 30) r.coins = (r.coins || 0) + 15; }
+  } else {
+    r.coins = i === 4 ? 12 : 8;
+    if (i === 1) r.cash = 20 + 2 * tier;
+    if (i === 2) r.xp = 100 + 10 * tier;
+    const it = set.paid.find((x) => x[0] === tier);
+    if (it) r.item = [it[1], it[2]];
+  }
+  return r;
+}
+
+// ---- Heritage Breeds (from farm 30) ----
+// Rare hens now and then hatch. 24 breeds in 6 sets of 4, each a recolour or pattern of the hen drawing (look: see drawBreed in
+// sprites.js). Each breed gives a small lasting bonus of its set's kind; a whole set gives a bigger one. Kept through new farms
+// and Replant-style restarts; Reset all progress clears them. A breed found again is turned into skill coins.
+export const BREEDS = {
+  startFarms: 29,         // farm 30 = 29 farms bought
+  chance: 0.00001,        // per chicken hatched: a small share (the farms hatch about the same number of chickens whoever plays)
+  perHour: 0.36,          // and this many finds for every hour the game is open on farm 30 or later, up to dayCapHours a day, so players who play more find more, but not without end
+  dayCapHours: 1.5,
+  newBias: 0.65,          // a find is a breed the player does not have yet this share of the time (bad luck protection). Tuned so a regular player finds about half in 30-35 days and all in about 80-90, a hardcore player all in 45-55
+  dupCoins: 5,
+  // kinds: value (egg value), lay (laying speed), hatch (hatch speed), gold (golden egg chance), cap (coop space), farm (new farm price)
+  sets: [
+    { id: 'fluffy', name: 'Fluffballs',   kind: 'value', per: 0.02,  bonus: 0.08, w: 4, text: 'Eggs are worth {0} more' },
+    { id: 'layers', name: 'Egg Queens',   kind: 'lay',   per: 0.015, bonus: 0.06, w: 4, text: 'Hens lay {0} faster' },
+    { id: 'reds',   name: 'Rusty Reds',   kind: 'hatch', per: 0.015, bonus: 0.06, w: 3, text: 'The farmhouse hatches {0} faster' },
+    { id: 'colour', name: 'Coloured Eggs', kind: 'gold', per: 0.03,  bonus: 0.12, w: 3, text: 'Golden eggs turn up {0} more often' },
+    { id: 'bantam', name: 'Tiny Bantams', kind: 'cap',   per: 0.015, bonus: 0.06, w: 2, text: 'Coops hold {0} more chickens' },
+    { id: 'giants', name: 'Big and Bold', kind: 'farm',  per: 0.01,  bonus: 0.04, w: 2, text: 'New farms cost {0} less' },
+  ],
+};
+// Each look: b body, w wing, k comb, leg; pat pattern (bar, spot, lace, collar, mille, sheen) in pc; shape flags: crest (tuft on the head, in cc),
+// fluff, beard, feet (feathered), round, tall, tailup, bigcomb, rumpless, tiny.
+const BREED_LIST = [
+  ['silkie', 'Silkie', 0, { b: '#f6f2ea', w: '#e2dac8', k: '#7a2a5a', leg: '#4a4a54', shape: ['fluff', 'crest'], cc: '#fffdf6' }],
+  ['polish', 'Polish', 0, { b: '#2a2a32', w: '#3a3a48', k: '#d0301f', shape: ['crest'], cc: '#f4f0e6' }],
+  ['sultan', 'Sultan', 0, { b: '#f4f0e6', w: '#d8d0c0', leg: '#7a9ac0', shape: ['crest', 'beard', 'feet'], cc: '#ffffff' }],
+  ['houdan', 'Houdan', 0, { b: '#2a2a32', w: '#3a3a48', pat: 'spot', pc: '#f4f0e6', shape: ['crest', 'beard'], cc: '#2a2a32' }],
+  ['leghorn', 'Leghorn', 1, { b: '#fbfaf5', w: '#e6e2d6', leg: '#e8c030', shape: ['bigcomb'] }],
+  ['orpington', 'Orpington', 1, { b: '#e8b048', w: '#c88a28', shape: ['round'] }],
+  ['sussex', 'Sussex', 1, { b: '#f6f2ea', w: '#e0d8c8', pat: 'collar', pc: '#22222a' }],
+  ['plymouth', 'Plymouth Rock', 1, { b: '#8a8a94', w: '#6a6a76', pat: 'bar', pc: '#d4d4dc' }],
+  ['rir', 'Rhode Island Red', 2, { b: '#8a2a18', w: '#6a1c10' }],
+  ['australorp', 'Australorp', 2, { b: '#1e1e26', w: '#2a2a36', pat: 'sheen', pc: '#3aa070' }],
+  ['marans', 'Marans', 2, { b: '#3a2a26', w: '#2a1c18', pat: 'collar', pc: '#c8782a', shape: ['feet'] }],
+  ['welsummer', 'Welsummer', 2, { b: '#b0683a', w: '#8a4a26', pat: 'spot', pc: '#4a2a18' }],
+  ['araucana', 'Araucana', 3, { b: '#5a6a82', w: '#3c4a60', shape: ['beard', 'rumpless'], leg: '#6a8a6a' }],
+  ['ameraucana', 'Ameraucana', 3, { b: '#d8c090', w: '#b09a68', shape: ['beard'], leg: '#6a8a6a' }],
+  ['legbar', 'Cream Legbar', 3, { b: '#d8d2c0', w: '#b4ac98', pat: 'bar', pc: '#8a8478', shape: ['crest'], cc: '#d8d2c0' }],
+  ['easter_egger', 'Easter Egger', 3, { b: '#6ab0a8', w: '#4a8a84', pat: 'spot', pc: '#f0d060', shape: ['beard'] }],
+  ['pekin', 'Pekin', 4, { b: '#e8c060', w: '#c89a30', shape: ['round', 'feet', 'tiny'] }],
+  ['sebright', 'Sebright', 4, { b: '#d89a40', w: '#a8702a', pat: 'lace', pc: '#2a2a32', shape: ['tailup'] }],
+  ['serama', 'Serama', 4, { b: '#ead8b0', w: '#c8b080', shape: ['tailup', 'tall'], k: '#e02a1a' }],
+  ['duccle', "Belgian d'Uccle", 4, { b: '#d87a2a', w: '#b45a1a', pat: 'mille', pc: '#f8f4ea', shape: ['feet', 'beard'] }],
+  ['brahma', 'Brahma', 5, { b: '#dcd4c0', w: '#a8a090', pat: 'lace', pc: '#3a3a44', shape: ['round', 'feet'] }],
+  ['cochin', 'Cochin', 5, { b: '#c8782a', w: '#a85a1a', shape: ['fluff', 'round', 'feet'] }],
+  ['jersey', 'Jersey Giant', 5, { b: '#22222a', w: '#32323e', pat: 'sheen', pc: '#3a8a60', shape: ['round', 'bigcomb'] }],
+  ['dorking', 'Dorking', 5, { b: '#9a9aa2', w: '#7a7a84', pat: 'spot', pc: '#f0f0f4', shape: ['bigcomb'] }],
+];
+export const BREED_IDS = BREED_LIST.map((b) => b[0]);
+export const BREED_TABLE = Object.fromEntries(BREED_LIST.map(([id, name, set, look]) => [id, { id, name, set, look: { shape: [], ...look } }]));
+export const breedInfo = (id) => BREED_TABLE[id] || null;
+export const breedsOfSet = (i) => BREED_LIST.filter((b) => b[2] === i).map((b) => b[0]);
+export const BREED_SET_IDS = BREEDS.sets.map((_, i) => breedsOfSet(i));

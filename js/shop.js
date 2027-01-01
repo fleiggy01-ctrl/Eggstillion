@@ -8,8 +8,8 @@
 // then paste the RevenueCat public SDK key below.
 //
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
-import { PRODUCTS, BUNDLES, SEASON_PACKS, seasonOnSale, COIN_PACKS, firstId, priceText, STARTER, JAR, PRO, dailyOnSale } from './data.js';
-import { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, grantStarter, ownsStarter, creditJar, jarReady, ownsPro, grantPro, owns } from './state.js';
+import { PRODUCTS, BUNDLES, SEASON_PACKS, seasonOnSale, COIN_PACKS, firstId, priceText, STARTER, JAR, PRO, dailyOnSale, SHOW, seasonOf } from './data.js';
+import { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, grantStarter, ownsStarter, creditJar, jarReady, ownsPro, grantPro, owns, creditShowPass, ownsPass } from './state.js';
 
 export const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
 // AdMob rewarded ad unit for Eggstillion (create it in AdMob, see MONETIZATION.md). Empty keeps ads switched off.
@@ -25,7 +25,7 @@ const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* i
 export const shop = { available: false, products: new Map(), busy: false, adReady: false, adBusy: false, consentOk: false };
 const ITEM_IDS = [...PRODUCTS.map((p) => p.id), ...BUNDLES.map((p) => p.id)];   // non-consumables, restored from the store
 const PACK_IDS = COIN_PACKS.flatMap((p) => [p.id, firstId(p.id)]);
-const IDS = [...ITEM_IDS, ...PACK_IDS, STARTER.id, JAR.id, PRO.id];
+const IDS = [...ITEM_IDS, ...PACK_IDS, STARTER.id, JAR.id, PRO.id, SHOW.passId];
 
 // RevenueCat error codes; native rejections carry them as strings.
 const ERR = { CANCELLED: '1', STORE_PROBLEM: '2', NOT_ALLOWED: '3', UNAVAILABLE: '5', ALREADY_OWNED: '6', NETWORK: '10', PENDING: '20', CONFIG: '23' };
@@ -57,6 +57,8 @@ function applyCustomerInfo(info) {
   for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) {
     if (PACK_IDS.includes(tx.productIdentifier) && creditCoinPack(tx.productIdentifier, tx.transactionIdentifier)) n++;
     if (tx.productIdentifier === JAR.id && creditJar(tx.transactionIdentifier)) n++;
+    // the Show Pass is a consumable: each order pays the season it was bought in, once
+    if (tx.productIdentifier === SHOW.passId && creditShowPass(tx.transactionIdentifier, Date.parse(tx.purchaseDate) || Date.now())) n++;
   }
   return n;
 }
@@ -102,6 +104,7 @@ export async function buy(thing) {
   // a seasonal pack only while it is on sale
   const pack = SEASON_PACKS.find((x) => x.id === id);
   if (pack && !seasonOnSale(pack)) return { ok: false, message: 'That seasonal pack is not on sale right now.' };
+  if (id === SHOW.passId && ownsPass(seasonOf(Date.now()))) return { ok: false, message: 'You already have the Show Pass for this season.' };
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
@@ -109,6 +112,7 @@ export async function buy(thing) {
     const txId = res.transaction && res.transaction.transactionIdentifier;
     if (PACK_IDS.includes(id)) { if (txId) creditCoinPack(id, txId); }
     else if (id === JAR.id) { if (txId) res.jarCoins = creditJar(txId); }
+    else if (id === SHOW.passId) { if (txId) creditShowPass(txId); }
     else if (id === STARTER.id) grantStarter();
     else if (id === PRO.id) grantPro();
     else grantProduct(id);
