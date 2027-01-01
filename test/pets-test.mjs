@@ -11,6 +11,8 @@ const D = await import('../js/data.js');
 const S = await import('../js/state.js');
 const C = await import('../js/collective.js');
 const F = await import('../js/foxgame.js');
+const { playBot: eggBot, BOTS: EGG_BOTS } = await import('./egg-sim.mjs');
+const { playBot: chorusBot, BOTS: CHORUS_BOTS } = await import('./chorus-sim.mjs');
 const { G } = S;
 
 for (const it of D.PETS.filter((x) => x.id !== 'none')) {
@@ -125,12 +127,58 @@ S.resetSave(); assert.ok(S.owns('pet', 'dragon'), 'kept after Reset all progress
     const f = F.activeFoxes(g).find((x) => { const p = F.foxAt(g, x); return p.x > 0 && p.x < D.W; });
     if (f) { const p = F.foxAt(g, f); F.tapAt(g, p.x, p.y - 3); }
   }
-  assert.ok(g.over); assert.ok(g.score >= D.MINI.greatScore, `a perfect player scores high (${g.score})`);
+  assert.ok(g.over); assert.ok(g.score >= D.MINIS.fox.greatScore, `a perfect player scores high (${g.score})`);
   assert.equal(g.result, g.escaped === 0 ? 'perfect' : 'great', 'no hens lost is a perfect game');
   assert.equal(S.xpForResult('perfect'), 200); assert.equal(S.xpForResult('great'), 150);
   const g2 = F.newGame([0], () => 0.3);
   while (!g2.over) F.step(g2, 1 / 30);
   assert.equal(g2.result, 'fail'); assert.ok(g2.t < D.MINI.secs);
   assert.ok(F.tapAt(F.newGame(), -50, -50).miss);
+}
+// The three games: one daily limit, a best score each, the same XP rules, every game reaching its results
+{
+  assert.deepEqual(D.MINI_IDS, ['fox', 'egg', 'chorus']);
+  for (const id of D.MINI_IDS) {
+    const m = D.MINIS[id];
+    assert.ok(m.lives >= 1 && m.casual > 0, `${id} has lives and a casual score`);
+    if (id !== 'fox') assert.ok(Math.abs(m.greatScore - m.casual * 0.75) <= m.casual * 0.01, `${id}: greatScore is half of 1.5x casual`);
+  }
+  assert.ok(D.MINIS.chorus.lives > D.MINIS.egg.lives || D.MINIS.chorus.lives >= 3, 'the memory game has lives to spare');
+  // a fresh pet: XP is the same for each result in every game
+  G.s = S.newState(); S.recalc(); G.s.owned['pet:kitten'] = 1; G.s.look.pet = 'kitten'; S.recalc();
+  const xp = { fail: 50, done: 100, great: 150, perfect: 200 };
+  for (const [res, v] of Object.entries(xp)) assert.equal(S.xpForResult(res), v);
+  // the daily limit is shared: 5 games between the three, then none give XP but the best scores still count
+  const got = [];
+  for (const [k, game] of ['egg', 'chorus', 'egg', 'fox', 'chorus'].entries()) got.push(S.awardPetXp(['done', 'great', 'perfect', 'fail', 'done'][k], 100 + k * 100, game).xp);
+  assert.deepEqual(got, [100, 150, 200, 50, 100], 'XP by result, whichever game'); assert.equal(S.petGamesLeft(), 0);
+  for (const game of D.MINI_IDS) assert.equal(S.awardPetXp('perfect', 50, game).xp, 0, `${game}: no XP after 5 games today`);
+  assert.equal(S.petBest('egg'), 300); assert.equal(S.petBest('chorus'), 500); assert.equal(S.petBest('fox'), 400, 'a best score per game');
+  S.awardPetXp('done', 10, 'egg'); assert.equal(S.petBest('egg'), 300, 'a lower score is not the best');
+  S.awardPetXp('done', 900, 'egg'); assert.equal(S.petBest('egg'), 900); assert.equal(S.petBest('fox'), 400);
+  assert.equal(S.petBest('nope'), 0);
+  assert.equal(S.awardPetXp('done', 77).xp, 0); assert.equal(S.petBest('fox'), 400, 'the game defaults to Fox Watch'); 
+  // Fox Friends raises the XP of all three
+  const x0 = S.xpForResult('done'); G.st.petXp = 1.2; assert.equal(S.xpForResult('done'), Math.round(x0 * 1.2)); G.st.petXp = 1;
+  // saves: the best scores are kept, and the old single number becomes Fox Watch's
+  S.save();
+  let raw = JSON.parse(store[S.SAVE_KEY]);
+  assert.deepEqual(raw.petBest, { egg: 900, chorus: 500, fox: 400 });
+  raw.petBest = 1234; store[S.SAVE_KEY] = JSON.stringify(raw); S.load();
+  assert.deepEqual(G.s.petBest, { fox: 1234 }, 'the old best score moves to Fox Watch'); assert.equal(S.petBest('egg'), 0);
+  raw.petBest = { fox: 5, egg: -4, chorus: 'x', other: 9 }; store[S.SAVE_KEY] = JSON.stringify(raw); S.load();
+  assert.deepEqual(G.s.petBest, { fox: 5 }, 'bad values and unknown games are dropped');
+  raw.petBest = null; store[S.SAVE_KEY] = JSON.stringify(raw); S.load(); assert.deepEqual(G.s.petBest, {});
+  raw.petBest = { fox: 300, egg: 800, chorus: 200 }; store[S.SAVE_KEY] = JSON.stringify(raw); S.load();
+  S.resetSave(); assert.deepEqual(G.s.petBest, { fox: 300, egg: 800, chorus: 200 }, 'the best scores survive Reset all progress');
+  // every game reaches its results (a result, and lives kept in range), and the results give XP
+  G.s.owned['pet:kitten'] = 1; G.s.look.pet = 'kitten'; S.recalc(); G.s.petGames = { day: '', n: 0 };
+  const results = ['fail', 'done', 'great', 'perfect'];
+  const fin = { fox: F.newGame([0, 1, 2, 3, 4, 5], () => 0.3), egg: eggBot(EGG_BOTS.casual, 'p1'), chorus: chorusBot(CHORUS_BOTS.casual, 'p1') };
+  while (!fin.fox.over) F.step(fin.fox, 1 / 30);
+  for (const [game, g] of Object.entries(fin)) {
+    assert.ok(g.over, `${game} ends`); assert.ok(results.includes(g.result), `${game}: ${g.result}`); assert.ok(g.lives >= 0 && g.lives <= D.MINIS[game].lives);
+    assert.equal(S.awardPetXp(g.result, g.score, game).xp, xp[g.result]);
+  }
 }
 console.log('pets OK');

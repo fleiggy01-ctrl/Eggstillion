@@ -288,6 +288,67 @@ export function drawCoin(c, x, y) {
   R(c, x - 2, y - 2, 4, 5, '#ffd84a'); R(c, x - 1, y - 1, 1, 3, '#fff3a0');
 }
 
+// ---------- pet games: Egg Drop and Rooster Chorus ----------
+// A falling egg, 10 wide x 12 tall (bigger than the egg in the nest, so it reads on a phone). x, y: the middle of the egg.
+// kind: 'egg' (cream), 'gold' (golden, twinkles) or 'rotten' (grey-green, spotted, with stink lines).
+const EGG_ROWS = ['...oooo...', '..oBBBBo..', '.oBHHBBBo.', '.oBHBBBBo.', 'oBBBBBBBBo', 'oBBBBBBBSo', 'oBBBBBBSSo', 'oBBBBBBSSo', '.oBBBBSSo.', '.oBBBSSSo.', '..oBSSSo..', '...oooo...'];
+const EGG_PAL = {
+  egg: { o: '#5a3e22', B: '#fff3dc', H: '#ffffff', S: '#dcc89c' },
+  gold: { o: '#6a4008', B: '#ffd030', H: '#fff6a8', S: '#d08a10' },
+  rotten: { o: '#1e2a1a', B: '#8a9a7a', H: '#a8b898', S: '#5e6f52' },
+};
+export function drawFallEgg(c, x, y, kind = 'egg', t = 0) {
+  const pal = EGG_PAL[kind] || EGG_PAL.egg, ox = Math.round(x) - 5, oy = Math.round(y) - 6;
+  R(c, ox + 1, oy + 1, 8, 11, kind === 'gold' ? 'rgba(255,230,120,.35)' : 'rgba(255,255,255,.18)');   // a faint halo so it stands out on the farm
+  EGG_ROWS.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch !== '.') R(c, ox + xx, oy + yy, 1, 1, pal[ch]); }));
+  if (kind === 'rotten') {
+    R(c, ox + 2, oy + 5, 2, 2, '#34402c'); R(c, ox + 6, oy + 7, 2, 1, '#34402c'); R(c, ox + 4, oy + 9, 1, 1, '#34402c'); R(c, ox + 6, oy + 3, 1, 1, '#4d5c44');
+    const w = Math.floor(t * 6) % 2;   // wavy stink lines above it
+    R(c, ox + 1 + w, oy - 3, 1, 2, '#b4d070'); R(c, ox + 4 - w, oy - 4, 1, 2, '#b4d070'); R(c, ox + 7 + w, oy - 3, 1, 2, '#b4d070');
+  }
+  if (kind === 'gold' && Math.floor(t * 6) % 2) { R(c, ox - 2, oy + 2, 1, 1, '#fff6a8'); R(c, ox + 11, oy + 7, 1, 1, '#fff6a8'); R(c, ox + 5, oy - 2, 1, 1, '#fff6a8'); R(c, ox - 1, oy + 1, 3, 1, 'rgba(255,246,168,.0)'); }
+}
+// A splat on the ground after a missed egg (age in seconds; fades out)
+export function drawSplat(c, x, y, kind, age) {
+  const a = Math.max(0, 1 - age / 0.7), col = kind === 'rotten' ? '#8a9a7a' : kind === 'gold' ? '#ffd030' : '#fff3dc', yolk = kind === 'rotten' ? '#66775a' : '#f0a020';
+  c.save(); c.globalAlpha = a;
+  R(c, x - 5, y, 10, 2, col); R(c, x - 3, y - 1, 6, 1, col); R(c, x - 1, y - 1, 3, 1, yolk);
+  if (age < 0.25) { R(c, x - 7, y - 3, 1, 1, col); R(c, x + 6, y - 2, 1, 1, col); R(c, x - 4, y - 5, 1, 1, col); R(c, x + 3, y - 5, 1, 1, col); }
+  c.restore();
+}
+// The basket: w wide, its rim at y. squash 0..1: a little dip when it catches an egg. bad: flash red after a rotten egg.
+export function drawBasket(c, x, y, w = 32, squash = 0, bad = false) {
+  const x0 = Math.round(x - w / 2), yy = Math.round(y) + Math.round(squash * 2);
+  const rim = bad ? '#e05a4a' : '#d9a050', body = bad ? '#a8483a' : '#b07a34', dark = bad ? '#7a2e24' : '#7e5222', hi = bad ? '#ff9a8a' : '#f0c878';
+  R(c, x0 - 1, yy - 1, w + 2, 1, dark);                                   // outline of the rim
+  R(c, x0, yy, w, 3, rim); R(c, x0, yy, w, 1, hi);                       // rim
+  R(c, x0 + 1, yy + 3, w - 2, 9, body);                                    // body narrows towards the bottom
+  R(c, x0 + 2, yy + 12, w - 4, 1, dark);
+  for (let k = 0; k < 9; k++) { const inset = k > 6 ? 1 : 0; R(c, x0 + 1 + inset, yy + 3 + k, w - 2 - inset * 2, 1, k % 2 ? body : shade(body, 16)); }   // woven rows
+  for (let k = 2; k < w - 2; k += 4) R(c, x0 + k, yy + 3, 1, 9, dark);      // weave
+  R(c, x0, yy + 3, 1, 9, dark); R(c, x0 + w - 1, yy + 3, 1, 9, dark);
+  R(c, x0 + 1, yy + 12, w - 2, 1, dark);
+}
+// The perch the hens sit on, across the top of the farm (w wide); legs at both ends
+export function drawPerch(c, x, y, w) {
+  R(c, x, y + 1, w, 1, 'rgba(0,0,0,.3)');
+  R(c, x, y - 2, w, 4, '#9a6a36'); R(c, x, y - 2, w, 1, '#c48e50'); R(c, x, y + 1, w, 1, '#6a4622');
+  for (let k = 6; k < w - 4; k += 14) R(c, x + k, y - 1, 1, 2, '#6a4622');
+  R(c, x + 2, y + 2, 3, 8, '#7a5028'); R(c, x + w - 5, y + 2, 3, 8, '#7a5028');
+}
+// Rooster Chorus pads: the colour, the bright colour when lit, and a shape for each coop (so colour is not the only clue)
+export const PAD_LOOK = [
+  { base: '#b03a2e', lit: '#ff6a5a', glyph: ['..##..', '.####.', '######', '######', '.####.', '..##..'] },        // red: diamond
+  { base: '#2e64b0', lit: '#6aa8ff', glyph: ['.####.', '######', '######', '######', '######', '.####.'] },        // blue: circle
+  { base: '#2e8a3e', lit: '#6aea7a', glyph: ['######', '######', '######', '######', '######', '######'] },        // green: square
+  { base: '#b08a1e', lit: '#ffe05a', glyph: ['..##..', '..##..', '######', '######', '.####.', '##..##'] },        // yellow: star
+  { base: '#7a3ab0', lit: '#c48aff', glyph: ['######', '.####.', '..##..', '..##..', '.####.', '######'] },        // purple: hourglass
+  { base: '#b0601e', lit: '#ffa45a', glyph: ['#....#', '##..##', '######', '######', '##..##', '#....#'] },        // orange: bow tie
+];
+export function drawGlyph(c, x, y, id, col, scale = 2) {
+  PAD_LOOK[id % PAD_LOOK.length].glyph.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch === '#') R(c, x + xx * scale, y + yy * scale, scale, scale, col); }));
+}
+
 // ---------- coop ----------
 // 48 x 40 box. A raised hen house: stilts, sloping shed roof, pop-hole with a ramp, and a nest box on the side.
 // tier 0..3: plain wood, painted trim, heat lamp, gold roof with a weather vane.

@@ -3,7 +3,7 @@ import {
   BRANCHES, ITEMS, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, purchasedKeys, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
-  PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS,
+  PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, MINIS, MINI_IDS, LEGEND_PETS,
   GEN, GEN_FX, GEN_PERKS, GEN_LOOKS, GEN_THEME, genMult, genFeathers, genPerkCost, isGenKey,
   SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS,
 } from './data.js';
@@ -64,8 +64,8 @@ export function newState() {
     coIntro: false,           // the "you can join" popup has been shown
     coSeen: false,            // the menu has been opened since it opened up (hides its alert dot)
     pets: {},                 // pet progress: { kitten: { xp, lvl, sk: { guard: 2 }, name, renames } }
-    petGames: { day: '', n: 0 },  // Fox Watch games with XP today
-    petBest: 0,               // best Fox Watch score
+    petGames: { day: '', n: 0 },  // pet games with XP today (shared by all three games)
+    petBest: {},              // best score in each pet game: { fox, egg, chorus }
     reported: [],             // Collective members whose names this player reported: hidden from then on
     petsKept: null,           // every pet unlocked so far (null until the first check)
     show: newShow(),          // the County Show: season, Rosettes, claimed tiers, this week's tasks (kept through new farms and Reset)
@@ -537,7 +537,7 @@ export function keepPets() {
 }
 
 // ---------- pets ----------
-// Each pet has its own level. Fox Watch (foxgame.js) gives XP to the pet being worn; every level gives a pet
+// Each pet has its own level. The pet games (foxgame.js, eggdrop.js, chorus.js) give XP to the pet being worn; every level gives a pet
 // skill point. The worn pet's skills work on whichever farm the player is on.
 const blankPet = () => ({ xp: 0, lvl: 1, sk: {}, name: '', renames: 0 });
 export const petRecord = (id) => (petInfo(id) ? G.s.pets[id] || (G.s.pets[id] = blankPet()) : null);
@@ -580,7 +580,7 @@ export function namePet(id, name) {
 }
 export const petShownName = (id) => peekPet(id).name || (petInfo(id) || {}).name || '';
 export const petGamesLeft = () => (G.s.petGames.day === today() ? Math.max(0, MINI.perDay - G.s.petGames.n) : MINI.perDay);
-export const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : res === 'perfect' ? MINI.perfect : 1) * (G.st.petXp || 1));   // Fox Friends (Generation tree) adds to it
+export const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : res === 'perfect' ? MINI.perfect : 1) * (G.st.petXp || 1));   // Fox Friends (Generation tree) adds to it, in all three games
 // Adds XP to a pet and works out the levels it gains
 function addPetXp(id, xp) {
   const p = petRecord(id);
@@ -590,9 +590,13 @@ function addPetXp(id, xp) {
   recalc();
   return { levels, lvl: p.lvl };
 }
-export function awardPetXp(res, score = 0) {
-  G.s.petBest = Math.max(G.s.petBest || 0, Math.floor(score));
-  showTask('mini', 1);   // every finished game counts for the weekly Fox Watch task
+export const petBest = (game = 'fox') => (G.s.petBest && G.s.petBest[game]) || 0;
+// game: 'fox' | 'egg' | 'chorus'. The daily limit of XP games is shared; each game keeps its own best score.
+export function awardPetXp(res, score = 0, game = 'fox') {
+  if (!MINIS[game]) game = 'fox';
+  if (!G.s.petBest || typeof G.s.petBest !== 'object') G.s.petBest = {};
+  G.s.petBest[game] = Math.max(G.s.petBest[game] || 0, Math.floor(score));
+  showTask('mini', 1);   // every finished game (any of the three) counts for the weekly pet games task
   const id = wornPet();
   if (!id || petGamesLeft() < 1) return { xp: 0, levels: 0, id };
   if (G.s.petGames.day !== today()) G.s.petGames = { day: today(), n: 0 };
@@ -624,7 +628,10 @@ function sanitizePets() {
   }
   const g = s.petGames;
   s.petGames = g && typeof g === 'object' && typeof g.day === 'string' ? { day: g.day, n: Math.max(0, Math.floor(n(g.n))) } : { day: '', n: 0 };
-  s.petBest = Math.max(0, Math.floor(n(s.petBest)));
+  // best score per game; an old save has one number (Fox Watch's best)
+  const pb = typeof s.petBest === 'number' ? { fox: s.petBest } : s.petBest && typeof s.petBest === 'object' ? s.petBest : {};
+  s.petBest = {};
+  for (const id of MINI_IDS) { const v = Math.max(0, Math.floor(n(pb[id]))); if (v) s.petBest[id] = v; }
   s.reported = Array.isArray(s.reported) ? s.reported.filter((x) => typeof x === 'string').slice(-200) : [];
   s.petsKept = Array.isArray(s.petsKept) ? s.petsKept.filter((id) => PET_IDS.includes(id)) : null;
   s.bestFarms = Math.max(Math.floor(n(s.bestFarms)), s.co && s.co.active ? 0 : s.farms);

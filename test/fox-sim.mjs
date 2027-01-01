@@ -1,6 +1,6 @@
-// Plays Fox Watch with bots to find a casual player's usual score. MINI.casual in data.js is set from the
-// "casual" line; MINI.greatScore (half of 1.5x casual) gives 1.5x XP and a perfect game 2x. Usage: node test/fox-sim.mjs [games per bot]
-import { MINI } from '../js/data.js';
+// Plays Fox Watch with bots to find a casual player's usual score. MINIS.fox.casual in data.js is set from the
+// "casual" line; MINIS.fox.greatScore (half of 1.5x casual) gives 1.5x XP and a perfect game 2x. Usage: node test/fox-sim.mjs [games per bot]
+import { MINIS } from '../js/data.js';
 import { newGame, step, tapAt, activeFoxes, foxAt } from '../js/foxgame.js';
 import { rng } from '../js/util.js';
 
@@ -45,7 +45,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     res[name] = mean;
     console.log(`${name.padEnd(7)} score ${mean.toFixed(0).padStart(5)}  hits ${(games.reduce((a, g) => a + g.hits, 0) / n).toFixed(1)}  escaped ${(games.reduce((a, g) => a + g.escaped, 0) / n).toFixed(1)}  failed ${(fails * 100).toFixed(0)}%`);
   }
-  const great = MINI.greatScore;
+  const great = MINIS.fox.greatScore;
   for (const name of Object.keys(BOTS)) {
     const games = Array.from({ length: n }, (_, i) => playBot(BOTS[name], 'g' + name + i));
     console.log(`${name.padEnd(7)} x1.5 XP (${great} points) in ${(games.filter((g) => g.result === 'great' || g.result === 'perfect').length / n * 100).toFixed(0)}% of games, x2 XP (perfect) in ${(games.filter((g) => g.result === 'perfect').length / n * 100).toFixed(0)}%, failed ${(games.filter((g) => g.result === 'fail').length / n * 100).toFixed(0)}%`);
@@ -53,5 +53,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // with one coop, foxes all go the same way: a little easier
   const one = Array.from({ length: n }, (_, i) => playBot(BOTS.casual, 'one' + i, [0]));
   console.log(`casual, one coop: score ${(one.reduce((a, g) => a + g.score, 0) / n).toFixed(0)}, failed ${(one.filter((g) => g.result === 'fail').length / n * 100).toFixed(0)}%`);
-  console.log(`casual score: ${Math.round(res.casual)} (MINI.casual is ${MINI.casual})`);
+  console.log(`casual score: ${Math.round(res.casual)} (MINIS.fox.casual is ${MINIS.fox.casual})`);
 }

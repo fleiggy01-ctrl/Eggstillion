@@ -1,7 +1,7 @@
 // Fox Watch: the pet mini game. Foxes slip onto the farm and run along the paths between the coops; tap one
 // to shoo it away. A fox that reaches a coop and sniffs there too long runs off with a hen. No DOM here:
-// petui.js draws it and test/fox-sim.mjs plays it with bots to find a casual player's usual score (MINI.casual).
-import { MINI, W, LANE1, LANE2, slot } from './data.js';
+// petui.js draws it and test/fox-sim.mjs plays it with bots to find a casual player's usual score (MINIS.fox.casual).
+import { MINI, MINIS, W, LANE1, LANE2, slot } from './data.js';
 
 export const HIT_R = 13;        // how close a tap has to be to a fox (game pixels)
 export const SNEAK = 0.35;      // seconds a fox sniffs at a coop before it grabs a hen
@@ -24,7 +24,7 @@ export function along(pts, d) {
 }
 // coops: the coops the player owns (their index); rnd: a random number function (tests pass a seeded one)
 export function newGame(coops = [0], rnd = Math.random) {
-  return { t: 0, rnd, coops: coops.length ? coops : [0], foxes: [], next: 0.6, score: 0, hits: 0, misses: 0, escaped: 0, combo: 0, best: 0, lives: MINI.lives, over: false, result: null, seq: 0 };
+  return { t: 0, rnd, coops: coops.length ? coops : [0], foxes: [], next: 0.6, score: 0, hits: 0, misses: 0, escaped: 0, combo: 0, best: 0, lives: MINIS.fox.lives, over: false, result: null, seq: 0 };
 }
 export function pace(t) {
   const f = Math.min(1, t / MINI.secs);
@@ -56,7 +56,7 @@ export function step(g, dt) {
   }
   g.foxes = g.foxes.filter((x) => !((x.hit || x.gone) && g.t - (x.hit ? x.hitAt : x.goneAt) > 0.8));
   if (g.lives <= 0) { g.lives = 0; g.over = true; g.result = 'fail'; }
-  else if (g.t >= MINI.secs) { g.over = true; g.result = g.escaped === 0 ? 'perfect' : g.score >= MINI.greatScore ? 'great' : 'done'; }
+  else if (g.t >= MINI.secs) { g.over = true; g.result = g.escaped === 0 ? 'perfect' : g.score >= MINIS.fox.greatScore ? 'great' : 'done'; }
   return out;
 }
 export function tapAt(g, x, y) {

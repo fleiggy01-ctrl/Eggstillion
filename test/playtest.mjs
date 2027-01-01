@@ -3,7 +3,7 @@
 // aligned: the run starts on Monday 4 Jan 2027 00:00 AEST (the first day of County Show season 1), so the season tiers line up with 28-day seasons.
 // Env NOGEN=1: the bots stop at farm 100 (the game before New Generations); otherwise they start a New Generation
 // as soon as it is available and spend their Golden Feathers in the Generation tree, and the report adds a table per generation.
-// Env NOSHOW=1: the bots do not open the daily gift, play Fox Watch or claim County Show rewards (the game as the old playtest saw it).
+// Env NOSHOW=1: the bots do not open the daily gift, play the pet games or claim County Show rewards (the game as the old playtest saw it).
 // Prints, per profile: when key moments happen, progress by day, and "stalls" (time in a session with
 // nothing affordable to buy, which is where players get bored).
 const RealDate = Date;
@@ -145,8 +145,8 @@ function play(name, p) {
       if (SHOWBOT) {
         if (S.calReady()) S.claimCal();
         if (!G.s.look.pet || G.s.look.pet === 'none') { if (S.owns('pet', 'kitten')) { G.s.look.pet = 'kitten'; S.recalc(); } }
-        // Fox Watch games for the day (the first session of the day)
-        if (p.minis && G.s.look.pet === 'kitten') while (S.petGamesLeft() > 0 && minisToday < (p.minis >= 1 ? p.minis : day % 2 === 0 ? 1 : 0)) { S.awardPetXp('done', 1500); minisToday++; }
+        // pet games for the day (the first session of the day): each bot picks any of the three at random (the bots' seeded Math.random)
+        if (p.minis && G.s.look.pet === 'kitten') while (S.petGamesLeft() > 0 && minisToday < (p.minis >= 1 ? p.minis : day % 2 === 0 ? 1 : 0)) { S.awardPetXp('done', 1500, D.MINI_IDS[Math.floor(Math.random() * D.MINI_IDS.length)]); minisToday++; }
       }
       if (p.boosts && G.s.coins >= 15 && S.buyCoinBoost('rush') && S.useCoinBoost('rush', simNow)) boostsUsed++;
       let houseT = 0, readyFor = 0, fullFor = 0, collectT = 0, shopT = 0, lastBuyT = 0;

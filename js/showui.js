@@ -98,7 +98,7 @@ function render(force) {
     row.classList.toggle('done', t.done);
     p.append(row);
   });
-  p.append(el('div', 'note', 'Rosettes come from daily challenges, the daily gift, Fox Watch games (the first 5 a day), time on the farm and these tasks. Ads never give Rosettes. New tasks every Monday; your Rosettes stay for the whole season.'));
+  p.append(el('div', 'note', 'Rosettes come from daily challenges, the daily gift, pet games (the first 5 a day), time on the farm and these tasks. Ads never give Rosettes. New tasks every Monday; your Rosettes stay for the whole season.'));
   // claim all
   const n = showClaimable();
   const all = el('button', 'big wide', n ? `Claim all (${n})` : `${ico('check')} All claimed`);

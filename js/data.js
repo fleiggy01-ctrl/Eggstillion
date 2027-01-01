@@ -24,7 +24,7 @@ export const WHATS_NEW = [
     ['me', 'My stats: see your farming life in the Me tab.'],
   ] },
   { build: 2, items: [
-    ['paw', 'Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.'],
+    ['paw', 'Pets! Tap the paw button by the farm name to pick your pet, and play the pet games to level it up.'],
     ['star', 'Four legendary pets to earn late in the game, or find in the Store.'],
     ['store', 'Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.'],
     ['flock', 'Pick your Collective name, name your pet, and report unkind names.'],
@@ -185,14 +185,14 @@ export const genMult = (g) => Math.pow(GEN.mult, Math.max(0, g - 1));
 export const genFeathers = (g) => GEN.feathersBase + GEN.feathersStep * (Math.max(1, g) - 1);
 // The Generation tree, paid with Golden Feathers. cost(l) is the price of level l + 1. fx: the effect of ONE level.
 //  coops: extra coops already built when a farm starts      hatchery: 1 = Auto Hatchery, 2 = Auto Hatchery + Egg Collector
-//  land: cheaper new farms (on top of Land Deal)            cash: egg cash        fox: Fox Watch pet XP
+//  land: cheaper new farms (on top of Land Deal)            cash: egg cash        fox: XP from all three pet games
 //  show: County Show Rosettes from weekly tasks              gild: the Golden Meadow farm theme (cosmetic)
 export const GEN_PERKS = [
   { id: 'hatchery', name: 'Heirloom Hatchery', desc: 'Every farm starts with the Auto Hatchery, then the Egg Collector', max: 2, base: 4, growth: 2.5 },
   { id: 'land', name: 'Family Land', desc: '-2% on the price of new farms', max: 10, base: 3, growth: 1.22, fx: { farmdisc: 0.02 } },
   { id: 'coops', name: 'Farmhands', desc: 'Every farm starts with 1 more coop built', max: 5, base: 3, growth: 1.6 },
   { id: 'yolk', name: 'Golden Yolks', desc: '+5% egg cash', max: 10, base: 4, growth: 1.3, fx: { value: 0.05 } },
-  { id: 'fox', name: 'Fox Friends', desc: '+10% Fox Watch pet XP', max: 5, base: 3, growth: 1.4, fx: { petxp: 0.1 } },
+  { id: 'fox', name: 'Fox Friends', desc: '+10% XP from pet games', max: 5, base: 3, growth: 1.4, fx: { petxp: 0.1 } },
   { id: 'show', name: 'Blue Ribbons', desc: '+10% Rosettes from County Show tasks', max: 5, base: 3, growth: 1.4, fx: { rosette: 0.1 } },
   { id: 'gild', name: 'Gilded Meadow', desc: 'Unlocks the Golden Meadow farm theme', max: 1, base: 6, growth: 1 },
 ];
@@ -298,7 +298,7 @@ export const LEGEND_PETS = [
   { id: 'pegasus', earn: { coWins: 25 } },
   { id: 'unicorn', earn: { petLevel: 25 } },
 ];
-// ---- Pets: Fox Watch, pet levels and pet skills (2 Jan) ----
+// ---- Pets: the pet games, pet levels and pet skills (2 Jan) ----
 // Every pet has a rarity. Normal pets learn 2 skills, rare pets 3 and legendary pets 4. A worn pet's skills
 // work on the farm, and every member's pet adds a little to everyone's Collective farm (team).
 export const PET_RARITY = {
@@ -326,10 +326,20 @@ const PET_TABLE = {
 };
 export const PET_IDS = Object.keys(PET_TABLE);
 export const petInfo = (id) => { const r = PET_TABLE[id]; return r ? { id, name: PETS.find((p) => p.id === id).name, rarity: r[0], skills: r[1] } : null; };
-// Fox Watch: the mini game. XP from the first MINI.perDay games each AEST day. Failing gives half the XP;
-// a score of 1.5x what a casual player usually gets (test/fox-sim.mjs) gives 1.5x.
-export const MINI = { secs: 40, lives: 10, xp: 100, perDay: 5, fail: 0.5, great: 1.5, greatScore: 950, perfect: 2, casual: 1670 };   // greatScore: half of 1.5x casual (2 Jan); perfect: nothing got away
-// casual: test/fox-sim.mjs, with foxes at 75% of their old speed (2 Jan)
+// The pet games (Fox Watch, Egg Drop, Rooster Chorus). XP from the first MINI.perDay games each AEST day, shared by all three
+// (so a pet does not level 3x faster). Failing gives half the XP; a score of 1.5x what a casual player usually gets (the sims in
+// test/) gives 1.5x; a perfect game (no lives lost) gives 2x. The same rules for every game; each game has its own numbers in MINIS.
+export const MINI = { secs: 40, xp: 100, perDay: 5, fail: 0.5, great: 1.5, perfect: 2 };
+// Per game: lives, casual (a casual bot's usual score: test/fox-sim.mjs, egg-sim.mjs, chorus-sim.mjs), greatScore (half of 1.5x casual,
+// the owner's rule from 1 Jan) and the numbers that tune how it plays. Perfect = no lives lost.
+export const MINIS = {
+  fox: { lives: 10, casual: 1670, greatScore: 950 },   // casual: foxes at 75% of their old speed (2 Jan)
+  // Egg Drop: hens lay along a perch, drag the basket. lay/fall: [start, end] over the game (seconds between eggs, pixels a second)
+  egg: { lives: 6, casual: 1220, greatScore: 915, lay: [1.0, 0.5], fall: [100, 170], gold: 0.08, rotten: 0.14, basketW: 32, basketSpeed: 440, pts: 15 },
+  // Rooster Chorus: repeat the coops' order. pads: the coop slots that light up; on/gap: seconds a coop is lit / dark between (start, slowest..fastest)
+  chorus: { lives: 3, casual: 1154, greatScore: 865, pads: [0, 2, 3, 5], start: 2, on: [0.5, 0.26], gap: [0.22, 0.1], pts: 50 },
+};
+export const MINI_IDS = Object.keys(MINIS);
 export const petXpFor = (L) => 100 + 50 * (L - 1);   // XP from level L to L + 1; every level gives one pet skill point
 // Themes recolour the whole farm. fx: weather or sky particles drawn on top.
 export const THEMES = [
@@ -861,13 +871,13 @@ export const SHOW = {
   weeks: 4,
   tiers: 30,
   perTier: 200,                                         // Rosettes for each tier (fixed)
-  pts: { daily: 10, gift: 20, mini: 60, perMin: 1, playCap: 30 },   // a daily challenge claimed, the daily gift, a Fox Watch game with XP (5 a day), active play a minute (up to playCap a day)
+  pts: { daily: 10, gift: 20, mini: 60, perMin: 1, playCap: 30 },   // a daily challenge claimed, the daily gift, a pet game with XP (5 a day), active play a minute (up to playCap a day)
   taskPts: [100, 150, 200],                             // an easy, a medium and a hard weekly task
   passId: 'show_pass', passPrice: 499,
   sets: 13,                                             // season looks repeat after 13 seasons (one year)
 };
 export const SHOW_BASE_KEYS = ['taps', 'eggs', 'hatch', 'buy', 'golden'];   // counted by dailyAdd
-// Weekly task kinds (goals halved on 2 Jan at the owner's request, odd numbers rounded up; then 250 coop taps and 15 Fox Watch games, as the owner asked). text(n) reuses the daily challenge wording where there is one. target(coopsOwned - 1, farms) sizes it for the player.
+// Weekly task kinds (goals halved on 2 Jan at the owner's request, odd numbers rounded up; then 250 coop taps and 15 pet games (any of the three), as the owner asked). text(n) reuses the daily challenge wording where there is one. target(coopsOwned - 1, farms) sizes it for the player.
 export const SHOW_TASKS = {
   taps:   { text: (n) => `Tap coops to collect ${n} times`, target: () => 250 },
   eggs:   { text: (n) => `Collect ${n} eggs`,               target: (c, f) => Math.ceil(3.5 * Math.round(60 * Math.pow(2.2, c) * (1 + f))) },
@@ -876,7 +886,7 @@ export const SHOW_TASKS = {
   golden: { text: (n) => `Find ${n} golden eggs`,           target: () => 2 },
   daily:  { text: (n) => `Claim ${n} daily challenges`,     target: () => 4 },
   gift:   { text: (n) => `Open the daily gift ${n} times`,  target: () => 3 },
-  mini:   { text: (n) => `Finish ${n} Fox Watch games`,     target: () => 15 },
+  mini:   { text: (n) => `Finish ${n} pet games`,     target: () => 15 },
   play:   { text: (n) => `Play for ${n} minutes`,           target: () => 23 },
 };
 // Ten weekly themes in turn, three tasks each (easy, medium, hard). Everything here is something the game already counts.
