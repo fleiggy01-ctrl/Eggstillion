@@ -4,6 +4,7 @@ import {
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS,
+  SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS,
 } from './data.js';
 import { checkName } from './namecheck.js';
 import { rng, dayKey, setNumberStyle } from './util.js';
@@ -14,6 +15,7 @@ export const OFFLINE_CAP_SEC = 8 * 3600;
 const blankCoop = (own = false) => ({ own, chickens: 0, eggs: 0, acc: 0, cap: 0, speed: 0 });
 const freshCoops = () => Array.from({ length: MAX_COOPS }, (_, i) => blankCoop(i === 0));
 
+export const newShow = () => ({ season: 0, points: 0, claimedFree: [], claimedPaid: [], week: 0, tasks: [], playDay: '', playPts: 0, playAcc: 0, pending: null });
 export function newState() {
   return {
     v: 1,
@@ -62,6 +64,10 @@ export function newState() {
     petBest: 0,               // best Fox Watch score
     reported: [],             // Collective members whose names this player reported: hidden from then on
     petsKept: null,           // every pet unlocked so far (null until the first check)
+    show: newShow(),          // the County Show: season, Rosettes, claimed tiers, this week's tasks (kept through new farms and Reset)
+    breeds: {},               // Heritage Breeds found: { silkie: 2 } (times found; 1 means owned)
+    breedClock: { day: 0, sec: 0 },   // seconds of play counted towards the hourly share today
+    breedMeter: 0,            // the hourly share of the next find (1 = a breed hatches with the next chicken)
   };
 }
 
@@ -106,8 +112,9 @@ export function recalc() {
   const pf = st.pet = petFx();   // the worn pet's skills
   st.teamPet = onCoFarm() ? 1 + (s.co.petBonus || 0) : 1;   // everyone's pets, on the Collective farm (collective.js)
   const tf = st.tech = techFx(s.ach);   // coop gadgets (Me > Coops)
+  const bf = st.breed = breedFx(s.breeds);   // Heritage Breeds
   st.batch = 1 + hu('batch') + A('batch');
-  st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch') * (1 - dnaBonus('hatch')) * (1 - pf.warm));
+  st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch') * (1 - dnaBonus('hatch')) * (1 - pf.warm) * (1 - bf.hatch));
   st.autoMul = M('auto');
   st.twin = A('twin'); st.crow = A('crow');
   st.autoHatch = hu('autohatch') > 0;
@@ -119,18 +126,18 @@ export function recalc() {
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
   const onCo = onCoFarm();
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Laying Frenzy sent by a Collective member
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet;
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet * (1 + bf.value);
   st.tapBonus = (1 + A('tap') + pf.tapper) * M('tapx');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline')) * (1 + dnaBonus('away'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
   const fest = eventNow() && eventNow().id === 'golden';
-  st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1) * (1 + pf.lucky));
+  st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1) * (1 + pf.lucky) * (1 + bf.gold));
   st.discount = Math.min(0.9, A('discount'));
   st.coopDisc = Math.min(0.9, A('coopdisc'));
-  st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm'));
+  st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm') + bf.farm);
   st.coop = s.coops.map((c, i) => {
-    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay) / (1 + dnaBonus('lay')) / st.frenzy * (1 - pf.guard)), value = eggValue(i) * st.valueMult;
-    const space = (capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap'));
+    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay) / (1 + dnaBonus('lay')) / (1 + bf.lay) / st.frenzy * (1 - pf.guard)), value = eggValue(i) * st.valueMult;
+    const space = (capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap')) * (1 + bf.cap);
     const cap = pf.cosy > 0 ? Math.max(Math.floor(space * (1 + pf.cosy)), Math.floor(space) + 1) : Math.floor(space);   // Cosy Coops always adds at least one
     const eggRate = c.own ? c.chickens / interval : 0;
     return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest') + tf.nest + pf.farmhand) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
@@ -182,8 +189,10 @@ function hatch(manual) {
   if (manual && Math.random() < G.st.crow) G.hatchCd = 0;
   dailyAdd('hatch', n);
   if (manual) { s.crows++; dailyAdd('crow', 1); }
+  const found = rollBreeds(n);   // Heritage Breeds: a rare hen now and then (recalc below picks up a new breed's bonus)
   recalc();
-  emit('hatch', { coop: i, n });
+  emit('hatch', { coop: i, n, breeds: found.map((f) => f.id) });
+  for (const f of found) emit('breed', f);
   if (coopFull(i) && !autoAdvance()) { G.alerted = i; emit('coopfull', { coop: i }); }
   return { r: 'ok', n, coop: i };
 }
@@ -272,7 +281,15 @@ export function tick(dt) {
     if (G.collectT >= G.st.collectEvery) { G.collectT = 0; collectAll(); }
   }
   G.achT += dt;
-  if (G.achT >= 1) { G.achT = 0; checkAchievements(); }
+  if (G.achT >= 1) { G.achT = 0; checkAchievements(); showSync(); }
+  showPlay(dt);
+  if (s.farms >= BREEDS.startFarms && !onCoFarm()) {   // the hourly share of finds, for up to dayCapHours of play a day
+    const day = Math.floor(seenNow() / 86400e3);
+    if (s.breedClock.day !== day) s.breedClock = { day, sec: 0 };
+    const use = Math.min(dt, Math.max(0, BREEDS.dayCapHours * 3600 - s.breedClock.sec));
+    s.breedClock.sec += use;
+    s.breedMeter = Math.min(3, (s.breedMeter || 0) + (use / 3600) * BREEDS.perHour);
+  }
   if (G.st.autoHatch) autoAdvance();
   if (G.st.autoHatch && G.hatchCd <= 0) hatch(false);
   // Warn once when the selected coop is full, so the player can send chickens to the next one.
@@ -497,18 +514,25 @@ export function namePet(id, name) {
 export const petShownName = (id) => peekPet(id).name || (petInfo(id) || {}).name || '';
 export const petGamesLeft = () => (G.s.petGames.day === today() ? Math.max(0, MINI.perDay - G.s.petGames.n) : MINI.perDay);
 export const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : res === 'perfect' ? MINI.perfect : 1));
-export function awardPetXp(res, score = 0) {
-  G.s.petBest = Math.max(G.s.petBest || 0, Math.floor(score));
-  const id = wornPet();
-  if (!id || petGamesLeft() < 1) return { xp: 0, levels: 0, id };
-  if (G.s.petGames.day !== today()) G.s.petGames = { day: today(), n: 0 };
-  G.s.petGames.n++;
-  const p = petRecord(id), xp = xpForResult(res);
+// Adds XP to a pet and works out the levels it gains
+function addPetXp(id, xp) {
+  const p = petRecord(id);
   let levels = 0;
   p.xp += xp;
   while (p.xp >= petXpFor(p.lvl) && p.lvl < 999) { p.xp -= petXpFor(p.lvl); p.lvl++; levels++; }
   recalc();
-  return { xp, levels, id, lvl: p.lvl };
+  return { levels, lvl: p.lvl };
+}
+export function awardPetXp(res, score = 0) {
+  G.s.petBest = Math.max(G.s.petBest || 0, Math.floor(score));
+  showTask('mini', 1);   // every finished game counts for the weekly Fox Watch task
+  const id = wornPet();
+  if (!id || petGamesLeft() < 1) return { xp: 0, levels: 0, id };
+  if (G.s.petGames.day !== today()) G.s.petGames = { day: today(), n: 0 };
+  G.s.petGames.n++;
+  const xp = xpForResult(res), a = addPetXp(id, xp);
+  showPoints(SHOW.pts.mini);   // Rosettes only for the games that give XP (5 a day)
+  return { xp, levels: a.levels, id, lvl: a.lvl };
 }
 // The name other players see: the one the player picked (filtered), or until then a made-up one (collective.js)
 export const customName = () => (G.s.name && G.s.name !== 'Rooster' && checkName(G.s.name).ok ? G.s.name : '');
@@ -640,6 +664,8 @@ export function claimCal() {
   if (g.cash) { out.cashAmt = incomePerSec() * 60 * g.cash; s.cash += out.cashAmt; }
   if (g.boost) addBoost(Date.now(), g.boost);
   s.cal = { day: today(), n: ((s.cal && s.cal.n) || 0) + 1 };
+  showPoints(SHOW.pts.gift);
+  showTask('gift', 1);
   return out;
 }
 
@@ -719,6 +745,7 @@ export function ensureDaily() {
 }
 export function dailyAdd(id, n) {
   for (const t of G.s.daily.tasks) if (t.id === id && t.prog < t.target) t.prog = Math.min(t.target, t.prog + n);
+  showTask(id, n);   // the County Show's weekly tasks count the same things
 }
 export const dailyReward = (t) => Math.min(DAILY_MAX_COINS, Math.ceil((t.base + Math.min(G.s.daily.streak, 7)) * (1 + (G.st.fx.add.daily || 0))));
 export function claimDaily(i) {
@@ -730,7 +757,175 @@ export function claimDaily(i) {
   const r = dailyReward(t);
   G.s.coins += r;
   fillJar(r);
+  showPoints(SHOW.pts.daily);
+  showTask('daily', 1);
   return r;
+}
+
+
+// ---------- the County Show ----------
+// A 4-week season with weekly tasks and a 30-tier track of Rosettes (data.js SHOW). Everything here is worked out from the
+// clock and the save, so nothing needs a server. The pass is a consumable Play product credited once per order id.
+export const passKey = (season) => `${SHOW.passId}_${season}`;
+export const ownsPass = (season = seasonOf(seenNow())) => !!G.s.purchases[passKey(season)];
+// Credits a Show Pass bought in the store: once per order id. The season is the one the purchase was made in (so a restore
+// later puts it on the right season). Returns the season, or 0 if nothing was credited.
+export function creditShowPass(txId, when = Date.now()) {
+  if (!txId || G.s.credited[txId]) return 0;
+  const season = seasonOf(when);
+  if (season < 1) return 0;
+  G.s.credited[txId] = 1;
+  const ids = Object.keys(G.s.credited);
+  if (ids.length > 300) for (const k of ids.slice(0, ids.length - 300)) delete G.s.credited[k];
+  G.s.purchases[passKey(season)] = 1;
+  return season;
+}
+export const showTier = () => tierOf(G.s.show.points);
+function makeTasks(week) {
+  const home = onCoFarm() ? G.s.co.other : G.s, owned = Math.max(1, home.coops.filter((c) => c.own).length);
+  return showThemeOf(week).tasks.map((kind, i) => ({ kind, target: Math.max(1, SHOW_TASKS[kind].target(owned - 1, home.farms)), prog: 0, pts: SHOW.taskPts[i], done: false }));
+}
+// Gives out one reward { coins, cash, xp, rush, warp, item }. Free coins are coins earned by playing (they fill the Egg Jar);
+// the pass's are not. Pet XP goes to the worn pet (else the first pet owned; with no pet it turns into coins).
+function applyShowReward(r, fill, out = { coins: 0, cash: 0, xp: 0, rush: 0, warp: 0, items: [], levels: 0 }) {
+  const s = G.s;
+  let coins = r.coins || 0;
+  if (r.cash) { const c = incomePerSec() * 60 * r.cash; s.cash += c; out.cash += c; }
+  if (r.rush) { s.boostInv.rush = (s.boostInv.rush || 0) + r.rush; out.rush += r.rush; }
+  if (r.warp) { s.boostInv.warp = (s.boostInv.warp || 0) + r.warp; out.warp += r.warp; }
+  if (r.xp) {
+    const id = wornPet() || PET_IDS.find((p) => owns('pet', p));
+    if (id) { out.xp += r.xp; out.levels += addPetXp(id, r.xp).levels; } else coins += Math.floor(r.xp / 50);
+  }
+  if (r.item) { s.owned[`${r.item[0]}:${r.item[1]}`] = 1; out.items.push(r.item); }
+  if (coins) { s.coins += coins; out.coins += coins; if (fill) fillJar(coins); }
+  return out;
+}
+// Points and tasks. Rosettes never come from ads.
+export function showPoints(n) {
+  const sh = G.s.show;
+  if (!sh || sh.season < 1 || !(n > 0)) return;
+  sh.points += n;
+}
+export function showTask(kind, n = 1) {
+  const sh = G.s.show;
+  if (!sh || sh.season < 1) return;
+  for (const t of sh.tasks) {
+    if (t.kind !== kind || t.done) continue;
+    t.prog = Math.min(t.target, t.prog + n);
+    if (t.prog >= t.target) { t.done = true; sh.points += t.pts; emit('showtask', { task: t }); }
+  }
+}
+// Time on the farm: a few Rosettes a minute, up to SHOW.pts.playCap a day, and the weekly "play for" task
+function showPlay(dt) {
+  const sh = G.s.show;
+  if (!sh || sh.season < 1) return;
+  sh.playAcc += dt;
+  while (sh.playAcc >= 60) {
+    sh.playAcc -= 60;
+    const day = today();
+    if (sh.playDay !== day) { sh.playDay = day; sh.playPts = 0; }
+    showTask('play', 1);
+    const add = Math.min(SHOW.pts.perMin, SHOW.pts.playCap - sh.playPts);
+    if (add > 0) { sh.playPts += add; sh.points += add; }
+  }
+}
+// What the player gets at the end of a season: every reached tier not yet claimed, free and pass, all at once
+function settleShow(sh) {
+  const reached = tierOf(sh.points), pass = !!G.s.purchases[passKey(sh.season)];
+  const out = { coins: 0, cash: 0, xp: 0, rush: 0, warp: 0, items: [], levels: 0 };
+  for (let t = 1; t <= reached; t++) {
+    if (!sh.claimedFree.includes(t)) applyShowReward(showReward('free', t, sh.season), true, out);
+    if (pass && !sh.claimedPaid.includes(t)) applyShowReward(showReward('paid', t, sh.season), false, out);
+  }
+  return { season: sh.season, tier: reached, pass, ...out };
+}
+// Keeps the save on the current season and week (called once a second, and when the game opens). When a season has ended,
+// what was reached but not claimed is given out and a summary waits in show.pending for the popup.
+export function showSync(now = seenNow()) {
+  if (!showActive(now)) return false;
+  const season = seasonOf(now), week = weekOf(now);
+  let sh = G.s.show, changed = false;
+  if (sh.season !== season) {
+    const sum = sh.season >= 1 && sh.points > 0 ? settleShow(sh) : null;
+    sh = G.s.show = { ...newShow(), season, pending: sum || sh.pending || null };
+    changed = true;
+  }
+  if (sh.week !== week) { sh.week = week; sh.tasks = makeTasks(week); changed = true; }
+  return changed;
+}
+export const showLeft = (now = seenNow()) => Math.max(0, (seasonStart(seasonOf(now) + 1) - now) / 1000);
+export function showClaim(track, tier) {
+  const sh = G.s.show, list = track === 'free' ? sh.claimedFree : sh.claimedPaid;
+  if (sh.season < 1 || !(tier >= 1 && tier <= showTier()) || list.includes(tier)) return null;
+  if (track === 'paid' && !ownsPass(sh.season)) return null;
+  list.push(tier);
+  return applyShowReward(showReward(track, tier, sh.season), track === 'free');
+}
+// How many rewards can be claimed now (for the dot on the button)
+export function showClaimable() {
+  const sh = G.s.show;
+  if (sh.season < 1) return 0;
+  const t = showTier(), pass = ownsPass(sh.season);
+  let n = 0;
+  for (let k = 1; k <= t; k++) { if (!sh.claimedFree.includes(k)) n++; if (pass && !sh.claimedPaid.includes(k)) n++; }
+  return n;
+}
+export function showClaimAll() {
+  const sh = G.s.show, out = { coins: 0, cash: 0, xp: 0, rush: 0, warp: 0, items: [], levels: 0 }, t = showTier(), pass = ownsPass(sh.season);
+  let n = 0;
+  for (let k = 1; k <= t; k++) {
+    for (const track of pass ? ['free', 'paid'] : ['free']) {
+      const list = track === 'free' ? sh.claimedFree : sh.claimedPaid;
+      if (list.includes(k)) continue;
+      list.push(k);
+      applyShowReward(showReward(track, k, sh.season), track === 'free', out);
+      n++;
+    }
+  }
+  return n ? out : null;
+}
+// The summary popup waits in show.pending until it has been shown
+export function takeShowSummary() { const p = G.s.show.pending; G.s.show.pending = null; return p; }
+
+// ---------- Heritage Breeds ----------
+export const breedsOn = () => !onCoFarm() && G.s.farms >= BREEDS.startFarms;
+export const breedOwned = (id) => ((G.s.breeds || {})[id] || 0) > 0;
+export const breedsOwned = () => BREED_IDS.filter(breedOwned);
+export function breedFx(breeds) {
+  const out = { value: 0, lay: 0, hatch: 0, gold: 0, cap: 0, farm: 0 };
+  if (!breeds || typeof breeds !== 'object') return out;
+  BREEDS.sets.forEach((set, i) => {
+    const have = BREED_SET_IDS[i].filter((id) => breeds[id] > 0).length;
+    out[set.kind] += have * set.per + (have === BREED_SET_IDS[i].length ? set.bonus : 0);
+  });
+  return out;
+}
+const BREED_W = BREED_IDS.map((id) => BREEDS.sets[BREED_TABLE[id].set].w);
+function pickBreed() {
+  const fresh = BREED_IDS.filter((id) => !breedOwned(id));
+  const from = fresh.length && Math.random() < BREEDS.newBias ? fresh : BREED_IDS;
+  const w = (id) => BREED_W[BREED_IDS.indexOf(id)];
+  let r = Math.random() * from.reduce((a, id) => a + w(id), 0);
+  for (const id of from) { r -= w(id); if (r < 0) return id; }
+  return from[from.length - 1];
+}
+// Each chicken hatched on the player's own farm (from farm 30) has a small chance to be a rare breed. A breed found again
+// turns into skill coins.
+function rollBreeds(n) {
+  if (!breedsOn() || !(n > 0)) return [];
+  const e = n * BREEDS.chance;
+  let f = Math.floor(e);
+  if (Math.random() < e - f) f++;
+  if (G.s.breedMeter >= 1) { G.s.breedMeter -= 1; f++; }   // the hourly share: the next hatch brings it
+  const out = [];
+  for (let k = 0; k < f; k++) {
+    const id = pickBreed(), dup = breedOwned(id), coins = dup ? BREEDS.dupCoins : 0;
+    G.s.breeds[id] = (G.s.breeds[id] || 0) + 1;
+    if (coins) { G.s.coins += coins; fillJar(coins); }
+    out.push({ id, dup, coins });
+  }
+  return out;
 }
 
 // ---------- offline progress ----------
@@ -863,12 +1058,14 @@ export function load() {
   }
   sanitizeNumbers();
   sanitizeCo();
+  sanitizeShow();
   for (const k of purchasedKeys(G.s.purchases)) G.s.owned[k] = 1;   // heal: a bought bundle always has all its pieces
   // farmhouse picks: only known parts
   G.s.techHide = Array.isArray(G.s.techHide) ? [...new Set(G.s.techHide.filter((id) => COOP_TECH.some((t) => t.id === id)))] : [];
   if (Array.isArray(G.s.house)) G.s.house = [...new Set(G.s.house.filter((p) => typeof p === 'string' && isFinite(housePartFarm(p))))]; else G.s.house = null;
   G.s.settings.daynight = G.s.settings.daynight !== false; G.s.settings.contrast = !!G.s.settings.contrast;
   setNumberStyle(G.s.settings.numbers);
+  showSync();
   grantFarmRewards();
   sanitizeLook();
   recalc();
@@ -925,6 +1122,33 @@ function sanitizeNumbers() {
   }
   s.maxCoops = Math.max(1, Math.floor(s.maxCoops), s.coops.filter((c) => c.own).length);
 }
+// County Show and Heritage Breeds from a save: anything odd is dropped rather than trusted.
+function sanitizeShow() {
+  const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
+  const src = s.show && typeof s.show === 'object' ? s.show : {}, sh = newShow();
+  const tiers = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => Number.isInteger(x) && x >= 1 && x <= SHOW.tiers))].sort((a, b) => a - b) : []);
+  sh.season = Math.floor(fix(src.season, 0, 1e5));
+  sh.points = Math.floor(fix(src.points, 0, 1e7));
+  sh.claimedFree = tiers(src.claimedFree); sh.claimedPaid = tiers(src.claimedPaid);
+  sh.week = Math.floor(fix(src.week, 0, 1e6));
+  sh.tasks = (Array.isArray(src.tasks) ? src.tasks : []).filter((t) => t && typeof t === 'object' && SHOW_TASKS[t.kind]).slice(0, 3)
+    .map((t) => { const target = Math.max(1, fix(t.target, 1, 1e15)); return { kind: t.kind, target, prog: fix(t.prog, 0, target), pts: Math.floor(fix(t.pts, 0, 1000)), done: !!t.done }; });
+  sh.playDay = typeof src.playDay === 'string' ? src.playDay.slice(0, 12) : '';
+  sh.playPts = fix(src.playPts, 0, SHOW.pts.playCap); sh.playAcc = fix(src.playAcc, 0, 59.99);
+  const p = src.pending;
+  if (p && typeof p === 'object') {
+    sh.pending = { season: Math.floor(fix(p.season, 1, 1e5)), tier: Math.floor(fix(p.tier, 0, SHOW.tiers)), pass: !!p.pass,
+      coins: Math.floor(fix(p.coins, 0, 1e6)), cash: fix(p.cash, 0, 1e300), xp: Math.floor(fix(p.xp, 0, 1e6)), rush: Math.floor(fix(p.rush, 0, 999)), warp: Math.floor(fix(p.warp, 0, 999)), levels: Math.floor(fix(p.levels, 0, 999)),
+      items: (Array.isArray(p.items) ? p.items : []).filter((it) => Array.isArray(it) && isShowKey(`${it[0]}:${it[1]}`)).slice(0, 10).map((it) => [it[0], it[1]]) };
+  }
+  s.show = sh;
+  const b = s.breeds && typeof s.breeds === 'object' ? s.breeds : {};
+  s.breeds = {};
+  for (const id of BREED_IDS) { const n = Math.floor(fix(b[id], 0, 1e6)); if (n > 0) s.breeds[id] = n; }
+  s.breedMeter = fix(s.breedMeter, 0, 3);
+  const bc = s.breedClock && typeof s.breedClock === 'object' ? s.breedClock : {};
+  s.breedClock = { day: Math.floor(fix(bc.day, 0, 1e7)), sec: fix(bc.sec, 0, 86400) };
+}
 // Collective data from a save: anything odd is dropped rather than trusted.
 function sanitizeCo() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
@@ -953,7 +1177,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['petsKept', 'pets', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
+export const RESET_KEEPS = ['petsKept', 'pets', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide', 'show'];   // (Heritage Breeds are farm progress: Reset clears them)
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
@@ -964,7 +1188,8 @@ export function resetSave() {
   const keep = new Set([...PRODUCTS.filter((p) => G.s.purchases[p.id]).map((p) => `${p.slot}:${p.item}`),
     ...ACHIEVEMENTS.filter((a) => G.s.ach[a.id] && a.reward.slot).map((a) => `${a.reward.slot}:${a.reward.id}`),
     ...BUNDLES.filter((b) => G.s.purchases[b.id]).flatMap((b) => b.grants.map(([sl, id]) => `${sl}:${id}`)),   // full costumes and seasonal packs
-    ...(G.s.petsKept || []).map((id) => `pet:${id}`)]);   // pets stay once unlocked
+    ...(G.s.petsKept || []).map((id) => `pet:${id}`),   // pets stay once unlocked
+    ...Object.keys((old && old.owned) || {}).filter(isShowKey)]);   // County Show looks stay too
   for (const k of Object.keys((old && old.owned) || {})) if (keep.has(k)) G.s.owned[k] = 1;
   G.s.look = { ...(old ? old.look : G.s.look) };
   techStart(G.s.coops[0]);

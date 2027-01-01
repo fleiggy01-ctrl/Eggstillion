@@ -62,4 +62,12 @@ for (const bad of ['x', 1e6, -3, NaN, null]) {
   assert.ok(Number.isFinite(b) && b >= 0 && b <= 1, `petBonus ${bad} -> ${b}`);
 }
 
+// ---------- County Show: the higher Rosettes of the same season, every claim and every pass, season looks already earned ----------
+const showA = { season: 3, points: 500, claimedFree: [1, 2], claimedPaid: [], week: 9, tasks: [] };
+const showB = { season: 3, points: 900, claimedFree: [2, 3], claimedPaid: [1], week: 9, tasks: [] };
+const mergedShow = Cl.mergePurchases({ owned: {}, purchases: { show_pass_3: 1 }, credited: { o1: 1 }, show: showA }, { owned: { 'hat:sunny_hat': 1 }, purchases: {}, credited: { o2: 1 }, show: showB });
+assert.equal(mergedShow.show.points, 900); assert.deepEqual(mergedShow.show.claimedFree, [1, 2, 3]); assert.deepEqual(mergedShow.show.claimedPaid, [1]);
+assert.ok(mergedShow.purchases.show_pass_3 && mergedShow.credited.o1 && mergedShow.credited.o2 && mergedShow.owned['hat:sunny_hat']);
+assert.equal(Cl.mergeShow({ ...showA, season: 2 }, showB).season, 3, 'the newer season wins');
+
 console.log('cloud OK');

@@ -6,6 +6,7 @@ import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
   keepPets, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
 } from './state.js';
+import { BREED_IDS, breedInfo } from './data.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, drawPetAt, ico } from './sprites.js';
 import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice, techOf, techLvlOf } from './ui.js';
 import { initCloud, uploadNow } from './cloud.js';
@@ -17,7 +18,7 @@ import { submitScore } from './leaderboard.js';
 import { initShop, initAds, adsEnabled, watchAd } from './shop.js';
 import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js';
 import { startTitle, stopTitle } from './title.js';
-import { isNative, initNative, buzz, askForReview } from './native.js';
+import { isNative, isIOS, initNative, buzz, askForReview } from './native.js';
 import { fmt, fmtTime, clamp, dayKey } from './util.js';
 import { dayPhase, houseLights, drawDayNight } from './daynight.js';
 
@@ -25,6 +26,7 @@ const $ = (id) => document.getElementById(id);
 import { initCollective, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js';
 import { initPets, miniActive, quitMini, stepMini, tapMini, drawMini, petPanelOpen, togglePets } from './petui.js';
 import { myName } from './collective.js';
+import { initShow, showTick, showPanelOpen, toggleShow } from './showui.js';
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
@@ -178,9 +180,17 @@ on((type, d) => {
       const kind = Math.floor(Math.random() * 4);
       flock.push(kind);
       const jx = (Math.random() - 0.5) * 14, jy = (Math.random() - 0.5) * 8;
-      walkers.push({ coop: d.coop, pts: route(d.coop, jx, jy), seg: 0, x: DOOR.x, y: DOOR.y, delay: k * 0.25, kind, facing: 1 });
+      // a Heritage Breed walks out in its own colours (and then lives in the pen among the others, see drawBreedHens)
+      walkers.push({ coop: d.coop, pts: route(d.coop, jx, jy), seg: 0, x: DOOR.x, y: DOOR.y, delay: k * 0.25, kind: (d.breeds && d.breeds[k]) || kind, facing: 1 });
     }
     floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.3);
+  } else if (type === 'breed') {
+    if (G.visit) return;
+    const b = breedInfo(d.id);
+    sfx.golden(); save();
+    toast(d.dup ? `A ${b.name} hatched again! +${d.coins} skill coins` : `A rare ${b.name} hatched! See it in Me > Breeds.`, 'hen');
+  } else if (type === 'showtask') {
+    toast(`Show task done: +${d.task.pts} Rosettes`, 'ribbon');
   } else if (type === 'coopfull') {
     if (!G.visit) sfx.full();
     // the bar under the farm shows "Coop N is full!" with a button, so no extra pop-up (no duplicate messages)
@@ -376,6 +386,7 @@ function drawSlot(i, isNext, th) {
     const hy = sl.pen.y + 2 + (sl.pen.h - 12) * (0.5 + 0.5 * Math.sin(b));
     drawHen(ctx, hx, hy, { kind: flockKind(i, k), walk: Math.cos(a) !== 0 && (k + Math.floor(time)) % 3 !== 0, t: time + k, facing: Math.cos(a) >= 0 ? 1 : -1, peck: Math.sin(time * 2 + k * 3) > 0.85 });
   }
+  drawBreedHens(i, sl, c);
   if (mini) return;
   const nestFull = eggs >= q.eggCap;
   // number badge
@@ -395,6 +406,20 @@ function drawSlot(i, isNext, th) {
   label(`${c.chickens}/${q.cap}`, sl.x + 12, ly, full ? '#ffb0a0' : '#fff', 'left', 10, 24);
   drawEgg(ctx, sl.x + 38, ly - 7, false);
   label(fmt(eggs), sl.x + 44, ly, nestFull ? '#ffb0a0' : '#fff', 'left', 10, 16);
+}
+
+// Heritage Breeds found so far live in the pens: each breed has a home coop (the owned coops in turn) and wanders there
+// with the normal hens, as long as that coop has chickens.
+function drawBreedHens(i, sl, c) {
+  const own = G.s.breeds;
+  if (!own || c.chickens < 1) return;
+  const homes = []; G.s.coops.forEach((q, k) => { if (q.own && q.chickens > 0) homes.push(k); });
+  BREED_IDS.forEach((id, idx) => {
+    if (!(own[id] > 0) || homes[idx % homes.length] !== i) return;
+    const a = time * 0.27 + idx * 2.3, b2 = time * 0.21 + idx * 1.7;
+    const hx = sl.pen.x + 2 + (sl.pen.w - 14) * (0.5 + 0.5 * Math.sin(a)), hy = sl.pen.y + 2 + (sl.pen.h - 12) * (0.5 + 0.5 * Math.sin(b2));
+    drawHen(ctx, hx, hy, { kind: id, walk: (idx + Math.floor(time)) % 3 !== 0, t: time + idx, facing: Math.cos(a) >= 0 ? 1 : -1, peck: Math.sin(time * 2 + idx * 3) > 0.85 });
+  });
 }
 
 function drawFx(th) {
@@ -594,7 +619,7 @@ function startGame() {
   } else { tt.classList.add('hide'); stopTitle(); }
   releaseModals();
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
-  if (G.saveLost) modal(`<h3>New farm started</h3><p>Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.</p>`, 'OK');
+  if (G.saveLost) modal(`<h3>New farm started</h3><p>${isIOS() ? 'Your save could not be read and there was no backup to go back to, so a new farm has started.' : 'Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.'}</p>`, 'OK');
   whatsNew();
   // daily gift: offer it once a day, but not during the guided start
   if (calReady() && !tutorialActive() && G.s.giftOffered !== today()) {
@@ -633,10 +658,11 @@ function boot() {
   initTabs();
   initCollective();
   initPets();
+  initShow();
   // pets stay unlocked for good once unlocked; a newly earned legendary pet is announced
   setInterval(() => { for (const id of keepPets()) { toast(`New pet: ${itemOf('pet', id).name}! Tap the paw button to meet it.`); sfx.unlock(); save(); } }, 1000);
   coTick();
-  setInterval(() => { if (titleEl.classList.contains('hide')) coTick(); }, 5000);
+  setInterval(() => { if (titleEl.classList.contains('hide')) { coTick(); showTick(); } }, 5000);
   initShop();
   initAds();
   save();
@@ -706,6 +732,7 @@ initNative({
     if (endVisit()) return true;
     if (coPanelOpen()) { toggleCo(false); return true; }
     if (petPanelOpen()) { togglePets(false); return true; }
+    if (showPanelOpen()) { toggleShow(false); return true; }
     return backPressed();
   },
   onPause: () => { save(); uploadNow(); suspendAudio(); remind(); },

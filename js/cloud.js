@@ -3,11 +3,12 @@
 // Everything here is a no-op in a browser or until Play Games is set up in the app
 // (android/app/src/main/res/values/strings.xml, game_services_project_id).
 import { G, save, stopSaving, SAVE_KEY } from './state.js';
-import { purchasedKeys } from './data.js';
-import { isNative } from './native.js';
+import { purchasedKeys, isShowKey, SHOW, SHOW_TASKS } from './data.js';
+import { isNative, platform } from './native.js';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
-const plugin = () => (isNative && C && C.Plugins && C.Plugins.PlayGamesSaves) || null;
+// Android only: there is no Play Games on iOS, so cloud saves stay off there (no rows, popups or text)
+const plugin = () => (isNative && platform() === 'android' && C && C.Plugins && C.Plugins.PlayGamesSaves) || null;
 
 const UPLOAD_EVERY_MS = 3 * 60 * 1000;
 const RESTORED_FLAG = 'eggstillion_cloud_restored';
@@ -60,9 +61,26 @@ export function mergePurchases(keep, other) {
   for (const k of ['purchases', 'credited', 'firstUsed']) out[k] = { ...obj(other && other[k]), ...obj(keep[k]) };
   out.owned = { ...obj(keep.owned) };
   for (const k of purchasedKeys(out.purchases)) out.owned[k] = 1;   // single looks, full costumes, seasonal packs, Starter Pack
+  for (const k of Object.keys(obj(other && other.owned))) if (isShowKey(k)) out.owned[k] = 1;   // County Show looks already earned
+  out.show = mergeShow(keep.show, other && other.show);   // the higher Rosettes of the same season, and every claim
   const ads = (s) => (s && s.ads && typeof s.ads.day === 'string' ? s.ads : { day: '', count: 0 });
   const a = ads(keep), b = ads(other);
   out.ads = a.day === b.day ? { day: a.day, count: Math.max(+a.count || 0, +b.count || 0) } : (a.day > b.day ? a : b);
+  return out;
+}
+
+// County Show progress from two saves: the newer season wins; in the same season the higher points and the union of
+// claimed tiers are kept, and this week's tasks keep the furthest progress.
+export function mergeShow(a, b) {
+  const ok = (x) => x && typeof x === 'object' && Number.isFinite(+x.season) && Array.isArray(x.claimedFree) && Array.isArray(x.claimedPaid);
+  if (!ok(a)) return ok(b) ? b : a;
+  if (!ok(b) || +b.season < +a.season) return a;
+  if (+b.season > +a.season) return b;
+  const union = (x, y) => [...new Set([...x, ...y].filter((t) => Number.isInteger(t) && t >= 1 && t <= SHOW.tiers))].sort((p, q) => p - q);
+  const out = { ...a, points: Math.max(+a.points || 0, +b.points || 0), claimedFree: union(a.claimedFree, b.claimedFree), claimedPaid: union(a.claimedPaid, b.claimedPaid) };
+  const ta = Array.isArray(a.tasks) ? a.tasks : [], tb = Array.isArray(b.tasks) ? b.tasks : [];
+  if ((+b.week || 0) > (+a.week || 0)) { out.week = b.week; out.tasks = tb; }
+  else if ((+b.week || 0) === (+a.week || 0)) out.tasks = ta.map((t) => { const u = tb.find((x) => x && x.kind === t.kind); return u ? { ...t, prog: Math.max(+t.prog || 0, +u.prog || 0), done: !!(t.done || u.done) } : t; });
   return out;
 }
 

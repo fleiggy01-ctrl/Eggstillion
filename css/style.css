@@ -505,3 +505,67 @@ body.minigame #tabs, body.minigame #coopbar, body.minigame #farmbar, body.miniga
 .petrow.notyet canvas, .petrow.notyet .info { opacity: .7; }
 body.minigame #alert, body.minigame #boostchip { visibility: hidden; }
 #petpanel .petrow canvas.pv { width: 40px; height: 36px; }
+
+/* County Show: the ribbon button and its drop-down panel share the look of the Collective and Pets menus */
+#showbtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 0; position: relative; }
+#showbtn[hidden] { display: none; }
+#showbtn .ico, #showbtn img { width: 20px; height: 20px; }
+#showbtn.on { border-color: var(--accent); background: #6d5030; }
+#showbtn.codot::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e04a3a; box-shadow: 0 0 0 2px #2a1a10; animation: copulse 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { #showbtn.codot::after { animation: none; } }
+#showpanel { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--panel); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; border-bottom: 0 solid var(--line); }
+#showpanel.open { max-height: 100%; padding: 6px 8px 8px; border-bottom-width: 3px; }
+#showpanel .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--panel); padding: 4px 0; z-index: 2; }
+#showpanel .cohead b { font-size: 16px; }
+#showpanel .cohead small { color: var(--dim); flex: 1; }
+#showpanel .cox { margin-left: auto; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); display: grid; place-items: center; }
+#showpanel .big { width: 100%; margin: 6px 0; font-size: 16px; padding: 9px; }
+#showpanel .row { padding: 4px 6px; margin-bottom: 4px; }
+#showpanel .cobar { height: 22px; margin: 4px 0; }
+#showpanel .cobar em { font-size: 13px; line-height: 21px; }
+#showpanel .tag { flex: none; font-weight: 800; color: #ffd84a; font-size: 13px; }
+#showpanel .row.done .tag { color: var(--dim); }
+.showtrack { overflow-x: auto; margin: 6px -8px; padding: 0 8px 6px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.tgrid { display: flex; gap: 4px; width: max-content; }
+.tcol { display: flex; flex-direction: column; gap: 4px; width: 54px; }
+.tcol.tlab { width: 40px; position: sticky; left: 0; z-index: 1; background: var(--panel); }
+.tnum { text-align: center; font-size: 12px; font-weight: 800; color: var(--dim); height: 16px; line-height: 16px; }
+.tcol.on .tnum { color: #ffd84a; }
+.tname { height: 64px; display: grid; place-items: center; font-size: 12px; font-weight: 800; border-radius: 6px; background: var(--panel2); }
+.tname.pass { background: #4a3a6a; }
+.tcell { height: 64px; padding: 2px; border: 2px solid var(--line); border-radius: 6px; background: var(--panel2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 11px; font-weight: 700; position: relative; color: inherit; }
+.tcell.paid { background: #3e3458; }
+.tcell span { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+.tcell .pi { width: 12px; height: 12px; }
+.tcell canvas.pv { width: 24px; height: 30px; }
+.tcell .swatch { width: 34px; height: 22px; border-radius: 3px; }
+.tcell.far { opacity: .55; }
+.tcell.claimed { opacity: .6; }
+.tcell.nopass { opacity: .8; }
+.tcell.ready { border-color: #ffd84a; background: #6d5a2a; animation: tpulse 1.2s ease-in-out infinite; }
+@keyframes tpulse { 50% { box-shadow: 0 0 0 2px #ffd84a; } }
+.tcell .tick { position: absolute; right: 1px; bottom: 1px; display: block; line-height: 0; }
+.tcell .tick .pi { width: 12px; height: 12px; }
+@media (prefers-reduced-motion: reduce) { .tcell.ready { animation: none; } }
+.showlooks { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 4px; }
+.showlooks .look { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 2px; border: 2px solid var(--line); border-radius: 6px; background: var(--panel2); font-size: 11px; }
+.showlooks .look.paid { background: #3e3458; }
+.showlooks .look b { font-size: 11px; line-height: 1.1; }
+.showlooks .look small { color: var(--dim); }
+.showlooks .look canvas.pv { width: 48px; height: 60px; }
+.showlooks .look .swatch { width: 48px; height: 40px; border-radius: 4px; margin: 10px 0; }
+#showpanel .passbox { margin-top: 8px; border-color: #7a5aa8; }
+.breedset { margin-bottom: 8px; }
+.breedset.full .branch { color: #ffd84a; }
+.breedgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.breedcell { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 2px; border: 2px solid var(--line); border-radius: 6px; background: var(--panel2); min-width: 0; }
+.breedcell b { font-size: 11px; line-height: 1.1; overflow-wrap: anywhere; }
+.breedcell small { font-size: 10px; color: var(--dim); }
+.breedcell canvas.breedhen { width: 100%; max-width: 56px; image-rendering: pixelated; }
+.breedcell.got { border-color: var(--accent); }
+/* three buttons in the farm bar: a little tighter on narrow phones so "Next farm" keeps its price */
+@media (max-width: 360px) {
+  #farmbar { gap: 4px; padding: 4px 5px; }
+  #farmname { max-width: 30%; }
+  :is(#cobtn, #petbtn, #showbtn) { width: 30px; }
+}

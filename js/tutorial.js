@@ -49,7 +49,7 @@ export function tickTutorial(openTab) {
     return tickTutorial(openTab);
   }
   // hidden behind the title, the rooster screen and popups
-  if (!$('title').classList.contains('hide') || !$('modal').hidden || document.querySelector('.fullscreen') || $('petpanel').classList.contains('open') || $('copanel').classList.contains('open')) { if (el) el.hidden = true; return; }   // and the Pets and Collective panels
+  if (!$('title').classList.contains('hide') || !$('modal').hidden || document.querySelector('.fullscreen') || $('petpanel').classList.contains('open') || $('copanel').classList.contains('open') || $('showpanel').classList.contains('open')) { if (el) el.hidden = true; return; }   // and the Pets and Collective panels
   const now = (step.wait && step.wait(G.s, openTab)) || step;
   let target = typeof now.target === 'function' ? now.target() : now.target;
   // a point on the farm while a panel covers it: point at the panel's close button instead

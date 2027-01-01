@@ -1,8 +1,10 @@
 // Bundles the game into one HTML file (dist/eggstillion.html) that runs by double-click,
 // because browsers block ES modules on file://.   Usage: node tools/build.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { guardRelease } from './release-guard.mjs';
+guardRelease();   // RELEASE=1: refuse test or empty keys (see tools/release-guard.mjs)
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-const order = ['util', 'namecheck', 'lang_es', 'lang_pt', 'lang_de', 'lang_id', 'lang_ru', 'lang_hi', 'lang_ja', 'lang_ko', 'lang_zh', 'lang', 'i18n', 'data', 'names', 'state', 'collective', 'native', 'sprites', 'daynight', 'fx', 'tutorial', 'cloud', 'notify', 'pixelfont', 'leaderboard', 'audio', 'title', 'shop', 'ui', 'coui', 'foxgame', 'petui', 'main'];
+const order = ['util', 'namecheck', 'lang_es', 'lang_pt', 'lang_de', 'lang_id', 'lang_ru', 'lang_hi', 'lang_ja', 'lang_ko', 'lang_zh', 'lang', 'i18n', 'data', 'names', 'state', 'collective', 'native', 'sprites', 'daynight', 'fx', 'tutorial', 'cloud', 'notify', 'pixelfont', 'leaderboard', 'audio', 'title', 'shop', 'ui', 'coui', 'showui', 'foxgame', 'petui', 'main'];
 let code = '';
 for (const m of order) {
   let src = read(`js/${m}.js`);

@@ -2,6 +2,8 @@
 // The app runs these files from the device, so it works fully offline.
 //   Usage: node tools/build-www.mjs
 import { cpSync, rmSync, mkdirSync, existsSync } from 'node:fs';
+import { guardRelease } from './release-guard.mjs';
+guardRelease();   // RELEASE=1: refuse test or empty keys (see tools/release-guard.mjs)
 const root = new URL('../', import.meta.url);
 const out = new URL('www/', root);
 rmSync(out, { recursive: true, force: true });

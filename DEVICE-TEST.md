@@ -123,3 +123,17 @@ Send Kiro anything that looks wrong, with the phone model.
 
 ## Pets stay (2 Jan)
 - [ ] Pets stay unlocked for good once unlocked (an earned legendary pet too), also after Reset all progress. Bought full costumes and seasonal packs are kept after a reset as well.
+
+## County Show and Heritage Breeds (needs a season to be running: the first one starts Monday 4 Jan 2027)
+- [ ] A ribbon button sits at the right of the farm bar (after the paw). It is hidden before 4 Jan 2027. Tapping it drops the County Show panel over the farm; the Collective and Pets menus close when it opens, and it closes when they open. Back closes it. On a 320 px wide phone the bar still shows "Next farm" and its price.
+- [ ] The panel shows the season name and time left, the tier bar, this week's theme with 3 tasks, the Free and Pass rows (scroll sideways), this season's 5 looks and the Show Pass box. Nothing is clipped or overlaps.
+- [ ] Claim a reward by tapping a glowing cell, and **Claim all**. A red dot sits on the ribbon button while something can be claimed.
+- [ ] Rosettes grow from: a daily challenge claimed, the daily gift, Fox Watch games (only the first 5 a day), time on the farm (a few a minute, capped per day) and finished weekly tasks. Watching an ad never gives Rosettes.
+- [ ] No Show popups or toasts appear during a Fox Watch game; they wait until it ends.
+- [ ] Store > Coins lists **Show Pass** (A$4.99, a consumable). Buy it (test account): the Pass row opens, every tier already reached can be claimed, and the button says Owned. Buying again the same season says you already have it. Restore purchases after a reinstall brings it back on the same season.
+- [ ] Set the phone clock to after the season's end and open the game: one popup lists everything that was given automatically (free, and pass rows if you had the pass). The new season starts at tier 0 with new tasks.
+- [ ] Settings > Reset all progress: the Show progress, pass and season looks are kept; Heritage Breeds are cleared. The Reset text says so.
+- [ ] From farm 30, tapping the farmhouse now and then hatches a rare hen (a toast, and the hen walks out in its own colours). Me > Breeds shows the 24 breeds in 6 sets with their bonuses; owned breeds wander the pens among the normal hens.
+- [ ] A breed found again gives 5 skill coins. Breeds stay through new farms.
+
+For iPhone, see the test list at the end of `IOS.md` (it cannot be tested until a Mac and an Apple account exist).

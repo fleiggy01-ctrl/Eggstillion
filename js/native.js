@@ -1,4 +1,4 @@
-// Android app integration (Capacitor). Everything here is a no-op in a normal browser.
+// Android and iOS app integration (Capacitor). Everything here is a no-op in a normal browser.
 // Plugins are reached through window.Capacitor.Plugins, which the native app injects,
 // so the web build needs no extra JavaScript.
 import { G } from './state.js';
@@ -6,6 +6,12 @@ import { G } from './state.js';
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
 export const isNative = !!(C && C.isNativePlatform && C.isNativePlatform());
 const P = isNative ? C.Plugins : {};
+
+// 'ios' | 'android' | 'web': which app (or the plain browser) is running the game
+export function platform() {
+  try { const p = C && C.getPlatform && C.getPlatform(); return p === 'ios' || p === 'android' ? p : 'web'; } catch (e) { return 'web'; }
+}
+export const isIOS = () => platform() === 'ios';
 
 const quiet = (p) => { if (p && p.catch) p.catch(() => {}); };
 
@@ -40,7 +46,8 @@ export function initNative(handlers) {
   document.documentElement.classList.add('native');
   applySystemBars();
   if (P.App) {
-    quiet(P.App.addListener('backButton', () => {
+    // Android only: iPhones have no back button
+    if (platform() === 'android') quiet(P.App.addListener('backButton', () => {
       if (handlers.onBack && handlers.onBack()) return;
       // nothing left to close: go to the home screen but keep the game in memory
       quiet(P.App.minimizeApp());
@@ -54,8 +61,9 @@ export function initNative(handlers) {
 
 // ---------- Google Play in-app review ----------
 // Asked after a happy moment, at most once every 120 days. Google decides whether it shows.
+// Android only. iOS does nothing for now (a StoreKit review plugin can be added later, see IOS.md).
 export function askForReview() {
-  if (!isNative || !P.InAppReview) return;
+  if (!isNative || platform() !== 'android' || !P.InAppReview) return;
   const now = Date.now();
   if (now - (G.s.reviewAsked || 0) < 120 * 864e5) return;
   G.s.reviewAsked = now;
