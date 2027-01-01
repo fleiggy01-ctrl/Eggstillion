@@ -1,6 +1,8 @@
 // Playtest bots for different kinds of players, over simulated days with real offline time (ported from Spudillion).
 // Usage: node test/playtest.mjs [days=14] [profile|all] [aligned]
 // aligned: the run starts on Monday 4 Jan 2027 00:00 AEST (the first day of County Show season 1), so the season tiers line up with 28-day seasons.
+// Env NOGEN=1: the bots stop at farm 100 (the game before New Generations); otherwise they start a New Generation
+// as soon as it is available and spend their Golden Feathers in the Generation tree, and the report adds a table per generation.
 // Env NOSHOW=1: the bots do not open the daily gift, play Fox Watch or claim County Show rewards (the game as the old playtest saw it).
 // Prints, per profile: when key moments happen, progress by day, and "stalls" (time in a session with
 // nothing affordable to buy, which is where players get bored).
@@ -19,9 +21,14 @@ const DAYS = Number(process.argv[2] || 14);
 // (experiments) ALLBREEDS=k: every breed is owned from farm 30 and every breed bonus is multiplied by k
 const ALLBREEDS = Number(process.env.ALLBREEDS || 0);
 if (ALLBREEDS > 1) for (const st of D.BREEDS.sets) { st.per *= ALLBREEDS; st.bonus *= ALLBREEDS; }
+// (experiments) GENMULT=x: the egg cash multiplier per generation (data.js GEN.mult)
+if (process.env.GENMULT) D.GEN.mult = Number(process.env.GENMULT);
+if (process.env.GENCOIN) D.GEN.coinShare = Number(process.env.GENCOIN);
+const NOPERKS = !!process.env.NOPERKS;
 const only = process.argv[3] && process.argv[3] !== 'all' ? process.argv[3] : '';
 const ALIGNED = process.argv[4] === 'aligned';
 const SHOWBOT = !process.env.NOSHOW;
+const GENBOT = !process.env.NOGEN;
 const DAYMS = 86400e3, ALIGN0 = Date.UTC(2027, 0, 3, 14, 0, 0);   // Monday 4 Jan 2027 00:00 AEST
 const dayStartMs = (day) => (ALIGNED ? ALIGN0 + day * DAYMS : new RealDate(2027, 0, 10 + day, 0, 0, 0).getTime());
 
@@ -72,6 +79,20 @@ function score(o) {
   return gain / o.cost;
 }
 
+// Generation tree: what a bot values (relative weight per Golden Feather), buying the best value for the price and saving up when it is not affordable yet
+const PERK_WEIGHT = { hatchery: 3, land: 2, coops: 1.5, yolk: 2, fox: 0.3, show: 0.3, gild: 0.1 };
+let spentFeathers = 0;
+function genShop() {
+  let n = 0;
+  for (let k = 0; k < 100; k++) {
+    const opts = D.GEN_PERKS.map((p) => S.genPerkState(p.id)).filter((x) => !x.maxed).sort((a, b) => PERK_WEIGHT[b.p.id] / b.cost - PERK_WEIGHT[a.p.id] / a.cost);
+    if (!opts.length || opts[0].cost > G.s.feathers) break;
+    spentFeathers += opts[0].cost;
+    if (!S.buyGenPerk(opts[0].p.id)) break;
+    n++;
+  }
+  return n;
+}
 function shopVisit(p, rnd) {
   let bought = 0;
   for (let k = 0; k < 200; k++) {
@@ -103,9 +124,11 @@ function play(name, p) {
   G.s.lastSeen = simNow;
   if (p.pro) S.grantPro();
   let boostsUsed = 0;
+  spentFeathers = 0;
+  const gens = [], genStart = { day: 0, played: 0, earned: 0, stall: 0, reached: null };
   const ev = {}; const mark = (k, played) => { if (!(k in ev)) ev[k] = played; };
   const daily = [];
-  let hints = 0, hintFarm = -1, idle = 0, idleT = 0, taps = 0, played = 0, maxStall = 0, stallAt = '', coinsDaily = 0, coinsGold = 0, offlineCash = 0, fullTime = 0;
+  let genStall = 0, hints = 0, hintFarm = -1, idle = 0, idleT = 0, taps = 0, played = 0, maxStall = 0, stallAt = '', coinsDaily = 0, coinsGold = 0, offlineCash = 0, fullTime = 0;
   const dt = 0.1;
   const tiers = [], breedDay = {}, ch0 = { v: 0 };
   let minisToday = 0;
@@ -153,7 +176,14 @@ function play(name, p) {
           if (S.canBuyFarm() && G.s.farms < D.BUYABLE_FARMS && (t - lastBuyT >= 60 || shopOptions().every((o) => o.cost > G.s.cash))) { S.buyFarm(); lastBuyT = t; }
           if (shopVisit(p, rnd) > 0) lastBuyT = t;
           // farm 100 is the end of the game: nothing left to save for, so it isn't a wait
-          else if (G.s.farms < D.BUYABLE_FARMS && t - lastBuyT > maxStall) { maxStall = t - lastBuyT; stallAt = `day ${day + 1}, ${hour}:00 session, farm ${G.s.farms + 1}`; }
+          else if (G.s.farms < D.BUYABLE_FARMS && t - lastBuyT > maxStall) { maxStall = t - lastBuyT; stallAt = `day ${day + 1}, ${hour}:00 session, farm ${G.s.farms + 1}${G.s.gen > 1 ? ` (gen ${G.s.gen})` : ''}`; }
+          if (G.s.farms < D.BUYABLE_FARMS && t - lastBuyT > genStall) genStall = t - lastBuyT;
+          if (GENBOT && S.genReady()) {   // farm 100 is done: the next generation starts, and the Golden Feathers are spent
+            gens.push({ gen: G.s.gen, day: day + 1, hrs: played / 3600, stall: genStall / 60 });
+            S.startGeneration(); genStall = 0; lastBuyT = t; shopT = 0;
+            const earned = G.s.feathers + spentFeathers; gens[gens.length - 1].feathers = earned - genStart.earned; genStart.earned = earned;
+          }
+          if (GENBOT && !NOPERKS && genShop() > 0) lastBuyT = t;
         }
         // the game's "Saving up?" hint: 3 minutes with nothing to buy, once per farm
         idleT += dt;
@@ -165,7 +195,7 @@ function play(name, p) {
         if (G.st.autoHatch) mark('Auto Hatchery', played);
         if (G.st.autoCollect) mark('Egg Collector', played);
         if (Object.keys(G.s.skills).length) mark('first skill', played);
-        for (const f of [1, 2, 3, 5, 10, 20, 30, 50, 99]) if (G.s.farms >= f) mark(`farm ${f + 1}`, played);
+        for (const f of [1, 2, 3, 5, 10, 20, 30, 50, 99]) if (G.s.farms >= f && G.s.gen === 1) mark(`farm ${f + 1}`, played);
       }
       if (process.env.STALLDBG) console.log(`day ${day + 1} ${hour}:00 ${mins}min farm ${G.s.farms + 1} buy-gap ${((mins * 60 - lastBuyT) / 60).toFixed(0)}min cash ${fmt(G.s.cash)} nextFarm ${fmt(S.nextFarmCost())} rate ${fmt(G.st.cashRate)}/s`);
       G.s.lastSeen = simNow;
@@ -173,14 +203,25 @@ function play(name, p) {
     }
     { const n = S.breedsOwned().length; for (const k of [6, 12, 18, 24]) if (n >= k && !(k in breedDay)) breedDay[k] = day + 1; }
     tiers.push(G.s.show.season >= 1 ? [G.s.show.season, S.showTier(), G.s.show.points] : [0, 0, 0]);
-    daily.push({ day: day + 1, farms: G.s.farms, total: G.s.total, coins: G.s.coins, skills: S.skillLevels(), played: played / 60, rate: G.st.cashRate });
+    daily.push({ day: day + 1, gen: G.s.gen, farms: G.s.farms, total: G.s.total, coins: G.s.coins, skills: S.skillLevels(), played: played / 60, rate: G.st.cashRate });
   }
   const hrs = (s) => (s < 3600 ? `${(s / 60).toFixed(1)} min` : `${(s / 3600).toFixed(1)} h`) + ' played';
   console.log(`\n=== ${name}: ${p.sessions.length} sessions/day, ${p.sessions.reduce((a, s) => a + s[1], 0)} min/day, ${p.shop} buyer ===`);
   for (const [k, v] of Object.entries(ev)) console.log(`  ${k.padEnd(14)} ${hrs(v)}`);
   console.log('  day  farm  eggs collected  cash/s     skill lvls  coins  hours played');
   for (const d of daily) if ([1, 2, 3, 5, 7, 10, 14, 21, 30].includes(d.day) || d.day === DAYS)
-    console.log(`  ${String(d.day).padStart(3)}  ${String(d.farms + 1).padStart(4)}  ${fmt(d.total).padStart(14)}  ${fmt(d.rate).padStart(9)}  ${String(d.skills).padStart(10)}  ${String(Math.round(d.coins)).padStart(5)}  ${(d.played / 60).toFixed(1).padStart(5)}`);
+    console.log(`  ${String(d.day).padStart(3)}  ${String(d.farms + 1).padStart(4)}  ${fmt(d.total).padStart(14)}  ${fmt(d.rate).padStart(9)}  ${String(d.skills).padStart(10)}  ${String(Math.round(d.coins)).padStart(5)}  ${(d.played / 60).toFixed(1).padStart(5)}${d.gen > 1 ? `  gen ${d.gen}` : ''}`);
+  if (gens.length || GENBOT) {
+    gens.push({ gen: G.s.gen, open: true, farm: G.s.farms + 1, day: DAYS, hrs: played / 3600, stall: genStall / 60 });
+    console.log('  generations (the day and hours played when farm 100 was reached, the longest wait in that run, Golden Feathers earned by the end of it):');
+    gens.forEach((g, i) => {
+      const run = g.hrs - (i ? gens[i - 1].hrs : 0), run1 = gens[0].open ? run : gens[0].hrs;
+      console.log(g.open ? `    gen ${g.gen}: unfinished, farm ${g.farm} after ${DAYS} days (${run.toFixed(1)} h played this run), longest wait so far ${g.stall.toFixed(1)} min`
+        : `    gen ${g.gen}: farm 100 on day ${g.day} (${g.hrs.toFixed(1)} h played in all; this run ${run.toFixed(1)} h = ${(run / run1 * 100).toFixed(0)}% of run 1), longest wait ${g.stall.toFixed(1)} min, feathers ${g.feathers}`);
+    });
+    const perks = D.GEN_PERKS.map((q) => `${q.id} ${S.genPerk(q.id)}/${q.max}`).join(', ');
+    console.log(`  Generation tree: ${perks}; feathers unspent ${G.s.feathers}`);
+  }
   console.log(`  skill tree: ${S.skillLevels()}/${D.SKILLS.filter((s) => isFinite(s.max)).reduce((a, s) => a + s.max, 0)} levels; achievements ${Object.keys(G.s.ach).length}/${D.ACHIEVEMENTS.length}`);
   console.log(`  Legend levels: ${['g_val', 'g_lay', 'g_farm', 'g_coin'].map((k) => G.s.skills[k] || 0).join('/')}; Cash Rushes used: ${boostsUsed}; Pro: ${S.ownsPro() ? 'yes' : 'no'}`);
   console.log(`  coop taps: ${fmt(taps)}; golden egg chance at the end ${(G.st.goldenChance * 100).toFixed(1)}%`);

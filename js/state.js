@@ -4,6 +4,7 @@ import {
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS,
+  GEN, GEN_FX, GEN_PERKS, GEN_LOOKS, GEN_THEME, genMult, genFeathers, genPerkCost, isGenKey,
   SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS,
 } from './data.js';
 import { checkName } from './namecheck.js';
@@ -26,6 +27,9 @@ export function newState() {
     cash: 0, coins: 0,
     total: 0,                 // lifetime eggs collected (leaderboard score)
     farms: 0,                 // new farms bought (prestige level)
+    gen: 1,                   // generation: 1 is the first run to farm 100, each New Generation adds one (kept by everything except Reset all progress)
+    feathers: 0,              // Golden Feathers to spend in the Generation tree
+    genTree: {},              // Generation tree levels: { land: 3 }
     hatched: 0, taps: 0, crows: 0, goldens: 0,
     sel: 0,                   // coop that new chickens walk to
     coops: freshCoops(),
@@ -95,6 +99,8 @@ export function freshCoFarm() { const coops = freshCoops(); techStart(coops[0]);
 
 // ---------- derived stats ----------
 export const skillLevel = (id) => lvl(G.s.skills, id);
+// Generation tree: the level of a perk (0 when unknown)
+export const genPerk = (id) => { const p = GEN_PERKS.find((x) => x.id === id); return p ? Math.min(p.max, lvl(G.s.genTree || {}, id)) : 0; };
 export const skillLevels = () => SKILLS.reduce((a, k) => a + lvl(G.s.skills, k.id), 0);
 
 export function recalc() {
@@ -121,12 +127,16 @@ export function recalc() {
   st.autoCollect = hu('autocollect') > 0;
   st.collectEvery = Math.max(0.5, COLLECT_BASE * Math.pow(0.85, hu('collector')) * M('collect') * (1 - pf.quick));
   st.farmMult = Math.pow(1 + FARM_BONUS + A('farmb'), s.farms);
+  // New Generation: a lasting egg cash multiplier and the Generation tree. They belong to the player's own farm, so the
+  // Collective farm (where every group plays on the same terms) does not get them.
+  const gp = (id) => (onCoFarm() ? 0 : genPerk(id));
+  st.gen = onCoFarm() ? 1 : genMult(s.gen) * (1 + GEN_FX.value * gp('yolk'));
   st.boost = (s.boostUntil || 0) > Date.now() ? BOOST.mult : 1;
   st.rush = (s.rushUntil || 0) > Date.now() ? COIN_BOOSTS[0].mult : 1;
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
   const onCo = onCoFarm();
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Laying Frenzy sent by a Collective member
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet * (1 + bf.value);
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.gen * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet * (1 + bf.value);
   st.tapBonus = (1 + A('tap') + pf.tapper) * M('tapx');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline')) * (1 + dnaBonus('away'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
@@ -134,7 +144,9 @@ export function recalc() {
   st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1) * (1 + pf.lucky) * (1 + bf.gold));
   st.discount = Math.min(0.9, A('discount'));
   st.coopDisc = Math.min(0.9, A('coopdisc'));
-  st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm') + bf.farm);
+  st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm') + bf.farm + GEN_FX.farmdisc * gp('land'));
+  st.petXp = 1 + GEN_FX.petxp * gp('fox');
+  st.rosette = 1 + GEN_FX.rosette * gp('show');
   st.coop = s.coops.map((c, i) => {
     const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay) / (1 + dnaBonus('lay')) / (1 + bf.lay) / st.frenzy * (1 - pf.guard)), value = eggValue(i) * st.valueMult;
     const space = (capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap')) * (1 + bf.cap);
@@ -380,7 +392,7 @@ export function canBuyAnything() {
 }
 export const canBuyFarm = () => !allFarmsOwned() && G.s.cash >= nextFarmCost();
 export const farmCostAt = (n) => Math.ceil(farmCost(n) * (onCoFarm() ? Math.pow(CO.levelCost, n + 1) : 1) * (1 - G.st.farmDisc));
-export const farmCoinsAt = (n) => farmCoins(n) + (G.st.fx.add.farmcoins || 0);
+export const farmCoinsAt = (n) => Math.round((farmCoins(n) + (G.st.fx.add.farmcoins || 0)) * (onCoFarm() || G.s.gen < 2 ? 1 : GEN.coinShare));
 export function buyFarm() {
   const s = G.s;
   if (!canBuyFarm()) return false;
@@ -399,15 +411,70 @@ export function buyFarm() {
   s.bestFarms = Math.max(s.bestFarms || 0, s.farms);   // the Dragon stays earned after Reset all progress
   s.coins += gain;
   fillJar(gain);
-  s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
-  s.coops = freshCoops();
-  techStart(s.coops[0]);
-  s.hu = {};
-  s.sel = 0;
-  G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
+  startHomeFarm();
   recalc();
   const rewards = grantFarmRewards();
-  emit('newfarm', { farms: s.farms, coins: gain, reward: rewards[rewards.length - 1] || null });
+  // later generations: the look is already owned, so every few farms pay a Golden Feather instead
+  const feathers = s.gen > 1 && s.farms % GEN.repeatEvery === 0 ? GEN.repeatFeathers : 0;
+  s.feathers += feathers;
+  emit('newfarm', { farms: s.farms, coins: gain, feathers, reward: rewards[rewards.length - 1] || null });
+  return true;
+}
+// A fresh home farm (a new farm or a new generation): starting cash, one coop plus the Farmhands, and the Heirloom Hatchery's automation.
+function startHomeFarm() {
+  const s = G.s, extra = genPerk('coops');
+  s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
+  s.coops = freshCoops();
+  for (let i = 1; i <= extra && i < MAX_COOPS; i++) s.coops[i].own = true;
+  s.coops.forEach((c) => { if (c.own) techStart(c); });
+  s.maxCoops = Math.max(s.maxCoops || 1, 1 + extra);
+  s.hu = {};
+  const h = genPerk('hatchery');
+  if (h >= 1) s.hu.autohatch = 1;
+  if (h >= 2) s.hu.autocollect = 1;
+  s.sel = 0;
+  G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
+}
+
+// ---------- New Generation (prestige at farm 100) ----------
+// Only on the player's own farm, once all 100 farms are owned.
+export const genReady = () => !onCoFarm() && G.s.farms >= BUYABLE_FARMS && G.s.gen < GEN.maxGen;
+// Golden Feathers and the multiplier the next generation brings
+export const nextGenFeathers = () => genFeathers(G.s.gen);
+export const nextGenMult = () => genMult(G.s.gen + 1);
+// Looks that come with generations and the Gilded Meadow perk. Called on load and when they change, so none is missed.
+export function grantGenRewards() {
+  const fresh = [];
+  const give = (slot, id) => { const k = `${slot}:${id}`; if (!G.s.owned[k]) { G.s.owned[k] = 1; fresh.push({ slot, id }); } };
+  for (const l of GEN_LOOKS) if (G.s.gen >= l.gen) { give('feather', l.feather); give('comb', l.comb); }
+  if (genPerk('gild') >= 1) give('theme', GEN_THEME.id);
+  return fresh;
+}
+export function startGeneration() {
+  if (!genReady()) return false;
+  const s = G.s, feathers = genFeathers(s.gen);
+  s.gen++;
+  s.feathers += feathers;
+  s.farms = 0;
+  s.bestFarms = Math.max(s.bestFarms || 0, BUYABLE_FARMS);
+  startHomeFarm();
+  recalc();
+  const looks = grantGenRewards();
+  checkAchievements();
+  emit('newgen', { gen: s.gen, feathers, mult: genMult(s.gen), looks });
+  return true;
+}
+export function genPerkState(id) {
+  const p = GEN_PERKS.find((x) => x.id === id), l = genPerk(id);
+  return { p, l, maxed: l >= p.max, cost: genPerkCost(p, l) };
+}
+export function buyGenPerk(id) {
+  const { p, l, maxed, cost } = genPerkState(id);
+  if (!p || maxed || G.s.feathers < cost) return false;
+  G.s.feathers -= cost;
+  G.s.genTree[id] = l + 1;
+  grantGenRewards();
+  recalc();
   return true;
 }
 
@@ -431,7 +498,7 @@ export function buySkill(id) {
 }
 
 // ---------- achievements ----------
-export const statValue = (stat) => (stat === 'skills' ? skillLevels() : stat === 'farms' ? mainFarms() : G.s[stat] || 0);
+export const statValue = (stat) => (stat === 'skills' ? skillLevels() : stat === 'farms' ? mainFarms() : stat === 'gen' ? G.s.gen : G.s[stat] || 0);
 export function checkAchievements() {
   const s = G.s, fresh = [];
   for (const a of ACHIEVEMENTS) {
@@ -513,7 +580,7 @@ export function namePet(id, name) {
 }
 export const petShownName = (id) => peekPet(id).name || (petInfo(id) || {}).name || '';
 export const petGamesLeft = () => (G.s.petGames.day === today() ? Math.max(0, MINI.perDay - G.s.petGames.n) : MINI.perDay);
-export const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : res === 'perfect' ? MINI.perfect : 1));
+export const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : res === 'perfect' ? MINI.perfect : 1) * (G.st.petXp || 1));   // Fox Friends (Generation tree) adds to it
 // Adds XP to a pet and works out the levels it gains
 function addPetXp(id, xp) {
   const p = petRecord(id);
@@ -813,7 +880,7 @@ export function showTask(kind, n = 1) {
   for (const t of sh.tasks) {
     if (t.kind !== kind || t.done) continue;
     t.prog = Math.min(t.target, t.prog + n);
-    if (t.prog >= t.target) { t.done = true; sh.points += t.pts; emit('showtask', { task: t }); }
+    if (t.prog >= t.target) { t.done = true; sh.points += Math.round(t.pts * (G.st.rosette || 1)); emit('showtask', { task: t }); }
   }
 }
 // Time on the farm: a few Rosettes a minute, up to SHOW.pts.playCap a day, and the weekly "play for" task
@@ -1067,6 +1134,7 @@ export function load() {
   setNumberStyle(G.s.settings.numbers);
   showSync();
   grantFarmRewards();
+  grantGenRewards();
   sanitizeLook();
   recalc();
   // Skills, DNA and gadgets make coops bigger than their Coop Space level, so the flock is checked
@@ -1094,6 +1162,12 @@ function sanitizeNumbers() {
   s.tapCoins = tc && typeof tc === 'object' && typeof tc.day === 'string' ? { day: tc.day, n: Math.floor(fix(tc.n, 0, 1e6)), told: !!tc.told } : null;
   s.boostInv = { rush: Math.floor(fix((s.boostInv || {}).rush, 0, 999)), warp: Math.floor(fix((s.boostInv || {}).warp, 0, 999)) };
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
+  // generation: 1 or more; Golden Feathers and Generation tree levels are whole numbers within the perks' limits
+  s.gen = Math.max(1, Math.floor(fix(s.gen, 1, GEN.maxGen)));
+  s.feathers = Math.floor(fix(s.feathers, 0, 1e9));
+  const gt = s.genTree && typeof s.genTree === 'object' ? s.genTree : {};
+  s.genTree = {};
+  for (const p of GEN_PERKS) { const v = Math.floor(fix(gt[p.id], 0, p.max)); if (v > 0) s.genTree[p.id] = v; }
   s.coops.forEach((c, i) => {
     c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
     c.cap = Math.floor(fix(c.cap, 0, 30)); c.speed = Math.floor(fix(c.speed, 0, 30));

@@ -163,6 +163,41 @@ export function farmName(n) {
   return `${FARM_ADJ[r]} ${FARM_NOUN[(q + r * 5) % FARM_NOUN.length]}${round ? ' ' + (round + 1) : ''}`;
 }
 
+// ---- Late game: New Generation (prestige at farm 100) ----
+// With all 100 farms owned the rooster can hand the farms down to its chick: the farm run starts over from farm 1
+// (cash, coops, farmhouse upgrades, farm count) and everything else stays (skills, looks, pets, the Show, the Collective).
+// Each generation pays a lasting egg cash multiplier and Golden Feathers for the Generation tree. Every number is tuned
+// with test/playtest.mjs (a hardcore player: run 2 takes about 55% of run 1's time, later runs keep getting a little faster).
+export const GEN = {
+  // A later run is already much faster without any bonus (skills, breeds, Egg Jar and coins stay), so the multiplier is small
+  // and farms pay only part of their skill coins again (coins are what made run 3 on fall to 10% of run 1 in test/playtest.mjs).
+  mult: 1.2,             // egg cash multiplier per generation after the first: generation g pays mult^(g-1), like FARM_BONUS
+  coinShare: 0.2,        // share of a farm's skill coins paid in generation 2 and on (the first run pays all of them)
+  feathersBase: 8,       // Golden Feathers for finishing generation g: feathersBase + feathersStep * (g - 1)
+  feathersStep: 4,
+  repeatEvery: 5,        // on later runs every 5th farm also gives a Golden Feather (its look is already owned)
+  repeatFeathers: 1,
+  maxGen: 999,           // a save never counts more (1.2^998 is still a number a game can hold)
+  lookMax: 13,           // generations 2..13 each have their own gold-and-colour Feathers and Comb
+};
+export const genMult = (g) => Math.pow(GEN.mult, Math.max(0, g - 1));
+export const genFeathers = (g) => GEN.feathersBase + GEN.feathersStep * (Math.max(1, g) - 1);
+// The Generation tree, paid with Golden Feathers. cost(l) is the price of level l + 1. fx: the effect of ONE level.
+//  coops: extra coops already built when a farm starts      hatchery: 1 = Auto Hatchery, 2 = Auto Hatchery + Egg Collector
+//  land: cheaper new farms (on top of Land Deal)            cash: egg cash        fox: Fox Watch pet XP
+//  show: County Show Rosettes from weekly tasks              gild: the Golden Meadow farm theme (cosmetic)
+export const GEN_PERKS = [
+  { id: 'hatchery', name: 'Heirloom Hatchery', desc: 'Every farm starts with the Auto Hatchery, then the Egg Collector', max: 2, base: 4, growth: 2.5 },
+  { id: 'land', name: 'Family Land', desc: '-2% on the price of new farms', max: 10, base: 3, growth: 1.22, fx: { farmdisc: 0.02 } },
+  { id: 'coops', name: 'Farmhands', desc: 'Every farm starts with 1 more coop built', max: 5, base: 3, growth: 1.6 },
+  { id: 'yolk', name: 'Golden Yolks', desc: '+5% egg cash', max: 10, base: 4, growth: 1.3, fx: { value: 0.05 } },
+  { id: 'fox', name: 'Fox Friends', desc: '+10% Fox Watch pet XP', max: 5, base: 3, growth: 1.4, fx: { petxp: 0.1 } },
+  { id: 'show', name: 'Blue Ribbons', desc: '+10% Rosettes from County Show tasks', max: 5, base: 3, growth: 1.4, fx: { rosette: 0.1 } },
+  { id: 'gild', name: 'Gilded Meadow', desc: 'Unlocks the Golden Meadow farm theme', max: 1, base: 6, growth: 1 },
+];
+export const GEN_FX = Object.assign({}, ...GEN_PERKS.filter((p) => p.fx).map((p) => p.fx));   // the effect of one level of each perk, by name
+export const genPerkCost = (p, l) => Math.ceil(p.base * Math.pow(p.growth, l));
+
 // ---- Cosmetics ----
 // Every cosmetic is { id, name, cost (coins), icon }. Cost 0 means everyone owns it.
 export const SLOTS = [
@@ -419,6 +454,8 @@ for (const [season, L] of Object.entries(SEASON_LOOKS)) {
 }
 // only in the Starter Pack (Store)
 HATS.push({ id: 'golden_straw', name: 'Golden Straw Hat', kind: 'straw', tint: { a: '#ffd84a', b: '#c0392b' }, icon: '' });
+// the reward for the "New Generation" achievement (a silver crown with a gold star)
+HATS.push({ id: 'heirloom_crown', name: 'Heirloom Crown', kind: 'starcrown', icon: '' });
 // How each cosmetic is obtained: 'free' (everyone has it), an achievement id, or a price in US cents for an
 // in-app purchase. Cosmetics never change how the game plays. Skill coins are only spent in the skill tree.
 const SRC = {
@@ -436,7 +473,7 @@ const SRC = {
   'pet:none': 'free', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
   'pet:dragon': 299, 'pet:phoenix': 299, 'pet:pegasus': 299, 'pet:unicorn': 299,   // legendary: also earned late in the game (LEGEND_PETS)
   'hat:spacehelm': 'set', 'costume:spacesuit': 'set', 'costume:herosuit': 'set', 'acc:heromask': 'set', 'hat:firehelm': 'set', 'costume:firecoat': 'set', 'hat:strawfloppy': 'set', 'costume:burlap': 'set', 'acc:strawtuft': 'set',
-  'hat:golden_straw': 'starter',
+  'hat:golden_straw': 'starter', 'hat:heirloom_crown': 'gen_2',
   'theme:sunset': 299, 'theme:desert': 299, 'theme:night': 399, 'theme:candy': 499,
 };
 export const ITEMS = { feather: FEATHERS, comb: COMBS, hat: HATS, costume: COSTUMES, acc: ACCS, pet: PETS, theme: THEMES };
@@ -456,7 +493,9 @@ for (const [slotId, list] of Object.entries(ITEMS)) {
 // County Show season looks (filled in at the end of this file): not in ITEMS, so they are never sold, never worn by
 // made-up Collective members and only show in the wardrobe once earned.
 export const SHOW_ITEMS = { feather: [], comb: [], hat: [], costume: [], acc: [], theme: [] };
-export const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id) || (SHOW_ITEMS[slotId] || []).find((x) => x.id === id);
+// Generation looks (filled in at the end of this file): like the Show looks, never sold; earned by reaching generations
+export const GEN_ITEMS = { feather: [], comb: [], hat: [], costume: [], acc: [], theme: [] };
+export const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id) || (SHOW_ITEMS[slotId] || []).find((x) => x.id === id) || (GEN_ITEMS[slotId] || []).find((x) => x.id === id);
 export const DEFAULT_LOOK = { feather: 'classic', comb: 'single', hat: 'none', costume: 'none', acc: 'none', pet: 'none', theme: 'meadow' };
 export const isFree = (slotId, id) => { const it = itemOf(slotId, id); return !!it && it.src === 'free'; };
 export const priceText = (cents) => `A$${(cents / 100).toFixed(2)}`;   // list price; Google Play shows the local price
@@ -529,7 +568,7 @@ export const DAILY_TEMPLATES = [
 ];
 
 // ---- Farm backgrounds: decor placement is seeded so each theme looks the same every run ----
-export const themeDef = (id) => THEMES.find((t) => t.id === id) || SHOW_ITEMS.theme.find((t) => t.id === id) || THEMES[0];
+export const themeDef = (id) => THEMES.find((t) => t.id === id) || SHOW_ITEMS.theme.find((t) => t.id === id) || GEN_ITEMS.theme.find((t) => t.id === id) || THEMES[0];
 
 // ---- Achievements: earning them unlocks cosmetics (or a few skill coins) ----
 // stat: which counter is checked. reward: { slot, id } for a cosmetic, or { coins }.
@@ -569,6 +608,8 @@ export const ACHIEVEMENTS = [
   { id: 'tech_90',   name: 'Egg Accountant',   stat: 'farms',   goal: 90,    reward: { tech: 'counter' } },
   { id: 'tech_95',   name: 'Wind Farm',        stat: 'farms',   goal: 95,    reward: { tech: 'turbine' } },
   { id: 'farms_99',  name: 'Egg Empire',       stat: 'farms',   goal: 99,    reward: { slot: 'theme', id: 'winter', tech: 'robot' } },
+  { id: 'gen_2',     name: 'New Generation',   stat: 'gen',     goal: 2,     reward: { slot: 'hat', id: 'heirloom_crown' } },
+  { id: 'gen_5',     name: 'Dynasty',          stat: 'gen',     goal: 5,     reward: { coins: 150 } },
   { id: 'gold_1',    name: 'Shiny!',           stat: 'goldens', goal: 1,     reward: { slot: 'acc', id: 'bandana' } },
   { id: 'gold_25',   name: 'Gold Digger',      stat: 'goldens', goal: 25,    reward: { slot: 'acc', id: 'shades' } },
   { id: 'daily_7',   name: 'Regular',          stat: 'claims',  goal: 7,     reward: { slot: 'acc', id: 'scarf' } },
@@ -618,7 +659,7 @@ export function techShown(ach, hide) {
 export const STAT_TEXT = {
   total: 'Collect {n} eggs', hatched: 'Hatch {n} chickens', maxCoops: 'Own {n} coops at once', farms: 'Buy {n} farm{s}',
   goldens: 'Find {n} golden egg{s}', claims: 'Claim {n} daily challenge{s}', taps: 'Collect eggs by tapping {n} times',
-  crows: 'Tap the farmhouse {n} times', upgrades: 'Buy {n} upgrades', skills: 'Learn {n} skill levels',
+  crows: 'Tap the farmhouse {n} times', upgrades: 'Buy {n} upgrades', skills: 'Learn {n} skill levels', gen: 'Reach generation {n}',
 };
 
 // ---- Skill tree: spend skill coins. Permanent: it survives buying a new farm. ----
@@ -887,7 +928,20 @@ export const SHOW_LOOKS = SHOW_SETS.map(([name, h, mood, fx], i) => {
   }
 }
 export const showSetOf = (season) => SHOW_LOOKS[(((season - 1) % SHOW.sets) + SHOW.sets) % SHOW.sets];
-export const isShowKey = (key) => { const [slotId, id] = String(key).split(':'); return (SHOW_ITEMS[slotId] || []).some((x) => x.id === id); };
+export const isShowKey = (key) => { const [slotId, id] = String(key).split(':'); return (SHOW_ITEMS[slotId] || []).some((x) => x.id === id); };   // County Show looks: kept by Reset all progress and by the cloud merge
+// Generation looks: one gold-and-colour Feathers and Comb for each generation from 2 (worn beside the season looks),
+// and the Golden Meadow theme from the Generation tree. Generation progress, so Reset all progress takes them back.
+export const isGenKey = (key) => { const [slotId, id] = String(key).split(':'); return (GEN_ITEMS[slotId] || []).some((x) => x.id === id); };
+export const GEN_LOOKS = [];   // GEN_LOOKS[g - 2] = { gen, feather, comb } (ids)
+for (let g = 2; g <= GEN.lookMax; g++) {
+  const h = 45 + ((g - 2) * 47) % 360;   // generation 2 is gold, then the hue turns on
+  const feather = { id: `gen${g}_feathers`, name: `Generation ${g} Feathers`, c: hex(h, 85, 60), acc: hex(h + 150, 75, 42), icon: '', src: 'gen', gen: g };
+  const comb = { id: `gen${g}_comb`, name: `Generation ${g} Comb`, kind: ['single', 'rose', 'spiky'][g % 3], tint: { a: hex(h, 85, 52) }, icon: '', src: 'gen', gen: g };
+  GEN_ITEMS.feather.push(feather); GEN_ITEMS.comb.push(comb);
+  GEN_LOOKS.push({ gen: g, feather: feather.id, comb: comb.id });
+}
+export const GEN_THEME = Object.assign(makeTheme('Golden Meadow', 45, 'day', 'petals'), { src: 'gen', perk: 'gild' });
+GEN_ITEMS.theme.push(GEN_THEME);
 
 // The track. Each tier's reward: { coins, cash (minutes of earnings), xp (pet XP), rush, warp (boosts kept in the bag), item: [slot, id] }.
 // Free: every tier has something, about 80 skill coins in all. Pass: coins on every tier (about 3x the free coins), some more cash and XP, and three looks.
