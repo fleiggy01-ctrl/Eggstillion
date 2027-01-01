@@ -23,6 +23,8 @@ import { dayPhase, houseLights, drawDayNight } from './daynight.js';
 
 const $ = (id) => document.getElementById(id);
 import { initCollective, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js';
+import { initPets, miniActive, stepMini, tapMini, drawMini } from './petui.js';
+import { myName } from './collective.js';
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
@@ -240,7 +242,7 @@ function renderFarm() {
 
   // rooster
   const bob = Math.round(Math.sin(time * 3) * 0.6);
-  drawRooster(ctx, s.look, HOME.x, HOME.y + bob - 8, { t: time, crow: crowT, facing: 1 });
+  drawRooster(ctx, miniActive() && !G.visit ? { ...s.look, pet: 'none' } : s.look, HOME.x, HOME.y + bob - 8, { t: time, crow: crowT, facing: 1 });   // in Fox Watch the pet runs around instead
 
   // chickens walking to their coop
   for (const w of walkers) {
@@ -254,6 +256,7 @@ function renderFarm() {
     drawDayNight(ctx, time, dayPhase(), lights, { x0: -view.ox, x1: view.w - view.ox, y0: -view.oy, y1: view.h - view.oy }, th.fx === 'stars');
   }
 
+  if (!G.visit) drawMini(ctx, time, label);   // Fox Watch, over the farm
   ctx.restore();
   drawFx(th);
   ctx.save(); ctx.translate(view.ox, view.oy);
@@ -387,6 +390,7 @@ function update(dt) {
   time += dt;
   crowT = Math.max(0, crowT - dt);
   tick(dt);
+  stepMini(dt);
   updateCritters(dt);
   const playing = titleEl.classList.contains('hide') && !document.hidden;
   if (playing) G.s.playTime = (G.s.playTime || 0) + dt;   // Me > My stats
@@ -439,6 +443,7 @@ canvas.addEventListener('pointerdown', (e) => {
   unlockAudio();
   const p = toGame(e);
   if (p.x < -view.ox || p.y < -view.oy || p.x > W + view.ox || p.y > H + view.oy) return;
+  if (miniActive()) { tapMini(p); return; }   // Fox Watch: taps go to the foxes
   for (const c of critters) {
     const bx = critterBox(c);
     if (inBox(p, { x: c.x - 3, y: c.y - 3, w: bx.w + 6, h: bx.h + 6 })) {
@@ -597,6 +602,7 @@ function boot() {
   ensureDaily();
   initTabs();
   initCollective();
+  initPets();
   coTick();
   setInterval(() => { if (titleEl.classList.contains('hide')) coTick(); }, 5000);
   initShop();
@@ -643,7 +649,7 @@ function boot() {
 
 // ---------- persistence ----------
 setInterval(save, 10000);
-setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
+setInterval(() => submitScore(String(G.s.seed), myName(), G.s.total), 60000);   // a picked name has passed the name filter
 setInterval(ensureDaily, 30000);
 // weekend event: say so once per weekend, after Play
 setInterval(() => {

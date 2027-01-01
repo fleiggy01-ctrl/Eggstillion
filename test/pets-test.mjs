@@ -1,0 +1,111 @@
+// Pets: rarities, XP from Fox Watch, levels and skill points, pet skills, names, legendary pets, the
+// Collective pet bonus, reporting names, saves, and the new Legend skills. Usage: node test/pets-test.mjs   (prints "pets OK")
+import assert from 'node:assert/strict';
+const RealDate = Date;
+let now = new RealDate(2027, 0, 12, 9, 0, 0).getTime();
+globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(now); } static now() { return now; } };
+const store = {};
+globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+
+const D = await import('../js/data.js');
+const S = await import('../js/state.js');
+const C = await import('../js/collective.js');
+const F = await import('../js/foxgame.js');
+const { G } = S;
+
+for (const it of D.PETS.filter((x) => x.id !== 'none')) {
+  const i = D.petInfo(it.id);
+  assert.ok(i, `${it.id} has pet info`);
+  assert.equal(i.skills.length, D.PET_RARITY[i.rarity].skills, `${it.id} skills for ${i.rarity}`);
+  assert.equal(new Set(i.skills).size, i.skills.length);
+  for (const k of i.skills) assert.ok(D.PET_SKILLS.some((x) => x.id === k), `${it.id}: ${k}`);
+}
+assert.equal(D.petInfo('kitten').rarity, 'normal'); assert.equal(D.petInfo('puppy').rarity, 'normal');
+for (const id of ['parrot', 'hedgehog', 'tortoise']) assert.equal(D.petInfo(id).rarity, 'rare', id);
+for (const lp of D.LEGEND_PETS) { assert.equal(D.petInfo(lp.id).rarity, 'legendary'); assert.equal(D.itemOf('pet', lp.id).price, 299, `${lp.id} A$2.99`); }
+
+G.s = S.newState(); S.recalc();
+assert.equal(S.awardPetXp('done', 800).xp, 0, 'no pet, no XP');
+G.s.owned['pet:kitten'] = 1; G.s.look.pet = 'kitten'; S.recalc();
+const lay0 = G.st.coop[0].interval;
+let r = S.awardPetXp('done', 900);
+assert.equal(r.xp, 100); assert.equal(S.petLevel('kitten'), 2);
+for (let k = 1; k < D.MINI.perDay; k++) S.awardPetXp('great', 2000);
+assert.equal(S.petGamesLeft(), 0);
+assert.equal(S.awardPetXp('great', 2000).xp, 0);
+assert.ok(S.buyPetSkill('kitten', 'guard'));
+assert.equal(S.buyPetSkill('kitten', 'charm'), false, 'not a kitten skill');
+assert.ok(G.st.coop[0].interval < lay0, 'Guard: hens lay faster');
+G.s.look.pet = 'none'; S.recalc(); assert.equal(G.st.coop[0].interval, lay0); G.s.look.pet = 'kitten'; S.recalc();
+assert.equal(S.namePet('kitten', 'sh1t').r, 'bad');
+assert.equal(S.namePet('kitten', 'Whiskers').r, 'ok');
+const pts = S.petPoints('kitten');
+while (S.petPoints('kitten') > 0) S.buyPetSkill('kitten', 'lucky') || S.buyPetSkill('kitten', 'guard');
+assert.equal(S.namePet('kitten', 'Mittens').r, 'points');
+G.s.pets.kitten.lvl++;
+assert.equal(S.namePet('kitten', 'Mittens').r, 'ok');
+assert.equal(S.petPoints('kitten'), 0);
+assert.ok(pts >= 1);
+// the rooster's name
+assert.equal(S.setName('fuuuck').r, 'bad');
+assert.equal(C.myName(), C.publicName());
+assert.equal(S.setName('Sir Clucks').r, 'ok'); assert.equal(C.myName(), 'Sir Clucks');
+// legendary pets
+assert.equal(S.owns('pet', 'dragon'), false);
+G.s.farms = 60; assert.ok(S.owns('pet', 'dragon'), '60 farms earn the Dragon');
+assert.equal(S.owns('pet', 'unicorn'), false);
+G.s.pets.kitten.lvl = 25; assert.ok(S.owns('pet', 'unicorn'), 'a level 25 pet earns the Unicorn');
+assert.equal(S.owns('pet', 'pegasus'), false);
+S.grantProduct('item_pet_pegasus'); assert.ok(S.owns('pet', 'pegasus'), 'bought');
+// Collective: everyone's pets
+G.s.farms = 6; S.recalc();
+assert.ok(C.joinCollective(now));
+G.s.look.pet = 'pegasus'; S.recalc();
+const bots = C.members(now).reduce((a, m) => a + (D.petInfo(m.look.pet) ? D.PET_RARITY[D.petInfo(m.look.pet).rarity].team : 0), 0);
+assert.ok(Math.abs(C.teamPetBonus(now) - (0.03 + bots)) < 1e-9);
+C.coCheck(now);
+C.coSwap(now);
+const v1 = G.st.valueMult;
+G.s.co.petBonus = 0; S.recalc();
+assert.ok(v1 > G.st.valueMult, 'pets help on the Collective farm');
+C.coCheck(now); C.coSwap(now);
+const m = C.members(now)[0], before = C.memberName(m);
+assert.ok(C.reportName(m)); assert.notEqual(C.memberName(m), before); assert.equal(C.reportName(m), false);
+// saves
+S.save();
+const raw = JSON.parse(store[S.SAVE_KEY]);
+raw.pets.kitten = { xp: 5, lvl: 2, sk: { guard: 9, charm: 3 }, name: 'b1tch', renames: 0 };
+raw.name = 'a$$hole';
+store[S.SAVE_KEY] = JSON.stringify(raw);
+S.load();
+assert.equal(G.s.pets.kitten.name, ''); assert.ok(!G.s.pets.kitten.sk.charm); assert.ok(G.s.pets.kitten.sk.guard <= 1);
+assert.equal(G.s.name, 'Rooster');
+assert.ok(G.s.reported.includes(m.id));
+// Legend skills with no cap: open with the Legend branch, get dearer slowly, and work
+{
+  const k = D.SKILLS.find((x) => x.id === 'g_eggs');
+  assert.equal(k.max, Infinity);
+  assert.equal(D.skillCost(k, 0), 60); assert.ok(D.skillCost(k, 20) < 200, 'slow growth');
+  G.s = S.newState(); S.recalc(); G.s.coins = 1e4;
+  assert.equal(S.buySkill('g_eggs'), false, 'Legend is closed before 50 farms');
+  G.s.ach.tech_50 = 1;
+  const v0 = G.st.valueMult;
+  assert.ok(S.buySkill('g_eggs')); assert.ok(Math.abs(G.st.valueMult / v0 - 1.03) < 1e-9);
+  const t0 = G.st.tapBonus; assert.ok(S.buySkill('g_taps')); assert.ok(Math.abs(G.st.tapBonus / t0 - 1.05) < 1e-9);
+  const n0 = G.st.coop[0].eggCap; G.s.skills.g_nest = 10; S.recalc(); assert.ok(G.st.coop[0].eggCap > n0);
+}
+// Fox Watch
+{
+  const g = F.newGame([0, 1, 2, 3, 4, 5], () => 0.5);
+  for (let k = 0; k < 60 * 45 && !g.over; k++) {
+    F.step(g, 1 / 60);
+    const f = F.activeFoxes(g).find((x) => { const p = F.foxAt(g, x); return p.x > 0 && p.x < D.W; });
+    if (f) { const p = F.foxAt(g, f); F.tapAt(g, p.x, p.y - 3); }
+  }
+  assert.ok(g.over); assert.equal(g.result, 'great', `a perfect player scores high (${g.score})`);
+  const g2 = F.newGame([0], () => 0.3);
+  while (!g2.over) F.step(g2, 1 / 30);
+  assert.equal(g2.result, 'fail'); assert.ok(g2.t < D.MINI.secs);
+  assert.ok(F.tapAt(F.newGame(), -50, -50).miss);
+}
+console.log('pets OK');

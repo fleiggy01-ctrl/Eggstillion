@@ -96,7 +96,7 @@ assert.ok(G.st.valueMult > 1, 'farm bonus');
 for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap', 'farm', 'starter', 'daily', 'co', 'set'].includes(it.src), `${slot}:${it.id} source`);
 for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'set')) assert.ok(D.COSTUME_SETS.some((st) => st.id === it.set && st.grants.some(([, id]) => id === it.id)), `full costume for ${it.id}`);
 for (const st of D.COSTUME_SETS) assert.ok(st.price === 499 && st.grants.length >= 2, `${st.id}: A$4.99, two or more pieces`);
-for (const p of D.PRODUCTS) assert.ok(p.slot === 'theme' ? true : p.price === 149, `${p.id}: single looks are A$1.49`);
+for (const p of D.PRODUCTS) assert.ok(p.slot === 'theme' ? true : D.LEGEND_PETS.some((lp) => p.item === lp.id && p.slot === 'pet') ? p.price === 299 : p.price === 149, `${p.id}: single looks are A$1.49, legendary pets A$2.99`);
 for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'co')) assert.ok(D.CO_OUTFITS.some((o) => o.wins === it.wins && o.items.some(([, id]) => id === it.id)), `Collective outfit for ${it.id}`);
 for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'ach')) assert.ok(D.ACHIEVEMENTS.some((a) => a.id === it.ach && a.reward.id === it.id), `achievement for ${it.id}`);
 for (const a of D.ACHIEVEMENTS) if (a.reward.slot) assert.equal(D.itemOf(a.reward.slot, a.reward.id).src, 'ach', `${a.id} rewards an achievement item`);
@@ -133,7 +133,7 @@ assert.equal(D.ITEMS.feather.filter((f) => f.src === 'free').length, 5, 'five st
   G.s.ads.day = '2000-01-01'; assert.equal(adsLeftToday(), D.ADS.perDay, 'new day resets the limit');
 }
 // skill tree: costs rise by level and tier, prerequisites gate, effects apply
-for (const k of D.SKILLS) for (let l = 0; l < k.max - 1; l++) assert.ok(D.skillCost(k, l + 1) > D.skillCost(k, l), `${k.id} levels cost more`);
+for (const k of D.SKILLS) for (let l = 0; l < Math.min(k.max, 80) - 1; l++) assert.ok(D.skillCost(k, l + 1) > D.skillCost(k, l), `${k.id} levels cost more`);
 for (const k of D.SKILLS) if (k.req) { const p = D.SKILLS.find((x) => x.id === k.req[0]); assert.ok(p && k.req[1] <= p.max && k.tier >= p.tier, `${k.id} prerequisite`); }
 assert.ok(D.SKILLS.length >= 35, 'extensive tree');
 fresh(); G.s.coins = 1000;
@@ -436,7 +436,7 @@ while (t < maxMin * 60) {
       let bought = false;
       if (G.s.cash >= nextFarmCost() && G.s.farms < D.BUYABLE_FARMS) { buyFarm(); bought = true; }
       for (const k of D.SKILLS) { while (buySkill(k.id)) bought = true; }
-      if (!treeDone && skillLevels() === D.SKILLS.reduce((a, k) => a + k.max, 0)) { treeDone = true; log.push(`${(t / 3600).toFixed(1)}h SKILL TREE COMPLETE at farm ${G.s.farms}`); }
+      if (!treeDone && D.SKILLS.every((k) => !isFinite(k.max) || (G.s.skills[k.id] || 0) >= k.max)) { treeDone = true; log.push(`${(t / 3600).toFixed(1)}h SKILL TREE COMPLETE at farm ${G.s.farms}`); }
       bought = buyCoop() || bought;
       for (const u of ['autocollect', 'autohatch', 'batch', 'hatch', 'market', 'collector']) bought = buyHouseUpgrade(u) || bought;
       G.s.coops.forEach((c, i) => { if (c.own) { bought = buyCoopUpgrade(i, 'cap') || bought; bought = buyCoopUpgrade(i, 'speed') || bought; } });

@@ -11,7 +11,7 @@ export const GAME = {
   helpUrl: 'https://bustedpluggerstudios.com/eggstillion/help.html', // answers to common questions
 };
 // Build number: bump it with versionCode in android/app/build.gradle for every Play upload.
-export const BUILD = 1;
+export const BUILD = 2;
 // "What's new" after an update (shown once, to players who already had a farm). [icon, text]
 // Build 1 is the big rebuild, so players of the old web version see what changed.
 export const WHATS_NEW = [
@@ -22,6 +22,12 @@ export const WHATS_NEW = [
     ['star', 'Day and night follow your clock, with lit windows and fireflies after dark.'],
     ['check', 'Save backups, autosaves, and Reset now keeps what you bought in the Store.'],
     ['me', 'My stats: see your farming life in the Me tab.'],
+  ] },
+  { build: 2, items: [
+    ['paw', 'Pets! Play Fox Watch (Me > Rooster > Pets) to level your pet up and learn pet skills.'],
+    ['star', 'Four legendary pets to earn late in the game, or find in the Store.'],
+    ['flock', 'Pick the name other players see, name your pet, and report unkind names.'],
+    ['skills', 'Three new Legend skills with no level cap in the Skill Tree.'],
   ] },
 ];
 
@@ -234,7 +240,51 @@ export const PETS = [
   { id: 'bunny',    name: 'Bunny',    icon: '' },
   { id: 'hedgehog', name: 'Hedgehog', icon: '' },
   { id: 'tortoise', name: 'Tortoise', icon: '' },
+  // 2 Jan: legendary pets, earned late in the game or A$2.99 each in the Store
+  { id: 'dragon',   name: 'Dragon',   icon: '' },
+  { id: 'phoenix',  name: 'Phoenix',  icon: '' },
+  { id: 'pegasus',  name: 'Pegasus',  icon: '' },
+  { id: 'unicorn',  name: 'Unicorn',  icon: '' },
 ];
+// Legendary pets: how each is earned (or buy it in the Store)
+export const LEGEND_PETS = [
+  { id: 'dragon', earn: { farms: 60 } },
+  { id: 'phoenix', earn: { farms: 99 } },
+  { id: 'pegasus', earn: { coWins: 25 } },
+  { id: 'unicorn', earn: { petLevel: 25 } },
+];
+// ---- Pets: Fox Watch, pet levels and pet skills (2 Jan) ----
+// Every pet has a rarity. Normal pets learn 2 skills, rare pets 3 and legendary pets 4. A worn pet's skills
+// work on the farm, and every member's pet adds a little to everyone's Collective farm (team).
+export const PET_RARITY = {
+  normal: { name: 'Normal', skills: 2, team: 0.01 },
+  rare: { name: 'Rare', skills: 3, team: 0.02 },
+  legendary: { name: 'Legendary', skills: 4, team: 0.03 },
+};
+export const PET_SKILL_MAX = 10;   // each pet skill goes to level 10; per: the effect of one level
+export const PET_SKILLS = [
+  { id: 'guard', name: 'Guard', desc: 'Keeps foxes away: hens lay 2% faster', per: 0.02 },
+  { id: 'charm', name: 'Charmer', desc: 'Buyers love it: eggs sell for 3% more', per: 0.03 },
+  { id: 'farmhand', name: 'Farmhand', desc: 'Helps carry eggs: +4% egg storage in nests', per: 0.04 },
+  { id: 'warm', name: 'Warm Fur', desc: 'Keeps the eggs cosy: hatch 2% faster', per: 0.02 },
+  { id: 'tapper', name: 'Helping Paw', desc: '+5% cash when you tap a coop', per: 0.05 },
+  { id: 'lucky', name: 'Lucky Paws', desc: 'Golden eggs turn up 3% more often', per: 0.03 },
+  { id: 'cosy', name: 'Cosy Coops', desc: '+2% chicken space in every coop', per: 0.02 },
+  { id: 'quick', name: 'Egg Fetcher', desc: 'Egg Collector works 3% faster', per: 0.03 },
+];
+const PET_TABLE = {
+  kitten: ['normal', ['guard', 'lucky']], puppy: ['normal', ['guard', 'farmhand']],
+  parrot: ['rare', ['charm', 'lucky', 'tapper']], bunny: ['rare', ['warm', 'cosy', 'farmhand']],
+  hedgehog: ['rare', ['guard', 'quick', 'charm']], tortoise: ['rare', ['cosy', 'warm', 'quick']],
+  dragon: ['legendary', ['guard', 'warm', 'charm', 'tapper']], phoenix: ['legendary', ['warm', 'lucky', 'charm', 'quick']],
+  pegasus: ['legendary', ['quick', 'farmhand', 'guard', 'lucky']], unicorn: ['legendary', ['lucky', 'charm', 'cosy', 'farmhand']],
+};
+export const PET_IDS = Object.keys(PET_TABLE);
+export const petInfo = (id) => { const r = PET_TABLE[id]; return r ? { id, name: PETS.find((p) => p.id === id).name, rarity: r[0], skills: r[1] } : null; };
+// Fox Watch: the mini game. XP from the first MINI.perDay games each AEST day. Failing gives half the XP;
+// a score of 1.5x what a casual player usually gets (test/fox-sim.mjs) gives 1.5x.
+export const MINI = { secs: 40, lives: 10, xp: 100, perDay: 5, fail: 0.5, great: 1.5, casual: 1270 };   // casual: test/fox-sim.mjs (2 Jan)
+export const petXpFor = (L) => 100 + 50 * (L - 1);   // XP from level L to L + 1; every level gives one pet skill point
 // Themes recolour the whole farm. fx: weather or sky particles drawn on top.
 export const THEMES = [
   { id: 'meadow', name: 'Green Meadow',    icon: '🌿', fx: 'none',   sky: ['#7ec8f0', '#bfe6f5'], g1: '#5fa341', g2: '#548f38', path: '#c9a063', path2: '#b08a50', fence: '#d8b878', wall: '#b98a50', roof: '#b03a2e', cwall: '#c89a5a', croof: '#a84030', flower: '#f4d03f', sun: '#fff3a0', tree: '#2f7d32' },
@@ -355,6 +405,7 @@ const SRC = {
   'costume:tuxedo': 149, 'costume:cape': 149, 'costume:pirate': 149, 'costume:armor': 149,
   'acc:monocle': 149, 'acc:phones': 149, 'acc:medal': 149,
   'pet:none': 'free', 'pet:kitten': 'hatch_100k', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
+  'pet:dragon': 299, 'pet:phoenix': 299, 'pet:pegasus': 299, 'pet:unicorn': 299,   // legendary: also earned late in the game (LEGEND_PETS)
   'hat:spacehelm': 'set', 'costume:spacesuit': 'set', 'costume:herosuit': 'set', 'acc:heromask': 'set', 'hat:firehelm': 'set', 'costume:firecoat': 'set', 'hat:strawfloppy': 'set', 'costume:burlap': 'set', 'acc:strawtuft': 'set',
   'hat:golden_straw': 'starter',
   'theme:sunset': 299, 'theme:desert': 299, 'theme:night': 399, 'theme:candy': 499,
@@ -577,8 +628,12 @@ export const SKILLS = [
   { id: 'g_lay', b: 'legend', tier: 5, name: 'Clockwork Hens',   desc: 'Hens lay 4% faster',                 max: 10, mul: { lay: 0.96 } },
   { id: 'g_farm', b: 'legend', tier: 6, name: 'Empire Builder',  desc: '+1% to every farm bonus',            max: 10, add: { farmb: 0.01 }, req: ['g_val', 3] },
   { id: 'g_coin', b: 'legend', tier: 6, name: 'Golden Ledger',   desc: '+1 coin when you buy a new farm',    max: 5,  add: { farmcoins: 1 }, req: ['g_lay', 3] },
+  // 2 Jan: Legend skills with no level cap that get dearer slowly (base, growth), so late-game coins always have a use
+  { id: 'g_eggs', b: 'legend', tier: 5, name: 'Eternal Eggs',     desc: 'Egg cash x1.03 per level',           max: Infinity, mul: { cashx: 1.03 }, base: 60, growth: 1.05 },
+  { id: 'g_taps', b: 'legend', tier: 5, name: 'Legendary Taps',   desc: 'Cash when you tap a coop x1.05 per level', max: Infinity, mul: { tapx: 1.05 }, base: 60, growth: 1.05 },
+  { id: 'g_nest', b: 'legend', tier: 5, name: 'Bottomless Nests', desc: '+5% egg storage in nests per level', max: Infinity, add: { nest: 0.05 }, base: 60, growth: 1.05 },
 ];
-export const skillCost = (s, lvl) => Math.ceil(TIER_COST[s.tier] * Math.pow(1.24, lvl)) + lvl;
+export const skillCost = (s, lvl) => (s.base ? Math.min(1e15, Math.ceil(s.base * Math.pow(s.growth, lvl))) : Math.ceil(TIER_COST[s.tier] * Math.pow(1.24, lvl)) + lvl);
 
 // ---- Skill coin packs (in-app purchases, consumable). Prices in Australian cents, as on Spudillion's shop. ----
 // The ladder follows the usual store price points (US$0.99, 1.99, 4.99, 9.99, 19.99, 49.99) and is sized against
