@@ -503,3 +503,4 @@ body.minigame #tabs, body.minigame #coopbar, body.minigame #farmbar, body.miniga
 .btns .report { padding: 4px 6px; min-width: 0; }
 .btns .report .pi { width: 12px; height: 12px; }
 .petrow.notyet canvas, .petrow.notyet .info { opacity: .7; }
+body.minigame #alert, body.minigame #boostchip { visibility: hidden; }
