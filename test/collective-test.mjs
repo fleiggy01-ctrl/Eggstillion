@@ -123,4 +123,31 @@ assert.ok(C.publicName().split(' ').length === 2);
 
 // leaving and deleting the account
 assert.ok(C.deleteAccount()); assert.equal(G.s.co, null); assert.equal(G.s.coWins, 50, 'wins stay on the phone');
+// collection day: farming runs Monday to Saturday (AEST); Sunday shows the result and lets players collect
+{
+  const mon = D.weekStart(D.weekOf(new RealDate(2027, 1, 1, 12).getTime()));   // a Monday 00:00 AEST
+  G.s.farms = Math.max(G.s.farms, D.CO.unlockFarms); S.recalc();
+  assert.ok(C.joinCollective(mon + 3600e3));
+  const c = G.s.co, sat = mon + 5 * 86400e3 + 12 * 3600e3, sun = mon + 6 * 86400e3 + 3600e3, nextMon = mon + 7 * 86400e3 + 3600e3;
+  assert.equal(C.coCheck(sat).settled, null, 'Saturday: still farming');
+  const m0 = C.members(sat)[0];
+  assert.equal(C.memberEggs(m0, sun), C.memberEggs(m0, D.farmEnd(c.week) + 5 * 3600e3), 'members stop at Saturday midnight');
+  C.coSwap(sat); assert.ok(S.onCoFarm());
+  c.playT = D.CO.minPlay;
+  const r = C.coCheck(sun);
+  assert.ok(r.settled && r.settled.sentHome, 'Sunday: the week settles and the player goes home');
+  assert.ok(!S.onCoFarm() && C.collecting());
+  assert.equal(C.coSwap(sun), null, 'the Collective farm is closed on collection day');
+  assert.equal(C.sendBoost(m0.id, 'frenzy', true, sun).r, 'closed', 'no boosts on collection day');
+  assert.equal(C.votesOpen(sun), false, 'no votes on collection day');
+  assert.equal(C.coCheck(sun + 3600e3).settled, null, 'settles once');
+  const w0 = c.week; C.coCheck(nextMon);
+  assert.equal(G.s.co.week, w0 + 1); assert.ok(!C.collecting(), 'Monday: a new week'); assert.equal(G.s.co.eggs, 0);
+  assert.ok(C.coSwap(nextMon) !== undefined && S.onCoFarm(), 'the farm opens again'); C.coSwap(nextMon);
+  // a player away all Sunday still gets the week settled, then the new week
+  const w1 = G.s.co.week; G.s.co.playT = D.CO.minPlay;
+  const r2 = C.coCheck(D.weekStart(w1 + 1) + 7200e3);
+  assert.ok(r2.settled && G.s.co.week === w1 + 1 && !C.collecting());
+  C.leaveCollective();
+}
 console.log('collective OK');

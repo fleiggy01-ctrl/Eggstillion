@@ -95,3 +95,8 @@ Send Kiro anything that looks wrong, with the phone model.
 ## Smaller fixes (1 Jan)
 - [ ] Start a rewarded ad and close it before the end: the message says to watch the whole ad (not "could not play"), and no reward is given.
 - [ ] In a Collective, Reset all progress: the Collective menu still shows your group with **Leave**.
+
+## Collection day (1 Jan)
+- [ ] Monday to Saturday the Collective menu says "Farming ends in …". At Saturday midnight (AEST) the week's result pops up and you are moved back to your own farm.
+- [ ] On Sunday the menu says "Collection day", the Collective farm can't be entered, there are no Boost or Vote buttons, and a won DNA Boost can be picked.
+- [ ] On Monday a fresh Collective farm opens.

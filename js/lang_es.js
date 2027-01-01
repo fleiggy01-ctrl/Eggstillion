@@ -859,7 +859,7 @@ export const LANG_ES = {
   "In a Collective, {0} to {1} farmers share a weekly egg goal. Everyone farms a fresh Collective farm, sends each other boosts, and the whole group wins a DNA Boost for their own farms.": "En un colectivo, de {0} a {1} granjeros comparten una meta semanal de huevos. Cada uno cuida una granja colectiva nueva, se envían mejoras y todo el grupo gana una Mejora de ADN para sus propias granjas.",
   "Join a Collective": "Unirse a un colectivo",
   "Team up with {0} to {1} other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level {2} that can grow to level {3}. Your skills and DNA Boosts work there too.": "Únete a {0} a {1} granjeros más para una meta semanal de huevos. Cada uno recibe una granja colectiva nueva en el nivel {2} que puede crecer hasta el nivel {3}. Tus talentos y Mejoras de ADN también funcionan allí.",
-  "When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.": "Si los huevos del grupo llegan a la meta antes del domingo por la noche, todos ganan una Mejora de ADN: un bono permanente para sus propias granjas. Envíense una mejora gratis al día, o más con monedas de talento. Además ganas un atuendo completo para tu gallo con {0} y {1} victorias.",
+  "When the group's eggs reach the goal by Saturday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.": "Si los huevos del grupo llegan a la meta antes del sábado por la noche, todos ganan una Mejora de ADN: un bono permanente para sus propias granjas. Envíense una mejora gratis al día, o más con monedas de talento. Además ganas un atuendo completo para tu gallo con {0} y {1} victorias.",
   "Other players will see you as": "Los demás jugadores te verán como",
   "Week ends in {0} {1}": "La semana termina en {0} {1}",
   "Week ends in {0}": "La semana termina en {0}",
@@ -1000,6 +1000,16 @@ export const LANG_ES = {
   "New farm started": "Nueva granja iniciada",
   "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.": "No se pudo leer tu partida y no había copia de seguridad, así que empezó una granja nueva. Si usas el guardado en la nube, inicia sesión en Google Play Juegos en Ajustes para recuperar tu granja.",
   "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "El juego no pudo guardar. Puede que el almacenamiento del teléfono esté lleno: libera algo de espacio para conservar tu granja.",
+  "Farming ends in {0} {1}": "La cosecha termina en {0} {1}",
+  "Collection day: the next week starts in {0} {1}": "Día de recogida: la próxima semana empieza en {0} {1}",
+  "The group reached the goal this week!": "¡El grupo alcanzó la meta esta semana!",
+  "The group did not reach the goal this week.": "El grupo no alcanzó la meta esta semana.",
+  "Farming is over for this week, so you are back on your own farm.": "La cosecha terminó por esta semana, así que volviste a tu propia granja.",
+  "Farming runs Monday to Saturday (Australian eastern time), and Sunday is collection day.": "Se cosecha de lunes a sábado (hora del este de Australia) y el domingo es el día de recogida.",
+  "Sunday is collection day. The Collective farm opens again on Monday.": "El domingo es el día de recogida. La granja colectiva vuelve a abrir el lunes.",
+  "The Collective week is over": "La semana del colectivo terminó",
+  "Sunday is collection day. A fresh Collective farm opens on Monday. Good luck next week!": "El domingo es el día de recogida. El lunes abre una granja colectiva nueva. ¡Suerte la próxima semana!",
+  "The Collective collected [i0] <1>{0}</1> of {1} eggs, not quite enough.": "El colectivo reunió [i0] <1>{0}</1> de {1} huevos, no fue suficiente.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {

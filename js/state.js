@@ -2,7 +2,7 @@
 import {
   BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
-  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
+  farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
 } from './data.js';
 import { rng, dayKey, setNumberStyle } from './util.js';
 
@@ -206,7 +206,7 @@ function collect(i, manual = false) {
   c.eggs -= n;
   G.s.cash += cash;
   G.s.total += n;
-  if (onCoFarm()) G.s.co.eggs += n;   // eggs on the Collective farm count toward the group's weekly goal
+  if (onCoFarm() && Date.now() < farmEnd(G.s.co.week)) G.s.co.eggs += n;   // eggs on the Collective farm count toward the group's weekly goal (Monday to Saturday)
   dailyAdd('eggs', n);
   return { n, cash };
 }
@@ -633,7 +633,9 @@ export function boostShare(from, to, boosts) {
 export function applyOffline(now = Date.now(), since = null) {
   const s = G.s, from = since !== null ? since : Math.max(Number(s.lastSeen) || now, s.maxNow || 0);
   s.lastSeen = now;
-  const elapsed = Math.min((now - from) / 1000, G.st.awayCap || OFFLINE_CAP_SEC);
+  // on the Collective farm, time away only counts until farming ends on Saturday night
+  const coEnd = onCoFarm() ? farmEnd(s.co.week) : Infinity;
+  const elapsed = Math.max(0, Math.min((Math.min(now, coEnd) - from) / 1000, G.st.awayCap || OFFLINE_CAP_SEC));
   // the farm at its normal rates: the multipliers in G.st may belong to boosts that ended while away
   const keep = [s.boostUntil, s.rushUntil, s.co && s.co.frenzyUntil];
   s.boostUntil = 0; s.rushUntil = 0; if (s.co) s.co.frenzyUntil = 0;
@@ -817,7 +819,8 @@ function sanitizeCo() {
     return { cash: fix(f.cash), coops, hu: f.hu && typeof f.hu === 'object' ? f.hu : {}, farms: Math.floor(fix(f.farms, 0, CO.maxLevel)), sel: Math.floor(fix(f.sel, 0, MAX_COOPS - 1)) };
   };
   c.other = farm(c.other);
-  c.active = !!c.active;
+  c.active = !!c.active; c.settled = !!c.settled;
+  if (!c.result || typeof c.result !== 'object') c.result = null;
   if (c.active) s.farms = Math.floor(Math.min(s.farms, CO.maxLevel));
   for (const k of ['eggs', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined', 'playT']) c[k] = fix(c[k]);
   c.picks = Math.floor(Math.min(c.picks, 52));
