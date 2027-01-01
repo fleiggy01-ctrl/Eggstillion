@@ -14355,10 +14355,11 @@ function farmName(n) {
 // With all 100 farms owned the rooster can hand the farms down to its chick: the farm run starts over from farm 1
 // (cash, coops, farmhouse upgrades, farm count) and everything else stays (skills, looks, pets, the Show, the Collective).
 // Each generation pays a lasting egg cash multiplier and Golden Feathers for the Generation tree. Every number is tuned
-// with test/playtest.mjs (a hardcore player: run 2 takes about 55% of run 1's time, later runs keep getting a little faster).
+// with test/playtest.mjs (hardcore bot: run 2 takes about 53% of run 1's time, run 3 about 32%, then it settles near 10-15%).
 const GEN = {
-  // A later run is already much faster without any bonus (skills, breeds, Egg Jar and coins stay), so the multiplier is small
-  // and farms pay only part of their skill coins again (coins are what made run 3 on fall to 10% of run 1 in test/playtest.mjs).
+  // A later run is already much faster with no bonus at all (skills, Legend skills, breeds and the Egg Jar stay, and every run's
+  // farms pay about 15,000 skill coins, which buy endless Legend levels). With mult 2.4 and all coins, run 2 took 28% of run 1
+  // and run 3 on fell to 10%. So the multiplier is small and later runs get only part of the farm coins back.
   mult: 1.2,             // egg cash multiplier per generation after the first: generation g pays mult^(g-1), like FARM_BONUS
   coinShare: 0.2,        // share of a farm's skill coins paid in generation 2 and on (the first run pays all of them)
   feathersBase: 8,       // Golden Feathers for finishing generation g: feathersBase + feathersStep * (g - 1)
