@@ -28,10 +28,15 @@ Regenerate this table with `node tools/products.mjs`.
 | `starter_pack` | Non-consumable | A$4.99 | Starter Pack: egg cash x2 forever, plus the Golden Straw Hat |
 | `egg_jar` | Consumable | A$2.99 | Egg Jar: opens the jar of skill coins saved up while playing (needs 60) |
 | `pro_farmer` | Non-consumable | A$7.99 | Pro Farmer: ad rewards without the ads, double earnings while away |
+| `show_pass` | Consumable | A$4.99 | Show Pass: the paid County Show track for the current 4-week season (extra skill coins and 3 season looks) |
 | `set_astronaut` | Non-consumable | A$4.99 | Astronaut costume: Space Helmet, Space Suit |
 | `set_superhero` | Non-consumable | A$4.99 | Superhero costume: Superhero Suit, Hero Mask |
 | `set_firefighter` | Non-consumable | A$4.99 | Firefighter costume: Firefighter Helmet, Firefighter Coat |
 | `set_scarecrow` | Non-consumable | A$4.99 | Scarecrow costume: Floppy Straw Hat, Scarecrow Burlap, Straw Tufts |
+| `season_christmas` | Non-consumable | A$8.99 | Christmas pack: Christmas Farm, Festive Beanie, Christmas Sweater, Jingle Bells, Pegasus |
+| `season_easter` | Non-consumable | A$8.99 | Easter pack: Easter Farm, Pastel Bunny Ears, Spring Overalls, Easter Bow Tie, Unicorn |
+| `season_halloween` | Non-consumable | A$8.99 | Halloween pack: Halloween Farm, Witch Hat, Spooky Cape, Pumpkin Scarf, Dragon |
+| `season_summer` | Non-consumable | A$8.99 | Summer pack: Summer Beach Farm, Beach Straw Hat, Beach Shirt, Summer Shades, Phoenix |
 | `item_feather_rosy` | Non-consumable | A$1.49 | Rosy Pink |
 | `item_feather_mint` | Non-consumable | A$1.49 | Mint |
 | `item_feather_royal` | Non-consumable | A$1.49 | Royal Purple |
@@ -76,14 +81,10 @@ Regenerate this table with `node tools/products.mjs`.
 | `item_pet_bunny` | Non-consumable | A$1.49 | Bunny |
 | `item_pet_hedgehog` | Non-consumable | A$1.49 | Hedgehog |
 | `item_pet_tortoise` | Non-consumable | A$1.49 | Tortoise |
-| `season_christmas` | Non-consumable | A$8.99 | Christmas pack: Christmas Farm theme, Festive Beanie, Christmas Sweater, Jingle Bells and the legendary Pegasus (11-25 Dec) |
-| `season_easter` | Non-consumable | A$8.99 | Easter pack: Easter Farm theme, Pastel Bunny Ears, Spring Overalls, Easter Bow Tie and the legendary Unicorn (14 days before Easter to Easter Monday) |
-| `season_halloween` | Non-consumable | A$8.99 | Halloween pack: Halloween Farm theme, Witch Hat, Spooky Cape, Pumpkin Scarf and the legendary Dragon (17-31 Oct) |
-| `season_summer` | Non-consumable | A$8.99 | Summer pack: Summer Beach Farm theme, Beach Straw Hat, Beach Shirt, Summer Shades and the legendary Phoenix (17 Nov-31 Dec) |
-| `item_pet_dragon` | Non-consumable | A$2.99 | Dragon (legendary pet; also earned by buying 60 farms) |
-| `item_pet_phoenix` | Non-consumable | A$2.99 | Phoenix (legendary pet; also earned by buying 99 farms) |
-| `item_pet_pegasus` | Non-consumable | A$2.99 | Pegasus (legendary pet; also earned with 25 Collective wins) |
-| `item_pet_unicorn` | Non-consumable | A$2.99 | Unicorn (legendary pet; also earned when a pet reaches level 25) |
+| `item_pet_dragon` | Non-consumable | A$2.99 | Dragon |
+| `item_pet_phoenix` | Non-consumable | A$2.99 | Phoenix |
+| `item_pet_pegasus` | Non-consumable | A$2.99 | Pegasus |
+| `item_pet_unicorn` | Non-consumable | A$2.99 | Unicorn |
 | `item_theme_sunset` | Non-consumable | A$2.99 | Golden Sunset |
 | `item_theme_desert` | Non-consumable | A$2.99 | Desert Ranch |
 | `item_theme_night` | Non-consumable | A$3.99 | Starry Night |
@@ -116,6 +117,16 @@ Regenerate this table with `node tools/products.mjs`.
   (300 to start). Each Google transaction pays out once.
 - **Pro Farmer** (`pro_farmer`, non-consumable, A$7.99): ad rewards straight away without watching the ad (the same
   10 a day), and time away earns double. Restore purchases brings it back.
+- **Show Pass** (`show_pass`, consumable, A$4.99): the paid row of the County Show for the current 4-week season (extra skill
+  coins on every tier, about 3x the free row's, and three exclusive season looks). It is a consumable because it lasts one
+  season. The game records it as `purchases.show_pass_<season>` and the Google order id in `credited`, exactly once per order
+  (`creditShowPass` in `js/state.js`). The season is the one the order was made in (RevenueCat's `purchaseDate`), so a restore
+  on a new phone puts each pass back on its own season. Buying mid-season opens every paid tier already reached. When a season
+  ends, everything reached and not yet claimed (free and paid) is given automatically at the next start, with one summary
+  popup. Rosettes never come from ads, and the free row is complete without the pass. Reset all progress and new farms keep
+  the Show progress, the pass and the season looks; the cloud merge keeps the higher Rosettes of the same season and every
+  claim and pass from both saves (`mergeShow` in `js/cloud.js`). In Play Console create it as a **consumable** in-app product
+  (`node tools/play-products.mjs --only show_pass --apply`).
 - **Daily shop** (Store > Today): one farm theme (A$4.99) and three looks (A$1.49 each) a day, new at midnight AEST,
   from 12 themes and 24 looks (`daily_*`, `DAILY_LOOKS` in `js/data.js`) that are only sold there. Owned ones are
   skipped and the next in the rotation takes their place, so nothing is offered twice; buying checks the day again.

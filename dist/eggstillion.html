@@ -516,6 +516,70 @@ body.minigame #tabs, body.minigame #coopbar, body.minigame #farmbar, body.miniga
 .petrow.notyet canvas, .petrow.notyet .info { opacity: .7; }
 body.minigame #alert, body.minigame #boostchip { visibility: hidden; }
 #petpanel .petrow canvas.pv { width: 40px; height: 36px; }
+
+/* County Show: the ribbon button and its drop-down panel share the look of the Collective and Pets menus */
+#showbtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 0; position: relative; }
+#showbtn[hidden] { display: none; }
+#showbtn .ico, #showbtn img { width: 20px; height: 20px; }
+#showbtn.on { border-color: var(--accent); background: #6d5030; }
+#showbtn.codot::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e04a3a; box-shadow: 0 0 0 2px #2a1a10; animation: copulse 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { #showbtn.codot::after { animation: none; } }
+#showpanel { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--panel); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; border-bottom: 0 solid var(--line); }
+#showpanel.open { max-height: 100%; padding: 6px 8px 8px; border-bottom-width: 3px; }
+#showpanel .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--panel); padding: 4px 0; z-index: 2; }
+#showpanel .cohead b { font-size: 16px; }
+#showpanel .cohead small { color: var(--dim); flex: 1; }
+#showpanel .cox { margin-left: auto; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); display: grid; place-items: center; }
+#showpanel .big { width: 100%; margin: 6px 0; font-size: 16px; padding: 9px; }
+#showpanel .row { padding: 4px 6px; margin-bottom: 4px; }
+#showpanel .cobar { height: 22px; margin: 4px 0; }
+#showpanel .cobar em { font-size: 13px; line-height: 21px; }
+#showpanel .tag { flex: none; font-weight: 800; color: #ffd84a; font-size: 13px; }
+#showpanel .row.done .tag { color: var(--dim); }
+.showtrack { overflow-x: auto; margin: 6px -8px; padding: 0 8px 6px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.tgrid { display: flex; gap: 4px; width: max-content; }
+.tcol { display: flex; flex-direction: column; gap: 4px; width: 54px; }
+.tcol.tlab { width: 40px; position: sticky; left: 0; z-index: 1; background: var(--panel); }
+.tnum { text-align: center; font-size: 12px; font-weight: 800; color: var(--dim); height: 16px; line-height: 16px; }
+.tcol.on .tnum { color: #ffd84a; }
+.tname { height: 64px; display: grid; place-items: center; font-size: 12px; font-weight: 800; border-radius: 6px; background: var(--panel2); }
+.tname.pass { background: #4a3a6a; }
+.tcell { height: 64px; padding: 2px; border: 2px solid var(--line); border-radius: 6px; background: var(--panel2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 11px; font-weight: 700; position: relative; color: inherit; }
+.tcell.paid { background: #3e3458; }
+.tcell span { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+.tcell .pi { width: 12px; height: 12px; }
+.tcell canvas.pv { width: 24px; height: 30px; }
+.tcell .swatch { width: 34px; height: 22px; border-radius: 3px; }
+.tcell.far { opacity: .55; }
+.tcell.claimed { opacity: .6; }
+.tcell.nopass { opacity: .8; }
+.tcell.ready { border-color: #ffd84a; background: #6d5a2a; animation: tpulse 1.2s ease-in-out infinite; }
+@keyframes tpulse { 50% { box-shadow: 0 0 0 2px #ffd84a; } }
+.tcell .tick { position: absolute; right: 1px; bottom: 1px; display: block; line-height: 0; }
+.tcell .tick .pi { width: 12px; height: 12px; }
+@media (prefers-reduced-motion: reduce) { .tcell.ready { animation: none; } }
+.showlooks { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 4px; }
+.showlooks .look { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 2px; border: 2px solid var(--line); border-radius: 6px; background: var(--panel2); font-size: 11px; }
+.showlooks .look.paid { background: #3e3458; }
+.showlooks .look b { font-size: 11px; line-height: 1.1; }
+.showlooks .look small { color: var(--dim); }
+.showlooks .look canvas.pv { width: 48px; height: 60px; }
+.showlooks .look .swatch { width: 48px; height: 40px; border-radius: 4px; margin: 10px 0; }
+#showpanel .passbox { margin-top: 8px; border-color: #7a5aa8; }
+.breedset { margin-bottom: 8px; }
+.breedset.full .branch { color: #ffd84a; }
+.breedgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.breedcell { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 2px; border: 2px solid var(--line); border-radius: 6px; background: var(--panel2); min-width: 0; }
+.breedcell b { font-size: 11px; line-height: 1.1; overflow-wrap: anywhere; }
+.breedcell small { font-size: 10px; color: var(--dim); }
+.breedcell canvas.breedhen { width: 100%; max-width: 56px; image-rendering: pixelated; }
+.breedcell.got { border-color: var(--accent); }
+/* three buttons in the farm bar: a little tighter on narrow phones so "Next farm" keeps its price */
+@media (max-width: 360px) {
+  #farmbar { gap: 4px; padding: 4px 5px; }
+  #farmname { max-width: 30%; }
+  :is(#cobtn, #petbtn, #showbtn) { width: 30px; }
+}
 </style>
 </head>
 <body>
@@ -534,9 +598,10 @@ body.minigame #alert, body.minigame #boostchip { visibility: hidden; }
         <span id="farmname">Humble Henhouse Farm</span>
         <div class="bar"><i id="farmfill"></i><em id="farmpct"></em></div>
         <button id="petbtn" type="button" aria-label="Pets" title="Pets"></button>
+        <button id="showbtn" type="button" aria-label="County Show" title="County Show" hidden></button>
         <button id="boostchip" type="button" hidden aria-label="Cash boost"></button>
       </div>
-      <div id="canvaswrap"><section id="copanel" aria-label="Collective" aria-hidden="true"></section><section id="petpanel" aria-label="Pets" aria-hidden="true"></section><canvas id="labels" aria-hidden="true"></canvas><canvas id="game" width="192" height="300" role="img" aria-label="Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs."></canvas><div id="minihud" hidden><span id="minitime"></span><span id="miniscore"></span><span class="lives"><span data-ico="hen"></span><span id="minilives"></span></span><button id="miniquit" type="button">Stop</button></div></div>
+      <div id="canvaswrap"><section id="copanel" aria-label="Collective" aria-hidden="true"></section><section id="petpanel" aria-label="Pets" aria-hidden="true"></section><section id="showpanel" aria-label="County Show" aria-hidden="true"></section><canvas id="labels" aria-hidden="true"></canvas><canvas id="game" width="192" height="300" role="img" aria-label="Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs."></canvas><div id="minihud" hidden><span id="minitime"></span><span id="miniscore"></span><span class="lives"><span data-ico="hen"></span><span id="minilives"></span></span><button id="miniquit" type="button">Stop</button></div></div>
       <div id="visitbar" hidden></div>
       <div id="coopbar" aria-label="Choose which coop new chickens walk to"></div>
       <div id="alert"><span id="alerttext"></span></div>
@@ -1928,6 +1993,181 @@ const LANG_ES = {
   "{0} XP for your pet: {1} for a perfect game!": "{0} PE para tu mascota: ¡{1} por una partida perfecta!",
   "Perfect watch!": "¡Guardia perfecta!",
   "Keep every hen safe for {0} XP.": "Protege a todas las gallinas para {0} PE.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.": "<0>Conservas:</0> lo comprado en la Tienda (looks, disfraces completos, packs de temporada, el Pack inicial, Granjero Pro), tu Tarro de huevos y su nivel, los logros y sus premios, tus mascotas (niveles, puntos de habilidad y nombres) y tu mejor puntuación de Vigilancia de zorros, tu Colectivo, los Impulsos de ADN y las victorias del Colectivo, tu progreso en la Feria, el Pase y los looks de temporada, el nombre de tu gallo y tus ajustes.[i1]<2>Pierdes:</2> dinero, monedas, corrales, mejoras, habilidades, granjas, Razas de herencia y los looks que esas granjas desbloquearon.",
+  "<0>{0}</0> · Week {1} of {2} · Ends in {3} {4}": "<0>{0}</0> · Semana {1} de {2} · Termina en {3} {4}",
+  "A new season starts now, with new tasks every Monday.": "Empieza una temporada nueva, con tareas nuevas cada lunes.",
+  "A rare {0} hatched! See it in Me > Breeds.": "¡Ha nacido una rareza: {0}! Míralo en Yo > Razas.",
+  "A {0} hatched again! {1} skill coins": "¡Ha vuelto a nacer {0}! {1} monedas de talento",
+  "Breeds": "Razas",
+  "Claim all ({0})": "Reclamar todo ({0})",
+  "[i0] All claimed": "[i0] Todo reclamado",
+  "Claimed:": "Reclamado:",
+  "Coops hold {0} more chickens": "Los corrales admiten {0} más pollos",
+  "County Show": "Feria del Condado",
+  "County Show (rewards to claim)": "Feria del Condado (premios por reclamar)",
+  "Each breed:": "Cada raza:",
+  "Whole set:": "Set entero:",
+  "Set complete!": "¡Set completo!",
+  "Everything you had not claimed yet has been given to you:": "Todo lo que te faltaba por reclamar ya es tuyo:",
+  "Found {0} times": "Encontrada {0} veces",
+  "Free": "Gratis",
+  "Pass": "Pase",
+  "Free · tier {0}": "Gratis · nivel {0}",
+  "Pass · tier {0}": "Pase · nivel {0}",
+  "New farms cost {0} less": "Las granjas nuevas cuestan {0} menos",
+  "The farmhouse hatches {0} faster": "La casa de la granja incuba {0} más rápido",
+  "Open Store": "Abrir la Tienda",
+  "Optional. Opens the second row for this season: extra skill coins and {0} looks. The free row is complete without it.": "Opcional. Abre la segunda fila de esta temporada: más monedas de talento y {0} looks. La fila gratis está completa sin él.",
+  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "A veces nacen gallinas raras en tu propia granja, a partir de la granja {0}. Cada raza da un pequeño bono que se queda contigo en todas las granjas, y un set entero da uno mayor. Una raza que encuentras otra vez da {1} monedas de talento.",
+  "Reach tier {0} first.": "Llega primero al nivel {0}.",
+  "Rosettes come from daily challenges, the daily gift, Fox Watch games (the first {0} a day), time on the farm and these tasks. Ads never give Rosettes. New tasks every Monday; your Rosettes stay for the whole season.": "Las escarapelas salen de los retos diarios, el regalo diario, las partidas de Vigilancia de zorros (las primeras {0} al día), el tiempo en la granja y estas tareas. Los anuncios nunca dan escarapelas. Tareas nuevas cada lunes; tus escarapelas duran toda la temporada.",
+  "Season looks can only be earned in their season. Each one comes round again a year later.": "Los looks de temporada solo se consiguen en su temporada. Cada uno vuelve un año después.",
+  "Season {0}": "Temporada {0}",
+  "Season {0} is over": "La temporada {0} ha terminado",
+  "[i0] Season {0} is over": "[i0] La temporada {0} ha terminado",
+  "Show Pass": "Pase de la Feria",
+  "Show Pass: the paid track of this season is open!": "Pase de la Feria: ¡la fila de pago de esta temporada está abierta!",
+  "Show task done: {0} Rosettes": "Tarea de la Feria hecha: {0} escarapelas",
+  "The Show Pass is optional. It opens this row for the season.": "El Pase de la Feria es opcional. Abre esta fila durante la temporada.",
+  "The paid track of this season's County Show: extra skill coins on every tier and {0} looks only this season brings. It lasts one {1}-week season, and the free track is complete without it.": "La fila de pago de la Feria del Condado de esta temporada: más monedas de talento en cada nivel y {0} looks que solo trae esta temporada. Dura una temporada de {1} semanas, y la fila gratis está completa sin ella.",
+  "Tier {0} of {1}": "Nivel {0} de {1}",
+  "[i0] Tier {0} of {1}": "[i0] Nivel {0} de {1}",
+  "You reached tier <0>{0}</0> of {1} in the <1>{2}</1>.": "Llegaste al nivel <0>{0}</0> de {1} en la <1>{2}</1>.",
+  "You already have the Show Pass for this season.": "Ya tienes el Pase de la Feria de esta temporada.",
+  "{0} Cash Rush": "{0} Fiebre de dinero",
+  "[i0] {0} Cash Rush": "[i0] {0} Fiebre de dinero",
+  "{0} Time Warp": "{0} Salto en el tiempo",
+  "[i0] {0} Time Warp": "[i0] {0} Salto en el tiempo",
+  "{0} cash": "{0} de dinero",
+  "[i0] {0} cash": "[i0] {0} de dinero",
+  "{0} looks": "{0} looks",
+  "[i0] {0} looks": "[i0] {0} looks",
+  "{0} pet XP": "{0} PE de mascota",
+  "[i0] {0} pet XP": "[i0] {0} PE de mascota",
+  "[i0] {0} skill coins": "[i0] {0} monedas de talento",
+  "{0} of {1} breeds found": "{0} de {1} razas encontradas",
+  "Open the daily gift {0} times": "Abre el regalo diario {0} veces",
+  "Finish {0} Fox Watch games": "Termina {0} partidas de Vigilancia de zorros",
+  "Play for {0} minutes": "Juega {0} minutos",
+  "???": "???",
+  "Silkie": "Sedosa",
+  "Polish": "Polaca",
+  "Sultan": "Sultán",
+  "Houdan": "Houdan",
+  "Leghorn": "Leghorn",
+  "Orpington": "Orpington",
+  "Sussex": "Sussex",
+  "Plymouth Rock": "Plymouth Rock",
+  "Rhode Island Red": "Rhode Island Roja",
+  "Australorp": "Australorp",
+  "Marans": "Marans",
+  "Welsummer": "Welsummer",
+  "Araucana": "Araucana",
+  "Ameraucana": "Ameraucana",
+  "Cream Legbar": "Cream Legbar",
+  "Easter Egger": "Easter Egger",
+  "Pekin": "Pekín",
+  "Sebright": "Sebright",
+  "Serama": "Serama",
+  "Belgian d'Uccle": "Barbu d'Uccle",
+  "Brahma": "Brahma",
+  "Cochin": "Cochín",
+  "Jersey Giant": "Gigante de Jersey",
+  "Dorking": "Dorking",
+  "Fluffballs": "Bolas de plumas",
+  "Egg Queens": "Reinas del huevo",
+  "Rusty Reds": "Rojas cobrizas",
+  "Coloured Eggs": "Huevos de colores",
+  "Tiny Bantams": "Gallinitas enanas",
+  "Big and Bold": "Grandes y valientes",
+  "Tap Week": "Semana del toque",
+  "Golden Week": "Semana dorada",
+  "Builder Week": "Semana constructora",
+  "Hatch Week": "Semana de incubar",
+  "Pet Week": "Semana de mascotas",
+  "Daily Week": "Semana diaria",
+  "Egg Week": "Semana del huevo",
+  "Lucky Week": "Semana de la suerte",
+  "Farmer Week": "Semana granjera",
+  "Busy Week": "Semana ajetreada",
+  "Sunny Show": "Feria Soleada",
+  "Sunny Feathers": "Plumas Soleada",
+  "Sunny Hat": "Sombrero Soleada",
+  "Sunny Outfit": "Traje Soleada",
+  "Sunny Scarf": "Bufanda Soleada",
+  "Sunny Farm": "Granja Soleada",
+  "Coral Show": "Feria Coral",
+  "Coral Feathers": "Plumas Coral",
+  "Coral Hat": "Sombrero Coral",
+  "Coral Outfit": "Traje Coral",
+  "Coral Scarf": "Bufanda Coral",
+  "Coral Farm": "Granja Coral",
+  "Harvest Show": "Feria Cosecha",
+  "Harvest Feathers": "Plumas Cosecha",
+  "Harvest Hat": "Sombrero Cosecha",
+  "Harvest Outfit": "Traje Cosecha",
+  "Harvest Scarf": "Bufanda Cosecha",
+  "Harvest Farm": "Granja Cosecha",
+  "Maple Show": "Feria Arce",
+  "Maple Feathers": "Plumas Arce",
+  "Maple Hat": "Sombrero Arce",
+  "Maple Outfit": "Traje Arce",
+  "Maple Scarf": "Bufanda Arce",
+  "Maple Farm": "Granja Arce",
+  "Amber Show": "Feria Ámbar",
+  "Amber Feathers": "Plumas Ámbar",
+  "Amber Hat": "Sombrero Ámbar",
+  "Amber Outfit": "Traje Ámbar",
+  "Amber Scarf": "Bufanda Ámbar",
+  "Amber Farm": "Granja Ámbar",
+  "Lantern Show": "Feria Farol",
+  "Lantern Feathers": "Plumas Farol",
+  "Lantern Hat": "Sombrero Farol",
+  "Lantern Outfit": "Traje Farol",
+  "Lantern Scarf": "Bufanda Farol",
+  "Lantern Farm": "Granja Farol",
+  "Frost Show": "Feria Escarcha",
+  "Frost Feathers": "Plumas Escarcha",
+  "Frost Hat": "Sombrero Escarcha",
+  "Frost Outfit": "Traje Escarcha",
+  "Frost Scarf": "Bufanda Escarcha",
+  "Frost Farm": "Granja Escarcha",
+  "Starlight Show": "Feria Luz de estrellas",
+  "Starlight Feathers": "Plumas Luz de estrellas",
+  "Starlight Hat": "Sombrero Luz de estrellas",
+  "Starlight Outfit": "Traje Luz de estrellas",
+  "Starlight Scarf": "Bufanda Luz de estrellas",
+  "Starlight Farm": "Granja Luz de estrellas",
+  "Lilac Show": "Feria Lila",
+  "Lilac Feathers": "Plumas Lila",
+  "Lilac Hat": "Sombrero Lila",
+  "Lilac Outfit": "Traje Lila",
+  "Lilac Scarf": "Bufanda Lila",
+  "Lilac Farm": "Granja Lila",
+  "Blossom Show": "Feria Flor",
+  "Blossom Feathers": "Plumas Flor",
+  "Blossom Hat": "Sombrero Flor",
+  "Blossom Outfit": "Traje Flor",
+  "Blossom Scarf": "Bufanda Flor",
+  "Blossom Farm": "Granja Flor",
+  "Mint Show": "Feria Menta",
+  "Mint Feathers": "Plumas Menta",
+  "Mint Hat": "Sombrero Menta",
+  "Mint Outfit": "Traje Menta",
+  "Mint Scarf": "Bufanda Menta",
+  "Mint Farm": "Granja Menta",
+  "Meadow Show": "Feria Prado",
+  "Meadow Feathers": "Plumas Prado",
+  "Meadow Hat": "Sombrero Prado",
+  "Meadow Outfit": "Traje Prado",
+  "Meadow Scarf": "Bufanda Prado",
+  "Meadow Farm": "Granja Prado",
+  "Berry Show": "Feria Bayas",
+  "Berry Feathers": "Plumas Bayas",
+  "Berry Hat": "Sombrero Bayas",
+  "Berry Outfit": "Traje Bayas",
+  "Berry Scarf": "Bufanda Bayas",
+  "Berry Farm": "Granja Bayas",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -3154,6 +3394,181 @@ const LANG_PT = {
   "{0} XP for your pet: {1} for a perfect game!": "{0} XP para o seu bichinho: {1} por uma partida perfeita!",
   "Perfect watch!": "Vigia perfeita!",
   "Keep every hen safe for {0} XP.": "Proteja todas as galinhas para {0} XP.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.": "<0>Você mantém:</0> o que comprou na Loja (looks, fantasias completas, pacotes sazonais, o Pacote Inicial, Fazendeiro Pro), seu Pote de Ovos e o nível dele, conquistas e seus prêmios, seus bichinhos (níveis, pontos de habilidade e nomes) e sua melhor pontuação no Vigia das Raposas, seu Coletivo, Reforços de DNA e vitórias do Coletivo, seu progresso na Feira, o Passe e os looks de temporada, o nome do seu galo e suas configurações.[i1]<2>Você perde:</2> dinheiro, moedas, galinheiros, melhorias, habilidades, fazendas, Raças Raras e os looks que essas fazendas liberaram.",
+  "<0>{0}</0> · Week {1} of {2} · Ends in {3} {4}": "<0>{0}</0> · Semana {1} de {2} · Termina em {3} {4}",
+  "A new season starts now, with new tasks every Monday.": "Uma nova temporada começa agora, com tarefas novas toda segunda-feira.",
+  "A rare {0} hatched! See it in Me > Breeds.": "Nasceu uma raça rara: {0}! Veja em Eu > Raças.",
+  "A {0} hatched again! {1} skill coins": "{0} nasceu de novo! {1} moedas de habilidade",
+  "Breeds": "Raças",
+  "Claim all ({0})": "Resgatar tudo ({0})",
+  "[i0] All claimed": "[i0] Tudo resgatado",
+  "Claimed:": "Resgatado:",
+  "Coops hold {0} more chickens": "Galinheiros comportam {0} a mais de galinhas",
+  "County Show": "Feira do Condado",
+  "County Show (rewards to claim)": "Feira do Condado (prêmios para resgatar)",
+  "Each breed:": "Cada raça:",
+  "Whole set:": "Conjunto todo:",
+  "Set complete!": "Conjunto completo!",
+  "Everything you had not claimed yet has been given to you:": "Tudo o que você ainda não tinha resgatado foi entregue a você:",
+  "Found {0} times": "Encontrada {0} vezes",
+  "Free": "Grátis",
+  "Pass": "Passe",
+  "Free · tier {0}": "Grátis · nível {0}",
+  "Pass · tier {0}": "Passe · nível {0}",
+  "New farms cost {0} less": "Fazendas novas custam {0} a menos",
+  "The farmhouse hatches {0} faster": "A casa da fazenda choca {0} mais rápido",
+  "Open Store": "Abrir a Loja",
+  "Optional. Opens the second row for this season: extra skill coins and {0} looks. The free row is complete without it.": "Opcional. Abre a segunda fila desta temporada: mais moedas de habilidade e {0} looks. A fila grátis está completa sem ele.",
+  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "Às vezes nascem galinhas raras na sua própria fazenda, a partir da fazenda {0}. Cada raça dá um bônus pequeno que fica com você em todas as fazendas, e um conjunto inteiro dá um maior. Uma raça que você encontra de novo dá {1} moedas de habilidade.",
+  "Reach tier {0} first.": "Chegue primeiro ao nível {0}.",
+  "Rosettes come from daily challenges, the daily gift, Fox Watch games (the first {0} a day), time on the farm and these tasks. Ads never give Rosettes. New tasks every Monday; your Rosettes stay for the whole season.": "Rosetas vêm dos desafios diários, do presente diário, das partidas do Vigia das Raposas (as primeiras {0} por dia), do tempo na fazenda e destas tarefas. Anúncios nunca dão rosetas. Tarefas novas toda segunda; suas rosetas ficam a temporada toda.",
+  "Season looks can only be earned in their season. Each one comes round again a year later.": "Os looks de temporada só podem ser ganhos na própria temporada. Cada um volta um ano depois.",
+  "Season {0}": "Temporada {0}",
+  "Season {0} is over": "A temporada {0} acabou",
+  "[i0] Season {0} is over": "[i0] A temporada {0} acabou",
+  "Show Pass": "Passe da Feira",
+  "Show Pass: the paid track of this season is open!": "Passe da Feira: a fila paga desta temporada está aberta!",
+  "Show task done: {0} Rosettes": "Tarefa da Feira concluída: {0} rosetas",
+  "The Show Pass is optional. It opens this row for the season.": "O Passe da Feira é opcional. Ele abre esta fila durante a temporada.",
+  "The paid track of this season's County Show: extra skill coins on every tier and {0} looks only this season brings. It lasts one {1}-week season, and the free track is complete without it.": "A fila paga da Feira do Condado desta temporada: moedas de habilidade extras em cada nível e {0} looks que só esta temporada traz. Dura uma temporada de {1} semanas, e a fila grátis está completa sem ele.",
+  "Tier {0} of {1}": "Nível {0} de {1}",
+  "[i0] Tier {0} of {1}": "[i0] Nível {0} de {1}",
+  "You reached tier <0>{0}</0> of {1} in the <1>{2}</1>.": "Você chegou ao nível <0>{0}</0> de {1} na <1>{2}</1>.",
+  "You already have the Show Pass for this season.": "Você já tem o Passe da Feira desta temporada.",
+  "{0} Cash Rush": "{0} Corrida de Dinheiro",
+  "[i0] {0} Cash Rush": "[i0] {0} Corrida de Dinheiro",
+  "{0} Time Warp": "{0} Salto no Tempo",
+  "[i0] {0} Time Warp": "[i0] {0} Salto no Tempo",
+  "{0} cash": "{0} de dinheiro",
+  "[i0] {0} cash": "[i0] {0} de dinheiro",
+  "{0} looks": "{0} looks",
+  "[i0] {0} looks": "[i0] {0} looks",
+  "{0} pet XP": "{0} de XP do bichinho",
+  "[i0] {0} pet XP": "[i0] {0} de XP do bichinho",
+  "[i0] {0} skill coins": "[i0] {0} moedas de habilidade",
+  "{0} of {1} breeds found": "{0} de {1} raças encontradas",
+  "Open the daily gift {0} times": "Abra o presente diário {0} vezes",
+  "Finish {0} Fox Watch games": "Termine {0} partidas do Vigia das Raposas",
+  "Play for {0} minutes": "Jogue por {0} minutos",
+  "???": "???",
+  "Silkie": "Silkie",
+  "Polish": "Polonesa",
+  "Sultan": "Sultão",
+  "Houdan": "Houdan",
+  "Leghorn": "Leghorn",
+  "Orpington": "Orpington",
+  "Sussex": "Sussex",
+  "Plymouth Rock": "Plymouth Rock",
+  "Rhode Island Red": "Rhode Island Red",
+  "Australorp": "Australorp",
+  "Marans": "Marans",
+  "Welsummer": "Welsummer",
+  "Araucana": "Araucana",
+  "Ameraucana": "Ameraucana",
+  "Cream Legbar": "Cream Legbar",
+  "Easter Egger": "Easter Egger",
+  "Pekin": "Pequim",
+  "Sebright": "Sebright",
+  "Serama": "Serama",
+  "Belgian d'Uccle": "d'Uccle Belga",
+  "Brahma": "Brahma",
+  "Cochin": "Cochinchina",
+  "Jersey Giant": "Gigante de Jersey",
+  "Dorking": "Dorking",
+  "Fluffballs": "Bolas de Penas",
+  "Egg Queens": "Rainhas dos Ovos",
+  "Rusty Reds": "Ruivas",
+  "Coloured Eggs": "Ovos Coloridos",
+  "Tiny Bantams": "Galinhas Anãs",
+  "Big and Bold": "Grandes e Corajosas",
+  "Tap Week": "Semana do Toque",
+  "Golden Week": "Semana Dourada",
+  "Builder Week": "Semana Construtora",
+  "Hatch Week": "Semana da Choca",
+  "Pet Week": "Semana dos Bichinhos",
+  "Daily Week": "Semana Diária",
+  "Egg Week": "Semana dos Ovos",
+  "Lucky Week": "Semana da Sorte",
+  "Farmer Week": "Semana Fazendeira",
+  "Busy Week": "Semana Agitada",
+  "Sunny Show": "Feira Ensolarada",
+  "Sunny Feathers": "Penas Ensolarada",
+  "Sunny Hat": "Chapéu Ensolarada",
+  "Sunny Outfit": "Traje Ensolarada",
+  "Sunny Scarf": "Cachecol Ensolarada",
+  "Sunny Farm": "Fazenda Ensolarada",
+  "Coral Show": "Feira Coral",
+  "Coral Feathers": "Penas Coral",
+  "Coral Hat": "Chapéu Coral",
+  "Coral Outfit": "Traje Coral",
+  "Coral Scarf": "Cachecol Coral",
+  "Coral Farm": "Fazenda Coral",
+  "Harvest Show": "Feira Colheita",
+  "Harvest Feathers": "Penas Colheita",
+  "Harvest Hat": "Chapéu Colheita",
+  "Harvest Outfit": "Traje Colheita",
+  "Harvest Scarf": "Cachecol Colheita",
+  "Harvest Farm": "Fazenda Colheita",
+  "Maple Show": "Feira Bordo",
+  "Maple Feathers": "Penas Bordo",
+  "Maple Hat": "Chapéu Bordo",
+  "Maple Outfit": "Traje Bordo",
+  "Maple Scarf": "Cachecol Bordo",
+  "Maple Farm": "Fazenda Bordo",
+  "Amber Show": "Feira Âmbar",
+  "Amber Feathers": "Penas Âmbar",
+  "Amber Hat": "Chapéu Âmbar",
+  "Amber Outfit": "Traje Âmbar",
+  "Amber Scarf": "Cachecol Âmbar",
+  "Amber Farm": "Fazenda Âmbar",
+  "Lantern Show": "Feira Lanterna",
+  "Lantern Feathers": "Penas Lanterna",
+  "Lantern Hat": "Chapéu Lanterna",
+  "Lantern Outfit": "Traje Lanterna",
+  "Lantern Scarf": "Cachecol Lanterna",
+  "Lantern Farm": "Fazenda Lanterna",
+  "Frost Show": "Feira Geada",
+  "Frost Feathers": "Penas Geada",
+  "Frost Hat": "Chapéu Geada",
+  "Frost Outfit": "Traje Geada",
+  "Frost Scarf": "Cachecol Geada",
+  "Frost Farm": "Fazenda Geada",
+  "Starlight Show": "Feira Luz das Estrelas",
+  "Starlight Feathers": "Penas Luz das Estrelas",
+  "Starlight Hat": "Chapéu Luz das Estrelas",
+  "Starlight Outfit": "Traje Luz das Estrelas",
+  "Starlight Scarf": "Cachecol Luz das Estrelas",
+  "Starlight Farm": "Fazenda Luz das Estrelas",
+  "Lilac Show": "Feira Lilás",
+  "Lilac Feathers": "Penas Lilás",
+  "Lilac Hat": "Chapéu Lilás",
+  "Lilac Outfit": "Traje Lilás",
+  "Lilac Scarf": "Cachecol Lilás",
+  "Lilac Farm": "Fazenda Lilás",
+  "Blossom Show": "Feira Flor",
+  "Blossom Feathers": "Penas Flor",
+  "Blossom Hat": "Chapéu Flor",
+  "Blossom Outfit": "Traje Flor",
+  "Blossom Scarf": "Cachecol Flor",
+  "Blossom Farm": "Fazenda Flor",
+  "Mint Show": "Feira Hortelã",
+  "Mint Feathers": "Penas Hortelã",
+  "Mint Hat": "Chapéu Hortelã",
+  "Mint Outfit": "Traje Hortelã",
+  "Mint Scarf": "Cachecol Hortelã",
+  "Mint Farm": "Fazenda Hortelã",
+  "Meadow Show": "Feira Campina",
+  "Meadow Feathers": "Penas Campina",
+  "Meadow Hat": "Chapéu Campina",
+  "Meadow Outfit": "Traje Campina",
+  "Meadow Scarf": "Cachecol Campina",
+  "Meadow Farm": "Fazenda Campina",
+  "Berry Show": "Feira Frutas Vermelhas",
+  "Berry Feathers": "Penas Frutas Vermelhas",
+  "Berry Hat": "Chapéu Frutas Vermelhas",
+  "Berry Outfit": "Traje Frutas Vermelhas",
+  "Berry Scarf": "Cachecol Frutas Vermelhas",
+  "Berry Farm": "Fazenda Frutas Vermelhas",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -4381,6 +4796,181 @@ const LANG_DE = {
   "{0} XP for your pet: {1} for a perfect game!": "{0} EP für dein Haustier: {1} für ein perfektes Spiel!",
   "Perfect watch!": "Perfekte Wache!",
   "Keep every hen safe for {0} XP.": "Pass auf alle Hühner auf, dann gibt es {0} EP.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.": "<0>Das bleibt:</0> Gekauftes aus dem Shop (Looks, komplette Kostüme, Saisonpakete, das Starterpaket, Profi-Bauer), dein Eier-Glas mit Stufe, Erfolge samt Belohnungen, deine Haustiere (Stufen, Fähigkeitspunkte und Namen) und dein Fuchswache-Rekord, dein Kollektiv, DNA-Boosts und Kollektiv-Siege, dein Fortschritt in der Landschau samt Show-Pass und Saison-Looks, der Name deines Hahns und deine Einstellungen.[i1]<2>Das geht verloren:</2> Geld, Münzen, Ställe, Upgrades, Fähigkeiten, Höfe, Erbrassen und die Looks, die diese Höfe freigeschaltet haben.",
+  "<0>{0}</0> · Week {1} of {2} · Ends in {3} {4}": "<0>{0}</0> · Woche {1} von {2} · Endet in {3} {4}",
+  "A new season starts now, with new tasks every Monday.": "Jetzt beginnt eine neue Saison, mit neuen Aufgaben jeden Montag.",
+  "A rare {0} hatched! See it in Me > Breeds.": "Eine seltene Rasse ist geschlüpft: {0}! Schau in Ich > Rassen nach.",
+  "A {0} hatched again! {1} skill coins": "Ein {0} ist wieder geschlüpft! {1} Skill-Münzen",
+  "Breeds": "Rassen",
+  "Claim all ({0})": "Alle holen ({0})",
+  "[i0] All claimed": "[i0] Alles geholt",
+  "Claimed:": "Geholt:",
+  "Coops hold {0} more chickens": "Ställe fassen {0} mehr Hühner",
+  "County Show": "Landschau",
+  "County Show (rewards to claim)": "Landschau (Belohnungen zum Holen)",
+  "Each breed:": "Jede Rasse:",
+  "Whole set:": "Ganzes Set:",
+  "Set complete!": "Set komplett!",
+  "Everything you had not claimed yet has been given to you:": "Alles, was du noch nicht geholt hattest, hast du jetzt bekommen:",
+  "Found {0} times": "{0} Mal gefunden",
+  "Free": "Gratis",
+  "Pass": "Pass",
+  "Free · tier {0}": "Gratis · Stufe {0}",
+  "Pass · tier {0}": "Pass · Stufe {0}",
+  "New farms cost {0} less": "Neue Höfe kosten {0} weniger",
+  "The farmhouse hatches {0} faster": "Das Farmhaus brütet {0} schneller",
+  "Open Store": "Shop öffnen",
+  "Optional. Opens the second row for this season: extra skill coins and {0} looks. The free row is complete without it.": "Freiwillig. Öffnet die zweite Reihe für diese Saison: zusätzliche Skill-Münzen und {0} Looks. Die Gratis-Reihe ist auch ohne sie komplett.",
+  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "Seltene Hühner schlüpfen manchmal auf deinem eigenen Hof, ab Hof {0}. Jede Rasse gibt einen kleinen Bonus, der dir auf jedem Hof bleibt, und ein ganzes Set gibt einen größeren. Eine Rasse, die du nochmal findest, bringt {1} Skill-Münzen.",
+  "Reach tier {0} first.": "Erreiche erst Stufe {0}.",
+  "Rosettes come from daily challenges, the daily gift, Fox Watch games (the first {0} a day), time on the farm and these tasks. Ads never give Rosettes. New tasks every Monday; your Rosettes stay for the whole season.": "Rosetten gibt es für Tagesaufgaben, das Tagesgeschenk, Fuchswache-Spiele (die ersten {0} am Tag), Zeit auf dem Hof und diese Aufgaben. Werbung gibt nie Rosetten. Neue Aufgaben jeden Montag; deine Rosetten bleiben die ganze Saison.",
+  "Season looks can only be earned in their season. Each one comes round again a year later.": "Saison-Looks gibt es nur in ihrer Saison. Jeder kommt ein Jahr später wieder.",
+  "Season {0}": "Saison {0}",
+  "Season {0} is over": "Saison {0} ist vorbei",
+  "[i0] Season {0} is over": "[i0] Saison {0} ist vorbei",
+  "Show Pass": "Show-Pass",
+  "Show Pass: the paid track of this season is open!": "Show-Pass: Die bezahlte Reihe dieser Saison ist offen!",
+  "Show task done: {0} Rosettes": "Schau-Aufgabe erledigt: {0} Rosetten",
+  "The Show Pass is optional. It opens this row for the season.": "Der Show-Pass ist freiwillig. Er öffnet diese Reihe für die Saison.",
+  "The paid track of this season's County Show: extra skill coins on every tier and {0} looks only this season brings. It lasts one {1}-week season, and the free track is complete without it.": "Die bezahlte Reihe der Landschau dieser Saison: zusätzliche Skill-Münzen auf jeder Stufe und {0} Looks, die nur diese Saison bringt. Sie gilt für eine Saison von {1} Wochen, und die Gratis-Reihe ist auch ohne sie komplett.",
+  "Tier {0} of {1}": "Stufe {0} von {1}",
+  "[i0] Tier {0} of {1}": "[i0] Stufe {0} von {1}",
+  "You reached tier <0>{0}</0> of {1} in the <1>{2}</1>.": "Du hast Stufe <0>{0}</0> von {1} in der <1>{2}</1> erreicht.",
+  "You already have the Show Pass for this season.": "Du hast den Show-Pass für diese Saison schon.",
+  "{0} Cash Rush": "{0} Geldrausch",
+  "[i0] {0} Cash Rush": "[i0] {0} Geldrausch",
+  "{0} Time Warp": "{0} Zeitsprung",
+  "[i0] {0} Time Warp": "[i0] {0} Zeitsprung",
+  "{0} cash": "{0} Geld",
+  "[i0] {0} cash": "[i0] {0} Geld",
+  "{0} looks": "{0} Looks",
+  "[i0] {0} looks": "[i0] {0} Looks",
+  "{0} pet XP": "{0} Haustier-EP",
+  "[i0] {0} pet XP": "[i0] {0} Haustier-EP",
+  "[i0] {0} skill coins": "[i0] {0} Skill-Münzen",
+  "{0} of {1} breeds found": "{0} von {1} Rassen gefunden",
+  "Open the daily gift {0} times": "Öffne das Tagesgeschenk {0} Mal",
+  "Finish {0} Fox Watch games": "Beende {0} Fuchswache-Spiele",
+  "Play for {0} minutes": "Spiele {0} Minuten",
+  "???": "???",
+  "Silkie": "Seidenhuhn",
+  "Polish": "Paduaner",
+  "Sultan": "Sultanshuhn",
+  "Houdan": "Houdan",
+  "Leghorn": "Leghorn",
+  "Orpington": "Orpington",
+  "Sussex": "Sussex",
+  "Plymouth Rock": "Plymouth Rock",
+  "Rhode Island Red": "Rhode Island Red",
+  "Australorp": "Australorp",
+  "Marans": "Marans",
+  "Welsummer": "Welsumer",
+  "Araucana": "Araucana",
+  "Ameraucana": "Ameraucana",
+  "Cream Legbar": "Cream Legbar",
+  "Easter Egger": "Osterei-Huhn",
+  "Pekin": "Pekin",
+  "Sebright": "Sebright",
+  "Serama": "Serama",
+  "Belgian d'Uccle": "Belgischer Bartzwerg",
+  "Brahma": "Brahma",
+  "Cochin": "Cochin",
+  "Jersey Giant": "Jersey Giant",
+  "Dorking": "Dorking",
+  "Fluffballs": "Flauschkugeln",
+  "Egg Queens": "Eierköniginnen",
+  "Rusty Reds": "Rostrote",
+  "Coloured Eggs": "Bunte Eier",
+  "Tiny Bantams": "Winzige Zwerghühner",
+  "Big and Bold": "Groß und Mutig",
+  "Tap Week": "Tipp-Woche",
+  "Golden Week": "Goldene Woche",
+  "Builder Week": "Bauwoche",
+  "Hatch Week": "Brutwoche",
+  "Pet Week": "Haustierwoche",
+  "Daily Week": "Tageswoche",
+  "Egg Week": "Eierwoche",
+  "Lucky Week": "Glückswoche",
+  "Farmer Week": "Bauernwoche",
+  "Busy Week": "Fleißwoche",
+  "Sunny Show": "Sonnige-Schau",
+  "Sunny Feathers": "Sonnige-Federn",
+  "Sunny Hat": "Sonnige-Hut",
+  "Sunny Outfit": "Sonnige-Outfit",
+  "Sunny Scarf": "Sonnige-Schal",
+  "Sunny Farm": "Sonnige-Hof",
+  "Coral Show": "Korallen-Schau",
+  "Coral Feathers": "Korallen-Federn",
+  "Coral Hat": "Korallen-Hut",
+  "Coral Outfit": "Korallen-Outfit",
+  "Coral Scarf": "Korallen-Schal",
+  "Coral Farm": "Korallen-Hof",
+  "Harvest Show": "Ernte-Schau",
+  "Harvest Feathers": "Ernte-Federn",
+  "Harvest Hat": "Ernte-Hut",
+  "Harvest Outfit": "Ernte-Outfit",
+  "Harvest Scarf": "Ernte-Schal",
+  "Harvest Farm": "Ernte-Hof",
+  "Maple Show": "Ahorn-Schau",
+  "Maple Feathers": "Ahorn-Federn",
+  "Maple Hat": "Ahorn-Hut",
+  "Maple Outfit": "Ahorn-Outfit",
+  "Maple Scarf": "Ahorn-Schal",
+  "Maple Farm": "Ahorn-Hof",
+  "Amber Show": "Bernstein-Schau",
+  "Amber Feathers": "Bernstein-Federn",
+  "Amber Hat": "Bernstein-Hut",
+  "Amber Outfit": "Bernstein-Outfit",
+  "Amber Scarf": "Bernstein-Schal",
+  "Amber Farm": "Bernstein-Hof",
+  "Lantern Show": "Laternen-Schau",
+  "Lantern Feathers": "Laternen-Federn",
+  "Lantern Hat": "Laternen-Hut",
+  "Lantern Outfit": "Laternen-Outfit",
+  "Lantern Scarf": "Laternen-Schal",
+  "Lantern Farm": "Laternen-Hof",
+  "Frost Show": "Frost-Schau",
+  "Frost Feathers": "Frost-Federn",
+  "Frost Hat": "Frost-Hut",
+  "Frost Outfit": "Frost-Outfit",
+  "Frost Scarf": "Frost-Schal",
+  "Frost Farm": "Frost-Hof",
+  "Starlight Show": "Sternenlicht-Schau",
+  "Starlight Feathers": "Sternenlicht-Federn",
+  "Starlight Hat": "Sternenlicht-Hut",
+  "Starlight Outfit": "Sternenlicht-Outfit",
+  "Starlight Scarf": "Sternenlicht-Schal",
+  "Starlight Farm": "Sternenlicht-Hof",
+  "Lilac Show": "Flieder-Schau",
+  "Lilac Feathers": "Flieder-Federn",
+  "Lilac Hat": "Flieder-Hut",
+  "Lilac Outfit": "Flieder-Outfit",
+  "Lilac Scarf": "Flieder-Schal",
+  "Lilac Farm": "Flieder-Hof",
+  "Blossom Show": "Blüten-Schau",
+  "Blossom Feathers": "Blüten-Federn",
+  "Blossom Hat": "Blüten-Hut",
+  "Blossom Outfit": "Blüten-Outfit",
+  "Blossom Scarf": "Blüten-Schal",
+  "Blossom Farm": "Blüten-Hof",
+  "Mint Show": "Minze-Schau",
+  "Mint Feathers": "Minze-Federn",
+  "Mint Hat": "Minze-Hut",
+  "Mint Outfit": "Minze-Outfit",
+  "Mint Scarf": "Minze-Schal",
+  "Mint Farm": "Minze-Hof",
+  "Meadow Show": "Wiesen-Schau",
+  "Meadow Feathers": "Wiesen-Federn",
+  "Meadow Hat": "Wiesen-Hut",
+  "Meadow Outfit": "Wiesen-Outfit",
+  "Meadow Scarf": "Wiesen-Schal",
+  "Meadow Farm": "Wiesen-Hof",
+  "Berry Show": "Beeren-Schau",
+  "Berry Feathers": "Beeren-Federn",
+  "Berry Hat": "Beeren-Hut",
+  "Berry Outfit": "Beeren-Outfit",
+  "Berry Scarf": "Beeren-Schal",
+  "Berry Farm": "Beeren-Hof",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -5592,6 +6182,181 @@ const LANG_ID = {
   "{0} XP for your pet: {1} for a perfect game!": "{0} XP untuk peliharaanmu: {1} karena permainan sempurna!",
   "Perfect watch!": "Jaga sempurna!",
   "Keep every hen safe for {0} XP.": "Lindungi semua ayam untuk {0} XP.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.": "<0>Yang tetap ada:</0> barang yang dibeli di Toko (gaya, kostum lengkap, paket musiman, Paket Pemula, Petani Pro), Toples Telur dan levelnya, pencapaian beserta hadiahnya, peliharaanmu (level, poin skill, dan nama) dan skor Jaga Rubah terbaikmu, Kolektifmu, Boost DNA dan kemenangan Kolektif, kemajuan Pameran Kabupaten, Tiket Pameran dan gaya musimanmu, nama jagomu, dan pengaturanmu.[i1]<2>Yang hilang:</2> uang, koin, kandang, peningkatan, skill, ladang, Ras Warisan, dan gaya yang dibuka oleh ladang-ladang itu.",
+  "<0>{0}</0> · Week {1} of {2} · Ends in {3} {4}": "<0>{0}</0> · Minggu {1} dari {2} · Berakhir dalam {3} {4}",
+  "A new season starts now, with new tasks every Monday.": "Musim baru dimulai sekarang, dengan tugas baru setiap hari Senin.",
+  "A rare {0} hatched! See it in Me > Breeds.": "Ras langka menetas: {0}! Lihat di Aku > Ras.",
+  "A {0} hatched again! {1} skill coins": "{0} menetas lagi! {1} koin skill",
+  "Breeds": "Ras",
+  "Claim all ({0})": "Ambil semua ({0})",
+  "[i0] All claimed": "[i0] Semua sudah diambil",
+  "Claimed:": "Diambil:",
+  "Coops hold {0} more chickens": "Kandang menampung {0} lebih banyak ayam",
+  "County Show": "Pameran Kabupaten",
+  "County Show (rewards to claim)": "Pameran Kabupaten (ada hadiah untuk diambil)",
+  "Each breed:": "Setiap ras:",
+  "Whole set:": "Satu set penuh:",
+  "Set complete!": "Set lengkap!",
+  "Everything you had not claimed yet has been given to you:": "Semua yang belum kamu ambil sudah diberikan kepadamu:",
+  "Found {0} times": "Ditemukan {0} kali",
+  "Free": "Gratis",
+  "Pass": "Tiket",
+  "Free · tier {0}": "Gratis · tingkat {0}",
+  "Pass · tier {0}": "Tiket · tingkat {0}",
+  "New farms cost {0} less": "Ladang baru {0} lebih murah",
+  "The farmhouse hatches {0} faster": "Rumah ladang menetaskan {0} lebih cepat",
+  "Open Store": "Buka Toko",
+  "Optional. Opens the second row for this season: extra skill coins and {0} looks. The free row is complete without it.": "Opsional. Membuka baris kedua musim ini: koin skill tambahan dan {0} gaya. Baris gratis sudah lengkap tanpanya.",
+  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "Kadang ayam langka menetas di ladangmu sendiri, mulai ladang {0}. Setiap ras memberi bonus kecil yang tetap bersamamu di setiap ladang, dan satu set penuh memberi bonus lebih besar. Ras yang kamu temukan lagi memberi {1} koin skill.",
+  "Reach tier {0} first.": "Capai tingkat {0} dulu.",
+  "Rosettes come from daily challenges, the daily gift, Fox Watch games (the first {0} a day), time on the farm and these tasks. Ads never give Rosettes. New tasks every Monday; your Rosettes stay for the whole season.": "Roset didapat dari tantangan harian, hadiah harian, permainan Jaga Rubah ({0} pertama setiap hari), waktu di ladang, dan tugas-tugas ini. Iklan tidak pernah memberi roset. Tugas baru setiap Senin; rosetmu tetap ada sepanjang musim.",
+  "Season looks can only be earned in their season. Each one comes round again a year later.": "Gaya musiman hanya bisa didapat pada musimnya. Masing-masing kembali setahun kemudian.",
+  "Season {0}": "Musim {0}",
+  "Season {0} is over": "Musim {0} sudah berakhir",
+  "[i0] Season {0} is over": "[i0] Musim {0} sudah berakhir",
+  "Show Pass": "Tiket Pameran",
+  "Show Pass: the paid track of this season is open!": "Tiket Pameran: baris berbayar musim ini sudah terbuka!",
+  "Show task done: {0} Rosettes": "Tugas Pameran selesai: {0} roset",
+  "The Show Pass is optional. It opens this row for the season.": "Tiket Pameran itu opsional. Tiket ini membuka baris ini selama musim.",
+  "The paid track of this season's County Show: extra skill coins on every tier and {0} looks only this season brings. It lasts one {1}-week season, and the free track is complete without it.": "Baris berbayar Pameran Kabupaten musim ini: koin skill tambahan di setiap tingkat dan {0} gaya yang hanya hadir musim ini. Berlaku satu musim selama {1} minggu, dan baris gratis sudah lengkap tanpanya.",
+  "Tier {0} of {1}": "Tingkat {0} dari {1}",
+  "[i0] Tier {0} of {1}": "[i0] Tingkat {0} dari {1}",
+  "You reached tier <0>{0}</0> of {1} in the <1>{2}</1>.": "Kamu mencapai tingkat <0>{0}</0> dari {1} di <1>{2}</1>.",
+  "You already have the Show Pass for this season.": "Kamu sudah punya Tiket Pameran musim ini.",
+  "{0} Cash Rush": "{0} Ledakan Uang",
+  "[i0] {0} Cash Rush": "[i0] {0} Ledakan Uang",
+  "{0} Time Warp": "{0} Lompatan Waktu",
+  "[i0] {0} Time Warp": "[i0] {0} Lompatan Waktu",
+  "{0} cash": "{0} uang",
+  "[i0] {0} cash": "[i0] {0} uang",
+  "{0} looks": "{0} gaya",
+  "[i0] {0} looks": "[i0] {0} gaya",
+  "{0} pet XP": "{0} XP peliharaan",
+  "[i0] {0} pet XP": "[i0] {0} XP peliharaan",
+  "[i0] {0} skill coins": "[i0] {0} koin skill",
+  "{0} of {1} breeds found": "{0} dari {1} ras ditemukan",
+  "Open the daily gift {0} times": "Buka hadiah harian {0} kali",
+  "Finish {0} Fox Watch games": "Selesaikan {0} permainan Jaga Rubah",
+  "Play for {0} minutes": "Bermain selama {0} menit",
+  "???": "???",
+  "Silkie": "Silkie",
+  "Polish": "Polish",
+  "Sultan": "Sultan",
+  "Houdan": "Houdan",
+  "Leghorn": "Leghorn",
+  "Orpington": "Orpington",
+  "Sussex": "Sussex",
+  "Plymouth Rock": "Plymouth Rock",
+  "Rhode Island Red": "Rhode Island Red",
+  "Australorp": "Australorp",
+  "Marans": "Marans",
+  "Welsummer": "Welsummer",
+  "Araucana": "Araucana",
+  "Ameraucana": "Ameraucana",
+  "Cream Legbar": "Cream Legbar",
+  "Easter Egger": "Easter Egger",
+  "Pekin": "Pekin",
+  "Sebright": "Sebright",
+  "Serama": "Serama",
+  "Belgian d'Uccle": "Belgian d'Uccle",
+  "Brahma": "Brahma",
+  "Cochin": "Cochin",
+  "Jersey Giant": "Jersey Giant",
+  "Dorking": "Dorking",
+  "Fluffballs": "Si Berbulu Halus",
+  "Egg Queens": "Ratu Telur",
+  "Rusty Reds": "Merah Karat",
+  "Coloured Eggs": "Telur Warna-warni",
+  "Tiny Bantams": "Ayam Katai Mungil",
+  "Big and Bold": "Besar dan Berani",
+  "Tap Week": "Pekan Ketuk",
+  "Golden Week": "Pekan Emas",
+  "Builder Week": "Pekan Pembangun",
+  "Hatch Week": "Pekan Menetas",
+  "Pet Week": "Pekan Peliharaan",
+  "Daily Week": "Pekan Harian",
+  "Egg Week": "Pekan Telur",
+  "Lucky Week": "Pekan Beruntung",
+  "Farmer Week": "Pekan Petani",
+  "Busy Week": "Pekan Sibuk",
+  "Sunny Show": "Pameran Cerah",
+  "Sunny Feathers": "Bulu Cerah",
+  "Sunny Hat": "Topi Cerah",
+  "Sunny Outfit": "Setelan Cerah",
+  "Sunny Scarf": "Syal Cerah",
+  "Sunny Farm": "Ladang Cerah",
+  "Coral Show": "Pameran Karang",
+  "Coral Feathers": "Bulu Karang",
+  "Coral Hat": "Topi Karang",
+  "Coral Outfit": "Setelan Karang",
+  "Coral Scarf": "Syal Karang",
+  "Coral Farm": "Ladang Karang",
+  "Harvest Show": "Pameran Panen",
+  "Harvest Feathers": "Bulu Panen",
+  "Harvest Hat": "Topi Panen",
+  "Harvest Outfit": "Setelan Panen",
+  "Harvest Scarf": "Syal Panen",
+  "Harvest Farm": "Ladang Panen",
+  "Maple Show": "Pameran Maple",
+  "Maple Feathers": "Bulu Maple",
+  "Maple Hat": "Topi Maple",
+  "Maple Outfit": "Setelan Maple",
+  "Maple Scarf": "Syal Maple",
+  "Maple Farm": "Ladang Maple",
+  "Amber Show": "Pameran Ambar",
+  "Amber Feathers": "Bulu Ambar",
+  "Amber Hat": "Topi Ambar",
+  "Amber Outfit": "Setelan Ambar",
+  "Amber Scarf": "Syal Ambar",
+  "Amber Farm": "Ladang Ambar",
+  "Lantern Show": "Pameran Lentera",
+  "Lantern Feathers": "Bulu Lentera",
+  "Lantern Hat": "Topi Lentera",
+  "Lantern Outfit": "Setelan Lentera",
+  "Lantern Scarf": "Syal Lentera",
+  "Lantern Farm": "Ladang Lentera",
+  "Frost Show": "Pameran Embun Beku",
+  "Frost Feathers": "Bulu Embun Beku",
+  "Frost Hat": "Topi Embun Beku",
+  "Frost Outfit": "Setelan Embun Beku",
+  "Frost Scarf": "Syal Embun Beku",
+  "Frost Farm": "Ladang Embun Beku",
+  "Starlight Show": "Pameran Cahaya Bintang",
+  "Starlight Feathers": "Bulu Cahaya Bintang",
+  "Starlight Hat": "Topi Cahaya Bintang",
+  "Starlight Outfit": "Setelan Cahaya Bintang",
+  "Starlight Scarf": "Syal Cahaya Bintang",
+  "Starlight Farm": "Ladang Cahaya Bintang",
+  "Lilac Show": "Pameran Lilac",
+  "Lilac Feathers": "Bulu Lilac",
+  "Lilac Hat": "Topi Lilac",
+  "Lilac Outfit": "Setelan Lilac",
+  "Lilac Scarf": "Syal Lilac",
+  "Lilac Farm": "Ladang Lilac",
+  "Blossom Show": "Pameran Bunga",
+  "Blossom Feathers": "Bulu Bunga",
+  "Blossom Hat": "Topi Bunga",
+  "Blossom Outfit": "Setelan Bunga",
+  "Blossom Scarf": "Syal Bunga",
+  "Blossom Farm": "Ladang Bunga",
+  "Mint Show": "Pameran Mint",
+  "Mint Feathers": "Bulu Mint",
+  "Mint Hat": "Topi Mint",
+  "Mint Outfit": "Setelan Mint",
+  "Mint Scarf": "Syal Mint",
+  "Mint Farm": "Ladang Mint",
+  "Meadow Show": "Pameran Padang",
+  "Meadow Feathers": "Bulu Padang",
+  "Meadow Hat": "Topi Padang",
+  "Meadow Outfit": "Setelan Padang",
+  "Meadow Scarf": "Syal Padang",
+  "Meadow Farm": "Ladang Padang",
+  "Berry Show": "Pameran Beri",
+  "Berry Feathers": "Bulu Beri",
+  "Berry Hat": "Topi Beri",
+  "Berry Outfit": "Setelan Beri",
+  "Berry Scarf": "Syal Beri",
+  "Berry Farm": "Ladang Beri",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -6808,6 +7573,181 @@ const LANG_RU = {
   "{0} XP for your pet: {1} for a perfect game!": "{0} ОП питомцу: {1} за идеальную игру!",
   "Perfect watch!": "Идеальная охрана!",
   "Keep every hen safe for {0} XP.": "Сбереги всех кур, чтобы получить {0} ОП.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.": "<0>Остаётся:</0> купленное в Магазине (образы, полные костюмы, сезонные наборы, Стартовый набор, Фермер Про), твоя Банка яиц и её уровень, достижения и награды за них, твои питомцы (уровни, очки навыков и имена) и лучший результат в Лисьем дозоре, твой Коллектив, ДНК-бонусы и победы Коллектива, твой прогресс на Ярмарке, Пропуск и сезонные образы, имя твоего петуха и настройки.[i1]<2>Пропадает:</2> деньги, монеты, курятники, улучшения, навыки, фермы, Старинные породы и образы, которые открыли эти фермы.",
+  "<0>{0}</0> · Week {1} of {2} · Ends in {3} {4}": "<0>{0}</0> · Неделя {1} из {2} · Закончится через {3} {4}",
+  "A new season starts now, with new tasks every Monday.": "Начался новый сезон, и новые задания будут каждый понедельник.",
+  "A rare {0} hatched! See it in Me > Breeds.": "Вылупилась редкая порода: {0}! Смотри в Я > Породы.",
+  "A {0} hatched again! {1} skill coins": "Снова вылупилась порода {0}! {1} монет навыков",
+  "Breeds": "Породы",
+  "Claim all ({0})": "Забрать всё ({0})",
+  "[i0] All claimed": "[i0] Всё забрано",
+  "Claimed:": "Получено:",
+  "Coops hold {0} more chickens": "В курятниках помещается на {0} больше кур",
+  "County Show": "Окружная ярмарка",
+  "County Show (rewards to claim)": "Окружная ярмарка (есть награды)",
+  "Each breed:": "Каждая порода:",
+  "Whole set:": "Весь набор:",
+  "Set complete!": "Набор собран!",
+  "Everything you had not claimed yet has been given to you:": "Всё, что ты не успел забрать, уже у тебя:",
+  "Found {0} times": "Найдена раз: {0}",
+  "Free": "Бесплатно",
+  "Pass": "Пропуск",
+  "Free · tier {0}": "Бесплатно · уровень {0}",
+  "Pass · tier {0}": "Пропуск · уровень {0}",
+  "New farms cost {0} less": "Новые фермы дешевле на {0}",
+  "The farmhouse hatches {0} faster": "Ферма-дом выводит цыплят на {0} быстрее",
+  "Open Store": "Открыть магазин",
+  "Optional. Opens the second row for this season: extra skill coins and {0} looks. The free row is complete without it.": "По желанию. Открывает второй ряд на этот сезон: дополнительные монеты навыков и образы: {0}. Бесплатный ряд полон и без него.",
+  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "Иногда на твоей собственной ферме вылупляются редкие куры, начиная с фермы {0}. Каждая порода даёт небольшой бонус, который остаётся на всех фермах, а целый набор даёт бонус побольше. Порода, найденная снова, даёт монет навыков: {1}.",
+  "Reach tier {0} first.": "Сначала достигни уровня {0}.",
+  "Rosettes come from daily challenges, the daily gift, Fox Watch games (the first {0} a day), time on the farm and these tasks. Ads never give Rosettes. New tasks every Monday; your Rosettes stay for the whole season.": "Розетки даются за задания дня, подарок дня, игры в Лисий дозор (первые {0} в день), время на ферме и эти задания. За рекламу розетки не дают. Новые задания каждый понедельник; розетки остаются на весь сезон.",
+  "Season looks can only be earned in their season. Each one comes round again a year later.": "Сезонные образы можно получить только в свой сезон. Каждый вернётся через год.",
+  "Season {0}": "Сезон {0}",
+  "Season {0} is over": "Сезон {0} закончился",
+  "[i0] Season {0} is over": "[i0] Сезон {0} закончился",
+  "Show Pass": "Пропуск ярмарки",
+  "Show Pass: the paid track of this season is open!": "Пропуск ярмарки: платный ряд этого сезона открыт!",
+  "Show task done: {0} Rosettes": "Задание ярмарки выполнено: розеток {0}",
+  "The Show Pass is optional. It opens this row for the season.": "Пропуск ярмарки необязателен. Он открывает этот ряд на сезон.",
+  "The paid track of this season's County Show: extra skill coins on every tier and {0} looks only this season brings. It lasts one {1}-week season, and the free track is complete without it.": "Платный ряд Окружной ярмарки этого сезона: дополнительные монеты навыков на каждом уровне и образы: {0}, которые бывают только в этом сезоне. Действует один сезон, {1} нед., а бесплатный ряд полон и без него.",
+  "Tier {0} of {1}": "Уровень {0} из {1}",
+  "[i0] Tier {0} of {1}": "[i0] Уровень {0} из {1}",
+  "You reached tier <0>{0}</0> of {1} in the <1>{2}</1>.": "Ты достиг уровня <0>{0}</0> из {1} в <1>{2}</1>.",
+  "You already have the Show Pass for this season.": "Пропуск ярмарки на этот сезон у тебя уже есть.",
+  "{0} Cash Rush": "Денежный бум: {0}",
+  "[i0] {0} Cash Rush": "[i0] Денежный бум: {0}",
+  "{0} Time Warp": "Скачок времени: {0}",
+  "[i0] {0} Time Warp": "[i0] Скачок времени: {0}",
+  "{0} cash": "Деньги: {0}",
+  "[i0] {0} cash": "[i0] Деньги: {0}",
+  "{0} looks": "Образы: {0}",
+  "[i0] {0} looks": "[i0] Образы: {0}",
+  "{0} pet XP": "ОП питомца: {0}",
+  "[i0] {0} pet XP": "[i0] ОП питомца: {0}",
+  "[i0] {0} skill coins": "[i0] Монет навыков: {0}",
+  "{0} of {1} breeds found": "Найдено пород: {0} из {1}",
+  "Open the daily gift {0} times": "Открой подарок дня раз: {0}",
+  "Finish {0} Fox Watch games": "Закончи игр в Лисий дозор: {0}",
+  "Play for {0} minutes": "Играй минут: {0}",
+  "???": "???",
+  "Silkie": "Шёлковая",
+  "Polish": "Польская",
+  "Sultan": "Султанка",
+  "Houdan": "Гудан",
+  "Leghorn": "Леггорн",
+  "Orpington": "Орпингтон",
+  "Sussex": "Сассекс",
+  "Plymouth Rock": "Плимутрок",
+  "Rhode Island Red": "Род-айленд",
+  "Australorp": "Австралорп",
+  "Marans": "Маран",
+  "Welsummer": "Вельзумер",
+  "Araucana": "Араукана",
+  "Ameraucana": "Амераукана",
+  "Cream Legbar": "Крем Легбар",
+  "Easter Egger": "Пасхальная несушка",
+  "Pekin": "Пекинская",
+  "Sebright": "Себрайт",
+  "Serama": "Серама",
+  "Belgian d'Uccle": "Бельгийская бородатая",
+  "Brahma": "Брама",
+  "Cochin": "Кохинхин",
+  "Jersey Giant": "Джерсийский гигант",
+  "Dorking": "Доркинг",
+  "Fluffballs": "Пушистики",
+  "Egg Queens": "Королевы яиц",
+  "Rusty Reds": "Рыжие",
+  "Coloured Eggs": "Цветные яйца",
+  "Tiny Bantams": "Малютки-бентамки",
+  "Big and Bold": "Большие и смелые",
+  "Tap Week": "Неделя тапов",
+  "Golden Week": "Золотая неделя",
+  "Builder Week": "Неделя стройки",
+  "Hatch Week": "Неделя вывода",
+  "Pet Week": "Неделя питомцев",
+  "Daily Week": "Неделя заданий",
+  "Egg Week": "Неделя яиц",
+  "Lucky Week": "Неделя удачи",
+  "Farmer Week": "Неделя фермера",
+  "Busy Week": "Хлопотная неделя",
+  "Sunny Show": "Солнечная ярмарка",
+  "Sunny Feathers": "Солнечная перья",
+  "Sunny Hat": "Солнечная шляпа",
+  "Sunny Outfit": "Солнечная наряд",
+  "Sunny Scarf": "Солнечная шарф",
+  "Sunny Farm": "Солнечная ферма",
+  "Coral Show": "Коралловая ярмарка",
+  "Coral Feathers": "Коралловая перья",
+  "Coral Hat": "Коралловая шляпа",
+  "Coral Outfit": "Коралловая наряд",
+  "Coral Scarf": "Коралловая шарф",
+  "Coral Farm": "Коралловая ферма",
+  "Harvest Show": "Урожайная ярмарка",
+  "Harvest Feathers": "Урожайная перья",
+  "Harvest Hat": "Урожайная шляпа",
+  "Harvest Outfit": "Урожайная наряд",
+  "Harvest Scarf": "Урожайная шарф",
+  "Harvest Farm": "Урожайная ферма",
+  "Maple Show": "Кленовая ярмарка",
+  "Maple Feathers": "Кленовая перья",
+  "Maple Hat": "Кленовая шляпа",
+  "Maple Outfit": "Кленовая наряд",
+  "Maple Scarf": "Кленовая шарф",
+  "Maple Farm": "Кленовая ферма",
+  "Amber Show": "Янтарная ярмарка",
+  "Amber Feathers": "Янтарная перья",
+  "Amber Hat": "Янтарная шляпа",
+  "Amber Outfit": "Янтарная наряд",
+  "Amber Scarf": "Янтарная шарф",
+  "Amber Farm": "Янтарная ферма",
+  "Lantern Show": "Фонарная ярмарка",
+  "Lantern Feathers": "Фонарная перья",
+  "Lantern Hat": "Фонарная шляпа",
+  "Lantern Outfit": "Фонарная наряд",
+  "Lantern Scarf": "Фонарная шарф",
+  "Lantern Farm": "Фонарная ферма",
+  "Frost Show": "Морозная ярмарка",
+  "Frost Feathers": "Морозная перья",
+  "Frost Hat": "Морозная шляпа",
+  "Frost Outfit": "Морозная наряд",
+  "Frost Scarf": "Морозная шарф",
+  "Frost Farm": "Морозная ферма",
+  "Starlight Show": "Звёздная ярмарка",
+  "Starlight Feathers": "Звёздная перья",
+  "Starlight Hat": "Звёздная шляпа",
+  "Starlight Outfit": "Звёздная наряд",
+  "Starlight Scarf": "Звёздная шарф",
+  "Starlight Farm": "Звёздная ферма",
+  "Lilac Show": "Сиреневая ярмарка",
+  "Lilac Feathers": "Сиреневая перья",
+  "Lilac Hat": "Сиреневая шляпа",
+  "Lilac Outfit": "Сиреневая наряд",
+  "Lilac Scarf": "Сиреневая шарф",
+  "Lilac Farm": "Сиреневая ферма",
+  "Blossom Show": "Цветочная ярмарка",
+  "Blossom Feathers": "Цветочная перья",
+  "Blossom Hat": "Цветочная шляпа",
+  "Blossom Outfit": "Цветочная наряд",
+  "Blossom Scarf": "Цветочная шарф",
+  "Blossom Farm": "Цветочная ферма",
+  "Mint Show": "Мятная ярмарка",
+  "Mint Feathers": "Мятная перья",
+  "Mint Hat": "Мятная шляпа",
+  "Mint Outfit": "Мятная наряд",
+  "Mint Scarf": "Мятная шарф",
+  "Mint Farm": "Мятная ферма",
+  "Meadow Show": "Луговая ярмарка",
+  "Meadow Feathers": "Луговая перья",
+  "Meadow Hat": "Луговая шляпа",
+  "Meadow Outfit": "Луговая наряд",
+  "Meadow Scarf": "Луговая шарф",
+  "Meadow Farm": "Луговая ферма",
+  "Berry Show": "Ягодная ярмарка",
+  "Berry Feathers": "Ягодная перья",
+  "Berry Hat": "Ягодная шляпа",
+  "Berry Outfit": "Ягодная наряд",
+  "Berry Scarf": "Ягодная шарф",
+  "Berry Farm": "Ягодная ферма",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -8044,6 +8984,181 @@ const LANG_HI = {
   "{0} XP for your pet: {1} for a perfect game!": "आपके पालतू को {0} XP: परफ़ेक्ट गेम के लिए {1}!",
   "Perfect watch!": "परफ़ेक्ट निगरानी!",
   "Keep every hen safe for {0} XP.": "{0} XP के लिए हर मुर्गी को बचाएँ।",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.": "<0>ये बना रहता है:</0> स्टोर में खरीदी चीज़ें (लुक, पूरे कॉस्ट्यूम, मौसमी पैक, स्टार्टर पैक, प्रो फ़ार्मर), आपका अंडा जार और उसका स्तर, उपलब्धियाँ और उनके इनाम, आपके पालतू (स्तर, हुनर पॉइंट और नाम) और फ़ॉक्स वॉच का सबसे अच्छा स्कोर, आपका कलेक्टिव, DNA बूस्ट और कलेक्टिव जीतें, आपकी काउंटी शो की प्रगति, शो पास और मौसमी लुक, आपके मुर्गे का नाम और आपकी सेटिंग।[i1]<2>ये चला जाता है:</2> कैश, सिक्के, दड़बे, अपग्रेड, हुनर, फ़ार्म, विरासती नस्लें और वे लुक जो उन फ़ार्म ने खोले थे।",
+  "<0>{0}</0> · Week {1} of {2} · Ends in {3} {4}": "<0>{0}</0> · हफ़्ता {1}/{2} · {3} {4} में खत्म",
+  "A new season starts now, with new tasks every Monday.": "अब नया सीज़न शुरू होता है, हर सोमवार नए काम के साथ।",
+  "A rare {0} hatched! See it in Me > Breeds.": "एक दुर्लभ नस्ल निकली: {0}! देखें: मैं > नस्लें।",
+  "A {0} hatched again! {1} skill coins": "{0} फिर से निकली! {1} हुनर सिक्के",
+  "Breeds": "नस्लें",
+  "Claim all ({0})": "सब पाएँ ({0})",
+  "[i0] All claimed": "[i0] सब पा लिया",
+  "Claimed:": "मिला:",
+  "Coops hold {0} more chickens": "दड़बों में {0} ज़्यादा मुर्गियाँ आती हैं",
+  "County Show": "काउंटी शो",
+  "County Show (rewards to claim)": "काउंटी शो (पाने के लिए इनाम हैं)",
+  "Each breed:": "हर नस्ल:",
+  "Whole set:": "पूरा सेट:",
+  "Set complete!": "सेट पूरा!",
+  "Everything you had not claimed yet has been given to you:": "जो कुछ आपने अभी तक नहीं लिया था, वह सब आपको दे दिया गया है:",
+  "Found {0} times": "{0} बार मिली",
+  "Free": "मुफ़्त",
+  "Pass": "पास",
+  "Free · tier {0}": "मुफ़्त · स्तर {0}",
+  "Pass · tier {0}": "पास · स्तर {0}",
+  "New farms cost {0} less": "नए फ़ार्म {0} सस्ते",
+  "The farmhouse hatches {0} faster": "फ़ार्महाउस {0} तेज़ हैच करता है",
+  "Open Store": "स्टोर खोलें",
+  "Optional. Opens the second row for this season: extra skill coins and {0} looks. The free row is complete without it.": "वैकल्पिक। इस सीज़न की दूसरी पंक्ति खोलता है: ज़्यादा हुनर सिक्के और {0} लुक। मुफ़्त पंक्ति इसके बिना भी पूरी है।",
+  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "कभी-कभी आपके अपने फ़ार्म पर दुर्लभ मुर्गियाँ निकलती हैं, फ़ार्म {0} से। हर नस्ल एक छोटा बोनस देती है जो हर फ़ार्म पर आपके साथ रहता है, और पूरा सेट बड़ा बोनस देता है। दोबारा मिली नस्ल से {1} हुनर सिक्के मिलते हैं।",
+  "Reach tier {0} first.": "पहले स्तर {0} तक पहुँचें।",
+  "Rosettes come from daily challenges, the daily gift, Fox Watch games (the first {0} a day), time on the farm and these tasks. Ads never give Rosettes. New tasks every Monday; your Rosettes stay for the whole season.": "रोज़ेट रोज़ की चुनौतियों, रोज़ के तोहफ़े, फ़ॉक्स वॉच गेम (रोज़ के पहले {0}), फ़ार्म पर बिताए समय और इन कामों से मिलते हैं। विज्ञापन से रोज़ेट नहीं मिलते। हर सोमवार नए काम; आपके रोज़ेट पूरे सीज़न रहते हैं।",
+  "Season looks can only be earned in their season. Each one comes round again a year later.": "मौसमी लुक सिर्फ़ अपने सीज़न में मिलते हैं। हर एक एक साल बाद फिर आता है।",
+  "Season {0}": "सीज़न {0}",
+  "Season {0} is over": "सीज़न {0} खत्म हो गया",
+  "[i0] Season {0} is over": "[i0] सीज़न {0} खत्म हो गया",
+  "Show Pass": "शो पास",
+  "Show Pass: the paid track of this season is open!": "शो पास: इस सीज़न की पेड पंक्ति खुल गई!",
+  "Show task done: {0} Rosettes": "शो का काम पूरा: {0} रोज़ेट",
+  "The Show Pass is optional. It opens this row for the season.": "शो पास वैकल्पिक है। यह सीज़न भर के लिए यह पंक्ति खोलता है।",
+  "The paid track of this season's County Show: extra skill coins on every tier and {0} looks only this season brings. It lasts one {1}-week season, and the free track is complete without it.": "इस सीज़न के काउंटी शो की पेड पंक्ति: हर स्तर पर ज़्यादा हुनर सिक्के और {0} लुक जो सिर्फ़ इसी सीज़न में मिलते हैं। यह {1} हफ़्ते के एक सीज़न के लिए है, और मुफ़्त पंक्ति इसके बिना भी पूरी है।",
+  "Tier {0} of {1}": "स्तर {0}/{1}",
+  "[i0] Tier {0} of {1}": "[i0] स्तर {0}/{1}",
+  "You reached tier <0>{0}</0> of {1} in the <1>{2}</1>.": "आप <1>{2}</1> में {1} में से स्तर <0>{0}</0> तक पहुँचे।",
+  "You already have the Show Pass for this season.": "इस सीज़न का शो पास आपके पास पहले से है।",
+  "{0} Cash Rush": "{0} कैश दौड़",
+  "[i0] {0} Cash Rush": "[i0] {0} कैश दौड़",
+  "{0} Time Warp": "{0} टाइम वार्प",
+  "[i0] {0} Time Warp": "[i0] {0} टाइम वार्प",
+  "{0} cash": "{0} कैश",
+  "[i0] {0} cash": "[i0] {0} कैश",
+  "{0} looks": "{0} लुक",
+  "[i0] {0} looks": "[i0] {0} लुक",
+  "{0} pet XP": "{0} पालतू XP",
+  "[i0] {0} pet XP": "[i0] {0} पालतू XP",
+  "[i0] {0} skill coins": "[i0] {0} हुनर सिक्के",
+  "{0} of {1} breeds found": "{1} में से {0} नस्लें मिलीं",
+  "Open the daily gift {0} times": "रोज़ का तोहफ़ा {0} बार खोलें",
+  "Finish {0} Fox Watch games": "{0} फ़ॉक्स वॉच गेम पूरे करें",
+  "Play for {0} minutes": "{0} मिनट खेलें",
+  "???": "???",
+  "Silkie": "सिल्की",
+  "Polish": "पोलिश",
+  "Sultan": "सुल्तान",
+  "Houdan": "हूडन",
+  "Leghorn": "लेगहॉर्न",
+  "Orpington": "ऑर्पिंगटन",
+  "Sussex": "ससेक्स",
+  "Plymouth Rock": "प्लायमाउथ रॉक",
+  "Rhode Island Red": "रोड आइलैंड रेड",
+  "Australorp": "ऑस्ट्रालॉर्प",
+  "Marans": "मारान",
+  "Welsummer": "वेल्सूमर",
+  "Araucana": "अरौकाना",
+  "Ameraucana": "अमरौकाना",
+  "Cream Legbar": "क्रीम लेगबार",
+  "Easter Egger": "ईस्टर एगर",
+  "Pekin": "पेकिन",
+  "Sebright": "सेब्राइट",
+  "Serama": "सेरामा",
+  "Belgian d'Uccle": "बेल्जियन डी'उकल",
+  "Brahma": "ब्रह्मा",
+  "Cochin": "कोचीन",
+  "Jersey Giant": "जर्सी जायंट",
+  "Dorking": "डॉर्किंग",
+  "Fluffballs": "रोएँदार गोले",
+  "Egg Queens": "अंडों की रानियाँ",
+  "Rusty Reds": "जंग जैसे लाल",
+  "Coloured Eggs": "रंगीन अंडे",
+  "Tiny Bantams": "नन्हे बैंटम",
+  "Big and Bold": "बड़े और बहादुर",
+  "Tap Week": "टैप हफ़्ता",
+  "Golden Week": "सुनहरा हफ़्ता",
+  "Builder Week": "निर्माण हफ़्ता",
+  "Hatch Week": "हैच हफ़्ता",
+  "Pet Week": "पालतू हफ़्ता",
+  "Daily Week": "रोज़ाना हफ़्ता",
+  "Egg Week": "अंडा हफ़्ता",
+  "Lucky Week": "किस्मत हफ़्ता",
+  "Farmer Week": "किसान हफ़्ता",
+  "Busy Week": "व्यस्त हफ़्ता",
+  "Sunny Show": "धूप शो",
+  "Sunny Feathers": "धूप पंख",
+  "Sunny Hat": "धूप टोपी",
+  "Sunny Outfit": "धूप पोशाक",
+  "Sunny Scarf": "धूप मफ़लर",
+  "Sunny Farm": "धूप फ़ार्म",
+  "Coral Show": "मूंगा शो",
+  "Coral Feathers": "मूंगा पंख",
+  "Coral Hat": "मूंगा टोपी",
+  "Coral Outfit": "मूंगा पोशाक",
+  "Coral Scarf": "मूंगा मफ़लर",
+  "Coral Farm": "मूंगा फ़ार्म",
+  "Harvest Show": "फ़सल शो",
+  "Harvest Feathers": "फ़सल पंख",
+  "Harvest Hat": "फ़सल टोपी",
+  "Harvest Outfit": "फ़सल पोशाक",
+  "Harvest Scarf": "फ़सल मफ़लर",
+  "Harvest Farm": "फ़सल फ़ार्म",
+  "Maple Show": "मेपल शो",
+  "Maple Feathers": "मेपल पंख",
+  "Maple Hat": "मेपल टोपी",
+  "Maple Outfit": "मेपल पोशाक",
+  "Maple Scarf": "मेपल मफ़लर",
+  "Maple Farm": "मेपल फ़ार्म",
+  "Amber Show": "एम्बर शो",
+  "Amber Feathers": "एम्बर पंख",
+  "Amber Hat": "एम्बर टोपी",
+  "Amber Outfit": "एम्बर पोशाक",
+  "Amber Scarf": "एम्बर मफ़लर",
+  "Amber Farm": "एम्बर फ़ार्म",
+  "Lantern Show": "लालटेन शो",
+  "Lantern Feathers": "लालटेन पंख",
+  "Lantern Hat": "लालटेन टोपी",
+  "Lantern Outfit": "लालटेन पोशाक",
+  "Lantern Scarf": "लालटेन मफ़लर",
+  "Lantern Farm": "लालटेन फ़ार्म",
+  "Frost Show": "पाला शो",
+  "Frost Feathers": "पाला पंख",
+  "Frost Hat": "पाला टोपी",
+  "Frost Outfit": "पाला पोशाक",
+  "Frost Scarf": "पाला मफ़लर",
+  "Frost Farm": "पाला फ़ार्म",
+  "Starlight Show": "तारों की रोशनी शो",
+  "Starlight Feathers": "तारों की रोशनी पंख",
+  "Starlight Hat": "तारों की रोशनी टोपी",
+  "Starlight Outfit": "तारों की रोशनी पोशाक",
+  "Starlight Scarf": "तारों की रोशनी मफ़लर",
+  "Starlight Farm": "तारों की रोशनी फ़ार्म",
+  "Lilac Show": "लाइलैक शो",
+  "Lilac Feathers": "लाइलैक पंख",
+  "Lilac Hat": "लाइलैक टोपी",
+  "Lilac Outfit": "लाइलैक पोशाक",
+  "Lilac Scarf": "लाइलैक मफ़लर",
+  "Lilac Farm": "लाइलैक फ़ार्म",
+  "Blossom Show": "फूल शो",
+  "Blossom Feathers": "फूल पंख",
+  "Blossom Hat": "फूल टोपी",
+  "Blossom Outfit": "फूल पोशाक",
+  "Blossom Scarf": "फूल मफ़लर",
+  "Blossom Farm": "फूल फ़ार्म",
+  "Mint Show": "पुदीना शो",
+  "Mint Feathers": "पुदीना पंख",
+  "Mint Hat": "पुदीना टोपी",
+  "Mint Outfit": "पुदीना पोशाक",
+  "Mint Scarf": "पुदीना मफ़लर",
+  "Mint Farm": "पुदीना फ़ार्म",
+  "Meadow Show": "हरा मैदान शो",
+  "Meadow Feathers": "हरा मैदान पंख",
+  "Meadow Hat": "हरा मैदान टोपी",
+  "Meadow Outfit": "हरा मैदान पोशाक",
+  "Meadow Scarf": "हरा मैदान मफ़लर",
+  "Meadow Farm": "हरा मैदान फ़ार्म",
+  "Berry Show": "बेरी शो",
+  "Berry Feathers": "बेरी पंख",
+  "Berry Hat": "बेरी टोपी",
+  "Berry Outfit": "बेरी पोशाक",
+  "Berry Scarf": "बेरी मफ़लर",
+  "Berry Farm": "बेरी फ़ार्म",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -9279,6 +10394,181 @@ const LANG_JA = {
   "{0} XP for your pet: {1} for a perfect game!": "ペットに{0} XP: パーフェクトで{1}!",
   "Perfect watch!": "パーフェクトな見張り!",
   "Keep every hen safe for {0} XP.": "めんどりを1羽も取られなければ{0} XP。",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.": "<0>残るもの:</0> ストアで買ったもの(見た目、フルコスチューム、季節パック、スターターパック、プロファーマー)、たまごびんとそのレベル、実績とそのごほうび、ペット(レベル、スキルポイント、名前)とキツネ見張りのベストスコア、あなたのコレクティブ、DNAブーストとコレクティブの勝利数、郡のショーの進み具合、ショーパス、季節の見た目、ニワトリの名前と設定。[i1]<2>なくなるもの:</2> 現金、コイン、小屋、アップグレード、スキル、農場、受け継がれる品種、農場で解放された見た目。",
+  "<0>{0}</0> · Week {1} of {2} · Ends in {3} {4}": "<0>{0}</0> · {2}週中 {1}週目 · 終了まで {3} {4}",
+  "A new season starts now, with new tasks every Monday.": "新しいシーズンが始まりました。毎週月曜日に新しいタスクが出ます。",
+  "A rare {0} hatched! See it in Me > Breeds.": "めずらしい品種「{0}」が生まれました! 自分 > 品種で見られます。",
+  "A {0} hatched again! {1} skill coins": "{0}がまた生まれました! スキルコイン {1}",
+  "Breeds": "品種",
+  "Claim all ({0})": "すべて受け取る({0})",
+  "[i0] All claimed": "[i0] すべて受け取り済み",
+  "Claimed:": "受け取り:",
+  "Coops hold {0} more chickens": "小屋に入るニワトリが {0} ふえる",
+  "County Show": "郡のショー",
+  "County Show (rewards to claim)": "郡のショー(受け取れるごほうびあり)",
+  "Each breed:": "品種ごと:",
+  "Whole set:": "セットぜんぶ:",
+  "Set complete!": "セット完成!",
+  "Everything you had not claimed yet has been given to you:": "まだ受け取っていなかったものは、すべて渡されました:",
+  "Found {0} times": "{0} 回見つけた",
+  "Free": "無料",
+  "Pass": "パス",
+  "Free · tier {0}": "無料 · ティア {0}",
+  "Pass · tier {0}": "パス · ティア {0}",
+  "New farms cost {0} less": "新しい農場が {0} 安くなる",
+  "The farmhouse hatches {0} faster": "農家の家が {0} 速くふ化する",
+  "Open Store": "ストアを開く",
+  "Optional. Opens the second row for this season: extra skill coins and {0} looks. The free row is complete without it.": "おまかせ。今シーズンの2列目が開き、スキルコインがふえ、見た目が {0} つもらえます。無料の列はパスなしでもそろっています。",
+  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "あなたの農場{0}から、ときどきめずらしいニワトリが生まれます。品種ごとに小さなボーナスがつき、どの農場でもずっと続きます。セットがそろうともっと大きなボーナスです。もう一度見つけた品種はスキルコイン {1} になります。",
+  "Reach tier {0} first.": "まずティア {0} に到達してね。",
+  "Rosettes come from daily challenges, the daily gift, Fox Watch games (the first {0} a day), time on the farm and these tasks. Ads never give Rosettes. New tasks every Monday; your Rosettes stay for the whole season.": "ロゼットは、デイリーチャレンジ、毎日プレゼント、キツネ見張り(1日の最初の {0} 回)、農場で過ごす時間、これらのタスクでもらえます。広告ではロゼットはもらえません。毎週月曜日に新しいタスク。ロゼットはシーズン中ずっと残ります。",
+  "Season looks can only be earned in their season. Each one comes round again a year later.": "季節の見た目は、そのシーズンだけもらえます。1年後にまた登場します。",
+  "Season {0}": "シーズン {0}",
+  "Season {0} is over": "シーズン {0} が終わりました",
+  "[i0] Season {0} is over": "[i0] シーズン {0} が終わりました",
+  "Show Pass": "ショーパス",
+  "Show Pass: the paid track of this season is open!": "ショーパス: 今シーズンの有料の列が開きました!",
+  "Show task done: {0} Rosettes": "ショーのタスク完了: ロゼット {0}",
+  "The Show Pass is optional. It opens this row for the season.": "ショーパスは任意です。シーズン中、この列が開きます。",
+  "The paid track of this season's County Show: extra skill coins on every tier and {0} looks only this season brings. It lasts one {1}-week season, and the free track is complete without it.": "今シーズンの郡のショーの有料の列: 各ティアでスキルコインがふえ、このシーズンだけの見た目が {0} つ。{1}週間のシーズン1回ぶんで、無料の列はパスなしでもそろっています。",
+  "Tier {0} of {1}": "ティア {0} / {1}",
+  "[i0] Tier {0} of {1}": "[i0] ティア {0} / {1}",
+  "You reached tier <0>{0}</0> of {1} in the <1>{2}</1>.": "<1>{2}</1>でティア <0>{0}</0> / {1} に到達しました。",
+  "You already have the Show Pass for this season.": "今シーズンのショーパスはもう持っています。",
+  "{0} Cash Rush": "キャッシュラッシュ {0}",
+  "[i0] {0} Cash Rush": "[i0] キャッシュラッシュ {0}",
+  "{0} Time Warp": "タイムワープ {0}",
+  "[i0] {0} Time Warp": "[i0] タイムワープ {0}",
+  "{0} cash": "現金 {0}",
+  "[i0] {0} cash": "[i0] 現金 {0}",
+  "{0} looks": "見た目 {0}",
+  "[i0] {0} looks": "[i0] 見た目 {0}",
+  "{0} pet XP": "ペットXP {0}",
+  "[i0] {0} pet XP": "[i0] ペットXP {0}",
+  "[i0] {0} skill coins": "[i0] スキルコイン {0}",
+  "{0} of {1} breeds found": "品種 {0} / {1} を発見",
+  "Open the daily gift {0} times": "毎日プレゼントを {0} 回開ける",
+  "Finish {0} Fox Watch games": "キツネ見張りを {0} 回終える",
+  "Play for {0} minutes": "{0} 分あそぶ",
+  "???": "???",
+  "Silkie": "シルキー",
+  "Polish": "ポーリッシュ",
+  "Sultan": "スルタン",
+  "Houdan": "ウーダン",
+  "Leghorn": "レグホン",
+  "Orpington": "オーピントン",
+  "Sussex": "サセックス",
+  "Plymouth Rock": "プリマスロック",
+  "Rhode Island Red": "ロードアイランドレッド",
+  "Australorp": "オーストラロープ",
+  "Marans": "マラン",
+  "Welsummer": "ウェルサマー",
+  "Araucana": "アローカナ",
+  "Ameraucana": "アメラウカナ",
+  "Cream Legbar": "クリームレッグバー",
+  "Easter Egger": "イースターエッガー",
+  "Pekin": "ペキン",
+  "Sebright": "セブライト",
+  "Serama": "セラマ",
+  "Belgian d'Uccle": "ベルジアン・ユッカル",
+  "Brahma": "ブラーマ",
+  "Cochin": "コーチン",
+  "Jersey Giant": "ジャージージャイアント",
+  "Dorking": "ドーキング",
+  "Fluffballs": "ふわふわ組",
+  "Egg Queens": "たまごの女王",
+  "Rusty Reds": "さびいろ赤",
+  "Coloured Eggs": "いろいろたまご",
+  "Tiny Bantams": "ちいさなチャボ",
+  "Big and Bold": "大きくて勇ましい",
+  "Tap Week": "タップ週間",
+  "Golden Week": "ゴールデン週間",
+  "Builder Week": "ビルダー週間",
+  "Hatch Week": "ふ化週間",
+  "Pet Week": "ペット週間",
+  "Daily Week": "デイリー週間",
+  "Egg Week": "たまご週間",
+  "Lucky Week": "ラッキー週間",
+  "Farmer Week": "農家週間",
+  "Busy Week": "いそがし週間",
+  "Sunny Show": "サニーショー",
+  "Sunny Feathers": "サニーの羽",
+  "Sunny Hat": "サニーぼうし",
+  "Sunny Outfit": "サニーコーデ",
+  "Sunny Scarf": "サニーマフラー",
+  "Sunny Farm": "サニー農場",
+  "Coral Show": "コーラルショー",
+  "Coral Feathers": "コーラルの羽",
+  "Coral Hat": "コーラルぼうし",
+  "Coral Outfit": "コーラルコーデ",
+  "Coral Scarf": "コーラルマフラー",
+  "Coral Farm": "コーラル農場",
+  "Harvest Show": "ハーベストショー",
+  "Harvest Feathers": "ハーベストの羽",
+  "Harvest Hat": "ハーベストぼうし",
+  "Harvest Outfit": "ハーベストコーデ",
+  "Harvest Scarf": "ハーベストマフラー",
+  "Harvest Farm": "ハーベスト農場",
+  "Maple Show": "メープルショー",
+  "Maple Feathers": "メープルの羽",
+  "Maple Hat": "メープルぼうし",
+  "Maple Outfit": "メープルコーデ",
+  "Maple Scarf": "メープルマフラー",
+  "Maple Farm": "メープル農場",
+  "Amber Show": "アンバーショー",
+  "Amber Feathers": "アンバーの羽",
+  "Amber Hat": "アンバーぼうし",
+  "Amber Outfit": "アンバーコーデ",
+  "Amber Scarf": "アンバーマフラー",
+  "Amber Farm": "アンバー農場",
+  "Lantern Show": "ランタンショー",
+  "Lantern Feathers": "ランタンの羽",
+  "Lantern Hat": "ランタンぼうし",
+  "Lantern Outfit": "ランタンコーデ",
+  "Lantern Scarf": "ランタンマフラー",
+  "Lantern Farm": "ランタン農場",
+  "Frost Show": "フロストショー",
+  "Frost Feathers": "フロストの羽",
+  "Frost Hat": "フロストぼうし",
+  "Frost Outfit": "フロストコーデ",
+  "Frost Scarf": "フロストマフラー",
+  "Frost Farm": "フロスト農場",
+  "Starlight Show": "スターライトショー",
+  "Starlight Feathers": "スターライトの羽",
+  "Starlight Hat": "スターライトぼうし",
+  "Starlight Outfit": "スターライトコーデ",
+  "Starlight Scarf": "スターライトマフラー",
+  "Starlight Farm": "スターライト農場",
+  "Lilac Show": "ライラックショー",
+  "Lilac Feathers": "ライラックの羽",
+  "Lilac Hat": "ライラックぼうし",
+  "Lilac Outfit": "ライラックコーデ",
+  "Lilac Scarf": "ライラックマフラー",
+  "Lilac Farm": "ライラック農場",
+  "Blossom Show": "ブロッサムショー",
+  "Blossom Feathers": "ブロッサムの羽",
+  "Blossom Hat": "ブロッサムぼうし",
+  "Blossom Outfit": "ブロッサムコーデ",
+  "Blossom Scarf": "ブロッサムマフラー",
+  "Blossom Farm": "ブロッサム農場",
+  "Mint Show": "ミントショー",
+  "Mint Feathers": "ミントの羽",
+  "Mint Hat": "ミントぼうし",
+  "Mint Outfit": "ミントコーデ",
+  "Mint Scarf": "ミントマフラー",
+  "Mint Farm": "ミント農場",
+  "Meadow Show": "メドウショー",
+  "Meadow Feathers": "メドウの羽",
+  "Meadow Hat": "メドウぼうし",
+  "Meadow Outfit": "メドウコーデ",
+  "Meadow Scarf": "メドウマフラー",
+  "Meadow Farm": "メドウ農場",
+  "Berry Show": "ベリーショー",
+  "Berry Feathers": "ベリーの羽",
+  "Berry Hat": "ベリーぼうし",
+  "Berry Outfit": "ベリーコーデ",
+  "Berry Scarf": "ベリーマフラー",
+  "Berry Farm": "ベリー農場",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -10496,6 +11786,181 @@ const LANG_KO = {
   "{0} XP for your pet: {1} for a perfect game!": "펫에게 {0} XP: 퍼펙트 게임으로 {1}!",
   "Perfect watch!": "완벽한 경계!",
   "Keep every hen safe for {0} XP.": "암탉을 한 마리도 잃지 않으면 {0} XP.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.": "<0>유지되는 것:</0> 상점에서 산 것(룩, 전체 의상, 시즌 팩, 스타터 팩, 프로 농부), 알 병과 그 레벨, 업적과 보상, 펫(레벨, 스킬 포인트, 이름)과 여우 감시 최고 점수, 콜렉티브, DNA 부스트와 콜렉티브 승리, 카운티 쇼 진행 상황, 쇼 패스와 시즌 룩, 수탉 이름과 설정.[i1]<2>사라지는 것:</2> 현금, 코인, 닭장, 업그레이드, 스킬, 농장, 전통 품종, 그리고 그 농장들이 열어 준 룩.",
+  "<0>{0}</0> · Week {1} of {2} · Ends in {3} {4}": "<0>{0}</0> · {2}주 중 {1}주차 · {3} {4} 후 종료",
+  "A new season starts now, with new tasks every Monday.": "새 시즌이 시작돼요. 매주 월요일마다 새 과제가 나와요.",
+  "A rare {0} hatched! See it in Me > Breeds.": "희귀한 {0} 품종이 부화했어요! 나 > 품종에서 확인해요.",
+  "A {0} hatched again! {1} skill coins": "{0}이(가) 또 부화했어요! 스킬 코인 {1}",
+  "Breeds": "품종",
+  "Claim all ({0})": "모두 받기({0})",
+  "[i0] All claimed": "[i0] 모두 받음",
+  "Claimed:": "받음:",
+  "Coops hold {0} more chickens": "닭장에 닭이 {0} 더 들어가요",
+  "County Show": "카운티 쇼",
+  "County Show (rewards to claim)": "카운티 쇼(받을 보상 있음)",
+  "Each breed:": "품종마다:",
+  "Whole set:": "세트 전체:",
+  "Set complete!": "세트 완성!",
+  "Everything you had not claimed yet has been given to you:": "아직 받지 않은 것은 모두 지급되었어요:",
+  "Found {0} times": "{0}번 발견",
+  "Free": "무료",
+  "Pass": "패스",
+  "Free · tier {0}": "무료 · {0}단계",
+  "Pass · tier {0}": "패스 · {0}단계",
+  "New farms cost {0} less": "새 농장이 {0} 더 싸져요",
+  "The farmhouse hatches {0} faster": "농가가 {0} 더 빨리 부화해요",
+  "Open Store": "상점 열기",
+  "Optional. Opens the second row for this season: extra skill coins and {0} looks. The free row is complete without it.": "선택 사항이에요. 이번 시즌의 두 번째 줄이 열려요: 스킬 코인이 더 나오고 룩 {0}개가 있어요. 무료 줄은 패스 없이도 다 갖춰져 있어요.",
+  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "농장 {0}부터 내 농장에서 가끔 희귀한 닭이 부화해요. 품종마다 작은 보너스가 있고 모든 농장에서 계속돼요. 세트를 다 모으면 더 큰 보너스를 줘요. 또 발견한 품종은 스킬 코인 {1}개가 돼요.",
+  "Reach tier {0} first.": "먼저 {0}단계에 도달해요.",
+  "Rosettes come from daily challenges, the daily gift, Fox Watch games (the first {0} a day), time on the farm and these tasks. Ads never give Rosettes. New tasks every Monday; your Rosettes stay for the whole season.": "로제트는 일일 도전, 매일 선물, 여우 감시 게임(하루 처음 {0}판), 농장에서 보낸 시간, 그리고 이 과제들로 받아요. 광고로는 로제트를 받지 않아요. 매주 월요일 새 과제; 로제트는 시즌 내내 남아요.",
+  "Season looks can only be earned in their season. Each one comes round again a year later.": "시즌 룩은 그 시즌에만 얻을 수 있어요. 각각 1년 뒤에 다시 돌아와요.",
+  "Season {0}": "시즌 {0}",
+  "Season {0} is over": "시즌 {0}이(가) 끝났어요",
+  "[i0] Season {0} is over": "[i0] 시즌 {0}이(가) 끝났어요",
+  "Show Pass": "쇼 패스",
+  "Show Pass: the paid track of this season is open!": "쇼 패스: 이번 시즌의 유료 줄이 열렸어요!",
+  "Show task done: {0} Rosettes": "쇼 과제 완료: 로제트 {0}",
+  "The Show Pass is optional. It opens this row for the season.": "쇼 패스는 선택 사항이에요. 시즌 동안 이 줄이 열려요.",
+  "The paid track of this season's County Show: extra skill coins on every tier and {0} looks only this season brings. It lasts one {1}-week season, and the free track is complete without it.": "이번 시즌 카운티 쇼의 유료 줄: 단계마다 스킬 코인이 더 나오고, 이번 시즌에만 나오는 룩 {0}개가 있어요. {1}주짜리 시즌 한 번 동안 쓸 수 있고, 무료 줄은 패스 없이도 다 갖춰져 있어요.",
+  "Tier {0} of {1}": "{1}단계 중 {0}단계",
+  "[i0] Tier {0} of {1}": "[i0] {1}단계 중 {0}단계",
+  "You reached tier <0>{0}</0> of {1} in the <1>{2}</1>.": "<1>{2}</1>에서 {1}단계 중 <0>{0}</0>단계에 도달했어요.",
+  "You already have the Show Pass for this season.": "이번 시즌의 쇼 패스는 이미 있어요.",
+  "{0} Cash Rush": "캐시 러시 {0}",
+  "[i0] {0} Cash Rush": "[i0] 캐시 러시 {0}",
+  "{0} Time Warp": "타임 워프 {0}",
+  "[i0] {0} Time Warp": "[i0] 타임 워프 {0}",
+  "{0} cash": "현금 {0}",
+  "[i0] {0} cash": "[i0] 현금 {0}",
+  "{0} looks": "룩 {0}개",
+  "[i0] {0} looks": "[i0] 룩 {0}개",
+  "{0} pet XP": "펫 XP {0}",
+  "[i0] {0} pet XP": "[i0] 펫 XP {0}",
+  "[i0] {0} skill coins": "[i0] 스킬 코인 {0}개",
+  "{0} of {1} breeds found": "품종 {1}개 중 {0}개 발견",
+  "Open the daily gift {0} times": "매일 선물을 {0}번 열기",
+  "Finish {0} Fox Watch games": "여우 감시 {0}판 끝내기",
+  "Play for {0} minutes": "{0}분 플레이하기",
+  "???": "???",
+  "Silkie": "실키",
+  "Polish": "폴리시",
+  "Sultan": "술탄",
+  "Houdan": "우당",
+  "Leghorn": "레그혼",
+  "Orpington": "오핑턴",
+  "Sussex": "서식스",
+  "Plymouth Rock": "플리머스 록",
+  "Rhode Island Red": "로드아일랜드 레드",
+  "Australorp": "오스트랄롭",
+  "Marans": "마랑",
+  "Welsummer": "웰서머",
+  "Araucana": "아라우카나",
+  "Ameraucana": "아메라우카나",
+  "Cream Legbar": "크림 레그바",
+  "Easter Egger": "이스터 에거",
+  "Pekin": "페킨",
+  "Sebright": "세브라이트",
+  "Serama": "세라마",
+  "Belgian d'Uccle": "벨지안 뒤클",
+  "Brahma": "브라마",
+  "Cochin": "코친",
+  "Jersey Giant": "저지 자이언트",
+  "Dorking": "도킹",
+  "Fluffballs": "솜털 뭉치",
+  "Egg Queens": "알 여왕",
+  "Rusty Reds": "녹슨 빨강이",
+  "Coloured Eggs": "알록달록 알",
+  "Tiny Bantams": "꼬마 바탐",
+  "Big and Bold": "크고 용감한",
+  "Tap Week": "터치 주간",
+  "Golden Week": "황금 주간",
+  "Builder Week": "건설 주간",
+  "Hatch Week": "부화 주간",
+  "Pet Week": "펫 주간",
+  "Daily Week": "일일 주간",
+  "Egg Week": "알 주간",
+  "Lucky Week": "행운 주간",
+  "Farmer Week": "농부 주간",
+  "Busy Week": "바쁜 주간",
+  "Sunny Show": "해님 쇼",
+  "Sunny Feathers": "해님 깃털",
+  "Sunny Hat": "해님 모자",
+  "Sunny Outfit": "해님 의상",
+  "Sunny Scarf": "해님 목도리",
+  "Sunny Farm": "해님 농장",
+  "Coral Show": "산호 쇼",
+  "Coral Feathers": "산호 깃털",
+  "Coral Hat": "산호 모자",
+  "Coral Outfit": "산호 의상",
+  "Coral Scarf": "산호 목도리",
+  "Coral Farm": "산호 농장",
+  "Harvest Show": "수확 쇼",
+  "Harvest Feathers": "수확 깃털",
+  "Harvest Hat": "수확 모자",
+  "Harvest Outfit": "수확 의상",
+  "Harvest Scarf": "수확 목도리",
+  "Harvest Farm": "수확 농장",
+  "Maple Show": "단풍 쇼",
+  "Maple Feathers": "단풍 깃털",
+  "Maple Hat": "단풍 모자",
+  "Maple Outfit": "단풍 의상",
+  "Maple Scarf": "단풍 목도리",
+  "Maple Farm": "단풍 농장",
+  "Amber Show": "호박색 쇼",
+  "Amber Feathers": "호박색 깃털",
+  "Amber Hat": "호박색 모자",
+  "Amber Outfit": "호박색 의상",
+  "Amber Scarf": "호박색 목도리",
+  "Amber Farm": "호박색 농장",
+  "Lantern Show": "등불 쇼",
+  "Lantern Feathers": "등불 깃털",
+  "Lantern Hat": "등불 모자",
+  "Lantern Outfit": "등불 의상",
+  "Lantern Scarf": "등불 목도리",
+  "Lantern Farm": "등불 농장",
+  "Frost Show": "서리 쇼",
+  "Frost Feathers": "서리 깃털",
+  "Frost Hat": "서리 모자",
+  "Frost Outfit": "서리 의상",
+  "Frost Scarf": "서리 목도리",
+  "Frost Farm": "서리 농장",
+  "Starlight Show": "별빛 쇼",
+  "Starlight Feathers": "별빛 깃털",
+  "Starlight Hat": "별빛 모자",
+  "Starlight Outfit": "별빛 의상",
+  "Starlight Scarf": "별빛 목도리",
+  "Starlight Farm": "별빛 농장",
+  "Lilac Show": "라일락 쇼",
+  "Lilac Feathers": "라일락 깃털",
+  "Lilac Hat": "라일락 모자",
+  "Lilac Outfit": "라일락 의상",
+  "Lilac Scarf": "라일락 목도리",
+  "Lilac Farm": "라일락 농장",
+  "Blossom Show": "꽃 쇼",
+  "Blossom Feathers": "꽃 깃털",
+  "Blossom Hat": "꽃 모자",
+  "Blossom Outfit": "꽃 의상",
+  "Blossom Scarf": "꽃 목도리",
+  "Blossom Farm": "꽃 농장",
+  "Mint Show": "민트 쇼",
+  "Mint Feathers": "민트 깃털",
+  "Mint Hat": "민트 모자",
+  "Mint Outfit": "민트 의상",
+  "Mint Scarf": "민트 목도리",
+  "Mint Farm": "민트 농장",
+  "Meadow Show": "초원 쇼",
+  "Meadow Feathers": "초원 깃털",
+  "Meadow Hat": "초원 모자",
+  "Meadow Outfit": "초원 의상",
+  "Meadow Scarf": "초원 목도리",
+  "Meadow Farm": "초원 농장",
+  "Berry Show": "베리 쇼",
+  "Berry Feathers": "베리 깃털",
+  "Berry Hat": "베리 모자",
+  "Berry Outfit": "베리 의상",
+  "Berry Scarf": "베리 목도리",
+  "Berry Farm": "베리 농장",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -11705,6 +13170,181 @@ const LANG_ZH = {
   "{0} XP for your pet: {1} for a perfect game!": "宠物获得 {0} 经验：完美一局奖励 {1}！",
   "Perfect watch!": "完美看守！",
   "Keep every hen safe for {0} XP.": "保护好每一只母鸡可获得 {0} 经验。",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.": "<0>会保留：</0>在商店买的东西（造型、整套服装、季节礼包、新手礼包、专业农夫）、蛋罐和它的等级、成就和奖励、你的宠物（等级、技能点和名字）以及狐狸看守最高分、你的集体、DNA 加成和集体胜场、你的郡集进度、展会通行证和季节造型、公鸡的名字和设置。[i1]<2>会失去：</2>现金、金币、鸡舍、升级、技能、农场、传统品种，以及这些农场解锁的造型。",
+  "<0>{0}</0> · Week {1} of {2} · Ends in {3} {4}": "<0>{0}</0> · 第 {1}/{2} 周 · {3} {4} 后结束",
+  "A new season starts now, with new tasks every Monday.": "新赛季开始了，每周一都有新任务。",
+  "A rare {0} hatched! See it in Me > Breeds.": "孵出了稀有品种：{0}！在「我 > 品种」里查看。",
+  "A {0} hatched again! {1} skill coins": "{0} 又孵出来了！{1} 个技能币",
+  "Breeds": "品种",
+  "Claim all ({0})": "全部领取（{0}）",
+  "[i0] All claimed": "[i0] 已全部领取",
+  "Claimed:": "已领取：",
+  "Coops hold {0} more chickens": "鸡舍多容纳 {0} 的鸡",
+  "County Show": "郡集",
+  "County Show (rewards to claim)": "郡集（有奖励可领）",
+  "Each breed:": "每个品种：",
+  "Whole set:": "整套：",
+  "Set complete!": "套装集齐！",
+  "Everything you had not claimed yet has been given to you:": "你还没领的奖励，已经全部发给你了：",
+  "Found {0} times": "找到过 {0} 次",
+  "Free": "免费",
+  "Pass": "通行证",
+  "Free · tier {0}": "免费 · 第 {0} 级",
+  "Pass · tier {0}": "通行证 · 第 {0} 级",
+  "New farms cost {0} less": "新农场便宜 {0}",
+  "The farmhouse hatches {0} faster": "农舍孵化快 {0}",
+  "Open Store": "打开商店",
+  "Optional. Opens the second row for this season: extra skill coins and {0} looks. The free row is complete without it.": "可选。打开本赛季的第二排：更多技能币和 {0} 个造型。没有它，免费那排也是完整的。",
+  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "从第 {0} 个农场起，你自己的农场偶尔会孵出稀有的鸡。每个品种给一个小加成，在每个农场都有效，整套集齐给更大的加成。再次找到的品种会变成 {1} 个技能币。",
+  "Reach tier {0} first.": "先达到第 {0} 级。",
+  "Rosettes come from daily challenges, the daily gift, Fox Watch games (the first {0} a day), time on the farm and these tasks. Ads never give Rosettes. New tasks every Monday; your Rosettes stay for the whole season.": "花结来自每日挑战、每日礼物、狐狸看守游戏（每天前 {0} 局）、在农场的时间和这些任务。广告不会给花结。每周一有新任务；花结整个赛季都保留。",
+  "Season looks can only be earned in their season. Each one comes round again a year later.": "赛季造型只能在对应赛季获得。每一套一年后会再回来。",
+  "Season {0}": "第 {0} 赛季",
+  "Season {0} is over": "第 {0} 赛季结束了",
+  "[i0] Season {0} is over": "[i0] 第 {0} 赛季结束了",
+  "Show Pass": "展会通行证",
+  "Show Pass: the paid track of this season is open!": "展会通行证：本赛季的付费那排已打开！",
+  "Show task done: {0} Rosettes": "展会任务完成：{0} 花结",
+  "The Show Pass is optional. It opens this row for the season.": "展会通行证是可选的。它会在本赛季打开这一排。",
+  "The paid track of this season's County Show: extra skill coins on every tier and {0} looks only this season brings. It lasts one {1}-week season, and the free track is complete without it.": "本赛季郡集的付费那排：每一级都有更多技能币，还有 {0} 个只有本赛季才有的造型。它只管一个 {1} 周的赛季，没有它，免费那排也是完整的。",
+  "Tier {0} of {1}": "第 {0}/{1} 级",
+  "[i0] Tier {0} of {1}": "[i0] 第 {0}/{1} 级",
+  "You reached tier <0>{0}</0> of {1} in the <1>{2}</1>.": "你在<1>{2}</1>达到了第 <0>{0}</0>/{1} 级。",
+  "You already have the Show Pass for this season.": "你已经有本赛季的展会通行证了。",
+  "{0} Cash Rush": "{0} 现金狂潮",
+  "[i0] {0} Cash Rush": "[i0] {0} 现金狂潮",
+  "{0} Time Warp": "{0} 时光穿梭",
+  "[i0] {0} Time Warp": "[i0] {0} 时光穿梭",
+  "{0} cash": "{0} 现金",
+  "[i0] {0} cash": "[i0] {0} 现金",
+  "{0} looks": "{0} 个造型",
+  "[i0] {0} looks": "[i0] {0} 个造型",
+  "{0} pet XP": "{0} 宠物经验",
+  "[i0] {0} pet XP": "[i0] {0} 宠物经验",
+  "[i0] {0} skill coins": "[i0] {0} 个技能币",
+  "{0} of {1} breeds found": "已找到 {0}/{1} 个品种",
+  "Open the daily gift {0} times": "打开每日礼物 {0} 次",
+  "Finish {0} Fox Watch games": "完成 {0} 局狐狸看守",
+  "Play for {0} minutes": "玩 {0} 分钟",
+  "???": "???",
+  "Silkie": "丝羽乌骨鸡",
+  "Polish": "波兰鸡",
+  "Sultan": "苏丹鸡",
+  "Houdan": "乌当鸡",
+  "Leghorn": "来航鸡",
+  "Orpington": "奥品顿鸡",
+  "Sussex": "苏塞克斯鸡",
+  "Plymouth Rock": "普利茅斯岩鸡",
+  "Rhode Island Red": "罗德岛红鸡",
+  "Australorp": "澳洲黑鸡",
+  "Marans": "马兰鸡",
+  "Welsummer": "威尔逊鸡",
+  "Araucana": "阿劳卡纳鸡",
+  "Ameraucana": "美洲阿劳卡纳鸡",
+  "Cream Legbar": "奶油勒格巴鸡",
+  "Easter Egger": "复活节彩蛋鸡",
+  "Pekin": "北京油鸡",
+  "Sebright": "塞布赖特鸡",
+  "Serama": "塞拉玛鸡",
+  "Belgian d'Uccle": "比利时矮脚鸡",
+  "Brahma": "婆罗门鸡",
+  "Cochin": "九斤黄",
+  "Jersey Giant": "泽西巨人鸡",
+  "Dorking": "多金鸡",
+  "Fluffballs": "毛茸茸",
+  "Egg Queens": "蛋蛋女王",
+  "Rusty Reds": "锈红一族",
+  "Coloured Eggs": "彩蛋一族",
+  "Tiny Bantams": "迷你矮脚鸡",
+  "Big and Bold": "又大又勇敢",
+  "Tap Week": "点点周",
+  "Golden Week": "黄金周",
+  "Builder Week": "建造周",
+  "Hatch Week": "孵化周",
+  "Pet Week": "宠物周",
+  "Daily Week": "每日周",
+  "Egg Week": "鸡蛋周",
+  "Lucky Week": "幸运周",
+  "Farmer Week": "农夫周",
+  "Busy Week": "忙碌周",
+  "Sunny Show": "阳光展会",
+  "Sunny Feathers": "阳光羽毛",
+  "Sunny Hat": "阳光帽",
+  "Sunny Outfit": "阳光套装",
+  "Sunny Scarf": "阳光围巾",
+  "Sunny Farm": "阳光农场",
+  "Coral Show": "珊瑚展会",
+  "Coral Feathers": "珊瑚羽毛",
+  "Coral Hat": "珊瑚帽",
+  "Coral Outfit": "珊瑚套装",
+  "Coral Scarf": "珊瑚围巾",
+  "Coral Farm": "珊瑚农场",
+  "Harvest Show": "丰收展会",
+  "Harvest Feathers": "丰收羽毛",
+  "Harvest Hat": "丰收帽",
+  "Harvest Outfit": "丰收套装",
+  "Harvest Scarf": "丰收围巾",
+  "Harvest Farm": "丰收农场",
+  "Maple Show": "枫叶展会",
+  "Maple Feathers": "枫叶羽毛",
+  "Maple Hat": "枫叶帽",
+  "Maple Outfit": "枫叶套装",
+  "Maple Scarf": "枫叶围巾",
+  "Maple Farm": "枫叶农场",
+  "Amber Show": "琥珀展会",
+  "Amber Feathers": "琥珀羽毛",
+  "Amber Hat": "琥珀帽",
+  "Amber Outfit": "琥珀套装",
+  "Amber Scarf": "琥珀围巾",
+  "Amber Farm": "琥珀农场",
+  "Lantern Show": "灯笼展会",
+  "Lantern Feathers": "灯笼羽毛",
+  "Lantern Hat": "灯笼帽",
+  "Lantern Outfit": "灯笼套装",
+  "Lantern Scarf": "灯笼围巾",
+  "Lantern Farm": "灯笼农场",
+  "Frost Show": "霜冻展会",
+  "Frost Feathers": "霜冻羽毛",
+  "Frost Hat": "霜冻帽",
+  "Frost Outfit": "霜冻套装",
+  "Frost Scarf": "霜冻围巾",
+  "Frost Farm": "霜冻农场",
+  "Starlight Show": "星光展会",
+  "Starlight Feathers": "星光羽毛",
+  "Starlight Hat": "星光帽",
+  "Starlight Outfit": "星光套装",
+  "Starlight Scarf": "星光围巾",
+  "Starlight Farm": "星光农场",
+  "Lilac Show": "丁香展会",
+  "Lilac Feathers": "丁香羽毛",
+  "Lilac Hat": "丁香帽",
+  "Lilac Outfit": "丁香套装",
+  "Lilac Scarf": "丁香围巾",
+  "Lilac Farm": "丁香农场",
+  "Blossom Show": "花开展会",
+  "Blossom Feathers": "花开羽毛",
+  "Blossom Hat": "花开帽",
+  "Blossom Outfit": "花开套装",
+  "Blossom Scarf": "花开围巾",
+  "Blossom Farm": "花开农场",
+  "Mint Show": "薄荷展会",
+  "Mint Feathers": "薄荷羽毛",
+  "Mint Hat": "薄荷帽",
+  "Mint Outfit": "薄荷套装",
+  "Mint Scarf": "薄荷围巾",
+  "Mint Farm": "薄荷农场",
+  "Meadow Show": "草地展会",
+  "Meadow Feathers": "草地羽毛",
+  "Meadow Hat": "草地帽",
+  "Meadow Outfit": "草地套装",
+  "Meadow Scarf": "草地围巾",
+  "Meadow Farm": "草地农场",
+  "Berry Show": "浆果展会",
+  "Berry Feathers": "浆果羽毛",
+  "Berry Hat": "浆果帽",
+  "Berry Outfit": "浆果套装",
+  "Berry Scarf": "浆果围巾",
+  "Berry Farm": "浆果农场",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -12016,6 +13656,8 @@ const WHATS_NEW = [
     ['store', 'Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.'],
     ['flock', 'Pick your Collective name, name your pet, and report unkind names.'],
     ['skills', 'Three new Legend skills with no level cap in the Skill Tree.'],
+    ['ribbon', 'The County Show: weekly tasks and a 30-tier reward track that resets every 4 weeks. Tap the ribbon button by the farm name.'],
+    ['hen', 'Heritage Breeds: from farm 30, rare hens hatch now and then. Collect 24 breeds for lasting bonuses (Me > Breeds).'],
   ] },
 ];
 
@@ -12433,7 +14075,10 @@ for (const [slotId, list] of Object.entries(ITEMS)) {
     it.product = `item_${slotId}_${it.id}`;
   }
 }
-const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id);
+// County Show season looks (filled in at the end of this file): not in ITEMS, so they are never sold, never worn by
+// made-up Collective members and only show in the wardrobe once earned.
+const SHOW_ITEMS = { feather: [], comb: [], hat: [], costume: [], acc: [], theme: [] };
+const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id) || (SHOW_ITEMS[slotId] || []).find((x) => x.id === id);
 const DEFAULT_LOOK = { feather: 'classic', comb: 'single', hat: 'none', costume: 'none', acc: 'none', pet: 'none', theme: 'meadow' };
 const isFree = (slotId, id) => { const it = itemOf(slotId, id); return !!it && it.src === 'free'; };
 const priceText = (cents) => `A$${(cents / 100).toFixed(2)}`;   // list price; Google Play shows the local price
@@ -12506,7 +14151,7 @@ const DAILY_TEMPLATES = [
 ];
 
 // ---- Farm backgrounds: decor placement is seeded so each theme looks the same every run ----
-const themeDef = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
+const themeDef = (id) => THEMES.find((t) => t.id === id) || SHOW_ITEMS.theme.find((t) => t.id === id) || THEMES[0];
 
 // ---- Achievements: earning them unlocks cosmetics (or a few skill coins) ----
 // stat: which counter is checked. reward: { slot, id } for a cosmetic, or { coins }.
@@ -12786,18 +14431,181 @@ const farmEnd = (w) => weekStart(w) + CO.playDays * 86400e3;
 const CO_PROFILES = { idle: 2.1e7, casual: 6.4e8, regular: 3.9e9, hardcore: 4.2e9 };
 const CO_CURVE = [0, 0.06, 0.24, 0.41, 0.61, 0.77, 1];
 
-return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,PETS,LEGEND_PETS,PET_RARITY,PET_SKILL_MAX,PET_SKILLS,PET_IDS,petInfo,MINI,petXpFor,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,COSTUME_SETS,SEASON_PACKS,seasonWindow,seasonOnSale,BUNDLES,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,purchasedKeys,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,farmEnd,CO_PROFILES,CO_CURVE};
+// ---- The County Show (weekly tasks and a 30-tier reward track; Spudillion's twin is the Harvest Fair) ----
+// A season is 4 weeks (Monday 00:00 AEST, the same weeks as Collectives: weekOf/weekStart). Season 1 is the four weeks that
+// contain Monday 4 Jan 2027; the season number comes from the week number, so no server is needed. Players earn Rosettes from
+// normal play (never from ads). The free track has something on every tier; the Show Pass (A$4.99 a season) adds a second track.
+// Every number is here so it can be tuned against the playtest bots (test/playtest.mjs prints the tier each profile reaches).
+const SHOW = {
+  firstWeek: weekOf(Date.UTC(2027, 0, 3, 14, 0, 0)),   // Monday 4 Jan 2027, 00:00 AEST
+  weeks: 4,
+  tiers: 30,
+  perTier: 200,                                         // Rosettes for each tier (fixed)
+  pts: { daily: 10, gift: 20, mini: 60, perMin: 1, playCap: 30 },   // a daily challenge claimed, the daily gift, a Fox Watch game with XP (5 a day), active play a minute (up to playCap a day)
+  taskPts: [100, 150, 200],                             // an easy, a medium and a hard weekly task
+  passId: 'show_pass', passPrice: 499,
+  sets: 13,                                             // season looks repeat after 13 seasons (one year)
+};
+const SHOW_BASE_KEYS = ['taps', 'eggs', 'hatch', 'buy', 'golden'];   // counted by dailyAdd
+// Weekly task kinds. text(n) reuses the daily challenge wording where there is one. target(coopsOwned - 1, farms) sizes it for the player.
+const SHOW_TASKS = {
+  taps:   { text: (n) => `Tap coops to collect ${n} times`, target: () => 350 },
+  eggs:   { text: (n) => `Collect ${n} eggs`,               target: (c, f) => 7 * Math.round(60 * Math.pow(2.2, c) * (1 + f)) },
+  hatch:  { text: (n) => `Hatch ${n} chickens`,             target: (c) => 150 + 50 * c },
+  buy:    { text: (n) => `Buy ${n} upgrades`,               target: () => 30 },
+  golden: { text: (n) => `Find ${n} golden eggs`,           target: () => 3 },
+  daily:  { text: (n) => `Claim ${n} daily challenges`,     target: () => 7 },
+  gift:   { text: (n) => `Open the daily gift ${n} times`,  target: () => 5 },
+  mini:   { text: (n) => `Finish ${n} Fox Watch games`,     target: () => 5 },
+  play:   { text: (n) => `Play for ${n} minutes`,           target: () => 45 },
+};
+// Ten weekly themes in turn, three tasks each (easy, medium, hard). Everything here is something the game already counts.
+const SHOW_WEEKS = [
+  { id: 'tap',    name: 'Tap Week',     tasks: ['taps', 'golden', 'buy'] },
+  { id: 'golden', name: 'Golden Week',  tasks: ['golden', 'taps', 'eggs'] },
+  { id: 'build',  name: 'Builder Week', tasks: ['daily', 'hatch', 'buy'] },
+  { id: 'hatch',  name: 'Hatch Week',   tasks: ['gift', 'eggs', 'hatch'] },
+  { id: 'pet',    name: 'Pet Week',     tasks: ['mini', 'taps', 'daily'] },
+  { id: 'daily',  name: 'Daily Week',   tasks: ['gift', 'buy', 'daily'] },
+  { id: 'egg',    name: 'Egg Week',     tasks: ['taps', 'hatch', 'eggs'] },
+  { id: 'lucky',  name: 'Lucky Week',   tasks: ['gift', 'mini', 'golden'] },
+  { id: 'farmer', name: 'Farmer Week',  tasks: ['play', 'daily', 'buy'] },
+  { id: 'busy',   name: 'Busy Week',    tasks: ['buy', 'hatch', 'taps'] },
+];
+const showWeekNo = (now = Date.now()) => weekOf(now);
+const seasonOf = (now = Date.now()) => Math.floor((weekOf(now) - SHOW.firstWeek) / SHOW.weeks) + 1;
+const seasonStart = (season) => weekStart(SHOW.firstWeek + (season - 1) * SHOW.weeks);
+const seasonEnd = (season) => seasonStart(season + 1);
+const weekInSeason = (now = Date.now()) => ((weekOf(now) - SHOW.firstWeek) % SHOW.weeks + SHOW.weeks) % SHOW.weeks + 1;   // 1..4
+const showThemeOf = (week) => SHOW_WEEKS[((week % SHOW_WEEKS.length) + SHOW_WEEKS.length) % SHOW_WEEKS.length];
+const showActive = (now = Date.now()) => seasonOf(now) >= 1;
+const tierOf = (points) => Math.max(0, Math.min(SHOW.tiers, Math.floor(points / SHOW.perTier)));
+
+// Season looks: 13 sets, one for each season of the year (season number modulo 13). Colour and pattern variants of the
+// existing drawings, like the daily shop looks. Free: Feathers (tier 15) and a Scarf (tier 30). Pass: Hat (10), Farm (20), Outfit (30).
+const SHOW_SETS = [
+  ['Sunny', 48, 'day', 'none'], ['Coral', 8, 'day', 'none'], ['Harvest', 35, 'dusk', 'leaves'], ['Maple', 14, 'day', 'leaves'],
+  ['Amber', 40, 'dusk', 'none'], ['Lantern', 25, 'night', 'stars'], ['Frost', 195, 'grey', 'snow'], ['Starlight', 250, 'night', 'stars'],
+  ['Lilac', 275, 'day', 'petals'], ['Blossom', 330, 'day', 'petals'], ['Mint', 150, 'day', 'none'], ['Meadow', 110, 'day', 'petals'], ['Berry', 340, 'dusk', 'none'],
+];
+const SHOW_HAT_KINDS = ['beanie', 'cap', 'party', 'tophat', 'bucket', 'sailor', 'straw', 'wizard', 'beanie', 'cap', 'tophat', 'party', 'wizard'];
+const SHOW_COSTUME_KINDS = ['hoodie', 'sweater', 'overalls', 'cape', 'tuxedo', 'labcoat', 'sweater', 'cape', 'hoodie', 'overalls', 'labcoat', 'tuxedo', 'sweater'];
+const SHOW_LOOKS = SHOW_SETS.map(([name, h, mood, fx], i) => {
+  const feather = { id: slug(`${name} Feathers`), name: `${name} Feathers`, c: hex(h, 75, 62), acc: hex(h + 150, 70, 46), icon: '' };
+  const acc = { id: slug(`${name} Scarf`), name: `${name} Scarf`, kind: 'scarf', tint: { a: hex(h, 72, 52), b: hex(h + 40, 55, 86) }, icon: '' };
+  const hat = { id: slug(`${name} Hat`), name: `${name} Hat`, kind: SHOW_HAT_KINDS[i], tint: { a: hex(h, 70, 50), b: hex(h + 35, 70, 78) }, icon: '' };
+  const costume = { id: slug(`${name} Outfit`), name: `${name} Outfit`, kind: SHOW_COSTUME_KINDS[i], tint: { a: hex(h, 62, 46) }, icon: '' };
+  const theme = makeTheme(`${name} Farm`, h, mood, fx);
+  const items = { feather, acc, hat, costume, theme };
+  for (const [slotId, it] of Object.entries(items)) { it.src = 'show'; it.showSet = i; SHOW_ITEMS[slotId].push(it); }
+  return { name: `${name} Show`, free: [[15, 'feather', feather.id], [30, 'acc', acc.id]], paid: [[10, 'hat', hat.id], [20, 'theme', theme.id], [30, 'costume', costume.id]] };
+});
+{
+  const seen = new Set();
+  for (const [slotId, list] of Object.entries(SHOW_ITEMS)) for (const it of list) {
+    const k = `${slotId}:${it.id}`;
+    if (seen.has(k) || (ITEMS[slotId] || []).some((x) => x.id === it.id)) throw new Error(`show look id clash: ${k}`);
+    seen.add(k);
+  }
+}
+const showSetOf = (season) => SHOW_LOOKS[(((season - 1) % SHOW.sets) + SHOW.sets) % SHOW.sets];
+const isShowKey = (key) => { const [slotId, id] = String(key).split(':'); return (SHOW_ITEMS[slotId] || []).some((x) => x.id === id); };
+
+// The track. Each tier's reward: { coins, cash (minutes of earnings), xp (pet XP), rush, warp (boosts kept in the bag), item: [slot, id] }.
+// Free: every tier has something, about 80 skill coins in all. Pass: coins on every tier (about 3x the free coins), some more cash and XP, and three looks.
+function showReward(track, tier, season) {
+  const set = showSetOf(season), i = (tier - 1) % 5, r = {};
+  if (track === 'free') {
+    if (i === 0) r.coins = 3 + Math.floor(tier / 10);
+    else if (i === 1) r.cash = 10 + 2 * tier;
+    else if (i === 2) r.xp = 50 + 10 * tier;
+    else if (i === 3) r.coins = 4 + Math.floor(tier / 10);
+    else if (tier === 10 || tier === 20) r.warp = 1;
+    else r.rush = 1;
+    const it = set.free.find((x) => x[0] === tier);
+    if (it) { r.item = [it[1], it[2]]; if (tier === 15) r.coins = (r.coins || 0) + 10; if (tier === 30) r.coins = (r.coins || 0) + 15; }
+  } else {
+    r.coins = i === 4 ? 12 : 8;
+    if (i === 1) r.cash = 20 + 2 * tier;
+    if (i === 2) r.xp = 100 + 10 * tier;
+    const it = set.paid.find((x) => x[0] === tier);
+    if (it) r.item = [it[1], it[2]];
+  }
+  return r;
+}
+
+// ---- Heritage Breeds (from farm 30) ----
+// Rare hens now and then hatch. 24 breeds in 6 sets of 4, each a recolour or pattern of the hen drawing (look: see drawBreed in
+// sprites.js). Each breed gives a small lasting bonus of its set's kind; a whole set gives a bigger one. Kept through new farms
+// and Replant-style restarts; Reset all progress clears them. A breed found again is turned into skill coins.
+const BREEDS = {
+  startFarms: 29,         // farm 30 = 29 farms bought
+  chance: 0.00001,        // per chicken hatched: a small share (the farms hatch about the same number of chickens whoever plays)
+  perHour: 0.36,          // and this many finds for every hour the game is open on farm 30 or later, up to dayCapHours a day, so players who play more find more, but not without end
+  dayCapHours: 1.5,
+  newBias: 0.65,          // a find is a breed the player does not have yet this share of the time (bad luck protection). Tuned so a regular player finds about half in 30-35 days and all in about 80-90, a hardcore player all in 45-55
+  dupCoins: 5,
+  // kinds: value (egg value), lay (laying speed), hatch (hatch speed), gold (golden egg chance), cap (coop space), farm (new farm price)
+  sets: [
+    { id: 'fluffy', name: 'Fluffballs',   kind: 'value', per: 0.02,  bonus: 0.08, w: 4, text: 'Eggs are worth {0} more' },
+    { id: 'layers', name: 'Egg Queens',   kind: 'lay',   per: 0.015, bonus: 0.06, w: 4, text: 'Hens lay {0} faster' },
+    { id: 'reds',   name: 'Rusty Reds',   kind: 'hatch', per: 0.015, bonus: 0.06, w: 3, text: 'The farmhouse hatches {0} faster' },
+    { id: 'colour', name: 'Coloured Eggs', kind: 'gold', per: 0.03,  bonus: 0.12, w: 3, text: 'Golden eggs turn up {0} more often' },
+    { id: 'bantam', name: 'Tiny Bantams', kind: 'cap',   per: 0.015, bonus: 0.06, w: 2, text: 'Coops hold {0} more chickens' },
+    { id: 'giants', name: 'Big and Bold', kind: 'farm',  per: 0.01,  bonus: 0.04, w: 2, text: 'New farms cost {0} less' },
+  ],
+};
+// Each look: b body, w wing, k comb, leg; pat pattern (bar, spot, lace, collar, mille, sheen) in pc; shape flags: crest (tuft on the head, in cc),
+// fluff, beard, feet (feathered), round, tall, tailup, bigcomb, rumpless, tiny.
+const BREED_LIST = [
+  ['silkie', 'Silkie', 0, { b: '#f6f2ea', w: '#e2dac8', k: '#7a2a5a', leg: '#4a4a54', shape: ['fluff', 'crest'], cc: '#fffdf6' }],
+  ['polish', 'Polish', 0, { b: '#2a2a32', w: '#3a3a48', k: '#d0301f', shape: ['crest'], cc: '#f4f0e6' }],
+  ['sultan', 'Sultan', 0, { b: '#f4f0e6', w: '#d8d0c0', leg: '#7a9ac0', shape: ['crest', 'beard', 'feet'], cc: '#ffffff' }],
+  ['houdan', 'Houdan', 0, { b: '#2a2a32', w: '#3a3a48', pat: 'spot', pc: '#f4f0e6', shape: ['crest', 'beard'], cc: '#2a2a32' }],
+  ['leghorn', 'Leghorn', 1, { b: '#fbfaf5', w: '#e6e2d6', leg: '#e8c030', shape: ['bigcomb'] }],
+  ['orpington', 'Orpington', 1, { b: '#e8b048', w: '#c88a28', shape: ['round'] }],
+  ['sussex', 'Sussex', 1, { b: '#f6f2ea', w: '#e0d8c8', pat: 'collar', pc: '#22222a' }],
+  ['plymouth', 'Plymouth Rock', 1, { b: '#8a8a94', w: '#6a6a76', pat: 'bar', pc: '#d4d4dc' }],
+  ['rir', 'Rhode Island Red', 2, { b: '#8a2a18', w: '#6a1c10' }],
+  ['australorp', 'Australorp', 2, { b: '#1e1e26', w: '#2a2a36', pat: 'sheen', pc: '#3aa070' }],
+  ['marans', 'Marans', 2, { b: '#3a2a26', w: '#2a1c18', pat: 'collar', pc: '#c8782a', shape: ['feet'] }],
+  ['welsummer', 'Welsummer', 2, { b: '#b0683a', w: '#8a4a26', pat: 'spot', pc: '#4a2a18' }],
+  ['araucana', 'Araucana', 3, { b: '#5a6a82', w: '#3c4a60', shape: ['beard', 'rumpless'], leg: '#6a8a6a' }],
+  ['ameraucana', 'Ameraucana', 3, { b: '#d8c090', w: '#b09a68', shape: ['beard'], leg: '#6a8a6a' }],
+  ['legbar', 'Cream Legbar', 3, { b: '#d8d2c0', w: '#b4ac98', pat: 'bar', pc: '#8a8478', shape: ['crest'], cc: '#d8d2c0' }],
+  ['easter_egger', 'Easter Egger', 3, { b: '#6ab0a8', w: '#4a8a84', pat: 'spot', pc: '#f0d060', shape: ['beard'] }],
+  ['pekin', 'Pekin', 4, { b: '#e8c060', w: '#c89a30', shape: ['round', 'feet', 'tiny'] }],
+  ['sebright', 'Sebright', 4, { b: '#d89a40', w: '#a8702a', pat: 'lace', pc: '#2a2a32', shape: ['tailup'] }],
+  ['serama', 'Serama', 4, { b: '#ead8b0', w: '#c8b080', shape: ['tailup', 'tall'], k: '#e02a1a' }],
+  ['duccle', "Belgian d'Uccle", 4, { b: '#d87a2a', w: '#b45a1a', pat: 'mille', pc: '#f8f4ea', shape: ['feet', 'beard'] }],
+  ['brahma', 'Brahma', 5, { b: '#dcd4c0', w: '#a8a090', pat: 'lace', pc: '#3a3a44', shape: ['round', 'feet'] }],
+  ['cochin', 'Cochin', 5, { b: '#c8782a', w: '#a85a1a', shape: ['fluff', 'round', 'feet'] }],
+  ['jersey', 'Jersey Giant', 5, { b: '#22222a', w: '#32323e', pat: 'sheen', pc: '#3a8a60', shape: ['round', 'bigcomb'] }],
+  ['dorking', 'Dorking', 5, { b: '#9a9aa2', w: '#7a7a84', pat: 'spot', pc: '#f0f0f4', shape: ['bigcomb'] }],
+];
+const BREED_IDS = BREED_LIST.map((b) => b[0]);
+const BREED_TABLE = Object.fromEntries(BREED_LIST.map(([id, name, set, look]) => [id, { id, name, set, look: { shape: [], ...look } }]));
+const breedInfo = (id) => BREED_TABLE[id] || null;
+const breedsOfSet = (i) => BREED_LIST.filter((b) => b[2] === i).map((b) => b[0]);
+const BREED_SET_IDS = BREEDS.sets.map((_, i) => breedsOfSet(i));
+
+return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,PETS,LEGEND_PETS,PET_RARITY,PET_SKILL_MAX,PET_SKILLS,PET_IDS,petInfo,MINI,petXpFor,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,SHOW_ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,COSTUME_SETS,SEASON_PACKS,seasonWindow,seasonOnSale,BUNDLES,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,purchasedKeys,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,farmEnd,CO_PROFILES,CO_CURVE,SHOW,SHOW_BASE_KEYS,SHOW_TASKS,SHOW_WEEKS,showWeekNo,seasonOf,seasonStart,seasonEnd,weekInSeason,showThemeOf,showActive,tierOf,SHOW_SETS,SHOW_LOOKS,showSetOf,isShowKey,showReward,BREEDS,BREED_IDS,BREED_TABLE,breedInfo,breedsOfSet,BREED_SET_IDS};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences (upgrades, skills, achievements, looks, farms), so the
 // translator can swap each one in as a single piece: "Unlocks Golden Comb" and "Unlocks Top Hat" share one key.
-const { COOP_UPG, HOUSE_UPG, SKILLS, ACHIEVEMENTS, ITEMS, farmName, COOP_TECH, CO_ADJ, CO_NAMES, CO_GROUP, CO_OUTFITS } = M_data;
+const { COOP_UPG, HOUSE_UPG, SKILLS, ACHIEVEMENTS, ITEMS, SHOW_ITEMS, SHOW_LOOKS, SHOW_WEEKS, BREED_TABLE, BREEDS, farmName, COOP_TECH, CO_ADJ, CO_NAMES, CO_GROUP, CO_OUTFITS } = M_data;
 
 function gameNames() {
   const out = [];
   // (branch names like "Hens" or "Market" are left out: they are everyday words inside sentences)
   for (const x of [...COOP_UPG, ...HOUSE_UPG, ...SKILLS, ...ACHIEVEMENTS, ...COOP_TECH]) out.push(x.name);
   for (const list of Object.values(ITEMS)) for (const it of list) out.push(it.name);
+  for (const list of Object.values(SHOW_ITEMS)) for (const it of list) out.push(it.name);
+  for (const l of SHOW_LOOKS) out.push(l.name);
+  for (const w of SHOW_WEEKS) out.push(w.name);
+  for (const b of Object.values(BREED_TABLE)) out.push(b.name);
+  for (const st of BREEDS.sets) out.push(st.name);
   out.push(farmName(0));
   // Collective players and groups (made from word lists, so every possible one is known)
   for (const a of CO_ADJ) { for (const n of CO_NAMES) out.push(`${a} ${n}`); for (const g of CO_GROUP) out.push(`The ${a} ${g}`); }
@@ -12809,7 +14617,7 @@ return {gameNames};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { BRANCHES, ITEMS, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, purchasedKeys, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS, } = M_data;
+const { BRANCHES, ITEMS, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, purchasedKeys, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS, SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS, } = M_data;
 
 const { checkName } = M_namecheck;
 
@@ -12822,6 +14630,7 @@ const OFFLINE_CAP_SEC = 8 * 3600;
 const blankCoop = (own = false) => ({ own, chickens: 0, eggs: 0, acc: 0, cap: 0, speed: 0 });
 const freshCoops = () => Array.from({ length: MAX_COOPS }, (_, i) => blankCoop(i === 0));
 
+const newShow = () => ({ season: 0, points: 0, claimedFree: [], claimedPaid: [], week: 0, tasks: [], playDay: '', playPts: 0, playAcc: 0, pending: null });
 function newState() {
   return {
     v: 1,
@@ -12870,6 +14679,10 @@ function newState() {
     petBest: 0,               // best Fox Watch score
     reported: [],             // Collective members whose names this player reported: hidden from then on
     petsKept: null,           // every pet unlocked so far (null until the first check)
+    show: newShow(),          // the County Show: season, Rosettes, claimed tiers, this week's tasks (kept through new farms and Reset)
+    breeds: {},               // Heritage Breeds found: { silkie: 2 } (times found; 1 means owned)
+    breedClock: { day: 0, sec: 0 },   // seconds of play counted towards the hourly share today
+    breedMeter: 0,            // the hourly share of the next find (1 = a breed hatches with the next chicken)
   };
 }
 
@@ -12914,8 +14727,9 @@ function recalc() {
   const pf = st.pet = petFx();   // the worn pet's skills
   st.teamPet = onCoFarm() ? 1 + (s.co.petBonus || 0) : 1;   // everyone's pets, on the Collective farm (collective.js)
   const tf = st.tech = techFx(s.ach);   // coop gadgets (Me > Coops)
+  const bf = st.breed = breedFx(s.breeds);   // Heritage Breeds
   st.batch = 1 + hu('batch') + A('batch');
-  st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch') * (1 - dnaBonus('hatch')) * (1 - pf.warm));
+  st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch') * (1 - dnaBonus('hatch')) * (1 - pf.warm) * (1 - bf.hatch));
   st.autoMul = M('auto');
   st.twin = A('twin'); st.crow = A('crow');
   st.autoHatch = hu('autohatch') > 0;
@@ -12927,18 +14741,18 @@ function recalc() {
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
   const onCo = onCoFarm();
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Laying Frenzy sent by a Collective member
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet;
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet * (1 + bf.value);
   st.tapBonus = (1 + A('tap') + pf.tapper) * M('tapx');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline')) * (1 + dnaBonus('away'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
   const fest = eventNow() && eventNow().id === 'golden';
-  st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1) * (1 + pf.lucky));
+  st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1) * (1 + pf.lucky) * (1 + bf.gold));
   st.discount = Math.min(0.9, A('discount'));
   st.coopDisc = Math.min(0.9, A('coopdisc'));
-  st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm'));
+  st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm') + bf.farm);
   st.coop = s.coops.map((c, i) => {
-    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay) / (1 + dnaBonus('lay')) / st.frenzy * (1 - pf.guard)), value = eggValue(i) * st.valueMult;
-    const space = (capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap'));
+    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay) / (1 + dnaBonus('lay')) / (1 + bf.lay) / st.frenzy * (1 - pf.guard)), value = eggValue(i) * st.valueMult;
+    const space = (capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap')) * (1 + bf.cap);
     const cap = pf.cosy > 0 ? Math.max(Math.floor(space * (1 + pf.cosy)), Math.floor(space) + 1) : Math.floor(space);   // Cosy Coops always adds at least one
     const eggRate = c.own ? c.chickens / interval : 0;
     return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest') + tf.nest + pf.farmhand) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
@@ -12990,8 +14804,10 @@ function hatch(manual) {
   if (manual && Math.random() < G.st.crow) G.hatchCd = 0;
   dailyAdd('hatch', n);
   if (manual) { s.crows++; dailyAdd('crow', 1); }
+  const found = rollBreeds(n);   // Heritage Breeds: a rare hen now and then (recalc below picks up a new breed's bonus)
   recalc();
-  emit('hatch', { coop: i, n });
+  emit('hatch', { coop: i, n, breeds: found.map((f) => f.id) });
+  for (const f of found) emit('breed', f);
   if (coopFull(i) && !autoAdvance()) { G.alerted = i; emit('coopfull', { coop: i }); }
   return { r: 'ok', n, coop: i };
 }
@@ -13080,7 +14896,15 @@ function tick(dt) {
     if (G.collectT >= G.st.collectEvery) { G.collectT = 0; collectAll(); }
   }
   G.achT += dt;
-  if (G.achT >= 1) { G.achT = 0; checkAchievements(); }
+  if (G.achT >= 1) { G.achT = 0; checkAchievements(); showSync(); }
+  showPlay(dt);
+  if (s.farms >= BREEDS.startFarms && !onCoFarm()) {   // the hourly share of finds, for up to dayCapHours of play a day
+    const day = Math.floor(seenNow() / 86400e3);
+    if (s.breedClock.day !== day) s.breedClock = { day, sec: 0 };
+    const use = Math.min(dt, Math.max(0, BREEDS.dayCapHours * 3600 - s.breedClock.sec));
+    s.breedClock.sec += use;
+    s.breedMeter = Math.min(3, (s.breedMeter || 0) + (use / 3600) * BREEDS.perHour);
+  }
   if (G.st.autoHatch) autoAdvance();
   if (G.st.autoHatch && G.hatchCd <= 0) hatch(false);
   // Warn once when the selected coop is full, so the player can send chickens to the next one.
@@ -13305,18 +15129,25 @@ function namePet(id, name) {
 const petShownName = (id) => peekPet(id).name || (petInfo(id) || {}).name || '';
 const petGamesLeft = () => (G.s.petGames.day === today() ? Math.max(0, MINI.perDay - G.s.petGames.n) : MINI.perDay);
 const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : res === 'perfect' ? MINI.perfect : 1));
-function awardPetXp(res, score = 0) {
-  G.s.petBest = Math.max(G.s.petBest || 0, Math.floor(score));
-  const id = wornPet();
-  if (!id || petGamesLeft() < 1) return { xp: 0, levels: 0, id };
-  if (G.s.petGames.day !== today()) G.s.petGames = { day: today(), n: 0 };
-  G.s.petGames.n++;
-  const p = petRecord(id), xp = xpForResult(res);
+// Adds XP to a pet and works out the levels it gains
+function addPetXp(id, xp) {
+  const p = petRecord(id);
   let levels = 0;
   p.xp += xp;
   while (p.xp >= petXpFor(p.lvl) && p.lvl < 999) { p.xp -= petXpFor(p.lvl); p.lvl++; levels++; }
   recalc();
-  return { xp, levels, id, lvl: p.lvl };
+  return { levels, lvl: p.lvl };
+}
+function awardPetXp(res, score = 0) {
+  G.s.petBest = Math.max(G.s.petBest || 0, Math.floor(score));
+  showTask('mini', 1);   // every finished game counts for the weekly Fox Watch task
+  const id = wornPet();
+  if (!id || petGamesLeft() < 1) return { xp: 0, levels: 0, id };
+  if (G.s.petGames.day !== today()) G.s.petGames = { day: today(), n: 0 };
+  G.s.petGames.n++;
+  const xp = xpForResult(res), a = addPetXp(id, xp);
+  showPoints(SHOW.pts.mini);   // Rosettes only for the games that give XP (5 a day)
+  return { xp, levels: a.levels, id, lvl: a.lvl };
 }
 // The name other players see: the one the player picked (filtered), or until then a made-up one (collective.js)
 const customName = () => (G.s.name && G.s.name !== 'Rooster' && checkName(G.s.name).ok ? G.s.name : '');
@@ -13448,6 +15279,8 @@ function claimCal() {
   if (g.cash) { out.cashAmt = incomePerSec() * 60 * g.cash; s.cash += out.cashAmt; }
   if (g.boost) addBoost(Date.now(), g.boost);
   s.cal = { day: today(), n: ((s.cal && s.cal.n) || 0) + 1 };
+  showPoints(SHOW.pts.gift);
+  showTask('gift', 1);
   return out;
 }
 
@@ -13527,6 +15360,7 @@ function ensureDaily() {
 }
 function dailyAdd(id, n) {
   for (const t of G.s.daily.tasks) if (t.id === id && t.prog < t.target) t.prog = Math.min(t.target, t.prog + n);
+  showTask(id, n);   // the County Show's weekly tasks count the same things
 }
 const dailyReward = (t) => Math.min(DAILY_MAX_COINS, Math.ceil((t.base + Math.min(G.s.daily.streak, 7)) * (1 + (G.st.fx.add.daily || 0))));
 function claimDaily(i) {
@@ -13538,7 +15372,175 @@ function claimDaily(i) {
   const r = dailyReward(t);
   G.s.coins += r;
   fillJar(r);
+  showPoints(SHOW.pts.daily);
+  showTask('daily', 1);
   return r;
+}
+
+
+// ---------- the County Show ----------
+// A 4-week season with weekly tasks and a 30-tier track of Rosettes (data.js SHOW). Everything here is worked out from the
+// clock and the save, so nothing needs a server. The pass is a consumable Play product credited once per order id.
+const passKey = (season) => `${SHOW.passId}_${season}`;
+const ownsPass = (season = seasonOf(seenNow())) => !!G.s.purchases[passKey(season)];
+// Credits a Show Pass bought in the store: once per order id. The season is the one the purchase was made in (so a restore
+// later puts it on the right season). Returns the season, or 0 if nothing was credited.
+function creditShowPass(txId, when = Date.now()) {
+  if (!txId || G.s.credited[txId]) return 0;
+  const season = seasonOf(when);
+  if (season < 1) return 0;
+  G.s.credited[txId] = 1;
+  const ids = Object.keys(G.s.credited);
+  if (ids.length > 300) for (const k of ids.slice(0, ids.length - 300)) delete G.s.credited[k];
+  G.s.purchases[passKey(season)] = 1;
+  return season;
+}
+const showTier = () => tierOf(G.s.show.points);
+function makeTasks(week) {
+  const home = onCoFarm() ? G.s.co.other : G.s, owned = Math.max(1, home.coops.filter((c) => c.own).length);
+  return showThemeOf(week).tasks.map((kind, i) => ({ kind, target: Math.max(1, SHOW_TASKS[kind].target(owned - 1, home.farms)), prog: 0, pts: SHOW.taskPts[i], done: false }));
+}
+// Gives out one reward { coins, cash, xp, rush, warp, item }. Free coins are coins earned by playing (they fill the Egg Jar);
+// the pass's are not. Pet XP goes to the worn pet (else the first pet owned; with no pet it turns into coins).
+function applyShowReward(r, fill, out = { coins: 0, cash: 0, xp: 0, rush: 0, warp: 0, items: [], levels: 0 }) {
+  const s = G.s;
+  let coins = r.coins || 0;
+  if (r.cash) { const c = incomePerSec() * 60 * r.cash; s.cash += c; out.cash += c; }
+  if (r.rush) { s.boostInv.rush = (s.boostInv.rush || 0) + r.rush; out.rush += r.rush; }
+  if (r.warp) { s.boostInv.warp = (s.boostInv.warp || 0) + r.warp; out.warp += r.warp; }
+  if (r.xp) {
+    const id = wornPet() || PET_IDS.find((p) => owns('pet', p));
+    if (id) { out.xp += r.xp; out.levels += addPetXp(id, r.xp).levels; } else coins += Math.floor(r.xp / 50);
+  }
+  if (r.item) { s.owned[`${r.item[0]}:${r.item[1]}`] = 1; out.items.push(r.item); }
+  if (coins) { s.coins += coins; out.coins += coins; if (fill) fillJar(coins); }
+  return out;
+}
+// Points and tasks. Rosettes never come from ads.
+function showPoints(n) {
+  const sh = G.s.show;
+  if (!sh || sh.season < 1 || !(n > 0)) return;
+  sh.points += n;
+}
+function showTask(kind, n = 1) {
+  const sh = G.s.show;
+  if (!sh || sh.season < 1) return;
+  for (const t of sh.tasks) {
+    if (t.kind !== kind || t.done) continue;
+    t.prog = Math.min(t.target, t.prog + n);
+    if (t.prog >= t.target) { t.done = true; sh.points += t.pts; emit('showtask', { task: t }); }
+  }
+}
+// Time on the farm: a few Rosettes a minute, up to SHOW.pts.playCap a day, and the weekly "play for" task
+function showPlay(dt) {
+  const sh = G.s.show;
+  if (!sh || sh.season < 1) return;
+  sh.playAcc += dt;
+  while (sh.playAcc >= 60) {
+    sh.playAcc -= 60;
+    const day = today();
+    if (sh.playDay !== day) { sh.playDay = day; sh.playPts = 0; }
+    showTask('play', 1);
+    const add = Math.min(SHOW.pts.perMin, SHOW.pts.playCap - sh.playPts);
+    if (add > 0) { sh.playPts += add; sh.points += add; }
+  }
+}
+// What the player gets at the end of a season: every reached tier not yet claimed, free and pass, all at once
+function settleShow(sh) {
+  const reached = tierOf(sh.points), pass = !!G.s.purchases[passKey(sh.season)];
+  const out = { coins: 0, cash: 0, xp: 0, rush: 0, warp: 0, items: [], levels: 0 };
+  for (let t = 1; t <= reached; t++) {
+    if (!sh.claimedFree.includes(t)) applyShowReward(showReward('free', t, sh.season), true, out);
+    if (pass && !sh.claimedPaid.includes(t)) applyShowReward(showReward('paid', t, sh.season), false, out);
+  }
+  return { season: sh.season, tier: reached, pass, ...out };
+}
+// Keeps the save on the current season and week (called once a second, and when the game opens). When a season has ended,
+// what was reached but not claimed is given out and a summary waits in show.pending for the popup.
+function showSync(now = seenNow()) {
+  if (!showActive(now)) return false;
+  const season = seasonOf(now), week = weekOf(now);
+  let sh = G.s.show, changed = false;
+  if (sh.season !== season) {
+    const sum = sh.season >= 1 && sh.points > 0 ? settleShow(sh) : null;
+    sh = G.s.show = { ...newShow(), season, pending: sum || sh.pending || null };
+    changed = true;
+  }
+  if (sh.week !== week) { sh.week = week; sh.tasks = makeTasks(week); changed = true; }
+  return changed;
+}
+const showLeft = (now = seenNow()) => Math.max(0, (seasonStart(seasonOf(now) + 1) - now) / 1000);
+function showClaim(track, tier) {
+  const sh = G.s.show, list = track === 'free' ? sh.claimedFree : sh.claimedPaid;
+  if (sh.season < 1 || !(tier >= 1 && tier <= showTier()) || list.includes(tier)) return null;
+  if (track === 'paid' && !ownsPass(sh.season)) return null;
+  list.push(tier);
+  return applyShowReward(showReward(track, tier, sh.season), track === 'free');
+}
+// How many rewards can be claimed now (for the dot on the button)
+function showClaimable() {
+  const sh = G.s.show;
+  if (sh.season < 1) return 0;
+  const t = showTier(), pass = ownsPass(sh.season);
+  let n = 0;
+  for (let k = 1; k <= t; k++) { if (!sh.claimedFree.includes(k)) n++; if (pass && !sh.claimedPaid.includes(k)) n++; }
+  return n;
+}
+function showClaimAll() {
+  const sh = G.s.show, out = { coins: 0, cash: 0, xp: 0, rush: 0, warp: 0, items: [], levels: 0 }, t = showTier(), pass = ownsPass(sh.season);
+  let n = 0;
+  for (let k = 1; k <= t; k++) {
+    for (const track of pass ? ['free', 'paid'] : ['free']) {
+      const list = track === 'free' ? sh.claimedFree : sh.claimedPaid;
+      if (list.includes(k)) continue;
+      list.push(k);
+      applyShowReward(showReward(track, k, sh.season), track === 'free', out);
+      n++;
+    }
+  }
+  return n ? out : null;
+}
+// The summary popup waits in show.pending until it has been shown
+function takeShowSummary() { const p = G.s.show.pending; G.s.show.pending = null; return p; }
+
+// ---------- Heritage Breeds ----------
+const breedsOn = () => !onCoFarm() && G.s.farms >= BREEDS.startFarms;
+const breedOwned = (id) => ((G.s.breeds || {})[id] || 0) > 0;
+const breedsOwned = () => BREED_IDS.filter(breedOwned);
+function breedFx(breeds) {
+  const out = { value: 0, lay: 0, hatch: 0, gold: 0, cap: 0, farm: 0 };
+  if (!breeds || typeof breeds !== 'object') return out;
+  BREEDS.sets.forEach((set, i) => {
+    const have = BREED_SET_IDS[i].filter((id) => breeds[id] > 0).length;
+    out[set.kind] += have * set.per + (have === BREED_SET_IDS[i].length ? set.bonus : 0);
+  });
+  return out;
+}
+const BREED_W = BREED_IDS.map((id) => BREEDS.sets[BREED_TABLE[id].set].w);
+function pickBreed() {
+  const fresh = BREED_IDS.filter((id) => !breedOwned(id));
+  const from = fresh.length && Math.random() < BREEDS.newBias ? fresh : BREED_IDS;
+  const w = (id) => BREED_W[BREED_IDS.indexOf(id)];
+  let r = Math.random() * from.reduce((a, id) => a + w(id), 0);
+  for (const id of from) { r -= w(id); if (r < 0) return id; }
+  return from[from.length - 1];
+}
+// Each chicken hatched on the player's own farm (from farm 30) has a small chance to be a rare breed. A breed found again
+// turns into skill coins.
+function rollBreeds(n) {
+  if (!breedsOn() || !(n > 0)) return [];
+  const e = n * BREEDS.chance;
+  let f = Math.floor(e);
+  if (Math.random() < e - f) f++;
+  if (G.s.breedMeter >= 1) { G.s.breedMeter -= 1; f++; }   // the hourly share: the next hatch brings it
+  const out = [];
+  for (let k = 0; k < f; k++) {
+    const id = pickBreed(), dup = breedOwned(id), coins = dup ? BREEDS.dupCoins : 0;
+    G.s.breeds[id] = (G.s.breeds[id] || 0) + 1;
+    if (coins) { G.s.coins += coins; fillJar(coins); }
+    out.push({ id, dup, coins });
+  }
+  return out;
 }
 
 // ---------- offline progress ----------
@@ -13671,12 +15673,14 @@ function load() {
   }
   sanitizeNumbers();
   sanitizeCo();
+  sanitizeShow();
   for (const k of purchasedKeys(G.s.purchases)) G.s.owned[k] = 1;   // heal: a bought bundle always has all its pieces
   // farmhouse picks: only known parts
   G.s.techHide = Array.isArray(G.s.techHide) ? [...new Set(G.s.techHide.filter((id) => COOP_TECH.some((t) => t.id === id)))] : [];
   if (Array.isArray(G.s.house)) G.s.house = [...new Set(G.s.house.filter((p) => typeof p === 'string' && isFinite(housePartFarm(p))))]; else G.s.house = null;
   G.s.settings.daynight = G.s.settings.daynight !== false; G.s.settings.contrast = !!G.s.settings.contrast;
   setNumberStyle(G.s.settings.numbers);
+  showSync();
   grantFarmRewards();
   sanitizeLook();
   recalc();
@@ -13733,6 +15737,33 @@ function sanitizeNumbers() {
   }
   s.maxCoops = Math.max(1, Math.floor(s.maxCoops), s.coops.filter((c) => c.own).length);
 }
+// County Show and Heritage Breeds from a save: anything odd is dropped rather than trusted.
+function sanitizeShow() {
+  const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
+  const src = s.show && typeof s.show === 'object' ? s.show : {}, sh = newShow();
+  const tiers = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => Number.isInteger(x) && x >= 1 && x <= SHOW.tiers))].sort((a, b) => a - b) : []);
+  sh.season = Math.floor(fix(src.season, 0, 1e5));
+  sh.points = Math.floor(fix(src.points, 0, 1e7));
+  sh.claimedFree = tiers(src.claimedFree); sh.claimedPaid = tiers(src.claimedPaid);
+  sh.week = Math.floor(fix(src.week, 0, 1e6));
+  sh.tasks = (Array.isArray(src.tasks) ? src.tasks : []).filter((t) => t && typeof t === 'object' && SHOW_TASKS[t.kind]).slice(0, 3)
+    .map((t) => { const target = Math.max(1, fix(t.target, 1, 1e15)); return { kind: t.kind, target, prog: fix(t.prog, 0, target), pts: Math.floor(fix(t.pts, 0, 1000)), done: !!t.done }; });
+  sh.playDay = typeof src.playDay === 'string' ? src.playDay.slice(0, 12) : '';
+  sh.playPts = fix(src.playPts, 0, SHOW.pts.playCap); sh.playAcc = fix(src.playAcc, 0, 59.99);
+  const p = src.pending;
+  if (p && typeof p === 'object') {
+    sh.pending = { season: Math.floor(fix(p.season, 1, 1e5)), tier: Math.floor(fix(p.tier, 0, SHOW.tiers)), pass: !!p.pass,
+      coins: Math.floor(fix(p.coins, 0, 1e6)), cash: fix(p.cash, 0, 1e300), xp: Math.floor(fix(p.xp, 0, 1e6)), rush: Math.floor(fix(p.rush, 0, 999)), warp: Math.floor(fix(p.warp, 0, 999)), levels: Math.floor(fix(p.levels, 0, 999)),
+      items: (Array.isArray(p.items) ? p.items : []).filter((it) => Array.isArray(it) && isShowKey(`${it[0]}:${it[1]}`)).slice(0, 10).map((it) => [it[0], it[1]]) };
+  }
+  s.show = sh;
+  const b = s.breeds && typeof s.breeds === 'object' ? s.breeds : {};
+  s.breeds = {};
+  for (const id of BREED_IDS) { const n = Math.floor(fix(b[id], 0, 1e6)); if (n > 0) s.breeds[id] = n; }
+  s.breedMeter = fix(s.breedMeter, 0, 3);
+  const bc = s.breedClock && typeof s.breedClock === 'object' ? s.breedClock : {};
+  s.breedClock = { day: Math.floor(fix(bc.day, 0, 1e7)), sec: fix(bc.sec, 0, 86400) };
+}
 // Collective data from a save: anything odd is dropped rather than trusted.
 function sanitizeCo() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
@@ -13761,7 +15792,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-const RESET_KEEPS = ['petsKept', 'pets', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
+const RESET_KEEPS = ['petsKept', 'pets', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide', 'show'];   // (Heritage Breeds are farm progress: Reset clears them)
 function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
@@ -13772,7 +15803,8 @@ function resetSave() {
   const keep = new Set([...PRODUCTS.filter((p) => G.s.purchases[p.id]).map((p) => `${p.slot}:${p.item}`),
     ...ACHIEVEMENTS.filter((a) => G.s.ach[a.id] && a.reward.slot).map((a) => `${a.reward.slot}:${a.reward.id}`),
     ...BUNDLES.filter((b) => G.s.purchases[b.id]).flatMap((b) => b.grants.map(([sl, id]) => `${sl}:${id}`)),   // full costumes and seasonal packs
-    ...(G.s.petsKept || []).map((id) => `pet:${id}`)]);   // pets stay once unlocked
+    ...(G.s.petsKept || []).map((id) => `pet:${id}`),   // pets stay once unlocked
+    ...Object.keys((old && old.owned) || {}).filter(isShowKey)]);   // County Show looks stay too
   for (const k of Object.keys((old && old.owned) || {})) if (keep.has(k)) G.s.owned[k] = 1;
   G.s.look = { ...(old ? old.look : G.s.look) };
   techStart(G.s.coops[0]);
@@ -13780,7 +15812,7 @@ function resetSave() {
   sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoinsLeft,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,legendProgress,legendEarned,keepPets,petRecord,petLevel,bestPetLevel,petPoints,wornPet,petFx,buyPetSkill,namePet,petShownName,petGamesLeft,xpForResult,awardPetXp,customName,setName,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newShow,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoinsLeft,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,legendProgress,legendEarned,keepPets,petRecord,petLevel,bestPetLevel,petPoints,wornPet,petFx,buyPetSkill,namePet,petShownName,petGamesLeft,xpForResult,awardPetXp,customName,setName,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,passKey,ownsPass,creditShowPass,showTier,showPoints,showTask,showSync,showLeft,showClaim,showClaimable,showClaimAll,takeShowSummary,breedsOn,breedOwned,breedsOwned,breedFx,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
 })();
 const M_collective = (() => {
 // Collectives: 4 to 6 players share a weekly egg goal. Each plays a Collective farm that starts at level 1
@@ -14144,7 +16176,7 @@ return {isNative,buzz,applySystemBars,initNative,askForReview};
 })();
 const M_sprites = (() => {
 // Pixel art drawn with rectangles: the rooster, hens, coops, farmhouse and farm backgrounds.
-const { W, H, HOUSE_BOX, DOOR, LANE1, LANE2, GAPS, FEATHERS, themeDef, itemOf } = M_data;
+const { W, H, HOUSE_BOX, DOOR, LANE1, LANE2, GAPS, FEATHERS, themeDef, itemOf, breedInfo } = M_data;
 
 const { rng } = M_util;
 
@@ -14162,7 +16194,7 @@ function shade(hex, amt) {
 const ROOSTER_BOX = { w: 24, h: 30 };
 
 function drawRooster(c, look, px, py, o = {}) {
-  const f = FEATHERS.find((x) => x.id === look.feather) || FEATHERS[0];
+  const f = FEATHERS.find((x) => x.id === look.feather) || itemOf('feather', look.feather) || FEATHERS[0];   // (County Show feathers are not in FEATHERS)
   const main = f.c, dark = shade(main, -38), light = shade(main, 28), tail = shade(main, -55), acc = f.acc;
   const t = o.t || 0;
   const step = o.walk ? Math.floor(t * 8) % 2 : 0;
@@ -14369,7 +16401,9 @@ function drawFox(c, x, y, { face = 1, t = 0, gold = false, dazed = false } = {})
 const HEN_COLORS = [
   { b: '#f4f0e6', w: '#d8d0c0' }, { b: '#b0703a', w: '#8a5228' }, { b: '#f0c850', w: '#d0a030' }, { b: '#6a6a74', w: '#4a4a54' },
 ];
+// o.kind: 0..3 (the four plain colours), or a Heritage Breed id (a string, see BREED_TABLE in data.js)
 function drawHen(c, x, y, o = {}) {
+  if (typeof o.kind === 'string') { const br = breedInfo(o.kind); if (br) { drawBreed(c, x, y, br.look, o); return; } }
   const col = HEN_COLORS[(o.kind || 0) % HEN_COLORS.length];
   const step = o.walk ? Math.floor((o.t || 0) * 10) % 2 : 0;
   const peck = o.peck ? 1 : 0;
@@ -14383,6 +16417,44 @@ function drawHen(c, x, y, o = {}) {
   R(c, 9, 3 + peck * 2, 1, 1, '#f0a020');
   R(c, 7, 0 + peck * 2, 2, 1, '#d0301f'); R(c, 7, 5 + peck * 2, 1, 1, '#d0301f');
   R(c, 8, 2 + peck * 2, 1, 1, '#111');
+  c.restore();
+}
+// A Heritage Breed: the same hen, recoloured and patterned, some with a crest, a beard, feathered feet or a fluffy coat (look: data.js BREED_LIST)
+function drawBreed(c, x, y, L, o = {}) {
+  const has = (f) => L.shape.includes(f), step = o.walk ? Math.floor((o.t || 0) * 10) % 2 : 0, pk = o.peck ? 2 : 0;
+  const b = L.b, w = L.w, comb = L.k || '#d0301f', leg = L.leg || '#e8a020', pc = L.pc, cc = L.cc || b;
+  const round = has('round'), tall = has('tall') ? 1 : 0, by = 3, bh = round ? 6 : 5;
+  c.save();
+  c.translate(Math.round(x), Math.round(y));
+  if (o.facing === -1) { c.translate(10, 0); c.scale(-1, 1); }
+  // legs (feathered feet are drawn over them)
+  const ly = round ? 9 : 8;
+  R(c, 3, ly, 1, 2 - step - (round ? 1 : 0) + tall, leg); R(c, 6, ly, 1, 1 + step - (round ? 1 : 0) + tall, leg);
+  // tail
+  if (has('tailup')) { R(c, 0, 1, 2, 5, w); R(c, 1, 0, 1, 1, w); if (pc) R(c, 0, 3, 1, 1, pc); }
+  else if (!has('rumpless')) { R(c, 0, 3, 2, 3, w); if (pc && (L.pat === 'collar' || L.pat === 'sheen')) R(c, 0, 3, 2, 3, pc); }
+  // body and wing
+  R(c, 1, by, 7, bh, b);
+  if (has('fluff')) { R(c, 1, 2, 7, 1, b); R(c, 0, 4, 1, 3, b); R(c, 2, 2, 1, 1, shade(b, 22)); R(c, 5, 2, 1, 1, shade(b, 22)); R(c, 1, by + bh, 7, 1, b); R(c, 3, by + bh, 2, 1, shade(b, -14)); }
+  if (round) { R(c, 0, 4, 1, 4, b); }
+  R(c, 2, 4, 4, round ? 4 : 3, w); R(c, 3, 4, 2, 1, b);
+  // patterns on the body
+  if (L.pat === 'bar') { for (const px of [2, 4, 6]) R(c, px, by, 1, bh, pc); }
+  else if (L.pat === 'spot') { for (const [px, py] of [[2, 3], [5, 3], [3, 5], [6, 5], [4, 7], [1, 6]]) R(c, px, py, 1, 1, pc); }
+  else if (L.pat === 'lace') { R(c, 1, by, 7, 1, pc); R(c, 1, by + bh - 1, 7, 1, pc); R(c, 1, by, 1, bh, pc); R(c, 5, 5, 1, 1, pc); R(c, 3, 6, 1, 1, pc); }
+  else if (L.pat === 'mille') { for (const [px, py] of [[2, 4], [4, 3], [6, 5], [3, 6], [5, 7], [7, 4], [1, 5]]) R(c, px, py, 1, 1, pc); }
+  else if (L.pat === 'sheen') { R(c, 2, by, 5, 1, pc); R(c, 1, 5, 1, 1, pc); }
+  // head, neck hackle, crest, comb, beard, beak, eye
+  const head = L.pat === 'collar' ? pc : b;
+  R(c, 6, 1 + pk, 3, 4, head);
+  if (L.pat === 'collar') R(c, 5, 3, 2, 2, pc);
+  if (has('crest')) { R(c, 6, -1 + pk, 4, 2, cc); R(c, 7, -2 + pk, 2, 1, cc); R(c, 6, 0 + pk, 1, 2, cc); }
+  else if (has('bigcomb')) { R(c, 6, -1 + pk, 4, 2, comb); R(c, 7, -2 + pk, 2, 1, comb); }
+  else R(c, 7, 0 + pk, 2, 1, comb);
+  if (has('beard')) R(c, 6, 4 + pk, 3, 3, shade(L.b, L.b < '#888888' ? 34 : -20)); else R(c, 7, 5 + pk, 1, 1, comb);
+  R(c, 9, 3 + pk, 1, 1, '#f0a020');
+  R(c, 8, 2 + pk, 1, 1, '#111');
+  if (has('feet')) { R(c, 2, 9, 3, 1, w); R(c, 5, 9, 3, 1, w); }
   c.restore();
 }
 function drawEgg(c, x, y, gold) {
@@ -14671,6 +16743,7 @@ const ICONS = {
   me: ['...r.r....', '..rrrrr...', '..ccccc...', '.ccwkcc...', '.cccckcoo.', '.ccccccoo.', '.ccccccr..', '..cccccr..', '...ccc....', '....oo....'],
   flock: ['..rr....rr..', '.wwww..wwww.', '.wkwwowkwwoo', 'wwwww.wwwww.', 'wwwwwwwwwww.', 'wwwwwwwwwww.', '.wwwwwwwwww.', '..o.o..o.o..'],
   paw: ['.b..b..b.', '.b..b..b.', '.........', 'b..bbb..b', '..bbbbb..', '.bbbbbbb.', '.bbbbbbb.', '..bb.bb..'],
+  ribbon: ['...rrrr...', '..rrrrrr..', '.rrrwwrrr.', '.rrwyywrr.', '.rrwyywrr.', '.rrrwwrrr.', '..rrrrrr..', '..rr..rr..', '..rr..rr..', '.rR....Rr.'],
   flag: ['S.........', 'Srrrrrr...', 'Srrrrrrr..', 'Srrrrrr...', 'Srrrrr....', 'S.........', 'S.........', 'S.........', 'S.........'],
   pencil: ['......rr', '.....ryr', '....yyy.', '...yyy..', '..yyy...', '.syy....', '.ks.....', 'k.......'],
   hen: ['...rr.....', '..wwwwr...', '..wkwwoo..', 'sswwwww...', 'swwwwwww..', 'swwwwwww..', '.wwwwww...', '..wwwws...', '...o.o....', '...o.o....'],
@@ -14995,7 +17068,7 @@ function tickTutorial(openTab) {
     return tickTutorial(openTab);
   }
   // hidden behind the title, the rooster screen and popups
-  if (!$('title').classList.contains('hide') || !$('modal').hidden || document.querySelector('.fullscreen') || $('petpanel').classList.contains('open') || $('copanel').classList.contains('open')) { if (el) el.hidden = true; return; }   // and the Pets and Collective panels
+  if (!$('title').classList.contains('hide') || !$('modal').hidden || document.querySelector('.fullscreen') || $('petpanel').classList.contains('open') || $('copanel').classList.contains('open') || $('showpanel').classList.contains('open')) { if (el) el.hidden = true; return; }   // and the Pets and Collective panels
   const now = (step.wait && step.wait(G.s, openTab)) || step;
   let target = typeof now.target === 'function' ? now.target() : now.target;
   // a point on the farm while a panel covers it: point at the panel's close button instead
@@ -15049,7 +17122,7 @@ const M_cloud = (() => {
 // (android/app/src/main/res/values/strings.xml, game_services_project_id).
 const { G, save, stopSaving, SAVE_KEY } = M_state;
 
-const { purchasedKeys } = M_data;
+const { purchasedKeys, isShowKey, SHOW, SHOW_TASKS } = M_data;
 
 const { isNative } = M_native;
 
@@ -15108,9 +17181,26 @@ function mergePurchases(keep, other) {
   for (const k of ['purchases', 'credited', 'firstUsed']) out[k] = { ...obj(other && other[k]), ...obj(keep[k]) };
   out.owned = { ...obj(keep.owned) };
   for (const k of purchasedKeys(out.purchases)) out.owned[k] = 1;   // single looks, full costumes, seasonal packs, Starter Pack
+  for (const k of Object.keys(obj(other && other.owned))) if (isShowKey(k)) out.owned[k] = 1;   // County Show looks already earned
+  out.show = mergeShow(keep.show, other && other.show);   // the higher Rosettes of the same season, and every claim
   const ads = (s) => (s && s.ads && typeof s.ads.day === 'string' ? s.ads : { day: '', count: 0 });
   const a = ads(keep), b = ads(other);
   out.ads = a.day === b.day ? { day: a.day, count: Math.max(+a.count || 0, +b.count || 0) } : (a.day > b.day ? a : b);
+  return out;
+}
+
+// County Show progress from two saves: the newer season wins; in the same season the higher points and the union of
+// claimed tiers are kept, and this week's tasks keep the furthest progress.
+function mergeShow(a, b) {
+  const ok = (x) => x && typeof x === 'object' && Number.isFinite(+x.season) && Array.isArray(x.claimedFree) && Array.isArray(x.claimedPaid);
+  if (!ok(a)) return ok(b) ? b : a;
+  if (!ok(b) || +b.season < +a.season) return a;
+  if (+b.season > +a.season) return b;
+  const union = (x, y) => [...new Set([...x, ...y].filter((t) => Number.isInteger(t) && t >= 1 && t <= SHOW.tiers))].sort((p, q) => p - q);
+  const out = { ...a, points: Math.max(+a.points || 0, +b.points || 0), claimedFree: union(a.claimedFree, b.claimedFree), claimedPaid: union(a.claimedPaid, b.claimedPaid) };
+  const ta = Array.isArray(a.tasks) ? a.tasks : [], tb = Array.isArray(b.tasks) ? b.tasks : [];
+  if ((+b.week || 0) > (+a.week || 0)) { out.week = b.week; out.tasks = tb; }
+  else if ((+b.week || 0) === (+a.week || 0)) out.tasks = ta.map((t) => { const u = tb.find((x) => x && x.kind === t.kind); return u ? { ...t, prog: Math.max(+t.prog || 0, +u.prog || 0), done: !!(t.done || u.done) } : t; });
   return out;
 }
 
@@ -15216,7 +17306,7 @@ async function initCloud(hadLocalSave, hooks = {}) {
   await checkCloud(hadLocalSave);
 }
 
-return {cloud,onCloudChange,cloudPayload,parseCloud,progressOf,mergePurchases,decide,applyCloud,uploadNow,signInCloud,initCloud};
+return {cloud,onCloudChange,cloudPayload,parseCloud,progressOf,mergePurchases,mergeShow,decide,applyCloud,uploadNow,signInCloud,initCloud};
 })();
 const M_notify = (() => {
 // Reminders (Android app only, off until the player turns them on in Settings).
@@ -15941,9 +18031,9 @@ const M_shop = (() => {
 // then paste the RevenueCat public SDK key below.
 //
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
-const { PRODUCTS, BUNDLES, SEASON_PACKS, seasonOnSale, COIN_PACKS, firstId, priceText, STARTER, JAR, PRO, dailyOnSale } = M_data;
+const { PRODUCTS, BUNDLES, SEASON_PACKS, seasonOnSale, COIN_PACKS, firstId, priceText, STARTER, JAR, PRO, dailyOnSale, SHOW, seasonOf } = M_data;
 
-const { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, grantStarter, ownsStarter, creditJar, jarReady, ownsPro, grantPro, owns } = M_state;
+const { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, grantStarter, ownsStarter, creditJar, jarReady, ownsPro, grantPro, owns, creditShowPass, ownsPass } = M_state;
 
 
 const REVENUECAT_API_KEY = '';   // empty until the app is configured: the Store then stays read-only
@@ -15960,7 +18050,7 @@ const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* i
 const shop = { available: false, products: new Map(), busy: false, adReady: false, adBusy: false, consentOk: false };
 const ITEM_IDS = [...PRODUCTS.map((p) => p.id), ...BUNDLES.map((p) => p.id)];   // non-consumables, restored from the store
 const PACK_IDS = COIN_PACKS.flatMap((p) => [p.id, firstId(p.id)]);
-const IDS = [...ITEM_IDS, ...PACK_IDS, STARTER.id, JAR.id, PRO.id];
+const IDS = [...ITEM_IDS, ...PACK_IDS, STARTER.id, JAR.id, PRO.id, SHOW.passId];
 
 // RevenueCat error codes; native rejections carry them as strings.
 const ERR = { CANCELLED: '1', STORE_PROBLEM: '2', NOT_ALLOWED: '3', UNAVAILABLE: '5', ALREADY_OWNED: '6', NETWORK: '10', PENDING: '20', CONFIG: '23' };
@@ -15992,6 +18082,8 @@ function applyCustomerInfo(info) {
   for (const tx of Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : []) {
     if (PACK_IDS.includes(tx.productIdentifier) && creditCoinPack(tx.productIdentifier, tx.transactionIdentifier)) n++;
     if (tx.productIdentifier === JAR.id && creditJar(tx.transactionIdentifier)) n++;
+    // the Show Pass is a consumable: each order pays the season it was bought in, once
+    if (tx.productIdentifier === SHOW.passId && creditShowPass(tx.transactionIdentifier, Date.parse(tx.purchaseDate) || Date.now())) n++;
   }
   return n;
 }
@@ -16037,6 +18129,7 @@ async function buy(thing) {
   // a seasonal pack only while it is on sale
   const pack = SEASON_PACKS.find((x) => x.id === id);
   if (pack && !seasonOnSale(pack)) return { ok: false, message: 'That seasonal pack is not on sale right now.' };
+  if (id === SHOW.passId && ownsPass(seasonOf(Date.now()))) return { ok: false, message: 'You already have the Show Pass for this season.' };
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
@@ -16044,6 +18137,7 @@ async function buy(thing) {
     const txId = res.transaction && res.transaction.transactionIdentifier;
     if (PACK_IDS.includes(id)) { if (txId) creditCoinPack(id, txId); }
     else if (id === JAR.id) { if (txId) res.jarCoins = creditJar(txId); }
+    else if (id === SHOW.passId) { if (txId) creditShowPass(txId); }
     else if (id === STARTER.id) grantStarter();
     else if (id === PRO.id) grantPro();
     else grantProduct(id);
@@ -16160,7 +18254,7 @@ const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseU
 
 const { fmt, fmtTime, setNumberStyle } = M_util;
 
-const { drawRooster, drawHouse, drawCoop, drawPetAt, ico } = M_sprites;
+const { drawRooster, drawHouse, drawCoop, drawPetAt, drawHen, ico } = M_sprites;
 
 const { loadBoard } = M_leaderboard;
 
@@ -16182,7 +18276,9 @@ const { deleteAccount, frenzyLeft } = M_collective;
 
 const { onCoFarm } = M_state;
 
-const { CO, LEGEND_PETS } = M_data;
+const { CO, LEGEND_PETS, SHOW, SHOW_ITEMS, seasonOf, showSetOf, BREEDS, BREED_IDS, BREED_SET_IDS, BREED_TABLE, breedInfo } = M_data;
+
+const { ownsPass, breedOwned, breedsOwned, breedsOn } = M_state;
 
 const { setName } = M_state;
 
@@ -16192,13 +18288,15 @@ const { NAME_MAX, NAME_WHY } = M_namecheck;
 const coHooks = { close: () => {}, isOpen: () => false };
 // ...and so does the pets screen (petui.js)
 const petHooks = { open: () => {}, close: () => {}, isOpen: () => false };
+// ...and the County Show panel (showui.js)
+const showHooks = { open: () => {}, close: () => {}, isOpen: () => false };
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 // the achievement trophy waits until no panel, popup or message is showing
 // also waits while the team menu is open or a member's farm is being visited
-setTrophyGate(() => !current && !modalOpen && !inMiniGame() && !$('toasts').children.length && !document.querySelector('#copanel.open, #petpanel.open') && !$('app').classList.contains('visiting'));
+setTrophyGate(() => !current && !modalOpen && !inMiniGame() && !$('toasts').children.length && !document.querySelector('#copanel.open, #petpanel.open, #showpanel.open') && !$('app').classList.contains('visiting'));
 // Skill coins fly to the counter, which then rolls up (fx.js)
 setCoinRefresh(() => { const e = $('coins'); if (e) statText(e, fmt(coinDisplay(G.s.coins))); });
 let buyMode = 1;
@@ -16224,6 +18322,7 @@ function releaseToasts() {
 }
 // Fox Watch (petui.js) holds every message and popup until the game ends
 const inMiniGame = () => document.body.classList.contains('minigame');
+const inMiniGameNow = () => inMiniGame();
 function holdForMiniGame(on) { modalsHeld = on; if (!on) { releaseToasts(); showNextModal(); } }
 function toast(msg, icon, opts = {}) {
   if (inMiniGame() || (current && performance.now() - lastInput > 800)) {
@@ -16623,7 +18722,7 @@ function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('s
 const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
   if (inMiniGame()) return;   // Fox Watch is running
-  coHooks.close(); petHooks.close();
+  coHooks.close(); petHooks.close(); showHooks.close();
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   buzz('tick');
   rememberScroll();
@@ -17154,6 +19253,29 @@ function starterRow(refresh) {
   };
   return { row, update };
 }
+// Store > Coins: the Show Pass (this season's paid County Show track). Optional: the free track is complete without it.
+function passRow(refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('ribbon')));
+  const info = el('div', 'info', '<b>Show Pass</b><small></small>');
+  row.appendChild(info);
+  const btn = el('button', 'buy coin', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    if (ownsPass()) return;
+    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    const r = await buyProduct({ id: SHOW.passId });
+    if (r.ok) { sfx.unlock(); toast('Show Pass: the paid track of this season is open!', 'ribbon'); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  const update = () => {
+    const own = ownsPass();
+    info.querySelector('small').textContent = `The paid track of this season's County Show: extra skill coins on every tier and 3 looks only this season brings. It lasts one 4-week season, and the free track is complete without it.`;
+    btn.className = 'buy' + (own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
+    btn.innerHTML = own ? `${ico('check')} Owned` : `Buy<small>${priceOf({ id: SHOW.passId, price: SHOW.passPrice })}</small>`;
+  };
+  return { row, update };
+}
 function jarRow(refresh) {
   const row = el('div', 'row');
   row.appendChild(el('div', 'ic', ico('egg')));
@@ -17211,6 +19333,7 @@ function panelStore() {
       const pr = proRow(draw); extra.push(pr.update); list.appendChild(pr.row);
       const sp = starterRow(draw); extra.push(sp.update); list.appendChild(sp.row);
       const jr = jarRow(draw); extra.push(jr.update); list.appendChild(jr.row);
+      if (seasonOf(Date.now()) >= 1) { const pp = passRow(draw); extra.push(pp.update); list.appendChild(pp.row); }
       list.appendChild(el('div', 'branch', 'Skill coin packs'));
       COIN_PACKS.forEach((p) => { const r = packRow(p, draw); packs.push({ p, ...r }); list.appendChild(r.row); });
     } else if (storeSlot === 'today') {
@@ -17349,6 +19472,8 @@ function panelRanks() {
 
 // ---------- rooster customiser (Me tab) ----------
 // only: the slots to show (Me tab sub-pages); the first-run screen shows the name and feathers.
+// every look of a slot, plus the County Show looks the player has earned (others are never listed)
+const wardrobeList = (slotId) => [...ITEMS[slotId], ...(SHOW_ITEMS[slotId] || []).filter((it) => owns(slotId, it.id))];
 function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) {
   const root = el('div', 'creator');
   const prevWrap = el('div');
@@ -17381,14 +19506,14 @@ function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) 
   }
   const slots = first ? SLOTS.filter((s) => s.id === 'feather') : only ? SLOTS.filter((s) => only.includes(s.id)) : SLOTS;
   slots.forEach((sl) => {
-    const have = ITEMS[sl.id].filter((it) => owns(sl.id, it.id));
-    root.appendChild(el('label', '', `${sl.label} (${have.length} of ${ITEMS[sl.id].length} owned)`));
+    const all = wardrobeList(sl.id), have = all.filter((it) => owns(sl.id, it.id));
+    root.appendChild(el('label', '', `${sl.label} (${have.length} of ${all.length} owned)`));
     const wrap = el('div', 'opts');
     const lockedWrap = el('div', 'opts');
     lockedWrap.hidden = true;
     const btns = [];
     let lockedCount = 0;
-    ITEMS[sl.id].forEach((it) => {
+    all.forEach((it) => {
       const own = owns(sl.id, it.id);
       if (!own && first) return;
       const legend = sl.id === 'pet' && LEGEND_PETS.some((lp) => lp.id === it.id);
@@ -17658,7 +19783,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
-      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
+      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
     [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
       // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
       resetSave(); G.s.resetAt = Date.now(); save();
@@ -17781,7 +19906,7 @@ function panelAchievements() {
   return { el: root, update };
 }
 // Me tab: sub-pages for the rooster, clothes, farm themes and the farmhouse, like Spudillion's
-const ME_VIEWS = [['rooster', 'Rooster'], ['clothes', 'Clothes'], ['themes', 'Themes'], ['house', 'House'], ['coops', 'Coops'], ['book', 'Collection'], ['ach', 'Achievements']];
+const ME_VIEWS = [['rooster', 'Rooster'], ['clothes', 'Clothes'], ['themes', 'Themes'], ['house', 'House'], ['coops', 'Coops'], ['book', 'Collection'], ['breeds', 'Breeds'], ['ach', 'Achievements']];
 let meView = 'rooster';
 function panelMe(opts = {}) {
   if (opts.view) meView = opts.view;
@@ -17800,7 +19925,7 @@ function panelMe(opts = {}) {
       seg.appendChild(b);
     });
     body.innerHTML = '';
-    sub = v === 'ach' ? panelAchievements() : v === 'book' ? panelCollection() : v === 'house' ? panelHouseLook() : v === 'coops' ? panelCoopTech() : panelWardrobe(v);
+    sub = v === 'ach' ? panelAchievements() : v === 'book' ? panelCollection() : v === 'breeds' ? panelBreeds() : v === 'house' ? panelHouseLook() : v === 'coops' ? panelCoopTech() : panelWardrobe(v);
     body.appendChild(sub.el);
     fadeIn(sub.el);
     if (sub.update) sub.update();
@@ -17811,12 +19936,12 @@ function panelMe(opts = {}) {
 // Me > Collection: every look in the game, how many you have, and how to get the next ones
 function panelCollection() {
   const root = el('div');
-  const all = SLOTS.flatMap((sl) => ITEMS[sl.id].map((it) => [sl.id, it]));
+  const all = SLOTS.flatMap((sl) => wardrobeList(sl.id).map((it) => [sl.id, it]));
   const have = all.filter(([sl, it]) => owns(sl, it.id)).length;
   root.appendChild(el('div', 'note', `You have ${have} of ${all.length} looks. Farms, achievements and the Store unlock the rest.`));
   const how = (sl, it) => (it.src === 'season' ? 'Seasonal pack' : it.src === 'co' ? `Win ${it.wins} Collective weeks` : it.src === 'set' ? 'Full costume in the Store' : it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
   for (const sl of SLOTS) {
-    const list = ITEMS[sl.id], n = list.filter((it) => owns(sl.id, it.id)).length;
+    const list = wardrobeList(sl.id), n = list.filter((it) => owns(sl.id, it.id)).length;
     const box = el('div', 'row book');
     box.innerHTML = `<div class="info"><b>${sl.label}</b><div class="bar"><i style="width:${(n / list.length) * 100}%"></i><em>${n} / ${list.length}</em></div><small class="next"></small></div>`;
     // the next looks to get: the nearest farm rewards first, then achievements and the Store
@@ -17826,6 +19951,58 @@ function panelCollection() {
     root.appendChild(box);
   }
   return { el: root };
+}
+// Me > Breeds: the 24 Heritage Breeds in 6 sets, what each gives and what a whole set gives
+const pctText = (x) => `${+(x * 100).toFixed(1)}%`;
+function henCanvas(id, owned, scale = 4) {
+  const cv = el('canvas', 'breedhen');
+  cv.width = 14 * scale; cv.height = 14 * scale;
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false; c.scale(scale, scale);
+  drawHen(c, 2, 3, { kind: id, t: 0 });
+  if (!owned) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#2a1a10'; c.fillRect(0, 0, 14, 14); }
+  return cv;
+}
+function panelBreeds() {
+  const root = el('div');
+  const head = root.appendChild(el('div', 'note'));
+  const intro = root.appendChild(el('div', 'note'));
+  let sig = '';
+  const draw = () => {
+    while (root.children.length > 2) root.removeChild(root.lastChild);
+    BREEDS.sets.forEach((set, si) => {
+      const ids = BREED_SET_IDS[si], have = ids.filter(breedOwned).length, full = have === ids.length;
+      const box = el('div', 'breedset' + (full ? ' full' : ''));
+      const h = el('div', 'branch', `${ico('hen')} ${set.name} (${have}/${ids.length})`);
+      box.appendChild(h);
+      // one piece per line, so each sentence has its own translation
+      const fxline = (lead, v) => { const d = el('div', 'note'); d.append(el('b', '', lead), document.createTextNode(' ')); d.append(el('span', '', set.text.replace('{0}', pctText(v)))); return d; };
+      box.append(fxline('Each breed:', set.per), fxline('Whole set:', set.bonus));
+      if (full) box.appendChild(el('div', 'note', 'Set complete!'));
+      const grid = el('div', 'breedgrid');
+      for (const id of ids) {
+        const own = breedOwned(id), cell = el('div', 'breedcell' + (own ? ' got' : ''));
+        cell.appendChild(henCanvas(id, own));
+        const nm = el('b', '', own ? BREED_TABLE[id].name : '???');
+        cell.appendChild(nm);
+        if (own && G.s.breeds[id] > 1) cell.appendChild(el('small', '', `Found ${G.s.breeds[id]} times`));
+        grid.appendChild(cell);
+      }
+      box.appendChild(grid);
+      root.appendChild(box);
+    });
+  };
+  const update = () => {
+    const n = breedsOwned().length, k = `${n}|${breedsOn()}|${JSON.stringify(G.s.breeds)}`;
+    if (k === sig) return;
+    sig = k;
+    head.innerHTML = `<b>${n} of ${BREED_IDS.length} breeds found</b>`;
+    intro.textContent = breedsOn() || n > 0
+      ? `Rare hens sometimes hatch on your own farm, from farm ${BREEDS.startFarms + 1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives ${BREEDS.dupCoins} skill coins.`
+      : `Rare hens start to hatch on your own farm from farm ${BREEDS.startFarms + 1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.`;
+    draw();
+  };
+  return { el: root, update };
 }
 // (pets are picked in the Pets menu, the paw button)
 const WARDROBE = { rooster: ['feather', 'comb'], clothes: ['hat', 'costume', 'acc'], themes: ['theme'] };
@@ -17979,7 +20156,7 @@ function panelHouseLook() {
   return { el: root };
 }
 
-return {coHooks,petHooks,readTime,holdForMiniGame,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,nameDialog,askBuyCoop,petThumb,roosterCanvas,updateHud,initTabs,closeSheet,openTabName,openTab,fadeIn,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,applyContrast,openSettings,achText,techLvlOf,techOf};
+return {coHooks,petHooks,showHooks,readTime,inMiniGameNow,holdForMiniGame,toast,popupOpen,releaseModals,backPressed,modal,choice,confirmBox,customModal,nameDialog,askBuyCoop,petThumb,roosterCanvas,updateHud,initTabs,closeSheet,openTabName,openTab,fadeIn,openStore,buildCustomiser,buildIntro,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,applyContrast,openSettings,achText,techLvlOf,techOf};
 })();
 const M_coui = (() => {
 // The Collective menu: a button at the left of the farm bar slides a panel down over the whole
@@ -17991,7 +20168,7 @@ const { G, save, onCoFarm, mainFarms } = M_state;
 
 const { coUnlocked, inCollective, joinCollective, coSwap, leaveCollective, members, memberEggs, groupEggs, counted, weekLeft, nextWeekIn, collecting, votesOpen, freeLeft, paidLeft, sendBoost, useGift, frenzyLeft, vote, dnaChoices, pickDNA, visitState, publicName, coCheck, grantOutfits, myName, memberName, memberPetName, reportName, isReported, } = M_collective;
 
-const { toast, choice, customModal, modal, roosterCanvas, closeSheet, updateHud, coHooks, petHooks, nameDialog } = M_ui;
+const { toast, choice, customModal, modal, roosterCanvas, closeSheet, updateHud, coHooks, petHooks, showHooks, nameDialog } = M_ui;
 
 const { setName, customName } = M_state;
 
@@ -18031,7 +20208,7 @@ function toggle(force) {
   p.setAttribute('aria-hidden', open ? 'false' : 'true');
   if (open && !G.s.coSeen) { G.s.coSeen = true; save(); }
   updateBadge();
-  if (open) { closeSheet(); petHooks.close(); sfx.cluck(); render(true); } else sfx.cluck();
+  if (open) { closeSheet(); petHooks.close(); showHooks.close(); sfx.cluck(); render(true); } else sfx.cluck();
 }
 const coPanelOpen = () => open;
 
@@ -18345,6 +20522,216 @@ function endVisit() {
 
 return {initCollective,toggle,coPanelOpen,coTick,pickModal,endVisit};
 })();
+const M_showui = (() => {
+// The County Show panel: a ribbon button at the right of the farm bar drops it down over the farm (like the Collective and
+// Pets menus; only one is open at a time). It shows this week's theme and tasks, the season's tier bar, the free and Show Pass
+// reward rows with claim buttons, the looks of the season and a clear (never pushy) Buy button that opens the Store.
+// Rules live in state.js (showSync, showClaim...), numbers in data.js (SHOW).
+const { SHOW, SHOW_TASKS, SHOW_ITEMS, seasonOf, seasonEnd, showSetOf, showThemeOf, weekInSeason, showReward, showActive, itemOf, DEFAULT_LOOK, themeDef } = M_data;
+
+const { G, save, showTier, showClaim, showClaimAll, showClaimable, showSync, ownsPass, takeShowSummary, seenNow } = M_state;
+
+const { toast, modal, closeSheet, openStore, coHooks, petHooks, showHooks, roosterCanvas, inMiniGameNow } = M_ui;
+
+const { ico } = M_sprites;
+
+const { fmt, fmtTime } = M_util;
+
+const { t } = M_i18n;
+
+const { sfx, unlockAudio } = M_audio;
+
+const { buzz } = M_native;
+
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const daysLeft = (sec) => { const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600); return d ? `${d}d ${h}h` : fmtTime(sec); };
+let open = false, touching = false, sig = '', trackLeft = -1;
+
+// what a reward looks like in a track cell: small icons with numbers, and the look (if any) as a little rooster
+function rewardHTML(r) {
+  const out = [];
+  if (r.coins) out.push(`${ico('coin')}${r.coins}`);
+  if (r.cash) out.push(`${ico('cash')}${r.cash}m`);
+  if (r.xp) out.push(`${ico('paw')}${r.xp}`);
+  if (r.rush) out.push(`${ico('cash')}x3`);
+  if (r.warp) out.push(`${ico('star')}+2h`);
+  return out.map((x) => `<span>${x}</span>`).join('');
+}
+const lookPreview = (slot, id, scale = 2) => {
+  if (slot === 'theme') { const t = themeDef(id), d = el('div', 'swatch'); d.style.background = `linear-gradient(${t.sky[0]} 0 28%, ${t.g1} 28% 70%, ${t.path} 70%)`; return d; }
+  const cv = roosterCanvas({ ...DEFAULT_LOOK, ...G.s.look, pet: 'none', [slot]: id }, scale, null, 24, 30);
+  cv.className = 'pv'; return cv;
+};
+function rewardCell(track, tier, season, state) {
+  const r = showReward(track, tier, season), sh = G.s.show;
+  const claimed = (track === 'free' ? sh.claimedFree : sh.claimedPaid).includes(tier);
+  const reached = tier <= showTier(), pass = ownsPass(season);
+  const ready = reached && !claimed && (track === 'free' || pass);
+  const cell = el('button', `tcell ${track}${claimed ? ' claimed' : ''}${ready ? ' ready' : ''}${!reached ? ' far' : ''}${track === 'paid' && !pass ? ' nopass' : ''}`);
+  cell.type = 'button';
+  cell.innerHTML = rewardHTML(r);
+  if (r.item) cell.prepend(lookPreview(r.item[0], r.item[1], 1));
+  if (claimed) cell.insertAdjacentHTML('beforeend', `<i class="tick">${ico('check')}</i>`);
+  else if (track === 'paid' && !pass) cell.insertAdjacentHTML('beforeend', `<i class="tick">${ico('lock')}</i>`);
+  cell.onclick = () => {
+    if (ready) { const got = showClaim(track, tier); if (got) { sfx.golden(); buzz('medium'); save(); toastGot(got); sig = ''; render(true); updateBadge(); } return; }
+    if (claimed) return;
+    if (!reached) { toast(`Reach tier ${tier} first.`); return; }
+    if (track === 'paid' && !pass) toast('The Show Pass is optional. It opens this row for the season.');
+  };
+  return cell;
+}
+const itemName = (it) => (itemOf(it[0], it[1]) || {}).name || '';
+function gotText(g) {
+  const parts = [];   // each piece is translated on its own, so any mix of rewards reads right
+  if (g.coins) parts.push(t(`${g.coins} skill coins`));
+  if (g.cash) parts.push(t(`${fmt(g.cash)} cash`));
+  if (g.xp) parts.push(t(`${g.xp} pet XP`));
+  if (g.rush) parts.push(t(`${g.rush} Cash Rush`));
+  if (g.warp) parts.push(t(`${g.warp} Time Warp`));
+  for (const it of g.items) parts.push(t(itemName(it)));
+  return parts.join(', ');
+}
+const toastGot = (g) => toast(`${t('Claimed:')} ${gotText(g)}`, 'ribbon');
+
+function render(force) {
+  const p = $('showpanel'), now = seenNow(), sh = G.s.show;
+  if (!showActive(now) || sh.season < 1) return;
+  const season = sh.season, set = showSetOf(season), pass = ownsPass(season), tier = showTier();
+  const key = [season, sh.points, tier, sh.claimedFree.join(), sh.claimedPaid.join(), pass, sh.tasks.map((t) => `${Math.floor(t.prog)}${t.done}`).join(), daysLeft(Math.max(0, (seasonEnd(season) - now) / 1000)), G.s.look.hat, G.s.look.feather].join('|');
+  if (!force && key === sig) return;
+  sig = key;
+  const top = p.scrollTop, track0 = p.querySelector('.showtrack');
+  if (track0) trackLeft = track0.scrollLeft;
+  p.innerHTML = '';
+  const head = el('div', 'cohead');
+  const tb = el('b', '', 'County Show');
+  head.append(tb, el('small', '', `Season ${season}`));
+  const x = el('button', 'cox', ico('close'));
+  x.setAttribute('aria-label', 'Close'); x.onclick = () => toggleShow(false);
+  head.append(x);
+  p.append(head);
+  const left = Math.max(0, (seasonEnd(season) - now) / 1000);
+  const sname = el('div', 'note');
+  sname.innerHTML = `<b>${set.name}</b> · Week ${weekInSeason(now)} of ${SHOW.weeks} · Ends in ${daysLeft(left)}`;
+  p.append(sname);
+  // Rosettes and the tier bar
+  const into = sh.points - tier * SHOW.perTier;
+  const bar = el('div', 'bar cobar', `<i style="width:${tier >= SHOW.tiers ? 100 : Math.min(100, (into / SHOW.perTier) * 100).toFixed(1)}%"></i><em>${ico('ribbon')} ${fmt(sh.points)}</em>`);
+  p.append(el('div', 'branch', `${ico('ribbon')} Tier ${tier} of ${SHOW.tiers}`), bar);
+  // the week
+  const theme = showThemeOf(sh.week);
+  p.append(el('div', 'branch', `${ico('daily')} ${theme.name}`));
+  sh.tasks.forEach((t) => {
+    const row = el('div', 'row task');
+    row.innerHTML = `<div class="ic">${ico(t.done ? 'check' : 'ribbon')}</div><div class="info"><b></b><div class="bar"><i style="width:${(t.prog / t.target) * 100}%"></i><em>${fmt(Math.floor(t.prog))} / ${fmt(t.target)}</em></div></div><div class="tag">+${t.pts}</div>`;
+    row.querySelector('b').textContent = SHOW_TASKS[t.kind].text(fmt(t.target));
+    row.classList.toggle('done', t.done);
+    p.append(row);
+  });
+  p.append(el('div', 'note', 'Rosettes come from daily challenges, the daily gift, Fox Watch games (the first 5 a day), time on the farm and these tasks. Ads never give Rosettes. New tasks every Monday; your Rosettes stay for the whole season.'));
+  // claim all
+  const n = showClaimable();
+  const all = el('button', 'big wide', n ? `Claim all (${n})` : `${ico('check')} All claimed`);
+  all.disabled = !n; all.classList.toggle('no', !n);
+  all.onclick = () => { const g = showClaimAll(); if (g) { sfx.golden(); buzz('medium'); save(); toastGot(g); sig = ''; render(true); updateBadge(); } };
+  p.append(all);
+  // the track: a free row and a pass row
+  const scroller = el('div', 'showtrack');
+  const grid = el('div', 'tgrid');
+  const labels = el('div', 'tcol tlab');
+  labels.append(el('div', 'tnum', ''), el('div', 'tname', 'Free'), el('div', 'tname pass', 'Pass'));
+  grid.append(labels);
+  for (let t = 1; t <= SHOW.tiers; t++) {
+    const col = el('div', 'tcol' + (t <= tier ? ' on' : ''));
+    col.append(el('div', 'tnum', String(t)), rewardCell('free', t, season), rewardCell('paid', t, season));
+    grid.append(col);
+  }
+  scroller.append(grid);
+  p.append(scroller);
+  scroller.scrollLeft = trackLeft >= 0 ? trackLeft : Math.max(0, (tier - 2) * 58);
+  // this season's looks
+  p.append(el('div', 'branch', `${ico('star')} ${set.name} looks`));
+  const looks = el('div', 'showlooks');
+  for (const [track, list] of [['free', set.free], ['paid', set.paid]]) for (const [t, slot, id] of list) {
+    const it = itemOf(slot, id), c = el('div', `look ${track}`);
+    c.append(lookPreview(slot, id, 2));
+    c.append(el('b', '', it.name), el('small', '', `${track === 'free' ? 'Free' : 'Pass'} · tier ${t}`));
+    looks.append(c);
+  }
+  p.append(looks);
+  p.append(el('div', 'note', 'Season looks can only be earned in their season. Each one comes round again a year later.'));
+  // the pass: one clear button, nothing louder
+  const box = el('div', 'row passbox');
+  box.append(el('div', 'ic', ico('ribbon')), el('div', 'info', pass ? '<b>Show Pass</b><small>You have this season\'s pass. Its row is open.</small>' : '<b>Show Pass</b><small>Optional. Opens the second row for this season: extra skill coins and 3 looks. The free row is complete without it.</small>'));
+  const b = el('button', pass ? 'buy owned' : 'buy coin', pass ? `${ico('check')} Owned` : 'Buy<small>Open Store</small>');
+  b.onclick = () => { if (pass) return; toggleShow(false); openStore('coins'); };
+  box.append(b);
+  p.append(box);
+  p.scrollTop = top;
+}
+
+const showPanelOpen = () => open;
+function toggleShow(force) {
+  const on = force === undefined ? !open : force;
+  if (on && (!showActive(seenNow()) || inMiniGameNow())) return;
+  open = on;
+  const p = $('showpanel');
+  p.classList.toggle('open', open);
+  $('showbtn').classList.toggle('on', open);
+  p.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open) { showSync(); closeSheet(); coHooks.close(); petHooks.close(); sfx.cluck(); sig = ''; trackLeft = -1; p.scrollTop = 0; render(true); }
+  updateBadge();
+}
+// a dot on the button when something can be claimed; the button only exists while a season is running
+function updateBadge() {
+  const b = $('showbtn'), on = showActive(seenNow());
+  b.hidden = !on;
+  if (!on) return;
+  const dot = showClaimable() > 0 && !open;
+  b.classList.toggle('codot', dot);
+  b.setAttribute('aria-label', dot ? 'County Show (rewards to claim)' : 'County Show');
+}
+// Called every few seconds from main.js: keeps the season current and shows the end-of-season summary (once, after the game
+// has been opened and no mini game is running: modal() waits for those)
+function showTick() {
+  if (showSync()) save();
+  updateBadge();
+  const sum = G.s.show.pending && takeShowSummary();
+  if (!sum) return;
+  const lines = [];
+  if (sum.coins) lines.push(`<p>${ico('coin')} ${sum.coins} skill coins</p>`);
+  if (sum.cash) lines.push(`<p>${ico('cash')} ${fmt(sum.cash)} cash</p>`);
+  if (sum.xp) lines.push(`<p>${ico('paw')} ${sum.xp} pet XP</p>`);
+  if (sum.rush) lines.push(`<p>${ico('cash')} ${sum.rush} Cash Rush</p>`);
+  if (sum.warp) lines.push(`<p>${ico('star')} ${sum.warp} Time Warp</p>`);
+  const items = sum.items.map((it) => itemName(it)).filter(Boolean);
+  const set = showSetOf(sum.season);
+  save();
+  modal(`<h3>${ico('ribbon')} Season ${sum.season} is over</h3><p>You reached tier <b>${sum.tier}</b> of ${SHOW.tiers} in the <b>${set.name}</b>.</p>`
+    + (lines.length || items.length ? `<p>Everything you had not claimed yet has been given to you:</p>${lines.join('')}${items.map((n) => `<p>${ico('star')} <b>${n}</b></p>`).join('')}` : '<p>Everything was already claimed.</p>')
+    + '<p class="note">A new season starts now, with new tasks every Monday.</p>', 'Great');
+  if (open) render(true);
+}
+function initShow() {
+  showHooks.close = () => { if (open) toggleShow(false); };
+  showHooks.isOpen = () => open;
+  showHooks.open = () => toggleShow(true);
+  const b = $('showbtn');
+  b.innerHTML = ico('ribbon');
+  b.onclick = () => { unlockAudio(); toggleShow(); };
+  const p = $('showpanel');
+  p.addEventListener('pointerdown', () => { touching = true; }, true);
+  window.addEventListener('pointerup', () => { setTimeout(() => { touching = false; }, 60); }, true);
+  window.addEventListener('pointercancel', () => { touching = false; }, true);
+  setInterval(() => { if (open && !touching) render(false); updateBadge(); }, 1000);
+  updateBadge();
+}
+
+return {lookPreview,showPanelOpen,toggleShow,showTick,initShow};
+})();
 const M_foxgame = (() => {
 // Fox Watch: the pet mini game. Foxes slip onto the farm and run along the paths between the coops; tap one
 // to shoo it away. A fox that reaches a coop and sniffs there too long runs off with a hen. No DOM here:
@@ -18438,7 +20825,7 @@ const { newGame, step, tapAt, foxAt, timeLeft } = M_foxgame;
 
 const { drawPetAt, drawFox, ico } = M_sprites;
 
-const { toast, choice, closeSheet, holdForMiniGame, openStore, achText, petHooks, nameDialog, coHooks } = M_ui;
+const { toast, choice, closeSheet, holdForMiniGame, openStore, achText, petHooks, nameDialog, coHooks, showHooks } = M_ui;
 
 const { teamPetBonus, inCollective } = M_collective;
 
@@ -18603,7 +20990,7 @@ function togglePets(force) {
   $('petbtn').classList.toggle('on', open);
   p.setAttribute('aria-hidden', open ? 'false' : 'true');
   if (open) {
-    closeSheet(); coHooks.close(); sfx.cluck();
+    closeSheet(); coHooks.close(); showHooks.close(); sfx.cluck();
     p.innerHTML = '';
     const h = el('div', 'cohead');
     h.append(el('b', '', 'Pets'));
@@ -18640,7 +21027,7 @@ function startMini() {
   if (game || !wornPet()) return false;
   if (G.visit) { toast('Go back to your own farm to play.'); return false; }
   unlockAudio();
-  closeSheet(); coHooks.close(); if (open) togglePets(false);
+  closeSheet(); coHooks.close(); showHooks.close(); if (open) togglePets(false);
   // foxes go for any of the six coop spots, so it plays the same however many coops the farm has
   game = newGame([...Array(MAX_COOPS).keys()]);
   count = 3.4; floats = [];
@@ -18776,6 +21163,8 @@ const { gameNames } = M_names;
 
 const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, keepPets, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC, } = M_state;
 
+const { BREED_IDS, breedInfo } = M_data;
+
 const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, drawPetAt, ico } = M_sprites;
 
 const { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice, techOf, techLvlOf } = M_ui;
@@ -18811,6 +21200,8 @@ const { initCollective, coTick, endVisit, coPanelOpen, toggle: toggleCo } = M_co
 const { initPets, miniActive, quitMini, stepMini, tapMini, drawMini, petPanelOpen, togglePets } = M_petui;
 
 const { myName } = M_collective;
+
+const { initShow, showTick, showPanelOpen, toggleShow } = M_showui;
 
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
@@ -18965,9 +21356,17 @@ on((type, d) => {
       const kind = Math.floor(Math.random() * 4);
       flock.push(kind);
       const jx = (Math.random() - 0.5) * 14, jy = (Math.random() - 0.5) * 8;
-      walkers.push({ coop: d.coop, pts: route(d.coop, jx, jy), seg: 0, x: DOOR.x, y: DOOR.y, delay: k * 0.25, kind, facing: 1 });
+      // a Heritage Breed walks out in its own colours (and then lives in the pen among the others, see drawBreedHens)
+      walkers.push({ coop: d.coop, pts: route(d.coop, jx, jy), seg: 0, x: DOOR.x, y: DOOR.y, delay: k * 0.25, kind: (d.breeds && d.breeds[k]) || kind, facing: 1 });
     }
     floater(HOME.x + 8, HOME.y - 8, 'Cock-a-doodle-doo!', '#ffd84a', 1.3);
+  } else if (type === 'breed') {
+    if (G.visit) return;
+    const b = breedInfo(d.id);
+    sfx.golden(); save();
+    toast(d.dup ? `A ${b.name} hatched again! +${d.coins} skill coins` : `A rare ${b.name} hatched! See it in Me > Breeds.`, 'hen');
+  } else if (type === 'showtask') {
+    toast(`Show task done: +${d.task.pts} Rosettes`, 'ribbon');
   } else if (type === 'coopfull') {
     if (!G.visit) sfx.full();
     // the bar under the farm shows "Coop N is full!" with a button, so no extra pop-up (no duplicate messages)
@@ -19163,6 +21562,7 @@ function drawSlot(i, isNext, th) {
     const hy = sl.pen.y + 2 + (sl.pen.h - 12) * (0.5 + 0.5 * Math.sin(b));
     drawHen(ctx, hx, hy, { kind: flockKind(i, k), walk: Math.cos(a) !== 0 && (k + Math.floor(time)) % 3 !== 0, t: time + k, facing: Math.cos(a) >= 0 ? 1 : -1, peck: Math.sin(time * 2 + k * 3) > 0.85 });
   }
+  drawBreedHens(i, sl, c);
   if (mini) return;
   const nestFull = eggs >= q.eggCap;
   // number badge
@@ -19182,6 +21582,20 @@ function drawSlot(i, isNext, th) {
   label(`${c.chickens}/${q.cap}`, sl.x + 12, ly, full ? '#ffb0a0' : '#fff', 'left', 10, 24);
   drawEgg(ctx, sl.x + 38, ly - 7, false);
   label(fmt(eggs), sl.x + 44, ly, nestFull ? '#ffb0a0' : '#fff', 'left', 10, 16);
+}
+
+// Heritage Breeds found so far live in the pens: each breed has a home coop (the owned coops in turn) and wanders there
+// with the normal hens, as long as that coop has chickens.
+function drawBreedHens(i, sl, c) {
+  const own = G.s.breeds;
+  if (!own || c.chickens < 1) return;
+  const homes = []; G.s.coops.forEach((q, k) => { if (q.own && q.chickens > 0) homes.push(k); });
+  BREED_IDS.forEach((id, idx) => {
+    if (!(own[id] > 0) || homes[idx % homes.length] !== i) return;
+    const a = time * 0.27 + idx * 2.3, b2 = time * 0.21 + idx * 1.7;
+    const hx = sl.pen.x + 2 + (sl.pen.w - 14) * (0.5 + 0.5 * Math.sin(a)), hy = sl.pen.y + 2 + (sl.pen.h - 12) * (0.5 + 0.5 * Math.sin(b2));
+    drawHen(ctx, hx, hy, { kind: id, walk: (idx + Math.floor(time)) % 3 !== 0, t: time + idx, facing: Math.cos(a) >= 0 ? 1 : -1, peck: Math.sin(time * 2 + idx * 3) > 0.85 });
+  });
 }
 
 function drawFx(th) {
@@ -19420,10 +21834,11 @@ function boot() {
   initTabs();
   initCollective();
   initPets();
+  initShow();
   // pets stay unlocked for good once unlocked; a newly earned legendary pet is announced
   setInterval(() => { for (const id of keepPets()) { toast(`New pet: ${itemOf('pet', id).name}! Tap the paw button to meet it.`); sfx.unlock(); save(); } }, 1000);
   coTick();
-  setInterval(() => { if (titleEl.classList.contains('hide')) coTick(); }, 5000);
+  setInterval(() => { if (titleEl.classList.contains('hide')) { coTick(); showTick(); } }, 5000);
   initShop();
   initAds();
   save();
@@ -19493,6 +21908,7 @@ initNative({
     if (endVisit()) return true;
     if (coPanelOpen()) { toggleCo(false); return true; }
     if (petPanelOpen()) { togglePets(false); return true; }
+    if (showPanelOpen()) { toggleShow(false); return true; }
     return backPressed();
   },
   onPause: () => { save(); uploadNow(); suspendAudio(); remind(); },
