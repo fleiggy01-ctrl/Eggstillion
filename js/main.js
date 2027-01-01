@@ -229,9 +229,18 @@ on((type, d) => {
     celebrate('big', 'New farm!');
     setTimeout(() => modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
       `<p>Every egg pays <b>x${G.st.farmMult.toFixed(2)}</b> now, and you earned <b>+${d.coins} coins</b>.</p>` +
-      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : ''), 'Cluck yeah!',
+      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : '') +
+      (d.feathers ? `<p>You also found ${ico('feather')} <b>${d.feathers}</b> Golden Feather${d.feathers === 1 ? '' : 's'}.</p>` : ''), 'Cluck yeah!',
       // a happy moment: reaching farm 3 or farm 10 may bring up Google Play's rating box (at most every 120 days)
       () => { if (d.farms === 2 || d.farms === 9) askForReview(); }), 1300);
+  } else if (type === 'newgen') {
+    walkers.length = 0;
+    flocks.forEach((f) => { f.length = 0; });
+    sfx.unlock(); save();
+    celebrate('big', 'New generation!');
+    setTimeout(() => modal(`<h3>Generation ${d.gen} begins!</h3><p>Your rooster hands the farms down to its chick. You start again from farm 1.</p>` +
+      `<p>Every egg pays <b>x${d.mult.toFixed(2)}</b> now, and you earned ${ico('feather')} <b>${d.feathers}</b> Golden Feathers. Spend them in the Generation tree, in the Farms tab.</p>` +
+      (d.looks.length ? `<p>New look${d.looks.length === 1 ? '' : 's'} unlocked: ${d.looks.map((l) => `<b>${itemOf(l.slot, l.id).name}</b>`).join(' and ')}. Find ${d.looks.length === 1 ? 'it' : 'them'} in the Me tab.</p>` : ''), 'Cluck yeah!'), 1300);
   } else if (type === 'achievement') {
     sfx.unlock(); save();
     // a gold trophy card slides down from the top; tap it to see the achievements

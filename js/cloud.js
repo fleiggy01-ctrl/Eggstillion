@@ -43,14 +43,16 @@ export function parseCloud(text) {
 }
 
 // How far along a save is, for "which save is further" (here and in Play Games' conflict rule, which
-// keeps the save with the highest progress): farms bought on the player's own farm first, then eggs.
-// The Collective farm doesn't count. Stays below 2^53, so the whole number Play Games stores (a long)
-// can always tell two saves apart (egg totals go far past what a long can hold).
+// keeps the save with the highest progress): the generation first, then farms bought on the player's own farm,
+// then eggs. The Collective farm doesn't count. Stays below 2^53, so the whole number Play Games stores (a long)
+// can always tell two saves apart (egg totals go far past what a long can hold). Generation 1 (and a save from
+// before generations) adds nothing, so older uploads keep their value.
 export function progressOf(s) {
   const n = (v) => (Number.isFinite(+v) && +v > 0 ? +v : 0);
   if (!s || typeof s !== 'object') return 0;
   const home = s.co && s.co.active && s.co.other ? s.co.other : s;
-  return Math.floor(Math.min(1e6, n(home.farms)) * 1e6 + Math.min(999999, Math.log10(1 + n(s.total)) * 3000));
+  const gen = Math.min(9999, Math.max(1, Math.floor(n(s.gen)))) - 1;   // at most 9,998 x 1e10, far below 2^53
+  return Math.floor(gen * 1e10 + Math.min(999, n(home.farms)) * 1e6 + Math.min(999999, Math.log10(1 + n(s.total)) * 3000));
 }
 
 // Purchases are never lost by picking the other save: bought items, the Google orders already

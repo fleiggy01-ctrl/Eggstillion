@@ -1,6 +1,6 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
-  MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, SEASON_PACKS, seasonOnSale, seasonWindow, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
+  MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, SEASON_PACKS, seasonOnSale, seasonWindow, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, GEN, GEN_PERKS, GEN_ITEMS, GEN_LOOKS, genMult, genFeathers,
   farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS as REWARDS,
 } from './data.js';
 import {
@@ -10,6 +10,7 @@ import {
   autosaves, exportCode, readCode, replaceSave, saveSummary, recalc,
   boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex,
   coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro,
+  genReady, startGeneration, genPerk, genPerkState, buyGenPerk, nextGenFeathers,
 } from './state.js';
 import { fmt, fmtTime, setNumberStyle } from './util.js';
 import { drawRooster, drawHouse, drawCoop, drawPetAt, drawHen, ico } from './sprites.js';
@@ -22,7 +23,7 @@ import { LANGS, t, currentLang } from './i18n.js';
 import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js';
 import { notifyAvailable, askPermission, cancelReminders } from './notify.js';
 import { deleteAccount, frenzyLeft } from './collective.js';
-import { onCoFarm } from './state.js';
+import { onCoFarm, mainFarms } from './state.js';
 import { CO, LEGEND_PETS, SHOW, SHOW_ITEMS, seasonOf, showSetOf, BREEDS, BREED_IDS, BREED_SET_IDS, BREED_TABLE, breedInfo } from './data.js';
 import { ownsPass, breedOwned, breedsOwned, breedsOn } from './state.js';
 import { setName } from './state.js';
@@ -359,13 +360,17 @@ export function updateHud() {
   const s = G.s, st = G.st;
   const cost = nextFarmCost();
   const pct = allFarmsOwned() ? 100 : Math.min(100, (s.cash / cost) * 100);
-  const onCo = onCoFarm(), key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.farms, pct.toFixed(1), onCo].join('|');
+  const onCo = onCoFarm(), key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.farms, pct.toFixed(1), onCo, s.gen].join('|');
   if (key !== lastHud) {
     lastHud = key;
     statText($('cash'), fmt(s.cash));
     statText($('coins'), fmt(coinDisplay(s.coins)));
     statText($('total'), fmt(Math.floor(s.total)));
     $('app').classList.toggle('cofarm', onCo);
+    const gb = $('genbadge'), gen = onCo ? 1 : s.gen;
+    gb.hidden = gen < 2;
+    $('farmbar').classList.toggle('gen', gen >= 2);
+    if (gen >= 2) gb.textContent = `Gen ${gen}`;
     $('farmname').textContent = onCo ? `Collective farm (${s.farms + 1}/${MAX_FARMS})` : farmName(s.farms) + (s.farms ? ` (${s.farms + 1}/${MAX_FARMS})` : '');
     $('farmfill').style.width = pct + '%';
     $('farmpct').innerHTML = allFarmsOwned() ? (onCo ? 'Top level!' : 'All 100 farms owned!') : `${onCo ? 'Next level' : 'Next farm'} ${ico('cash')} ${fmt(cost)}`;
@@ -640,7 +645,12 @@ function panelFarms() {
   card.append(el('h3'), el('div', 'cur'), el('div', 'bar', '<i></i><em></em>'));
   const info = el('div', 'note');
   const list = el('div');
-  root.append(card, info, el('div', 'branch', 'Farms for sale'), list);
+  const genCard = el('div', 'farmcard gencard'), genBtn = el('button', 'big', '');
+  genBtn.onclick = () => askGeneration();
+  genCard.append(el('h3'), el('div', 'cur'), el('div', 'genfacts'), genBtn);
+  const treeRoot = el('div'), treeHead = el('div', 'note');
+  root.append(card, genCard, treeRoot, info, el('div', 'branch', 'Farms for sale'), list);
+  const tree = buildGenTree(treeRoot, treeHead);
   let built = -1;
   const ask = (j) => {
     const n = G.s.farms + j;
@@ -653,7 +663,7 @@ function panelFarms() {
   const rebuild = () => {
     built = G.s.farms;
     list.innerHTML = '';
-    if (allFarmsOwned()) { list.appendChild(el('div', 'note', 'You own all 100 farms and every farm reward. There is nothing left to buy. Enjoy your empire!')); return; }
+    if (allFarmsOwned()) { list.appendChild(el('div', 'note', 'You own all 100 farms and every farm reward. Start a new generation to play them again with lasting bonuses.')); return; }
     const last = Math.min(BUYABLE_FARMS, G.s.farms + FARM_ROWS);
     for (let n = G.s.farms, j = 0; n < last; n++, j++) {
       const row = el('div', 'row' + (j ? ' locked' : ''));
@@ -680,8 +690,82 @@ function panelFarms() {
     if (first) afford(first, G.s.cash, nextFarmCost(), allFarmsOwned());
     list.querySelectorAll('button:not([data-j="0"])').forEach((b) => b.classList.add('no'));
     info.textContent = 'Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.';
+    // all 100 farms owned: the New Generation card
+    genCard.hidden = !genReady();
+    if (genReady()) {
+      const g = s.gen + 1;
+      genCard.querySelector('h3').textContent = `Generation ${g} is ready`;
+      genCard.querySelector('.cur').textContent = 'Your rooster can hand the farms down to its chick and start again from farm 1.';
+      genCard.querySelector('.genfacts').innerHTML = genFacts(g).map((f) => `<div class="gf">${f}</div>`).join('');
+      genBtn.textContent = `Start generation ${g}`;
+    }
+    tree.update();
   };
   return { el: root, update };
+}
+// What the next generation brings, one line each (the card and the confirm popup)
+function genFacts(g) {
+  const looks = GEN_LOOKS.find((l) => l.gen === g);
+  return [
+    `Eggs pay <b>x${genMult(g).toFixed(2)}</b> on every farm, up from <b>x${genMult(g - 1).toFixed(2)}</b>.`,
+    `You get ${ico('feather')} <b>${genFeathers(g - 1)}</b> Golden Feathers for the Generation tree.`,
+    looks ? `A new look: <b>${itemOf('feather', looks.feather).name}</b> and <b>${itemOf('comb', looks.comb).name}</b>.` : '',
+    `Farms pay ${Math.round(GEN.coinShare * 100)}% of their skill coins, and every ${GEN.repeatEvery}th farm also gives ${ico('feather')} <b>${GEN.repeatFeathers}</b>.`,
+  ].filter(Boolean);
+}
+// The confirm popup: what starts over and what stays. The player always decides; nothing starts by itself.
+function askGeneration() {
+  if (!genReady()) { toast(onCoFarm() ? 'Go back to your own farm first.' : 'Buy all 100 farms first.'); return; }
+  const g = G.s.gen + 1;
+  confirmBox(`<h3>Start generation ${g}?</h3><p>Your rooster hands the farms down to its chick, and you start again from farm 1.</p>`
+    + genFacts(g).map((f) => `<p>${f}</p>`).join('')
+    + '<p><b>Starts over:</b> cash, coops, farmhouse upgrades and your farms.</p>'
+    + '<p><b>You keep:</b> skills and coins, the Egg Jar, every look, Store purchases and Pro Farmer, achievements, pets, Heritage Breeds, the County Show, your Collective, daily progress, your name and settings.</p>',
+    `Start generation ${g}`, () => { if (startGeneration()) closeSheet(); });
+}
+// "Now: ..." for a Generation tree perk at level l
+function perkNow(p, l) {
+  if (!l) return '';
+  if (p.id === 'hatchery') return l >= 2 ? 'Now: Auto Hatchery and Egg Collector' : 'Now: Auto Hatchery';
+  if (p.id === 'coops') return `Now: ${l} more coop${l === 1 ? '' : 's'}`;
+  if (p.id === 'gild') return 'Unlocked';
+  const v = Object.values(p.fx)[0] * l;
+  return `Now: ${p.id === 'land' ? '-' : '+'}${Math.round(v * 100)}%`;
+}
+// The Generation tree (Farms tab): Golden Feathers buy lasting perks, shown once the player has reached farm 100
+function buildGenTree(root, head) {
+  const rows = [];
+  root.append(el('div', 'branch', `Generation tree<span class="bdesc"> · Golden Feathers buy lasting perks</span>`), head);
+  for (const p of GEN_PERKS) {
+    const row = el('div', 'row skill');
+    row.innerHTML = '<div class="info"><b class="nm"></b><small class="ds"></small><small class="ef"></small></div>';
+    const btn = el('button', 'buy coin', '');
+    row.appendChild(btn);
+    btn.onclick = () => {
+      if (buyGenPerk(p.id)) { bought(); save(); tree.update(); return; }
+      const st = genPerkState(p.id);
+      if (!st.maxed) denied(btn, 'Not enough Golden Feathers yet');
+    };
+    rows.push(() => {
+      const st = genPerkState(p.id);
+      row.querySelector('.nm').innerHTML = `${p.name}<span class="lvl"> ${st.l}/${p.max}</span>`;
+      row.querySelector('.ds').textContent = p.desc;
+      row.querySelector('.ef').textContent = perkNow(p, st.l);
+      btn.innerHTML = st.maxed ? 'MAX' : `Learn<small>${ico('feather')} ${fmt(st.cost)}</small>`;
+      afford(btn, G.s.feathers, st.cost, st.maxed);
+    });
+    root.appendChild(row);
+  }
+  const tree = {
+    update: () => {
+      const s = G.s, show = s.gen > 1 || s.feathers > 0 || Math.max(s.bestFarms || 0, s.farms) >= BUYABLE_FARMS;
+      root.hidden = !show;
+      if (!show) return;
+      head.innerHTML = `You have <b>${fmt(s.feathers)}</b> ${ico('feather')} Golden Feathers. You get more with every new generation. The perks stay for good.`;
+      rows.forEach((f) => f());
+    },
+  };
+  return tree;
 }
 
 // ---------- the Farms tab on the Collective farm ----------
@@ -695,7 +779,8 @@ function panelCoLevels(el2 = el) {
     confirmBox(`<h3>Go to level ${G.s.farms + 2}?</h3><p>The Collective farm starts over with one coop, and its eggs pay x${(1 + FARM_BONUS).toFixed(2)} more. Collective levels don't give skill coins or looks.</p>`,
       `Buy for ${ico('cash')} ${fmt(farmCostAt(G.s.farms))}`, () => { buyFarm(); closeSheet(); });
   };
-  root.append(card, b, el2('div', 'note', 'This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level 1 each Monday. Your own farm waits for you, and keeps earning while you are away.'));
+  const home = el2('div', 'note', 'Your own farm has all 100 farms. Go back to it to start a new generation.');
+  root.append(card, b, home, el2('div', 'note', 'This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level 1 each Monday. Your own farm waits for you, and keeps earning while you are away.'));
   const update = () => {
     const s = G.s, cost = nextFarmCost();
     card.querySelector('h3').textContent = `Collective farm · level ${s.farms + 1} of ${CO.maxLevel + 1}`;
@@ -704,6 +789,7 @@ function panelCoLevels(el2 = el) {
     card.querySelector('.bar em').innerHTML = allFarmsOwned() ? 'Top level!' : `${ico('cash')} ${fmt(s.cash)} / ${fmt(cost)}`;
     b.innerHTML = allFarmsOwned() ? 'Top level reached' : `Next level ${ico('cash')} ${fmt(cost)}`;
     b.classList.toggle('no', !canBuyFarm());
+    home.hidden = mainFarms() < BUYABLE_FARMS;
   };
   return { el: root, update };
 }
@@ -1216,7 +1302,7 @@ function panelRanks() {
 // ---------- rooster customiser (Me tab) ----------
 // only: the slots to show (Me tab sub-pages); the first-run screen shows the name and feathers.
 // every look of a slot, plus the County Show looks the player has earned (others are never listed)
-const wardrobeList = (slotId) => [...ITEMS[slotId], ...(SHOW_ITEMS[slotId] || []).filter((it) => owns(slotId, it.id))];
+const wardrobeList = (slotId) => [...ITEMS[slotId], ...(SHOW_ITEMS[slotId] || []).filter((it) => owns(slotId, it.id)), ...(GEN_ITEMS[slotId] || []).filter((it) => owns(slotId, it.id))];
 export function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) {
   const root = el('div', 'creator');
   const prevWrap = el('div');
@@ -1528,7 +1614,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
-      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
+      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
     [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
       // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
       resetSave(); G.s.resetAt = Date.now(); save();

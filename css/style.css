@@ -40,6 +40,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 #game { width: 100%; height: 100%; object-fit: fill; image-rendering: pixelated; touch-action: none; display: block; border-radius: 0; }
 #farmbar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-weight: 700; font-size: 13px; }
 #farmname { white-space: nowrap; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+#genbadge { flex: none; background: linear-gradient(#ffd84a, #e0a010); color: #3a2408; border-radius: 4px; padding: 1px 5px; font-size: 12px; line-height: 1.3; box-shadow: inset 0 0 0 2px #8a6a10; }
+#genbadge[hidden] { display: none; }
+.gencard { border-color: #e0a010; background: linear-gradient(#3a2e12, var(--panel2)); }
+.gencard[hidden] { display: none; }
+.gencard .cur, .gencard .gf { font-size: 13px; margin: 4px 0; }
+.gencard .big { margin-top: 8px; }
 #coopbar { display: flex; gap: 4px; margin: 6px 8px 0; }
 #coopbar button { flex: 1; position: relative; border: 3px solid var(--line); border-radius: 10px; background: var(--panel); padding: 6px 0; font-weight: 800; font-size: 14px; }
 #coopbar button small { display: block; font-size: 10px; font-weight: 600; color: var(--dim); }
@@ -567,5 +573,10 @@ body.minigame #alert, body.minigame #boostchip { visibility: hidden; }
 @media (max-width: 360px) {
   #farmbar { gap: 4px; padding: 4px 5px; }
   #farmname { max-width: 30%; }
+  #farmbar.gen { gap: 3px; }
+  #farmbar.gen #genbadge { padding: 1px 3px; font-size: 10px; }
+  #farmbar.gen #farmname { max-width: 44%; font-size: 10px; }
+  #farmbar.gen #farmpct { font-size: 10px; }
+  #farmbar.gen .bar { min-width: 0; flex: 1 1 0; }
   :is(#cobtn, #petbtn, #showbtn) { width: 30px; }
 }

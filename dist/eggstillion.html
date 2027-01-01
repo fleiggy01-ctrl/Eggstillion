@@ -51,6 +51,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 #game { width: 100%; height: 100%; object-fit: fill; image-rendering: pixelated; touch-action: none; display: block; border-radius: 0; }
 #farmbar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-weight: 700; font-size: 13px; }
 #farmname { white-space: nowrap; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+#genbadge { flex: none; background: linear-gradient(#ffd84a, #e0a010); color: #3a2408; border-radius: 4px; padding: 1px 5px; font-size: 12px; line-height: 1.3; box-shadow: inset 0 0 0 2px #8a6a10; }
+#genbadge[hidden] { display: none; }
+.gencard { border-color: #e0a010; background: linear-gradient(#3a2e12, var(--panel2)); }
+.gencard[hidden] { display: none; }
+.gencard .cur, .gencard .gf { font-size: 13px; margin: 4px 0; }
+.gencard .big { margin-top: 8px; }
 #coopbar { display: flex; gap: 4px; margin: 6px 8px 0; }
 #coopbar button { flex: 1; position: relative; border: 3px solid var(--line); border-radius: 10px; background: var(--panel); padding: 6px 0; font-weight: 800; font-size: 14px; }
 #coopbar button small { display: block; font-size: 10px; font-weight: 600; color: var(--dim); }
@@ -578,6 +584,11 @@ body.minigame #alert, body.minigame #boostchip { visibility: hidden; }
 @media (max-width: 360px) {
   #farmbar { gap: 4px; padding: 4px 5px; }
   #farmname { max-width: 30%; }
+  #farmbar.gen { gap: 3px; }
+  #farmbar.gen #genbadge { padding: 1px 3px; font-size: 10px; }
+  #farmbar.gen #farmname { max-width: 44%; font-size: 10px; }
+  #farmbar.gen #farmpct { font-size: 10px; }
+  #farmbar.gen .bar { min-width: 0; flex: 1 1 0; }
   :is(#cobtn, #petbtn, #showbtn) { width: 30px; }
 }
 </style>
@@ -595,6 +606,7 @@ body.minigame #alert, body.minigame #boostchip { visibility: hidden; }
     <main id="stage">
       <div id="farmbar">
         <button id="cobtn" type="button" aria-label="Collective" title="Collective"></button>
+        <span id="genbadge" hidden></span>
         <span id="farmname">Humble Henhouse Farm</span>
         <div class="bar"><i id="farmfill"></i><em id="farmpct"></em></div>
         <button id="petbtn" type="button" aria-label="Pets" title="Pets"></button>
@@ -2176,6 +2188,59 @@ const LANG_ES = {
   "The App Store had a problem. Please try again in a moment.": "El App Store tuvo un problema. Inténtalo de nuevo en un momento.",
   "Notifications are turned off for this app. You can allow them in your iPhone's Settings.": "Las notificaciones están desactivadas para esta app. Puedes permitirlas en los ajustes de tu iPhone.",
   "Your save could not be read and there was no backup to go back to, so a new farm has started.": "No se pudo leer tu partida y no había copia de seguridad, así que empezó una granja nueva.",
+  "Generation tree": "Árbol de generaciones",
+  "· Golden Feathers buy lasting perks": "· Las Plumas doradas compran mejoras permanentes",
+  "You have <0>{0}</0> [i1] Golden Feathers. You get more with every new generation. The perks stay for good.": "Tienes <0>{0}</0> [i1] Plumas doradas. Consigues más con cada nueva generación. Las mejoras se quedan para siempre.",
+  "Heirloom Hatchery": "Criadero de herencia",
+  "Family Land": "Tierras de familia",
+  "Farmhands": "Peones",
+  "Golden Yolks": "Yemas doradas",
+  "Fox Friends": "Amigos zorro",
+  "Blue Ribbons": "Lazos azules",
+  "Gilded Meadow": "Prado dorado",
+  "Golden Meadow": "Prado dorado",
+  "Every farm starts with the {0}, then the {1}": "Cada granja empieza con el {0} y luego el {1}",
+  "Every farm starts with {0} more coop built": "Cada granja empieza con {0} corral más construido",
+  "{0} Fox Watch pet XP": "{0} de XP de mascota en Vigilancia de zorros",
+  "{0} Rosettes from County Show tasks": "{0} de Escarapelas en las tareas de la Feria",
+  "Unlocks the {0} farm theme": "Desbloquea el tema de granja {0}",
+  "Now: {0} and {1}": "Ahora: {0} y {1}",
+  "Now: {0} more coop": "Ahora: {0} corral más",
+  "Now: {0} more coops": "Ahora: {0} corrales más",
+  "Unlocked": "Desbloqueado",
+  "Not enough Golden Feathers yet": "Aún no tienes suficientes Plumas doradas",
+  "Gen {0}": "Gen. {0}",
+  "Generation {0} Feathers": "Plumas de la generación {0}",
+  "Generation {0} Comb": "Cresta de la generación {0}",
+  "Heirloom Crown": "Corona de herencia",
+  "New Generation": "Nueva generación",
+  "Dynasty": "Dinastía",
+  "Reach generation {0}": "Llega a la generación {0}",
+  "Reach generation {0}. Reward: {1}": "Llega a la generación {0}. Premio: {1}",
+  "Reach generation {0}. Reward: {1} skill coins": "Llega a la generación {0}. Premio: {1} monedas de talento",
+  "Generation {0} is ready": "La generación {0} está lista",
+  "Your rooster can hand the farms down to its chick and start again from farm {0}.": "Tu gallo puede pasarle las granjas a su pollito y empezar de nuevo desde la granja {0}.",
+  "Eggs pay <0>{0}</0> on every farm, up from <1>{1}</1>.": "Los huevos pagan <0>{0}</0> en cada granja, antes <1>{1}</1>.",
+  "You get [i0] <1>{0}</1> Golden Feathers for the Generation tree.": "Recibes [i0] <1>{0}</1> Plumas doradas para el árbol de generaciones.",
+  "A new look: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>.": "Un look nuevo: <0>Plumas de la generación {0}</0> y <1>Cresta de la generación {1}</1>.",
+  "Farms pay {0} of their skill coins, and every 5th farm also gives [i0] <1>{1}</1>.": "Las granjas pagan {0} de sus monedas de talento, y cada 5.ª granja da además [i0] <1>{1}</1>.",
+  "Start generation {0}": "Empezar la generación {0}",
+  "Start generation {0}?": "¿Empezar la generación {0}?",
+  "Your rooster hands the farms down to its chick, and you start again from farm {0}.": "Tu gallo pasa las granjas a su pollito y empiezas de nuevo desde la granja {0}.",
+  "<0>Starts over:</0> cash, coops, farmhouse upgrades and your farms.": "<0>Empieza de cero:</0> dinero, corrales, mejoras de la casa y tus granjas.",
+  "<0>You keep:</0> skills and coins, the Egg Jar, every look, Store purchases and Pro Farmer, achievements, pets, Heritage Breeds, the County Show, your Collective, daily progress, your name and settings.": "<0>Conservas:</0> habilidades y monedas, el Tarro de huevos, todos los looks, las compras de la Tienda y Granjero Pro, logros, mascotas, Razas de herencia, la Feria del Condado, tu Colectivo, el progreso diario, tu nombre y tus ajustes.",
+  "New generation!": "¡Nueva generación!",
+  "Generation {0} begins!": "¡Empieza la generación {0}!",
+  "Your rooster hands the farms down to its chick. You start again from farm {0}.": "Tu gallo pasa las granjas a su pollito. Empiezas de nuevo desde la granja {0}.",
+  "Every egg pays <0>{0}</0> now, and you earned [i1] <2>{1}</2> Golden Feathers. Spend them in the Generation tree, in the Farms tab.": "Ahora cada huevo paga <0>{0}</0>, y ganaste [i1] <2>{1}</2> Plumas doradas. Gástalas en el árbol de generaciones, en la pestaña Granjas.",
+  "New looks unlocked: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>. Find them in the Me tab.": "Looks nuevos desbloqueados: <0>Plumas de la generación {0}</0> y <1>Cresta de la generación {1}</1>. Encuéntralos en la pestaña Yo.",
+  "You also found [i0] <1>{0}</1> Golden Feather.": "También encontraste [i0] <1>{0}</1> Pluma dorada.",
+  "You also found [i0] <1>{0}</1> Golden Feathers.": "También encontraste [i0] <1>{0}</1> Plumas doradas.",
+  "You own all {0} farms and every farm reward. Start a new generation to play them again with lasting bonuses.": "Tienes las {0} granjas y todos los premios de granja. Empieza una nueva generación para jugarlas de nuevo con bonos permanentes.",
+  "Go back to your own farm first.": "Vuelve primero a tu propia granja.",
+  "Buy all {0} farms first.": "Compra primero las {0} granjas.",
+  "Your own farm has all {0} farms. Go back to it to start a new generation.": "Tu propia granja tiene las {0} granjas. Vuelve a ella para empezar una nueva generación.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.": "<0>Conservas:</0> lo comprado en la Tienda (looks, disfraces completos, packs de temporada, el Pack inicial, Granjero Pro), tu Tarro de huevos y su nivel, los logros y sus premios, tus mascotas (niveles, puntos de habilidad y nombres) y tu mejor puntuación de Vigilancia de zorros, tu Colectivo, los Impulsos de ADN y las victorias del Colectivo, tu progreso en la Feria, el Pase y los looks de temporada, el nombre de tu gallo y tus ajustes.[i1]<2>Pierdes:</2> dinero, monedas, corrales, mejoras, habilidades, granjas, generaciones, Plumas doradas, Razas de herencia y los looks que esas granjas y generaciones desbloquearon.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -3585,6 +3650,59 @@ const LANG_PT = {
   "The App Store had a problem. Please try again in a moment.": "A App Store teve um problema. Tente de novo daqui a pouco.",
   "Notifications are turned off for this app. You can allow them in your iPhone's Settings.": "As notificações estão desativadas para este app. Você pode permitir nos Ajustes do iPhone.",
   "Your save could not be read and there was no backup to go back to, so a new farm has started.": "Não foi possível ler seu jogo salvo e não havia backup, então uma nova fazenda começou.",
+  "Generation tree": "Árvore de Gerações",
+  "· Golden Feathers buy lasting perks": "· As Penas Douradas compram bônus permanentes",
+  "You have <0>{0}</0> [i1] Golden Feathers. You get more with every new generation. The perks stay for good.": "Você tem <0>{0}</0> [i1] Penas Douradas. Ganha mais a cada nova geração. Os bônus ficam para sempre.",
+  "Heirloom Hatchery": "Chocadeira de Herança",
+  "Family Land": "Terras da Família",
+  "Farmhands": "Ajudantes",
+  "Golden Yolks": "Gemas Douradas",
+  "Fox Friends": "Amigos da Raposa",
+  "Blue Ribbons": "Fitas Azuis",
+  "Gilded Meadow": "Campo Dourado",
+  "Golden Meadow": "Campo Dourado",
+  "Every farm starts with the {0}, then the {1}": "Toda fazenda começa com a {0} e depois o {1}",
+  "Every farm starts with {0} more coop built": "Toda fazenda começa com {0} galinheiro a mais já construído",
+  "{0} Fox Watch pet XP": "{0} de XP de bichinho no Vigia das Raposas",
+  "{0} Rosettes from County Show tasks": "{0} de Rosetas nas tarefas da Feira",
+  "Unlocks the {0} farm theme": "Libera o tema de fazenda {0}",
+  "Now: {0} and {1}": "Agora: {0} e {1}",
+  "Now: {0} more coop": "Agora: {0} galinheiro a mais",
+  "Now: {0} more coops": "Agora: {0} galinheiros a mais",
+  "Unlocked": "Liberado",
+  "Not enough Golden Feathers yet": "Ainda faltam Penas Douradas",
+  "Gen {0}": "Ger. {0}",
+  "Generation {0} Feathers": "Penas da Geração {0}",
+  "Generation {0} Comb": "Crista da Geração {0}",
+  "Heirloom Crown": "Coroa de Herança",
+  "New Generation": "Nova Geração",
+  "Dynasty": "Dinastia",
+  "Reach generation {0}": "Chegue à geração {0}",
+  "Reach generation {0}. Reward: {1}": "Chegue à geração {0}. Prêmio: {1}",
+  "Reach generation {0}. Reward: {1} skill coins": "Chegue à geração {0}. Prêmio: {1} Moedas de Habilidade",
+  "Generation {0} is ready": "A geração {0} está pronta",
+  "Your rooster can hand the farms down to its chick and start again from farm {0}.": "Seu galo pode passar as fazendas para o pintinho e recomeçar da fazenda {0}.",
+  "Eggs pay <0>{0}</0> on every farm, up from <1>{1}</1>.": "Os ovos pagam <0>{0}</0> em toda fazenda, antes <1>{1}</1>.",
+  "You get [i0] <1>{0}</1> Golden Feathers for the Generation tree.": "Você ganha [i0] <1>{0}</1> Penas Douradas para a Árvore de Gerações.",
+  "A new look: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>.": "Um visual novo: <0>Penas da Geração {0}</0> e <1>Crista da Geração {1}</1>.",
+  "Farms pay {0} of their skill coins, and every 5th farm also gives [i0] <1>{1}</1>.": "As fazendas pagam {0} das suas Moedas de Habilidade, e a cada 5ª fazenda você ganha também [i0] <1>{1}</1>.",
+  "Start generation {0}": "Começar a geração {0}",
+  "Start generation {0}?": "Começar a geração {0}?",
+  "Your rooster hands the farms down to its chick, and you start again from farm {0}.": "Seu galo passa as fazendas para o pintinho e você recomeça da fazenda {0}.",
+  "<0>Starts over:</0> cash, coops, farmhouse upgrades and your farms.": "<0>Recomeça:</0> dinheiro, galinheiros, melhorias da casa e suas fazendas.",
+  "<0>You keep:</0> skills and coins, the Egg Jar, every look, Store purchases and Pro Farmer, achievements, pets, Heritage Breeds, the County Show, your Collective, daily progress, your name and settings.": "<0>Você mantém:</0> habilidades e moedas, o Pote de Ovos, todos os looks, compras da Loja e Fazendeiro Pro, conquistas, bichinhos, Raças Raras, a Feira do Condado, seu Coletivo, o progresso diário, seu nome e suas configurações.",
+  "New generation!": "Nova geração!",
+  "Generation {0} begins!": "A geração {0} começa!",
+  "Your rooster hands the farms down to its chick. You start again from farm {0}.": "Seu galo passa as fazendas para o pintinho. Você recomeça da fazenda {0}.",
+  "Every egg pays <0>{0}</0> now, and you earned [i1] <2>{1}</2> Golden Feathers. Spend them in the Generation tree, in the Farms tab.": "Agora cada ovo paga <0>{0}</0>, e você ganhou [i1] <2>{1}</2> Penas Douradas. Gaste-as na Árvore de Gerações, na aba Fazendas.",
+  "New looks unlocked: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>. Find them in the Me tab.": "Visuais novos liberados: <0>Penas da Geração {0}</0> e <1>Crista da Geração {1}</1>. Veja na aba Eu.",
+  "You also found [i0] <1>{0}</1> Golden Feather.": "Você também achou [i0] <1>{0}</1> Pena Dourada.",
+  "You also found [i0] <1>{0}</1> Golden Feathers.": "Você também achou [i0] <1>{0}</1> Penas Douradas.",
+  "You own all {0} farms and every farm reward. Start a new generation to play them again with lasting bonuses.": "Você tem todas as {0} fazendas e todos os prêmios delas. Comece uma nova geração para jogá-las de novo com bônus permanentes.",
+  "Go back to your own farm first.": "Volte primeiro para a sua própria fazenda.",
+  "Buy all {0} farms first.": "Compre primeiro todas as {0} fazendas.",
+  "Your own farm has all {0} farms. Go back to it to start a new generation.": "Sua própria fazenda tem todas as {0} fazendas. Volte a ela para começar uma nova geração.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.": "<0>Você mantém:</0> o que comprou na Loja (looks, fantasias completas, pacotes sazonais, o Pacote Inicial, Fazendeiro Pro), seu Pote de Ovos e o nível dele, conquistas e seus prêmios, seus bichinhos (níveis, pontos de habilidade e nomes) e sua melhor pontuação no Vigia das Raposas, seu Coletivo, Reforços de DNA e vitórias do Coletivo, seu progresso na Feira, o Passe e os looks de temporada, o nome do seu galo e suas configurações.[i1]<2>Você perde:</2> dinheiro, moedas, galinheiros, melhorias, habilidades, fazendas, gerações, Penas Douradas, Raças Raras e os looks que essas fazendas e gerações liberaram.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -4995,6 +5113,59 @@ const LANG_DE = {
   "The App Store had a problem. Please try again in a moment.": "Beim App Store gab es ein Problem. Versuch es gleich nochmal.",
   "Notifications are turned off for this app. You can allow them in your iPhone's Settings.": "Benachrichtigungen sind für diese App ausgeschaltet. Du kannst sie in den Einstellungen deines iPhones erlauben.",
   "Your save could not be read and there was no backup to go back to, so a new farm has started.": "Dein Spielstand konnte nicht gelesen werden und es gab keine Sicherung, deshalb hat ein neuer Hof begonnen.",
+  "Generation tree": "Generationenbaum",
+  "· Golden Feathers buy lasting perks": "· Goldene Federn kaufen dauerhafte Boni",
+  "You have <0>{0}</0> [i1] Golden Feathers. You get more with every new generation. The perks stay for good.": "Du hast <0>{0}</0> [i1] Goldene Federn. Mit jeder neuen Generation bekommst du mehr. Die Boni bleiben für immer.",
+  "Heirloom Hatchery": "Erbstück-Brüterei",
+  "Family Land": "Familienland",
+  "Farmhands": "Stallknechte",
+  "Golden Yolks": "Goldene Dotter",
+  "Fox Friends": "Fuchsfreunde",
+  "Blue Ribbons": "Blaue Bänder",
+  "Gilded Meadow": "Vergoldete Wiese",
+  "Golden Meadow": "Goldene Wiese",
+  "Every farm starts with the {0}, then the {1}": "Jeder Hof startet mit der {0} und dann dem {1}",
+  "Every farm starts with {0} more coop built": "Jeder Hof startet mit {0} Stall mehr",
+  "{0} Fox Watch pet XP": "{0} Fuchswache-EP für Haustiere",
+  "{0} Rosettes from County Show tasks": "{0} Rosetten aus Landschau-Aufgaben",
+  "Unlocks the {0} farm theme": "Schaltet das Hof-Thema {0} frei",
+  "Now: {0} and {1}": "Jetzt: {0} und {1}",
+  "Now: {0} more coop": "Jetzt: {0} Stall mehr",
+  "Now: {0} more coops": "Jetzt: {0} Ställe mehr",
+  "Unlocked": "Freigeschaltet",
+  "Not enough Golden Feathers yet": "Noch nicht genug Goldene Federn",
+  "Gen {0}": "Gen. {0}",
+  "Generation {0} Feathers": "Generation-{0}-Federn",
+  "Generation {0} Comb": "Generation-{0}-Kamm",
+  "Heirloom Crown": "Erbstück-Krone",
+  "New Generation": "Neue Generation",
+  "Dynasty": "Dynastie",
+  "Reach generation {0}": "Erreiche Generation {0}",
+  "Reach generation {0}. Reward: {1}": "Erreiche Generation {0}. Belohnung: {1}",
+  "Reach generation {0}. Reward: {1} skill coins": "Erreiche Generation {0}. Belohnung: {1} Skill-Münzen",
+  "Generation {0} is ready": "Generation {0} ist bereit",
+  "Your rooster can hand the farms down to its chick and start again from farm {0}.": "Dein Hahn kann die Höfe an sein Küken weitergeben und wieder bei Hof {0} anfangen.",
+  "Eggs pay <0>{0}</0> on every farm, up from <1>{1}</1>.": "Eier zahlen <0>{0}</0> auf jedem Hof, vorher <1>{1}</1>.",
+  "You get [i0] <1>{0}</1> Golden Feathers for the Generation tree.": "Du bekommst [i0] <1>{0}</1> Goldene Federn für den Generationenbaum.",
+  "A new look: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>.": "Ein neuer Look: <0>Generation-{0}-Federn</0> und <1>Generation-{1}-Kamm</1>.",
+  "Farms pay {0} of their skill coins, and every 5th farm also gives [i0] <1>{1}</1>.": "Höfe zahlen {0} ihrer Skill-Münzen, und jeder 5. Hof gibt dir zusätzlich [i0] <1>{1}</1>.",
+  "Start generation {0}": "Generation {0} starten",
+  "Start generation {0}?": "Generation {0} starten?",
+  "Your rooster hands the farms down to its chick, and you start again from farm {0}.": "Dein Hahn gibt die Höfe an sein Küken weiter, und du fängst wieder bei Hof {0} an.",
+  "<0>Starts over:</0> cash, coops, farmhouse upgrades and your farms.": "<0>Fängt neu an:</0> Geld, Ställe, Farmhaus-Upgrades und deine Höfe.",
+  "<0>You keep:</0> skills and coins, the Egg Jar, every look, Store purchases and Pro Farmer, achievements, pets, Heritage Breeds, the County Show, your Collective, daily progress, your name and settings.": "<0>Das bleibt:</0> Fähigkeiten und Münzen, das Eier-Glas, alle Looks, Käufe im Shop und Hof-Profi, Erfolge, Haustiere, Erbrassen, die Landschau, dein Kollektiv, der Tagesfortschritt, dein Name und deine Einstellungen.",
+  "New generation!": "Neue Generation!",
+  "Generation {0} begins!": "Generation {0} beginnt!",
+  "Your rooster hands the farms down to its chick. You start again from farm {0}.": "Dein Hahn gibt die Höfe an sein Küken weiter. Du fängst wieder bei Hof {0} an.",
+  "Every egg pays <0>{0}</0> now, and you earned [i1] <2>{1}</2> Golden Feathers. Spend them in the Generation tree, in the Farms tab.": "Jedes Ei zahlt jetzt <0>{0}</0>, und du hast [i1] <2>{1}</2> Goldene Federn verdient. Gib sie im Generationenbaum aus, im Tab Höfe.",
+  "New looks unlocked: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>. Find them in the Me tab.": "Neue Looks freigeschaltet: <0>Generation-{0}-Federn</0> und <1>Generation-{1}-Kamm</1>. Du findest sie im Tab Ich.",
+  "You also found [i0] <1>{0}</1> Golden Feather.": "Du hast außerdem [i0] <1>{0}</1> Goldene Feder gefunden.",
+  "You also found [i0] <1>{0}</1> Golden Feathers.": "Du hast außerdem [i0] <1>{0}</1> Goldene Federn gefunden.",
+  "You own all {0} farms and every farm reward. Start a new generation to play them again with lasting bonuses.": "Dir gehören alle {0} Höfe und jede Hof-Belohnung. Starte eine neue Generation und spiele sie mit dauerhaften Boni noch einmal.",
+  "Go back to your own farm first.": "Geh zuerst zurück auf deinen eigenen Hof.",
+  "Buy all {0} farms first.": "Kaufe zuerst alle {0} Höfe.",
+  "Your own farm has all {0} farms. Go back to it to start a new generation.": "Auf deinem eigenen Hof gehören dir alle {0} Höfe. Geh zurück, um eine neue Generation zu starten.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.": "<0>Das bleibt:</0> Gekauftes aus dem Shop (Looks, komplette Kostüme, Saisonpakete, das Starterpaket, Hof-Profi), dein Eier-Glas mit Stufe, Erfolge samt Belohnungen, deine Haustiere (Stufen, Fähigkeitspunkte und Namen) und dein Fuchswache-Rekord, dein Kollektiv, DNA-Boosts und Kollektiv-Siege, dein Fortschritt in der Landschau samt Show-Pass und Saison-Looks, der Name deines Hahns und deine Einstellungen.[i1]<2>Das geht verloren:</2> Geld, Münzen, Ställe, Upgrades, Fähigkeiten, Höfe, Generationen, Goldene Federn, Erbrassen und die Looks, die diese Höfe und Generationen freigeschaltet haben.",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -6389,6 +6560,59 @@ const LANG_ID = {
   "The App Store had a problem. Please try again in a moment.": "App Store bermasalah. Coba lagi sebentar lagi.",
   "Notifications are turned off for this app. You can allow them in your iPhone's Settings.": "Notifikasi dimatikan untuk aplikasi ini. Kamu bisa mengizinkannya di Pengaturan iPhone-mu.",
   "Your save could not be read and there was no backup to go back to, so a new farm has started.": "Simpanan gamemu tidak bisa dibaca dan tidak ada cadangan, jadi ladang baru dimulai.",
+  "Generation tree": "Pohon Generasi",
+  "· Golden Feathers buy lasting perks": "· Bulu Emas membeli bonus tetap",
+  "You have <0>{0}</0> [i1] Golden Feathers. You get more with every new generation. The perks stay for good.": "Kamu punya <0>{0}</0> [i1] Bulu Emas. Dapat lebih banyak di setiap generasi baru. Bonusnya tetap selamanya.",
+  "Heirloom Hatchery": "Penetas Warisan",
+  "Family Land": "Tanah Keluarga",
+  "Farmhands": "Tukang Kandang",
+  "Golden Yolks": "Kuning Telur Emas",
+  "Fox Friends": "Sahabat Rubah",
+  "Blue Ribbons": "Pita Biru",
+  "Gilded Meadow": "Padang Berlapis Emas",
+  "Golden Meadow": "Padang Emas",
+  "Every farm starts with the {0}, then the {1}": "Setiap ladang mulai dengan {0}, lalu {1}",
+  "Every farm starts with {0} more coop built": "Setiap ladang mulai dengan {0} kandang lagi yang sudah dibangun",
+  "{0} Fox Watch pet XP": "{0} XP peliharaan dari Jaga Rubah",
+  "{0} Rosettes from County Show tasks": "{0} Roset dari tugas Pameran Kabupaten",
+  "Unlocks the {0} farm theme": "Membuka tema ladang {0}",
+  "Now: {0} and {1}": "Sekarang: {0} dan {1}",
+  "Now: {0} more coop": "Sekarang: {0} kandang lagi",
+  "Now: {0} more coops": "Sekarang: {0} kandang lagi",
+  "Unlocked": "Terbuka",
+  "Not enough Golden Feathers yet": "Bulu Emas belum cukup",
+  "Gen {0}": "Gen {0}",
+  "Generation {0} Feathers": "Bulu Generasi {0}",
+  "Generation {0} Comb": "Jengger Generasi {0}",
+  "Heirloom Crown": "Mahkota Warisan",
+  "New Generation": "Generasi Baru",
+  "Dynasty": "Dinasti",
+  "Reach generation {0}": "Capai generasi {0}",
+  "Reach generation {0}. Reward: {1}": "Capai generasi {0}. Hadiah: {1}",
+  "Reach generation {0}. Reward: {1} skill coins": "Capai generasi {0}. Hadiah: {1} koin skill",
+  "Generation {0} is ready": "Generasi {0} siap",
+  "Your rooster can hand the farms down to its chick and start again from farm {0}.": "Jagomu bisa mewariskan ladang ke anak ayamnya dan mulai lagi dari ladang {0}.",
+  "Eggs pay <0>{0}</0> on every farm, up from <1>{1}</1>.": "Telur membayar <0>{0}</0> di setiap ladang, naik dari <1>{1}</1>.",
+  "You get [i0] <1>{0}</1> Golden Feathers for the Generation tree.": "Kamu dapat [i0] <1>{0}</1> Bulu Emas untuk Pohon Generasi.",
+  "A new look: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>.": "Gaya baru: <0>Bulu Generasi {0}</0> dan <1>Jengger Generasi {1}</1>.",
+  "Farms pay {0} of their skill coins, and every 5th farm also gives [i0] <1>{1}</1>.": "Ladang membayar {0} dari koin skill-nya, dan setiap ladang ke-5 juga memberi [i0] <1>{1}</1>.",
+  "Start generation {0}": "Mulai generasi {0}",
+  "Start generation {0}?": "Mulai generasi {0}?",
+  "Your rooster hands the farms down to its chick, and you start again from farm {0}.": "Jagomu mewariskan ladang ke anak ayamnya, dan kamu mulai lagi dari ladang {0}.",
+  "<0>Starts over:</0> cash, coops, farmhouse upgrades and your farms.": "<0>Mulai dari awal:</0> uang, kandang, peningkatan rumah peternakan, dan ladangmu.",
+  "<0>You keep:</0> skills and coins, the Egg Jar, every look, Store purchases and Pro Farmer, achievements, pets, Heritage Breeds, the County Show, your Collective, daily progress, your name and settings.": "<0>Yang tetap ada:</0> skill dan koin, Toples Telur, semua gaya, pembelian di Toko dan Petani Pro, pencapaian, peliharaan, Ras Warisan, Pameran Kabupaten, Kolektifmu, kemajuan harian, namamu, dan pengaturanmu.",
+  "New generation!": "Generasi baru!",
+  "Generation {0} begins!": "Generasi {0} dimulai!",
+  "Your rooster hands the farms down to its chick. You start again from farm {0}.": "Jagomu mewariskan ladang ke anak ayamnya. Kamu mulai lagi dari ladang {0}.",
+  "Every egg pays <0>{0}</0> now, and you earned [i1] <2>{1}</2> Golden Feathers. Spend them in the Generation tree, in the Farms tab.": "Sekarang setiap telur membayar <0>{0}</0>, dan kamu mendapat [i1] <2>{1}</2> Bulu Emas. Pakai di Pohon Generasi, di tab Ladang.",
+  "New looks unlocked: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>. Find them in the Me tab.": "Gaya baru terbuka: <0>Bulu Generasi {0}</0> dan <1>Jengger Generasi {1}</1>. Temukan di tab Aku.",
+  "You also found [i0] <1>{0}</1> Golden Feather.": "Kamu juga menemukan [i0] <1>{0}</1> Bulu Emas.",
+  "You also found [i0] <1>{0}</1> Golden Feathers.": "Kamu juga menemukan [i0] <1>{0}</1> Bulu Emas.",
+  "You own all {0} farms and every farm reward. Start a new generation to play them again with lasting bonuses.": "Kamu punya semua {0} ladang dan semua hadiahnya. Mulai generasi baru untuk memainkannya lagi dengan bonus tetap.",
+  "Go back to your own farm first.": "Kembali dulu ke ladangmu sendiri.",
+  "Buy all {0} farms first.": "Beli dulu semua {0} ladang.",
+  "Your own farm has all {0} farms. Go back to it to start a new generation.": "Ladangmu sendiri punya semua {0} ladang. Kembali ke sana untuk memulai generasi baru.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.": "<0>Yang tetap ada:</0> barang yang dibeli di Toko (gaya, kostum lengkap, paket musiman, Paket Pemula, Petani Pro), Toples Telur dan levelnya, pencapaian beserta hadiahnya, peliharaanmu (level, poin skill, dan nama) dan skor Jaga Rubah terbaikmu, Kolektifmu, Boost DNA dan kemenangan Kolektif, kemajuan Pameran Kabupaten, Tiket Pameran dan gaya musimanmu, nama jagomu, dan pengaturanmu.[i1]<2>Yang hilang:</2> uang, koin, kandang, peningkatan, skill, ladang, generasi, Bulu Emas, Ras Warisan, dan gaya yang dibuka oleh ladang dan generasi itu.",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -7788,6 +8012,59 @@ const LANG_RU = {
   "The App Store had a problem. Please try again in a moment.": "В App Store что-то пошло не так. Попробуй ещё раз чуть позже.",
   "Notifications are turned off for this app. You can allow them in your iPhone's Settings.": "Уведомления для этого приложения выключены. Ты можешь разрешить их в настройках iPhone.",
   "Your save could not be read and there was no backup to go back to, so a new farm has started.": "Сохранение не удалось прочитать, а резервной копии не было, поэтому началась новая ферма.",
+  "Generation tree": "Древо поколений",
+  "· Golden Feathers buy lasting perks": "· Золотые перья покупают постоянные бонусы",
+  "You have <0>{0}</0> [i1] Golden Feathers. You get more with every new generation. The perks stay for good.": "У тебя <0>{0}</0> [i1] золотых перьев. С каждым новым поколением их больше. Бонусы остаются навсегда.",
+  "Heirloom Hatchery": "Родовой инкубатор",
+  "Family Land": "Семейная земля",
+  "Farmhands": "Помощники",
+  "Golden Yolks": "Золотые желтки",
+  "Fox Friends": "Друзья лис",
+  "Blue Ribbons": "Синие ленты",
+  "Gilded Meadow": "Позолоченный луг",
+  "Golden Meadow": "Золотой луг",
+  "Every farm starts with the {0}, then the {1}": "Каждая ферма начинается с {0}, а затем {1}",
+  "Every farm starts with {0} more coop built": "Каждая ферма начинается с ещё {0} построенным курятником",
+  "{0} Fox Watch pet XP": "{0} опыта питомца в Лисьем дозоре",
+  "{0} Rosettes from County Show tasks": "{0} розеток за задания Ярмарки",
+  "Unlocks the {0} farm theme": "Открывает тему фермы {0}",
+  "Now: {0} and {1}": "Сейчас: {0} и {1}",
+  "Now: {0} more coop": "Сейчас: ещё {0} курятник",
+  "Now: {0} more coops": "Сейчас: ещё {0} курятников",
+  "Unlocked": "Открыто",
+  "Not enough Golden Feathers yet": "Золотых перьев пока мало",
+  "Gen {0}": "Пок. {0}",
+  "Generation {0} Feathers": "Перья поколения {0}",
+  "Generation {0} Comb": "Гребень поколения {0}",
+  "Heirloom Crown": "Родовая корона",
+  "New Generation": "Новое поколение",
+  "Dynasty": "Династия",
+  "Reach generation {0}": "Дойди до поколения {0}",
+  "Reach generation {0}. Reward: {1}": "Дойди до поколения {0}. Награда: {1}",
+  "Reach generation {0}. Reward: {1} skill coins": "Дойди до поколения {0}. Награда: {1} монет навыков",
+  "Generation {0} is ready": "Поколение {0} готово",
+  "Your rooster can hand the farms down to its chick and start again from farm {0}.": "Твой петух может передать фермы цыплёнку и начать заново с фермы {0}.",
+  "Eggs pay <0>{0}</0> on every farm, up from <1>{1}</1>.": "Яйца платят <0>{0}</0> на каждой ферме, раньше было <1>{1}</1>.",
+  "You get [i0] <1>{0}</1> Golden Feathers for the Generation tree.": "Ты получаешь [i0] <1>{0}</1> золотых перьев для Древа поколений.",
+  "A new look: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>.": "Новый образ: <0>Перья поколения {0}</0> и <1>Гребень поколения {1}</1>.",
+  "Farms pay {0} of their skill coins, and every 5th farm also gives [i0] <1>{1}</1>.": "Фермы платят {0} своих монет навыков, а каждая 5-я ферма ещё даёт [i0] <1>{1}</1>.",
+  "Start generation {0}": "Начать поколение {0}",
+  "Start generation {0}?": "Начать поколение {0}?",
+  "Your rooster hands the farms down to its chick, and you start again from farm {0}.": "Твой петух передаёт фермы цыплёнку, и ты начинаешь заново с фермы {0}.",
+  "<0>Starts over:</0> cash, coops, farmhouse upgrades and your farms.": "<0>Начинается заново:</0> деньги, курятники, улучшения дома и твои фермы.",
+  "<0>You keep:</0> skills and coins, the Egg Jar, every look, Store purchases and Pro Farmer, achievements, pets, Heritage Breeds, the County Show, your Collective, daily progress, your name and settings.": "<0>Остаётся:</0> навыки и монеты, Банка яиц, все образы, покупки в Магазине и Фермер Про, достижения, питомцы, Старинные породы, Ярмарка, твой Коллектив, ежедневный прогресс, твоё имя и настройки.",
+  "New generation!": "Новое поколение!",
+  "Generation {0} begins!": "Поколение {0} начинается!",
+  "Your rooster hands the farms down to its chick. You start again from farm {0}.": "Твой петух передаёт фермы цыплёнку. Ты начинаешь заново с фермы {0}.",
+  "Every egg pays <0>{0}</0> now, and you earned [i1] <2>{1}</2> Golden Feathers. Spend them in the Generation tree, in the Farms tab.": "Теперь каждое яйцо платит <0>{0}</0>, а ты заработал [i1] <2>{1}</2> золотых перьев. Трать их в Древе поколений, на вкладке «Фермы».",
+  "New looks unlocked: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>. Find them in the Me tab.": "Открыты новые образы: <0>Перья поколения {0}</0> и <1>Гребень поколения {1}</1>. Ищи их на вкладке «Я».",
+  "You also found [i0] <1>{0}</1> Golden Feather.": "Ты также нашёл [i0] <1>{0}</1> золотое перо.",
+  "You also found [i0] <1>{0}</1> Golden Feathers.": "Ты также нашёл [i0] <1>{0}</1> золотых перьев.",
+  "You own all {0} farms and every farm reward. Start a new generation to play them again with lasting bonuses.": "У тебя все {0} ферм и все награды за них. Начни новое поколение, чтобы пройти их снова с постоянными бонусами.",
+  "Go back to your own farm first.": "Сначала вернись на свою ферму.",
+  "Buy all {0} farms first.": "Сначала купи все {0} ферм.",
+  "Your own farm has all {0} farms. Go back to it to start a new generation.": "На твоей собственной ферме есть все {0} ферм. Вернись туда, чтобы начать новое поколение.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.": "<0>Остаётся:</0> купленное в Магазине (образы, полные костюмы, сезонные наборы, Стартовый набор, Фермер Про), твоя Банка яиц и её уровень, достижения и награды за них, твои питомцы (уровни, очки навыков и имена) и лучший результат в Лисьем дозоре, твой Коллектив, ДНК-бонусы и победы Коллектива, твой прогресс на Ярмарке, Пропуск и сезонные образы, имя твоего петуха и настройки.[i1]<2>Пропадает:</2> деньги, монеты, курятники, улучшения, навыки, фермы, поколения, золотые перья, Старинные породы и образы, которые открыли эти фермы и поколения.",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -9207,6 +9484,59 @@ const LANG_HI = {
   "The App Store had a problem. Please try again in a moment.": "App Store में दिक़्क़त आई। कृपया थोड़ी देर में फिर कोशिश करें।",
   "Notifications are turned off for this app. You can allow them in your iPhone's Settings.": "इस ऐप के लिए नोटिफ़िकेशन बंद हैं। आप इन्हें अपने iPhone की सेटिंग में चालू कर सकते हैं।",
   "Your save could not be read and there was no backup to go back to, so a new farm has started.": "आपका सेव पढ़ा नहीं जा सका और कोई बैकअप नहीं था, इसलिए नया फ़ार्म शुरू हुआ है।",
+  "Generation tree": "पीढ़ी का पेड़",
+  "· Golden Feathers buy lasting perks": "· सुनहरे पंख हमेशा के लिए बोनस खरीदते हैं",
+  "You have <0>{0}</0> [i1] Golden Feathers. You get more with every new generation. The perks stay for good.": "आपके पास <0>{0}</0> [i1] सुनहरे पंख हैं। हर नई पीढ़ी के साथ और मिलते हैं। बोनस हमेशा बने रहते हैं।",
+  "Heirloom Hatchery": "विरासती हैचरी",
+  "Family Land": "पारिवारिक ज़मीन",
+  "Farmhands": "फ़ार्महैंड",
+  "Golden Yolks": "सुनहरी जर्दी",
+  "Fox Friends": "लोमड़ी के दोस्त",
+  "Blue Ribbons": "नीले रिबन",
+  "Gilded Meadow": "सुनहरा मैदान",
+  "Golden Meadow": "सुनहरा मैदान",
+  "Every farm starts with the {0}, then the {1}": "हर फ़ार्म {0} के साथ शुरू होता है, फिर {1}",
+  "Every farm starts with {0} more coop built": "हर फ़ार्म {0} और दड़बा बना हुआ लेकर शुरू होता है",
+  "{0} Fox Watch pet XP": "लोमड़ी पहरा में पालतू का {0} XP",
+  "{0} Rosettes from County Show tasks": "काउंटी शो के कामों से {0} रोज़ेट",
+  "Unlocks the {0} farm theme": "{0} फ़ार्म थीम खोलता है",
+  "Now: {0} and {1}": "अभी: {0} और {1}",
+  "Now: {0} more coop": "अभी: {0} और दड़बा",
+  "Now: {0} more coops": "अभी: {0} और दड़बे",
+  "Unlocked": "खुल गया",
+  "Not enough Golden Feathers yet": "सुनहरे पंख अभी कम हैं",
+  "Gen {0}": "पीढ़ी {0}",
+  "Generation {0} Feathers": "पीढ़ी {0} के पंख",
+  "Generation {0} Comb": "पीढ़ी {0} की कलगी",
+  "Heirloom Crown": "विरासती ताज",
+  "New Generation": "नई पीढ़ी",
+  "Dynasty": "राजवंश",
+  "Reach generation {0}": "पीढ़ी {0} तक पहुँचें",
+  "Reach generation {0}. Reward: {1}": "पीढ़ी {0} तक पहुँचें। इनाम: {1}",
+  "Reach generation {0}. Reward: {1} skill coins": "पीढ़ी {0} तक पहुँचें। इनाम: {1} हुनर सिक्के",
+  "Generation {0} is ready": "पीढ़ी {0} तैयार है",
+  "Your rooster can hand the farms down to its chick and start again from farm {0}.": "आपका मुर्गा फ़ार्म अपने चूज़े को सौंपकर फ़ार्म {0} से फिर शुरू कर सकता है।",
+  "Eggs pay <0>{0}</0> on every farm, up from <1>{1}</1>.": "अंडे हर फ़ार्म पर <0>{0}</0> देते हैं, पहले <1>{1}</1> थे।",
+  "You get [i0] <1>{0}</1> Golden Feathers for the Generation tree.": "पीढ़ी के पेड़ के लिए आपको [i0] <1>{0}</1> सुनहरे पंख मिलते हैं।",
+  "A new look: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>.": "नया लुक: <0>पीढ़ी {0} के पंख</0> और <1>पीढ़ी {1} की कलगी</1>।",
+  "Farms pay {0} of their skill coins, and every 5th farm also gives [i0] <1>{1}</1>.": "फ़ार्म अपने हुनर सिक्कों का {0} देते हैं, और हर 5वाँ फ़ार्म [i0] <1>{1}</1> भी देता है।",
+  "Start generation {0}": "पीढ़ी {0} शुरू करें",
+  "Start generation {0}?": "पीढ़ी {0} शुरू करें?",
+  "Your rooster hands the farms down to its chick, and you start again from farm {0}.": "आपका मुर्गा फ़ार्म अपने चूज़े को सौंपता है, और आप फ़ार्म {0} से फिर शुरू करते हैं।",
+  "<0>Starts over:</0> cash, coops, farmhouse upgrades and your farms.": "<0>फिर से शुरू होगा:</0> कैश, दड़बे, फ़ार्महाउस अपग्रेड और आपके फ़ार्म।",
+  "<0>You keep:</0> skills and coins, the Egg Jar, every look, Store purchases and Pro Farmer, achievements, pets, Heritage Breeds, the County Show, your Collective, daily progress, your name and settings.": "<0>ये बना रहता है:</0> हुनर और सिक्के, अंडा जार, सारे लुक, स्टोर की खरीदारी और प्रो फ़ार्मर, उपलब्धियाँ, पालतू, विरासती नस्लें, काउंटी शो, आपका कलेक्टिव, रोज़ की प्रगति, आपका नाम और सेटिंग।",
+  "New generation!": "नई पीढ़ी!",
+  "Generation {0} begins!": "पीढ़ी {0} शुरू होती है!",
+  "Your rooster hands the farms down to its chick. You start again from farm {0}.": "आपका मुर्गा फ़ार्म अपने चूज़े को सौंपता है। आप फ़ार्म {0} से फिर शुरू करते हैं।",
+  "Every egg pays <0>{0}</0> now, and you earned [i1] <2>{1}</2> Golden Feathers. Spend them in the Generation tree, in the Farms tab.": "अब हर अंडा <0>{0}</0> देता है, और आपने [i1] <2>{1}</2> सुनहरे पंख कमाए। इन्हें फ़ार्म टैब में पीढ़ी के पेड़ पर ख़र्च करें।",
+  "New looks unlocked: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>. Find them in the Me tab.": "नए लुक खुले: <0>पीढ़ी {0} के पंख</0> और <1>पीढ़ी {1} की कलगी</1>। इन्हें मैं टैब में देखें।",
+  "You also found [i0] <1>{0}</1> Golden Feather.": "आपको [i0] <1>{0}</1> सुनहरा पंख भी मिला।",
+  "You also found [i0] <1>{0}</1> Golden Feathers.": "आपको [i0] <1>{0}</1> सुनहरे पंख भी मिले।",
+  "You own all {0} farms and every farm reward. Start a new generation to play them again with lasting bonuses.": "आपके पास सारे {0} फ़ार्म और उनके सारे इनाम हैं। स्थायी बोनस के साथ उन्हें फिर खेलने के लिए नई पीढ़ी शुरू करें।",
+  "Go back to your own farm first.": "पहले अपने फ़ार्म पर वापस जाएँ।",
+  "Buy all {0} farms first.": "पहले सारे {0} फ़ार्म खरीदें।",
+  "Your own farm has all {0} farms. Go back to it to start a new generation.": "आपके अपने फ़ार्म पर सारे {0} फ़ार्म हैं। नई पीढ़ी शुरू करने के लिए वहाँ लौटें।",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.": "<0>ये बना रहता है:</0> स्टोर में खरीदी चीज़ें (लुक, पूरे कॉस्ट्यूम, मौसमी पैक, स्टार्टर पैक, प्रो फ़ार्मर), आपका अंडा जार और उसका स्तर, उपलब्धियाँ और उनके इनाम, आपके पालतू (स्तर, हुनर पॉइंट और नाम) और फ़ॉक्स वॉच का सबसे अच्छा स्कोर, आपका कलेक्टिव, DNA बूस्ट और कलेक्टिव जीतें, आपकी काउंटी शो की प्रगति, शो पास और मौसमी लुक, आपके मुर्गे का नाम और आपकी सेटिंग।[i1]<2>ये चला जाता है:</2> कैश, सिक्के, दड़बे, अपग्रेड, हुनर, फ़ार्म, पीढ़ियाँ, सुनहरे पंख, विरासती नस्लें और वे लुक जो उन फ़ार्म और पीढ़ियों ने खोले थे।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -10625,6 +10955,59 @@ const LANG_JA = {
   "The App Store had a problem. Please try again in a moment.": "App Store でエラーが出ました。少ししてからもう一度ためしてね。",
   "Notifications are turned off for this app. You can allow them in your iPhone's Settings.": "このアプリの通知はオフです。iPhone の設定で許可できます。",
   "Your save could not be read and there was no backup to go back to, so a new farm has started.": "セーブデータが読めず、戻せるバックアップもなかったため、新しい農場がはじまりました。",
+  "Generation tree": "世代ツリー",
+  "· Golden Feathers buy lasting perks": "· 金のはねでずっと続くボーナスを買えます",
+  "You have <0>{0}</0> [i1] Golden Feathers. You get more with every new generation. The perks stay for good.": "<0>{0}</0> [i1] 金のはねを持っています。新しい世代ごとにもっともらえます。ボーナスはずっと残ります。",
+  "Heirloom Hatchery": "受け継ぐふ化器",
+  "Family Land": "家族の土地",
+  "Farmhands": "農場の手伝い",
+  "Golden Yolks": "金の黄身",
+  "Fox Friends": "キツネの友だち",
+  "Blue Ribbons": "青いリボン",
+  "Gilded Meadow": "金色の草原",
+  "Golden Meadow": "黄金の草原",
+  "Every farm starts with the {0}, then the {1}": "どの農場も {0} で始まり、そのあと {1} がつきます",
+  "Every farm starts with {0} more coop built": "どの農場も小屋が {0} 棟ふえた状態で始まります",
+  "{0} Fox Watch pet XP": "キツネ見張りのペットXP {0}",
+  "{0} Rosettes from County Show tasks": "郡のショーのミッションのロゼット {0}",
+  "Unlocks the {0} farm theme": "農場テーマ「{0}」を解放します",
+  "Now: {0} and {1}": "いま: {0} と {1}",
+  "Now: {0} more coop": "いま: 小屋 {0} 棟ふえる",
+  "Now: {0} more coops": "いま: 小屋 {0} 棟ふえる",
+  "Unlocked": "解放ずみ",
+  "Not enough Golden Feathers yet": "金のはねがまだ足りません",
+  "Gen {0}": "{0}世代",
+  "Generation {0} Feathers": "{0}世代のはね",
+  "Generation {0} Comb": "{0}世代のとさか",
+  "Heirloom Crown": "受け継ぐ王冠",
+  "New Generation": "新しい世代",
+  "Dynasty": "王朝",
+  "Reach generation {0}": "{0}世代に到達する",
+  "Reach generation {0}. Reward: {1}": "{0}世代に到達する。ごほうび: {1}",
+  "Reach generation {0}. Reward: {1} skill coins": "{0}世代に到達する。ごほうび: スキルコイン {1} 枚",
+  "Generation {0} is ready": "{0}世代の準備ができました",
+  "Your rooster can hand the farms down to its chick and start again from farm {0}.": "ニワトリは農場をひよこに受け渡して、農場 {0} からやり直せます。",
+  "Eggs pay <0>{0}</0> on every farm, up from <1>{1}</1>.": "どの農場でもたまごは <0>{0}</0> になります(いまは <1>{1}</1>)。",
+  "You get [i0] <1>{0}</1> Golden Feathers for the Generation tree.": "世代ツリー用に [i0] <1>{0}</1> 個の金のはねをもらえます。",
+  "A new look: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>.": "新しい見た目: <0>{0}世代のはね</0> と <1>{1}世代のとさか</1>。",
+  "Farms pay {0} of their skill coins, and every 5th farm also gives [i0] <1>{1}</1>.": "農場はスキルコインの {0} を払い、5つめの農場ごとに [i0] <1>{1}</1> もくれます。",
+  "Start generation {0}": "{0}世代をはじめる",
+  "Start generation {0}?": "{0}世代をはじめますか?",
+  "Your rooster hands the farms down to its chick, and you start again from farm {0}.": "ニワトリは農場をひよこに受け渡し、あなたは農場 {0} からやり直します。",
+  "<0>Starts over:</0> cash, coops, farmhouse upgrades and your farms.": "<0>やり直し:</0> 現金、小屋、農家のアップグレード、農場。",
+  "<0>You keep:</0> skills and coins, the Egg Jar, every look, Store purchases and Pro Farmer, achievements, pets, Heritage Breeds, the County Show, your Collective, daily progress, your name and settings.": "<0>残るもの:</0> スキルとコイン、たまごびん、すべての見た目、ストアで買ったものとプロファーマー、実績、ペット、受け継がれる品種、郡のショー、コレクティブ、毎日の進み具合、名前と設定。",
+  "New generation!": "新しい世代!",
+  "Generation {0} begins!": "{0}世代のはじまり!",
+  "Your rooster hands the farms down to its chick. You start again from farm {0}.": "ニワトリは農場をひよこに受け渡します。あなたは農場 {0} からやり直します。",
+  "Every egg pays <0>{0}</0> now, and you earned [i1] <2>{1}</2> Golden Feathers. Spend them in the Generation tree, in the Farms tab.": "これからたまごは1個あたり <0>{0}</0> になり、[i1] <2>{1}</2> 個の金のはねを手に入れました。「農場」タブの世代ツリーで使えます。",
+  "New looks unlocked: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>. Find them in the Me tab.": "新しい見た目を解放: <0>{0}世代のはね</0> と <1>{1}世代のとさか</1>。「自分」タブで見つかります。",
+  "You also found [i0] <1>{0}</1> Golden Feather.": "[i0] <1>{0}</1> 個の金のはねも見つけました。",
+  "You also found [i0] <1>{0}</1> Golden Feathers.": "[i0] <1>{0}</1> 個の金のはねも見つけました。",
+  "You own all {0} farms and every farm reward. Start a new generation to play them again with lasting bonuses.": "{0} 個の農場とごほうびをすべて手に入れました。新しい世代をはじめると、ずっと続くボーナス付きでもう一度遊べます。",
+  "Go back to your own farm first.": "まず自分の農場にもどってください。",
+  "Buy all {0} farms first.": "まず {0} 個の農場をすべて買ってください。",
+  "Your own farm has all {0} farms. Go back to it to start a new generation.": "自分の農場には {0} 個の農場がそろっています。もどって新しい世代をはじめましょう。",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.": "<0>残るもの:</0> ストアで買ったもの(見た目、フルコスチューム、季節パック、スターターパック、プロファーマー)、たまごびんとそのレベル、実績とそのごほうび、ペット(レベル、スキルポイント、名前)とキツネ見張りのベストスコア、あなたのコレクティブ、DNAブーストとコレクティブの勝利数、郡のショーの進み具合、ショーパス、季節の見た目、ニワトリの名前と設定。[i1]<2>なくなるもの:</2> 現金、コイン、小屋、アップグレード、スキル、農場、世代、金のはね、受け継がれる品種、農場と世代で解放された見た目。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -12025,6 +12408,59 @@ const LANG_KO = {
   "The App Store had a problem. Please try again in a moment.": "App Store에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
   "Notifications are turned off for this app. You can allow them in your iPhone's Settings.": "이 앱의 알림이 꺼져 있어요. iPhone 설정에서 허용할 수 있어요.",
   "Your save could not be read and there was no backup to go back to, so a new farm has started.": "저장 데이터를 읽을 수 없었고 되돌릴 백업도 없어서 새 농장이 시작됐어요.",
+  "Generation tree": "세대 나무",
+  "· Golden Feathers buy lasting perks": "· 황금 깃털로 영구 보너스를 살 수 있어요",
+  "You have <0>{0}</0> [i1] Golden Feathers. You get more with every new generation. The perks stay for good.": "<0>{0}</0> [i1] 황금 깃털이 있어요. 새 세대마다 더 받아요. 보너스는 계속 남아요.",
+  "Heirloom Hatchery": "대물림 부화장",
+  "Family Land": "가족 땅",
+  "Farmhands": "농장 일꾼",
+  "Golden Yolks": "황금 노른자",
+  "Fox Friends": "여우 친구",
+  "Blue Ribbons": "파란 리본",
+  "Gilded Meadow": "황금빛 초원",
+  "Golden Meadow": "황금 초원",
+  "Every farm starts with the {0}, then the {1}": "모든 농장이 {0}(으)로 시작하고, 그다음 {1}",
+  "Every farm starts with {0} more coop built": "모든 농장이 닭장 {0}개를 더 지은 채로 시작해요",
+  "{0} Fox Watch pet XP": "여우 감시 펫 경험치 {0}",
+  "{0} Rosettes from County Show tasks": "카운티 쇼 과제 로제트 {0}",
+  "Unlocks the {0} farm theme": "농장 테마 {0} 해금",
+  "Now: {0} and {1}": "지금: {0} 및 {1}",
+  "Now: {0} more coop": "지금: 닭장 {0}개 더",
+  "Now: {0} more coops": "지금: 닭장 {0}개 더",
+  "Unlocked": "해금됨",
+  "Not enough Golden Feathers yet": "황금 깃털이 아직 부족해요",
+  "Gen {0}": "{0}세대",
+  "Generation {0} Feathers": "{0}세대 깃털",
+  "Generation {0} Comb": "{0}세대 볏",
+  "Heirloom Crown": "대물림 왕관",
+  "New Generation": "새 세대",
+  "Dynasty": "왕조",
+  "Reach generation {0}": "{0}세대 달성하기",
+  "Reach generation {0}. Reward: {1}": "{0}세대 달성하기. 보상: {1}",
+  "Reach generation {0}. Reward: {1} skill coins": "{0}세대 달성하기. 보상: 스킬 코인 {1}개",
+  "Generation {0} is ready": "{0}세대가 준비됐어요",
+  "Your rooster can hand the farms down to its chick and start again from farm {0}.": "수탉이 농장을 병아리에게 물려주고 농장 {0}부터 다시 시작할 수 있어요.",
+  "Eggs pay <0>{0}</0> on every farm, up from <1>{1}</1>.": "모든 농장에서 알이 <0>{0}</0>만큼 벌어요. 지금은 <1>{1}</1>이에요.",
+  "You get [i0] <1>{0}</1> Golden Feathers for the Generation tree.": "세대 나무에 쓸 [i0] <1>{0}</1> 황금 깃털을 받아요.",
+  "A new look: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>.": "새 모습: <0>{0}세대 깃털</0>과 <1>{1}세대 볏</1>.",
+  "Farms pay {0} of their skill coins, and every 5th farm also gives [i0] <1>{1}</1>.": "농장이 스킬 코인의 {0}를 주고, 5번째 농장마다 [i0] <1>{1}</1>도 줘요.",
+  "Start generation {0}": "{0}세대 시작",
+  "Start generation {0}?": "{0}세대를 시작할까요?",
+  "Your rooster hands the farms down to its chick, and you start again from farm {0}.": "수탉이 농장을 병아리에게 물려주고, 농장 {0}부터 다시 시작해요.",
+  "<0>Starts over:</0> cash, coops, farmhouse upgrades and your farms.": "<0>처음부터 다시:</0> 현금, 닭장, 농가 업그레이드, 농장.",
+  "<0>You keep:</0> skills and coins, the Egg Jar, every look, Store purchases and Pro Farmer, achievements, pets, Heritage Breeds, the County Show, your Collective, daily progress, your name and settings.": "<0>유지되는 것:</0> 스킬과 코인, 알 병, 모든 룩, 상점 구매와 프로 농부, 업적, 펫, 전통 품종, 카운티 쇼, 콜렉티브, 일일 진행 상황, 이름과 설정.",
+  "New generation!": "새 세대!",
+  "Generation {0} begins!": "{0}세대가 시작돼요!",
+  "Your rooster hands the farms down to its chick. You start again from farm {0}.": "수탉이 농장을 병아리에게 물려줘요. 농장 {0}부터 다시 시작해요.",
+  "Every egg pays <0>{0}</0> now, and you earned [i1] <2>{1}</2> Golden Feathers. Spend them in the Generation tree, in the Farms tab.": "이제 알 하나가 <0>{0}</0>만큼 벌고, [i1] <2>{1}</2> 황금 깃털을 얻었어요. 농장 탭의 세대 나무에서 써 보세요.",
+  "New looks unlocked: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>. Find them in the Me tab.": "새 모습이 열렸어요: <0>{0}세대 깃털</0>과 <1>{1}세대 볏</1>. 나 탭에서 찾아보세요.",
+  "You also found [i0] <1>{0}</1> Golden Feather.": "[i0] <1>{0}</1> 황금 깃털도 찾았어요.",
+  "You also found [i0] <1>{0}</1> Golden Feathers.": "[i0] <1>{0}</1> 황금 깃털도 찾았어요.",
+  "You own all {0} farms and every farm reward. Start a new generation to play them again with lasting bonuses.": "농장 {0}개와 모든 농장 보상을 가졌어요. 새 세대를 시작하면 영구 보너스와 함께 다시 즐길 수 있어요.",
+  "Go back to your own farm first.": "먼저 내 농장으로 돌아가세요.",
+  "Buy all {0} farms first.": "먼저 농장 {0}개를 모두 사세요.",
+  "Your own farm has all {0} farms. Go back to it to start a new generation.": "내 농장에 농장 {0}개가 모두 있어요. 돌아가서 새 세대를 시작하세요.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.": "<0>유지되는 것:</0> 상점에서 산 것(룩, 전체 의상, 시즌 팩, 스타터 팩, 프로 농부), 알 병과 그 레벨, 업적과 보상, 펫(레벨, 스킬 포인트, 이름)과 여우 감시 최고 점수, 콜렉티브, DNA 부스트와 콜렉티브 승리, 카운티 쇼 진행 상황, 쇼 패스와 시즌 룩, 수탉 이름과 설정.[i1]<2>사라지는 것:</2> 현금, 코인, 닭장, 업그레이드, 스킬, 농장, 세대, 황금 깃털, 전통 품종, 그리고 그 농장과 세대가 열어 준 룩.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -13417,6 +13853,59 @@ const LANG_ZH = {
   "The App Store had a problem. Please try again in a moment.": "App Store 出了点问题。请稍后再试。",
   "Notifications are turned off for this app. You can allow them in your iPhone's Settings.": "此应用的通知已关闭。你可以在 iPhone 的设置里允许。",
   "Your save could not be read and there was no backup to go back to, so a new farm has started.": "无法读取你的存档，也没有可恢复的备份，所以开始了一个新农场。",
+  "Generation tree": "世代树",
+  "· Golden Feathers buy lasting perks": "· 金羽毛可以购买永久加成",
+  "You have <0>{0}</0> [i1] Golden Feathers. You get more with every new generation. The perks stay for good.": "你有 <0>{0}</0> [i1] 金羽毛。每开始一个新世代会得到更多。加成永久保留。",
+  "Heirloom Hatchery": "传家孵化器",
+  "Family Land": "家族土地",
+  "Farmhands": "农场帮手",
+  "Golden Yolks": "金蛋黄",
+  "Fox Friends": "狐狸朋友",
+  "Blue Ribbons": "蓝丝带",
+  "Gilded Meadow": "镀金草地",
+  "Golden Meadow": "金色草地",
+  "Every farm starts with the {0}, then the {1}": "每个农场都从{0}开始，然后是{1}",
+  "Every farm starts with {0} more coop built": "每个农场开局就多建好 {0} 个鸡舍",
+  "{0} Fox Watch pet XP": "狐狸看守宠物经验 {0}",
+  "{0} Rosettes from County Show tasks": "郡集任务花结 {0}",
+  "Unlocks the {0} farm theme": "解锁农场主题{0}",
+  "Now: {0} and {1}": "现在：{0}和{1}",
+  "Now: {0} more coop": "现在：多 {0} 个鸡舍",
+  "Now: {0} more coops": "现在：多 {0} 个鸡舍",
+  "Unlocked": "已解锁",
+  "Not enough Golden Feathers yet": "金羽毛还不够",
+  "Gen {0}": "第{0}代",
+  "Generation {0} Feathers": "第{0}代羽毛",
+  "Generation {0} Comb": "第{0}代鸡冠",
+  "Heirloom Crown": "传家皇冠",
+  "New Generation": "新世代",
+  "Dynasty": "王朝",
+  "Reach generation {0}": "达到第 {0} 代",
+  "Reach generation {0}. Reward: {1}": "达到第 {0} 代。奖励：{1}",
+  "Reach generation {0}. Reward: {1} skill coins": "达到第 {0} 代。奖励：{1} 技能币",
+  "Generation {0} is ready": "第 {0} 代准备好了",
+  "Your rooster can hand the farms down to its chick and start again from farm {0}.": "你的公鸡可以把农场传给小鸡，从农场 {0} 重新开始。",
+  "Eggs pay <0>{0}</0> on every farm, up from <1>{1}</1>.": "每个农场的鸡蛋都按 <0>{0}</0> 计算，之前是 <1>{1}</1>。",
+  "You get [i0] <1>{0}</1> Golden Feathers for the Generation tree.": "你会得到 [i0] <1>{0}</1> 金羽毛，用于世代树。",
+  "A new look: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>.": "新造型：<0>第{0}代羽毛</0>和<1>第{1}代鸡冠</1>。",
+  "Farms pay {0} of their skill coins, and every 5th farm also gives [i0] <1>{1}</1>.": "农场只发放 {0} 的技能币，每第 5 个农场还会给 [i0] <1>{1}</1>。",
+  "Start generation {0}": "开始第 {0} 代",
+  "Start generation {0}?": "开始第 {0} 代？",
+  "Your rooster hands the farms down to its chick, and you start again from farm {0}.": "你的公鸡把农场传给小鸡，你从农场 {0} 重新开始。",
+  "<0>Starts over:</0> cash, coops, farmhouse upgrades and your farms.": "<0>重新开始：</0>现金、鸡舍、农舍升级和你的农场。",
+  "<0>You keep:</0> skills and coins, the Egg Jar, every look, Store purchases and Pro Farmer, achievements, pets, Heritage Breeds, the County Show, your Collective, daily progress, your name and settings.": "<0>会保留：</0>技能和币、蛋罐、所有造型、商店购买的东西和专业农夫、成就、宠物、传统品种、郡集、你的集体、每日进度、名字和设置。",
+  "New generation!": "新世代！",
+  "Generation {0} begins!": "第 {0} 代开始了！",
+  "Your rooster hands the farms down to its chick. You start again from farm {0}.": "你的公鸡把农场传给小鸡。你从农场 {0} 重新开始。",
+  "Every egg pays <0>{0}</0> now, and you earned [i1] <2>{1}</2> Golden Feathers. Spend them in the Generation tree, in the Farms tab.": "现在每个鸡蛋按 <0>{0}</0> 计算，你还赚到了 [i1] <2>{1}</2> 金羽毛。可以在“农场”页的世代树里使用。",
+  "New looks unlocked: <0>Generation {0} Feathers</0> and <1>Generation {1} Comb</1>. Find them in the Me tab.": "解锁了新造型：<0>第{0}代羽毛</0>和<1>第{1}代鸡冠</1>。可以在“我”页面找到它们。",
+  "You also found [i0] <1>{0}</1> Golden Feather.": "你还找到了 [i0] <1>{0}</1> 金羽毛。",
+  "You also found [i0] <1>{0}</1> Golden Feathers.": "你还找到了 [i0] <1>{0}</1> 金羽毛。",
+  "You own all {0} farms and every farm reward. Start a new generation to play them again with lasting bonuses.": "你拥有全部 {0} 个农场和所有农场奖励。开始新世代，带着永久加成再玩一遍。",
+  "Go back to your own farm first.": "请先回到你自己的农场。",
+  "Buy all {0} farms first.": "请先买下全部 {0} 个农场。",
+  "Your own farm has all {0} farms. Go back to it to start a new generation.": "你自己的农场已拥有全部 {0} 个农场。回去开始新世代吧。",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.": "<0>会保留：</0>在商店买的东西（造型、整套服装、季节礼包、新手礼包、专业农夫）、蛋罐和它的等级、成就和奖励、你的宠物（等级、技能点和名字）以及狐狸看守最高分、你的集体、DNA 加成和集体胜场、你的郡集进度、展会通行证和季节造型、公鸡的名字和设置。[i1]<2>会失去：</2>现金、金币、鸡舍、升级、技能、农场、世代、金羽毛、传统品种，以及这些农场和世代解锁的造型。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -13837,12 +14326,17 @@ const houseParts = (s, tier) => (Array.isArray(s.house) ? s.house.filter((p) => 
 // ---- Prestige: buy a new farm (100 farms in all, 99 to buy; each purchase unlocks a cosmetic) ----
 const MAX_FARMS = 100;                    // farms in all: the one you start on plus 99 to buy
 const BUYABLE_FARMS = MAX_FARMS - 1;
-// Price of farm number n + 2 (n = farms already bought). Each farm costs x1.5 the last for the first 10, then x1.55,
-// so a regular player (about an hour a day) reaches farm 100 in about 3.5 months and a hardcore one in about 5 weeks
-// (playtest bots: test/playtest.mjs). A price step that keeps growing made a wall instead, so it stays constant.
-const FARM_LATE = 1.55;
+// Price of farm number n + 2 (n = farms already bought). Each farm costs x1.5 the last for the first 10 and x1.55 up
+// to farm 50. From there the step eases to x1.29 by farm 75 and stays there (2 Jan): with a constant x1.55 the
+// late farms got slower and slower (farm prices rise faster than income once everything on a farm is bought), so a
+// hardcore player waited a whole 90-minute session with nothing to buy around farm 70 and reached only farm 80 in
+// 45 days. Now a hardcore player (about 2.5 h a day) reaches farm 100 in about 3 weeks with waits under an hour, and
+// a regular one (about an hour a day) within 2 months. Early farms are unchanged (test/playtest.mjs).
+const FARM_LATE = 1.55, FARM_EASE_FROM = 50, FARM_EASE_TO = 75, FARM_END_STEP = 1.29;
+const farmStep = (n) => (n <= 10 ? 1.5 : n <= FARM_EASE_FROM ? FARM_LATE : n >= FARM_EASE_TO ? FARM_END_STEP
+  : FARM_LATE + (FARM_END_STEP - FARM_LATE) * (n - FARM_EASE_FROM) / (FARM_EASE_TO - FARM_EASE_FROM));
 const FARM_PRICES = [1.5e6];
-for (let n = 1; n < 100; n++) FARM_PRICES.push(FARM_PRICES[n - 1] * (n <= 10 ? 1.5 : FARM_LATE));
+for (let n = 1; n < 100; n++) FARM_PRICES.push(FARM_PRICES[n - 1] * farmStep(n));
 const farmCost = (n) => Math.round(FARM_PRICES[Math.min(n, 99)]);
 const FARM_BONUS = 0.25;                 // every farm owned multiplies egg cash by 1.25 (compounding)
 const farmCoins = (n) => 5 + 3 * n;      // skill coins for starting farm number n + 2
@@ -13856,6 +14350,42 @@ function farmName(n) {
   const round = Math.floor((n - 1) / 144);
   return `${FARM_ADJ[r]} ${FARM_NOUN[(q + r * 5) % FARM_NOUN.length]}${round ? ' ' + (round + 1) : ''}`;
 }
+
+// ---- Late game: New Generation (prestige at farm 100) ----
+// With all 100 farms owned the rooster can hand the farms down to its chick: the farm run starts over from farm 1
+// (cash, coops, farmhouse upgrades, farm count) and everything else stays (skills, looks, pets, the Show, the Collective).
+// Each generation pays a lasting egg cash multiplier and Golden Feathers for the Generation tree. Every number is tuned
+// with test/playtest.mjs (hardcore bot: run 2 takes about 53% of run 1's time, run 3 about 32%, then it settles near 10-15%).
+const GEN = {
+  // A later run is already much faster with no bonus at all (skills, Legend skills, breeds and the Egg Jar stay, and every run's
+  // farms pay about 15,000 skill coins, which buy endless Legend levels). With mult 2.4 and all coins, run 2 took 28% of run 1
+  // and run 3 on fell to 10%. So the multiplier is small and later runs get only part of the farm coins back.
+  mult: 1.2,             // egg cash multiplier per generation after the first: generation g pays mult^(g-1), like FARM_BONUS
+  coinShare: 0.2,        // share of a farm's skill coins paid in generation 2 and on (the first run pays all of them)
+  feathersBase: 8,       // Golden Feathers for finishing generation g: feathersBase + feathersStep * (g - 1)
+  feathersStep: 4,
+  repeatEvery: 5,        // on later runs every 5th farm also gives a Golden Feather (its look is already owned)
+  repeatFeathers: 1,
+  maxGen: 999,           // a save never counts more (1.2^998 is still a number a game can hold)
+  lookMax: 13,           // generations 2..13 each have their own gold-and-colour Feathers and Comb
+};
+const genMult = (g) => Math.pow(GEN.mult, Math.max(0, g - 1));
+const genFeathers = (g) => GEN.feathersBase + GEN.feathersStep * (Math.max(1, g) - 1);
+// The Generation tree, paid with Golden Feathers. cost(l) is the price of level l + 1. fx: the effect of ONE level.
+//  coops: extra coops already built when a farm starts      hatchery: 1 = Auto Hatchery, 2 = Auto Hatchery + Egg Collector
+//  land: cheaper new farms (on top of Land Deal)            cash: egg cash        fox: Fox Watch pet XP
+//  show: County Show Rosettes from weekly tasks              gild: the Golden Meadow farm theme (cosmetic)
+const GEN_PERKS = [
+  { id: 'hatchery', name: 'Heirloom Hatchery', desc: 'Every farm starts with the Auto Hatchery, then the Egg Collector', max: 2, base: 4, growth: 2.5 },
+  { id: 'land', name: 'Family Land', desc: '-2% on the price of new farms', max: 10, base: 3, growth: 1.22, fx: { farmdisc: 0.02 } },
+  { id: 'coops', name: 'Farmhands', desc: 'Every farm starts with 1 more coop built', max: 5, base: 3, growth: 1.6 },
+  { id: 'yolk', name: 'Golden Yolks', desc: '+5% egg cash', max: 10, base: 4, growth: 1.3, fx: { value: 0.05 } },
+  { id: 'fox', name: 'Fox Friends', desc: '+10% Fox Watch pet XP', max: 5, base: 3, growth: 1.4, fx: { petxp: 0.1 } },
+  { id: 'show', name: 'Blue Ribbons', desc: '+10% Rosettes from County Show tasks', max: 5, base: 3, growth: 1.4, fx: { rosette: 0.1 } },
+  { id: 'gild', name: 'Gilded Meadow', desc: 'Unlocks the Golden Meadow farm theme', max: 1, base: 6, growth: 1 },
+];
+const GEN_FX = Object.assign({}, ...GEN_PERKS.filter((p) => p.fx).map((p) => p.fx));   // the effect of one level of each perk, by name
+const genPerkCost = (p, l) => Math.ceil(p.base * Math.pow(p.growth, l));
 
 // ---- Cosmetics ----
 // Every cosmetic is { id, name, cost (coins), icon }. Cost 0 means everyone owns it.
@@ -14113,6 +14643,8 @@ for (const [season, L] of Object.entries(SEASON_LOOKS)) {
 }
 // only in the Starter Pack (Store)
 HATS.push({ id: 'golden_straw', name: 'Golden Straw Hat', kind: 'straw', tint: { a: '#ffd84a', b: '#c0392b' }, icon: '' });
+// the reward for the "New Generation" achievement (a silver crown with a gold star)
+HATS.push({ id: 'heirloom_crown', name: 'Heirloom Crown', kind: 'starcrown', icon: '' });
 // How each cosmetic is obtained: 'free' (everyone has it), an achievement id, or a price in US cents for an
 // in-app purchase. Cosmetics never change how the game plays. Skill coins are only spent in the skill tree.
 const SRC = {
@@ -14130,7 +14662,7 @@ const SRC = {
   'pet:none': 'free', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
   'pet:dragon': 299, 'pet:phoenix': 299, 'pet:pegasus': 299, 'pet:unicorn': 299,   // legendary: also earned late in the game (LEGEND_PETS)
   'hat:spacehelm': 'set', 'costume:spacesuit': 'set', 'costume:herosuit': 'set', 'acc:heromask': 'set', 'hat:firehelm': 'set', 'costume:firecoat': 'set', 'hat:strawfloppy': 'set', 'costume:burlap': 'set', 'acc:strawtuft': 'set',
-  'hat:golden_straw': 'starter',
+  'hat:golden_straw': 'starter', 'hat:heirloom_crown': 'gen_2',
   'theme:sunset': 299, 'theme:desert': 299, 'theme:night': 399, 'theme:candy': 499,
 };
 const ITEMS = { feather: FEATHERS, comb: COMBS, hat: HATS, costume: COSTUMES, acc: ACCS, pet: PETS, theme: THEMES };
@@ -14150,7 +14682,9 @@ for (const [slotId, list] of Object.entries(ITEMS)) {
 // County Show season looks (filled in at the end of this file): not in ITEMS, so they are never sold, never worn by
 // made-up Collective members and only show in the wardrobe once earned.
 const SHOW_ITEMS = { feather: [], comb: [], hat: [], costume: [], acc: [], theme: [] };
-const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id) || (SHOW_ITEMS[slotId] || []).find((x) => x.id === id);
+// Generation looks (filled in at the end of this file): like the Show looks, never sold; earned by reaching generations
+const GEN_ITEMS = { feather: [], comb: [], hat: [], costume: [], acc: [], theme: [] };
+const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id) || (SHOW_ITEMS[slotId] || []).find((x) => x.id === id) || (GEN_ITEMS[slotId] || []).find((x) => x.id === id);
 const DEFAULT_LOOK = { feather: 'classic', comb: 'single', hat: 'none', costume: 'none', acc: 'none', pet: 'none', theme: 'meadow' };
 const isFree = (slotId, id) => { const it = itemOf(slotId, id); return !!it && it.src === 'free'; };
 const priceText = (cents) => `A$${(cents / 100).toFixed(2)}`;   // list price; Google Play shows the local price
@@ -14223,7 +14757,7 @@ const DAILY_TEMPLATES = [
 ];
 
 // ---- Farm backgrounds: decor placement is seeded so each theme looks the same every run ----
-const themeDef = (id) => THEMES.find((t) => t.id === id) || SHOW_ITEMS.theme.find((t) => t.id === id) || THEMES[0];
+const themeDef = (id) => THEMES.find((t) => t.id === id) || SHOW_ITEMS.theme.find((t) => t.id === id) || GEN_ITEMS.theme.find((t) => t.id === id) || THEMES[0];
 
 // ---- Achievements: earning them unlocks cosmetics (or a few skill coins) ----
 // stat: which counter is checked. reward: { slot, id } for a cosmetic, or { coins }.
@@ -14263,6 +14797,8 @@ const ACHIEVEMENTS = [
   { id: 'tech_90',   name: 'Egg Accountant',   stat: 'farms',   goal: 90,    reward: { tech: 'counter' } },
   { id: 'tech_95',   name: 'Wind Farm',        stat: 'farms',   goal: 95,    reward: { tech: 'turbine' } },
   { id: 'farms_99',  name: 'Egg Empire',       stat: 'farms',   goal: 99,    reward: { slot: 'theme', id: 'winter', tech: 'robot' } },
+  { id: 'gen_2',     name: 'New Generation',   stat: 'gen',     goal: 2,     reward: { slot: 'hat', id: 'heirloom_crown' } },
+  { id: 'gen_5',     name: 'Dynasty',          stat: 'gen',     goal: 5,     reward: { coins: 150 } },
   { id: 'gold_1',    name: 'Shiny!',           stat: 'goldens', goal: 1,     reward: { slot: 'acc', id: 'bandana' } },
   { id: 'gold_25',   name: 'Gold Digger',      stat: 'goldens', goal: 25,    reward: { slot: 'acc', id: 'shades' } },
   { id: 'daily_7',   name: 'Regular',          stat: 'claims',  goal: 7,     reward: { slot: 'acc', id: 'scarf' } },
@@ -14312,7 +14848,7 @@ function techShown(ach, hide) {
 const STAT_TEXT = {
   total: 'Collect {n} eggs', hatched: 'Hatch {n} chickens', maxCoops: 'Own {n} coops at once', farms: 'Buy {n} farm{s}',
   goldens: 'Find {n} golden egg{s}', claims: 'Claim {n} daily challenge{s}', taps: 'Collect eggs by tapping {n} times',
-  crows: 'Tap the farmhouse {n} times', upgrades: 'Buy {n} upgrades', skills: 'Learn {n} skill levels',
+  crows: 'Tap the farmhouse {n} times', upgrades: 'Buy {n} upgrades', skills: 'Learn {n} skill levels', gen: 'Reach generation {n}',
 };
 
 // ---- Skill tree: spend skill coins. Permanent: it survives buying a new farm. ----
@@ -14519,17 +15055,17 @@ const SHOW = {
   sets: 13,                                             // season looks repeat after 13 seasons (one year)
 };
 const SHOW_BASE_KEYS = ['taps', 'eggs', 'hatch', 'buy', 'golden'];   // counted by dailyAdd
-// Weekly task kinds. text(n) reuses the daily challenge wording where there is one. target(coopsOwned - 1, farms) sizes it for the player.
+// Weekly task kinds (goals halved on 2 Jan at the owner's request, odd numbers rounded up; then 250 coop taps and 15 Fox Watch games, as the owner asked). text(n) reuses the daily challenge wording where there is one. target(coopsOwned - 1, farms) sizes it for the player.
 const SHOW_TASKS = {
-  taps:   { text: (n) => `Tap coops to collect ${n} times`, target: () => 350 },
-  eggs:   { text: (n) => `Collect ${n} eggs`,               target: (c, f) => 7 * Math.round(60 * Math.pow(2.2, c) * (1 + f)) },
-  hatch:  { text: (n) => `Hatch ${n} chickens`,             target: (c) => 150 + 50 * c },
-  buy:    { text: (n) => `Buy ${n} upgrades`,               target: () => 30 },
-  golden: { text: (n) => `Find ${n} golden eggs`,           target: () => 3 },
-  daily:  { text: (n) => `Claim ${n} daily challenges`,     target: () => 7 },
-  gift:   { text: (n) => `Open the daily gift ${n} times`,  target: () => 5 },
-  mini:   { text: (n) => `Finish ${n} Fox Watch games`,     target: () => 5 },
-  play:   { text: (n) => `Play for ${n} minutes`,           target: () => 45 },
+  taps:   { text: (n) => `Tap coops to collect ${n} times`, target: () => 250 },
+  eggs:   { text: (n) => `Collect ${n} eggs`,               target: (c, f) => Math.ceil(3.5 * Math.round(60 * Math.pow(2.2, c) * (1 + f))) },
+  hatch:  { text: (n) => `Hatch ${n} chickens`,             target: (c) => 75 + 25 * c },
+  buy:    { text: (n) => `Buy ${n} upgrades`,               target: () => 15 },
+  golden: { text: (n) => `Find ${n} golden eggs`,           target: () => 2 },
+  daily:  { text: (n) => `Claim ${n} daily challenges`,     target: () => 4 },
+  gift:   { text: (n) => `Open the daily gift ${n} times`,  target: () => 3 },
+  mini:   { text: (n) => `Finish ${n} Fox Watch games`,     target: () => 15 },
+  play:   { text: (n) => `Play for ${n} minutes`,           target: () => 23 },
 };
 // Ten weekly themes in turn, three tasks each (easy, medium, hard). Everything here is something the game already counts.
 const SHOW_WEEKS = [
@@ -14581,7 +15117,20 @@ const SHOW_LOOKS = SHOW_SETS.map(([name, h, mood, fx], i) => {
   }
 }
 const showSetOf = (season) => SHOW_LOOKS[(((season - 1) % SHOW.sets) + SHOW.sets) % SHOW.sets];
-const isShowKey = (key) => { const [slotId, id] = String(key).split(':'); return (SHOW_ITEMS[slotId] || []).some((x) => x.id === id); };
+const isShowKey = (key) => { const [slotId, id] = String(key).split(':'); return (SHOW_ITEMS[slotId] || []).some((x) => x.id === id); };   // County Show looks: kept by Reset all progress and by the cloud merge
+// Generation looks: one gold-and-colour Feathers and Comb for each generation from 2 (worn beside the season looks),
+// and the Golden Meadow theme from the Generation tree. Generation progress, so Reset all progress takes them back.
+const isGenKey = (key) => { const [slotId, id] = String(key).split(':'); return (GEN_ITEMS[slotId] || []).some((x) => x.id === id); };
+const GEN_LOOKS = [];   // GEN_LOOKS[g - 2] = { gen, feather, comb } (ids)
+for (let g = 2; g <= GEN.lookMax; g++) {
+  const h = 45 + ((g - 2) * 47) % 360;   // generation 2 is gold, then the hue turns on
+  const feather = { id: `gen${g}_feathers`, name: `Generation ${g} Feathers`, c: hex(h, 85, 60), acc: hex(h + 150, 75, 42), icon: '', src: 'gen', gen: g };
+  const comb = { id: `gen${g}_comb`, name: `Generation ${g} Comb`, kind: ['single', 'rose', 'spiky'][g % 3], tint: { a: hex(h, 85, 52) }, icon: '', src: 'gen', gen: g };
+  GEN_ITEMS.feather.push(feather); GEN_ITEMS.comb.push(comb);
+  GEN_LOOKS.push({ gen: g, feather: feather.id, comb: comb.id });
+}
+const GEN_THEME = Object.assign(makeTheme('Golden Meadow', 45, 'day', 'petals'), { src: 'gen', perk: 'gild' });
+GEN_ITEMS.theme.push(GEN_THEME);
 
 // The track. Each tier's reward: { coins, cash (minutes of earnings), xp (pet XP), rush, warp (boosts kept in the bag), item: [slot, id] }.
 // Free: every tier has something, about 80 skill coins in all. Pass: coins on every tier (about 3x the free coins), some more cash and XP, and three looks.
@@ -14661,12 +15210,12 @@ const breedInfo = (id) => BREED_TABLE[id] || null;
 const breedsOfSet = (i) => BREED_LIST.filter((b) => b[2] === i).map((b) => b[0]);
 const BREED_SET_IDS = BREEDS.sets.map((_, i) => breedsOfSet(i));
 
-return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,PETS,LEGEND_PETS,PET_RARITY,PET_SKILL_MAX,PET_SKILLS,PET_IDS,petInfo,MINI,petXpFor,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,SHOW_ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,COSTUME_SETS,SEASON_PACKS,seasonWindow,seasonOnSale,BUNDLES,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,purchasedKeys,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,farmEnd,CO_PROFILES,CO_CURVE,SHOW,SHOW_BASE_KEYS,SHOW_TASKS,SHOW_WEEKS,showWeekNo,seasonOf,seasonStart,seasonEnd,weekInSeason,showThemeOf,showActive,tierOf,SHOW_SETS,SHOW_LOOKS,showSetOf,isShowKey,showReward,BREEDS,BREED_IDS,BREED_TABLE,breedInfo,breedsOfSet,BREED_SET_IDS};
+return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,GEN,genMult,genFeathers,GEN_PERKS,GEN_FX,genPerkCost,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,PETS,LEGEND_PETS,PET_RARITY,PET_SKILL_MAX,PET_SKILLS,PET_IDS,petInfo,MINI,petXpFor,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,SHOW_ITEMS,GEN_ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,COSTUME_SETS,SEASON_PACKS,seasonWindow,seasonOnSale,BUNDLES,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,purchasedKeys,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,farmEnd,CO_PROFILES,CO_CURVE,SHOW,SHOW_BASE_KEYS,SHOW_TASKS,SHOW_WEEKS,showWeekNo,seasonOf,seasonStart,seasonEnd,weekInSeason,showThemeOf,showActive,tierOf,SHOW_SETS,SHOW_LOOKS,showSetOf,isShowKey,isGenKey,GEN_LOOKS,GEN_THEME,showReward,BREEDS,BREED_IDS,BREED_TABLE,breedInfo,breedsOfSet,BREED_SET_IDS};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences (upgrades, skills, achievements, looks, farms), so the
 // translator can swap each one in as a single piece: "Unlocks Golden Comb" and "Unlocks Top Hat" share one key.
-const { COOP_UPG, HOUSE_UPG, SKILLS, ACHIEVEMENTS, ITEMS, SHOW_ITEMS, SHOW_LOOKS, SHOW_WEEKS, BREED_TABLE, BREEDS, farmName, COOP_TECH, CO_ADJ, CO_NAMES, CO_GROUP, CO_OUTFITS } = M_data;
+const { COOP_UPG, HOUSE_UPG, SKILLS, ACHIEVEMENTS, ITEMS, SHOW_ITEMS, SHOW_LOOKS, GEN_PERKS, GEN_THEME, SHOW_WEEKS, BREED_TABLE, BREEDS, farmName, COOP_TECH, CO_ADJ, CO_NAMES, CO_GROUP, CO_OUTFITS } = M_data;
 
 function gameNames() {
   const out = [];
@@ -14674,6 +15223,8 @@ function gameNames() {
   for (const x of [...COOP_UPG, ...HOUSE_UPG, ...SKILLS, ...ACHIEVEMENTS, ...COOP_TECH]) out.push(x.name);
   for (const list of Object.values(ITEMS)) for (const it of list) out.push(it.name);
   for (const list of Object.values(SHOW_ITEMS)) for (const it of list) out.push(it.name);
+  out.push(GEN_THEME.name);   // (the Generation looks are left out: "Generation 2 Feathers" is one key with the number in it)
+  for (const p of GEN_PERKS) out.push(p.name);
   for (const l of SHOW_LOOKS) out.push(l.name);
   for (const w of SHOW_WEEKS) out.push(w.name);
   for (const b of Object.values(BREED_TABLE)) out.push(b.name);
@@ -14689,7 +15240,7 @@ return {gameNames};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { BRANCHES, ITEMS, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, purchasedKeys, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS, SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS, } = M_data;
+const { BRANCHES, ITEMS, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, purchasedKeys, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS, GEN, GEN_FX, GEN_PERKS, GEN_LOOKS, GEN_THEME, genMult, genFeathers, genPerkCost, isGenKey, SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS, } = M_data;
 
 const { checkName } = M_namecheck;
 
@@ -14713,6 +15264,9 @@ function newState() {
     cash: 0, coins: 0,
     total: 0,                 // lifetime eggs collected (leaderboard score)
     farms: 0,                 // new farms bought (prestige level)
+    gen: 1,                   // generation: 1 is the first run to farm 100, each New Generation adds one (kept by everything except Reset all progress)
+    feathers: 0,              // Golden Feathers to spend in the Generation tree
+    genTree: {},              // Generation tree levels: { land: 3 }
     hatched: 0, taps: 0, crows: 0, goldens: 0,
     sel: 0,                   // coop that new chickens walk to
     coops: freshCoops(),
@@ -14782,6 +15336,8 @@ function freshCoFarm() { const coops = freshCoops(); techStart(coops[0]); return
 
 // ---------- derived stats ----------
 const skillLevel = (id) => lvl(G.s.skills, id);
+// Generation tree: the level of a perk (0 when unknown)
+const genPerk = (id) => { const p = GEN_PERKS.find((x) => x.id === id); return p ? Math.min(p.max, lvl(G.s.genTree || {}, id)) : 0; };
 const skillLevels = () => SKILLS.reduce((a, k) => a + lvl(G.s.skills, k.id), 0);
 
 function recalc() {
@@ -14808,12 +15364,16 @@ function recalc() {
   st.autoCollect = hu('autocollect') > 0;
   st.collectEvery = Math.max(0.5, COLLECT_BASE * Math.pow(0.85, hu('collector')) * M('collect') * (1 - pf.quick));
   st.farmMult = Math.pow(1 + FARM_BONUS + A('farmb'), s.farms);
+  // New Generation: a lasting egg cash multiplier and the Generation tree. They belong to the player's own farm, so the
+  // Collective farm (where every group plays on the same terms) does not get them.
+  const gp = (id) => (onCoFarm() ? 0 : genPerk(id));
+  st.gen = onCoFarm() ? 1 : genMult(s.gen) * (1 + GEN_FX.value * gp('yolk'));
   st.boost = (s.boostUntil || 0) > Date.now() ? BOOST.mult : 1;
   st.rush = (s.rushUntil || 0) > Date.now() ? COIN_BOOSTS[0].mult : 1;
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
   const onCo = onCoFarm();
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Laying Frenzy sent by a Collective member
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet * (1 + bf.value);
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.gen * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet * (1 + bf.value);
   st.tapBonus = (1 + A('tap') + pf.tapper) * M('tapx');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline')) * (1 + dnaBonus('away'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
@@ -14821,7 +15381,9 @@ function recalc() {
   st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1) * (1 + pf.lucky) * (1 + bf.gold));
   st.discount = Math.min(0.9, A('discount'));
   st.coopDisc = Math.min(0.9, A('coopdisc'));
-  st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm') + bf.farm);
+  st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm') + bf.farm + GEN_FX.farmdisc * gp('land'));
+  st.petXp = 1 + GEN_FX.petxp * gp('fox');
+  st.rosette = 1 + GEN_FX.rosette * gp('show');
   st.coop = s.coops.map((c, i) => {
     const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay) / (1 + dnaBonus('lay')) / (1 + bf.lay) / st.frenzy * (1 - pf.guard)), value = eggValue(i) * st.valueMult;
     const space = (capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap')) * (1 + bf.cap);
@@ -15067,7 +15629,7 @@ function canBuyAnything() {
 }
 const canBuyFarm = () => !allFarmsOwned() && G.s.cash >= nextFarmCost();
 const farmCostAt = (n) => Math.ceil(farmCost(n) * (onCoFarm() ? Math.pow(CO.levelCost, n + 1) : 1) * (1 - G.st.farmDisc));
-const farmCoinsAt = (n) => farmCoins(n) + (G.st.fx.add.farmcoins || 0);
+const farmCoinsAt = (n) => Math.round((farmCoins(n) + (G.st.fx.add.farmcoins || 0)) * (onCoFarm() || G.s.gen < 2 ? 1 : GEN.coinShare));
 function buyFarm() {
   const s = G.s;
   if (!canBuyFarm()) return false;
@@ -15086,15 +15648,70 @@ function buyFarm() {
   s.bestFarms = Math.max(s.bestFarms || 0, s.farms);   // the Dragon stays earned after Reset all progress
   s.coins += gain;
   fillJar(gain);
-  s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
-  s.coops = freshCoops();
-  techStart(s.coops[0]);
-  s.hu = {};
-  s.sel = 0;
-  G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
+  startHomeFarm();
   recalc();
   const rewards = grantFarmRewards();
-  emit('newfarm', { farms: s.farms, coins: gain, reward: rewards[rewards.length - 1] || null });
+  // later generations: the look is already owned, so every few farms pay a Golden Feather instead
+  const feathers = s.gen > 1 && s.farms % GEN.repeatEvery === 0 ? GEN.repeatFeathers : 0;
+  s.feathers += feathers;
+  emit('newfarm', { farms: s.farms, coins: gain, feathers, reward: rewards[rewards.length - 1] || null });
+  return true;
+}
+// A fresh home farm (a new farm or a new generation): starting cash, one coop plus the Farmhands, and the Heirloom Hatchery's automation.
+function startHomeFarm() {
+  const s = G.s, extra = genPerk('coops');
+  s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
+  s.coops = freshCoops();
+  for (let i = 1; i <= extra && i < MAX_COOPS; i++) s.coops[i].own = true;
+  s.coops.forEach((c) => { if (c.own) techStart(c); });
+  s.maxCoops = Math.max(s.maxCoops || 1, 1 + extra);
+  s.hu = {};
+  const h = genPerk('hatchery');
+  if (h >= 1) s.hu.autohatch = 1;
+  if (h >= 2) s.hu.autocollect = 1;
+  s.sel = 0;
+  G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
+}
+
+// ---------- New Generation (prestige at farm 100) ----------
+// Only on the player's own farm, once all 100 farms are owned.
+const genReady = () => !onCoFarm() && G.s.farms >= BUYABLE_FARMS && G.s.gen < GEN.maxGen;
+// Golden Feathers and the multiplier the next generation brings
+const nextGenFeathers = () => genFeathers(G.s.gen);
+const nextGenMult = () => genMult(G.s.gen + 1);
+// Looks that come with generations and the Gilded Meadow perk. Called on load and when they change, so none is missed.
+function grantGenRewards() {
+  const fresh = [];
+  const give = (slot, id) => { const k = `${slot}:${id}`; if (!G.s.owned[k]) { G.s.owned[k] = 1; fresh.push({ slot, id }); } };
+  for (const l of GEN_LOOKS) if (G.s.gen >= l.gen) { give('feather', l.feather); give('comb', l.comb); }
+  if (genPerk('gild') >= 1) give('theme', GEN_THEME.id);
+  return fresh;
+}
+function startGeneration() {
+  if (!genReady()) return false;
+  const s = G.s, feathers = genFeathers(s.gen);
+  s.gen++;
+  s.feathers += feathers;
+  s.farms = 0;
+  s.bestFarms = Math.max(s.bestFarms || 0, BUYABLE_FARMS);
+  startHomeFarm();
+  recalc();
+  const looks = grantGenRewards();
+  checkAchievements();
+  emit('newgen', { gen: s.gen, feathers, mult: genMult(s.gen), looks });
+  return true;
+}
+function genPerkState(id) {
+  const p = GEN_PERKS.find((x) => x.id === id), l = genPerk(id);
+  return { p, l, maxed: l >= p.max, cost: genPerkCost(p, l) };
+}
+function buyGenPerk(id) {
+  const { p, l, maxed, cost } = genPerkState(id);
+  if (!p || maxed || G.s.feathers < cost) return false;
+  G.s.feathers -= cost;
+  G.s.genTree[id] = l + 1;
+  grantGenRewards();
+  recalc();
   return true;
 }
 
@@ -15118,7 +15735,7 @@ function buySkill(id) {
 }
 
 // ---------- achievements ----------
-const statValue = (stat) => (stat === 'skills' ? skillLevels() : stat === 'farms' ? mainFarms() : G.s[stat] || 0);
+const statValue = (stat) => (stat === 'skills' ? skillLevels() : stat === 'farms' ? mainFarms() : stat === 'gen' ? G.s.gen : G.s[stat] || 0);
 function checkAchievements() {
   const s = G.s, fresh = [];
   for (const a of ACHIEVEMENTS) {
@@ -15200,7 +15817,7 @@ function namePet(id, name) {
 }
 const petShownName = (id) => peekPet(id).name || (petInfo(id) || {}).name || '';
 const petGamesLeft = () => (G.s.petGames.day === today() ? Math.max(0, MINI.perDay - G.s.petGames.n) : MINI.perDay);
-const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : res === 'perfect' ? MINI.perfect : 1));
+const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : res === 'perfect' ? MINI.perfect : 1) * (G.st.petXp || 1));   // Fox Friends (Generation tree) adds to it
 // Adds XP to a pet and works out the levels it gains
 function addPetXp(id, xp) {
   const p = petRecord(id);
@@ -15500,7 +16117,7 @@ function showTask(kind, n = 1) {
   for (const t of sh.tasks) {
     if (t.kind !== kind || t.done) continue;
     t.prog = Math.min(t.target, t.prog + n);
-    if (t.prog >= t.target) { t.done = true; sh.points += t.pts; emit('showtask', { task: t }); }
+    if (t.prog >= t.target) { t.done = true; sh.points += Math.round(t.pts * (G.st.rosette || 1)); emit('showtask', { task: t }); }
   }
 }
 // Time on the farm: a few Rosettes a minute, up to SHOW.pts.playCap a day, and the weekly "play for" task
@@ -15754,6 +16371,7 @@ function load() {
   setNumberStyle(G.s.settings.numbers);
   showSync();
   grantFarmRewards();
+  grantGenRewards();
   sanitizeLook();
   recalc();
   // Skills, DNA and gadgets make coops bigger than their Coop Space level, so the flock is checked
@@ -15781,6 +16399,12 @@ function sanitizeNumbers() {
   s.tapCoins = tc && typeof tc === 'object' && typeof tc.day === 'string' ? { day: tc.day, n: Math.floor(fix(tc.n, 0, 1e6)), told: !!tc.told } : null;
   s.boostInv = { rush: Math.floor(fix((s.boostInv || {}).rush, 0, 999)), warp: Math.floor(fix((s.boostInv || {}).warp, 0, 999)) };
   s.farms = Math.floor(Math.min(s.farms, BUYABLE_FARMS));
+  // generation: 1 or more; Golden Feathers and Generation tree levels are whole numbers within the perks' limits
+  s.gen = Math.max(1, Math.floor(fix(s.gen, 1, GEN.maxGen)));
+  s.feathers = Math.floor(fix(s.feathers, 0, 1e9));
+  const gt = s.genTree && typeof s.genTree === 'object' ? s.genTree : {};
+  s.genTree = {};
+  for (const p of GEN_PERKS) { const v = Math.floor(fix(gt[p.id], 0, p.max)); if (v > 0) s.genTree[p.id] = v; }
   s.coops.forEach((c, i) => {
     c.chickens = Math.floor(fix(c.chickens)); c.eggs = fix(c.eggs); c.acc = fix(c.acc, 0, 1);
     c.cap = Math.floor(fix(c.cap, 0, 30)); c.speed = Math.floor(fix(c.speed, 0, 30));
@@ -15884,7 +16508,7 @@ function resetSave() {
   sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newShow,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoinsLeft,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,legendProgress,legendEarned,keepPets,petRecord,petLevel,bestPetLevel,petPoints,wornPet,petFx,buyPetSkill,namePet,petShownName,petGamesLeft,xpForResult,awardPetXp,customName,setName,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,passKey,ownsPass,creditShowPass,showTier,showPoints,showTask,showSync,showLeft,showClaim,showClaimable,showClaimAll,takeShowSummary,breedsOn,breedOwned,breedsOwned,breedFx,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newShow,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,genPerk,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoinsLeft,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,genReady,nextGenFeathers,nextGenMult,grantGenRewards,startGeneration,genPerkState,buyGenPerk,skillState,buySkill,statValue,checkAchievements,owns,legendProgress,legendEarned,keepPets,petRecord,petLevel,bestPetLevel,petPoints,wornPet,petFx,buyPetSkill,namePet,petShownName,petGamesLeft,xpForResult,awardPetXp,customName,setName,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,passKey,ownsPass,creditShowPass,showTier,showPoints,showTask,showSync,showLeft,showClaim,showClaimable,showClaimAll,takeShowSummary,breedsOn,breedOwned,breedsOwned,breedFx,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
 })();
 const M_collective = (() => {
 // Collectives: 4 to 6 players share a weekly egg goal. Each plays a Collective farm that starts at level 1
@@ -16826,6 +17450,7 @@ const ICONS = {
   ribbon: ['...rrrr...', '..rrrrrr..', '.rrrwwrrr.', '.rrwyywrr.', '.rrwyywrr.', '.rrrwwrrr.', '..rrrrrr..', '..rr..rr..', '..rr..rr..', '.rR....Rr.'],
   flag: ['S.........', 'Srrrrrr...', 'Srrrrrrr..', 'Srrrrrr...', 'Srrrrr....', 'S.........', 'S.........', 'S.........', 'S.........'],
   pencil: ['......rr', '.....ryr', '....yyy.', '...yyy..', '..yyy...', '.syy....', '.ks.....', 'k.......'],
+  feather: ['.......yy', '......yyY', '.....yyyY', '....yyyyY', '...yyywYY', '..yyywYY.', '.yyywYY..', 'yyywYY...', 'yywYY....', 'ywYY.....', 'kk.......'],
   hen: ['...rr.....', '..wwwwr...', '..wkwwoo..', 'sswwwww...', 'swwwwwww..', 'swwwwwww..', '.wwwwww...', '..wwwws...', '...o.o....', '...o.o....'],
 };
 const iconCache = {};
@@ -17244,14 +17869,16 @@ function parseCloud(text) {
 }
 
 // How far along a save is, for "which save is further" (here and in Play Games' conflict rule, which
-// keeps the save with the highest progress): farms bought on the player's own farm first, then eggs.
-// The Collective farm doesn't count. Stays below 2^53, so the whole number Play Games stores (a long)
-// can always tell two saves apart (egg totals go far past what a long can hold).
+// keeps the save with the highest progress): the generation first, then farms bought on the player's own farm,
+// then eggs. The Collective farm doesn't count. Stays below 2^53, so the whole number Play Games stores (a long)
+// can always tell two saves apart (egg totals go far past what a long can hold). Generation 1 (and a save from
+// before generations) adds nothing, so older uploads keep their value.
 function progressOf(s) {
   const n = (v) => (Number.isFinite(+v) && +v > 0 ? +v : 0);
   if (!s || typeof s !== 'object') return 0;
   const home = s.co && s.co.active && s.co.other ? s.co.other : s;
-  return Math.floor(Math.min(1e6, n(home.farms)) * 1e6 + Math.min(999999, Math.log10(1 + n(s.total)) * 3000));
+  const gen = Math.min(9999, Math.max(1, Math.floor(n(s.gen)))) - 1;   // at most 9,998 x 1e10, far below 2^53
+  return Math.floor(gen * 1e10 + Math.min(999, n(home.farms)) * 1e6 + Math.min(999999, Math.log10(1 + n(s.total)) * 3000));
 }
 
 // Purchases are never lost by picking the other save: bought items, the Google orders already
@@ -18342,9 +18969,9 @@ return {REVENUECAT_API_KEY,REVENUECAT_API_KEY_IOS,ADMOB_REWARDED_UNIT,ADMOB_REWA
 })();
 const M_ui = (() => {
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
-const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, SEASON_PACKS, seasonOnSale, seasonWindow, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS: REWARDS, } = M_data;
+const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, SEASON_PACKS, seasonOnSale, seasonWindow, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, GEN, GEN_PERKS, GEN_ITEMS, GEN_LOOKS, genMult, genFeathers, farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS: REWARDS, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex, coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro, } = M_state;
+const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex, coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro, genReady, startGeneration, genPerk, genPerkState, buyGenPerk, nextGenFeathers, } = M_state;
 
 const { fmt, fmtTime, setNumberStyle } = M_util;
 
@@ -18368,7 +18995,7 @@ const { notifyAvailable, askPermission, cancelReminders } = M_notify;
 
 const { deleteAccount, frenzyLeft } = M_collective;
 
-const { onCoFarm } = M_state;
+const { onCoFarm, mainFarms } = M_state;
 
 const { CO, LEGEND_PETS, SHOW, SHOW_ITEMS, seasonOf, showSetOf, BREEDS, BREED_IDS, BREED_SET_IDS, BREED_TABLE, breedInfo } = M_data;
 
@@ -18710,13 +19337,17 @@ function updateHud() {
   const s = G.s, st = G.st;
   const cost = nextFarmCost();
   const pct = allFarmsOwned() ? 100 : Math.min(100, (s.cash / cost) * 100);
-  const onCo = onCoFarm(), key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.farms, pct.toFixed(1), onCo].join('|');
+  const onCo = onCoFarm(), key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.farms, pct.toFixed(1), onCo, s.gen].join('|');
   if (key !== lastHud) {
     lastHud = key;
     statText($('cash'), fmt(s.cash));
     statText($('coins'), fmt(coinDisplay(s.coins)));
     statText($('total'), fmt(Math.floor(s.total)));
     $('app').classList.toggle('cofarm', onCo);
+    const gb = $('genbadge'), gen = onCo ? 1 : s.gen;
+    gb.hidden = gen < 2;
+    $('farmbar').classList.toggle('gen', gen >= 2);
+    if (gen >= 2) gb.textContent = `Gen ${gen}`;
     $('farmname').textContent = onCo ? `Collective farm (${s.farms + 1}/${MAX_FARMS})` : farmName(s.farms) + (s.farms ? ` (${s.farms + 1}/${MAX_FARMS})` : '');
     $('farmfill').style.width = pct + '%';
     $('farmpct').innerHTML = allFarmsOwned() ? (onCo ? 'Top level!' : 'All 100 farms owned!') : `${onCo ? 'Next level' : 'Next farm'} ${ico('cash')} ${fmt(cost)}`;
@@ -18991,7 +19622,12 @@ function panelFarms() {
   card.append(el('h3'), el('div', 'cur'), el('div', 'bar', '<i></i><em></em>'));
   const info = el('div', 'note');
   const list = el('div');
-  root.append(card, info, el('div', 'branch', 'Farms for sale'), list);
+  const genCard = el('div', 'farmcard gencard'), genBtn = el('button', 'big', '');
+  genBtn.onclick = () => askGeneration();
+  genCard.append(el('h3'), el('div', 'cur'), el('div', 'genfacts'), genBtn);
+  const treeRoot = el('div'), treeHead = el('div', 'note');
+  root.append(card, genCard, treeRoot, info, el('div', 'branch', 'Farms for sale'), list);
+  const tree = buildGenTree(treeRoot, treeHead);
   let built = -1;
   const ask = (j) => {
     const n = G.s.farms + j;
@@ -19004,7 +19640,7 @@ function panelFarms() {
   const rebuild = () => {
     built = G.s.farms;
     list.innerHTML = '';
-    if (allFarmsOwned()) { list.appendChild(el('div', 'note', 'You own all 100 farms and every farm reward. There is nothing left to buy. Enjoy your empire!')); return; }
+    if (allFarmsOwned()) { list.appendChild(el('div', 'note', 'You own all 100 farms and every farm reward. Start a new generation to play them again with lasting bonuses.')); return; }
     const last = Math.min(BUYABLE_FARMS, G.s.farms + FARM_ROWS);
     for (let n = G.s.farms, j = 0; n < last; n++, j++) {
       const row = el('div', 'row' + (j ? ' locked' : ''));
@@ -19031,8 +19667,82 @@ function panelFarms() {
     if (first) afford(first, G.s.cash, nextFarmCost(), allFarmsOwned());
     list.querySelectorAll('button:not([data-j="0"])').forEach((b) => b.classList.add('no'));
     info.textContent = 'Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.';
+    // all 100 farms owned: the New Generation card
+    genCard.hidden = !genReady();
+    if (genReady()) {
+      const g = s.gen + 1;
+      genCard.querySelector('h3').textContent = `Generation ${g} is ready`;
+      genCard.querySelector('.cur').textContent = 'Your rooster can hand the farms down to its chick and start again from farm 1.';
+      genCard.querySelector('.genfacts').innerHTML = genFacts(g).map((f) => `<div class="gf">${f}</div>`).join('');
+      genBtn.textContent = `Start generation ${g}`;
+    }
+    tree.update();
   };
   return { el: root, update };
+}
+// What the next generation brings, one line each (the card and the confirm popup)
+function genFacts(g) {
+  const looks = GEN_LOOKS.find((l) => l.gen === g);
+  return [
+    `Eggs pay <b>x${genMult(g).toFixed(2)}</b> on every farm, up from <b>x${genMult(g - 1).toFixed(2)}</b>.`,
+    `You get ${ico('feather')} <b>${genFeathers(g - 1)}</b> Golden Feathers for the Generation tree.`,
+    looks ? `A new look: <b>${itemOf('feather', looks.feather).name}</b> and <b>${itemOf('comb', looks.comb).name}</b>.` : '',
+    `Farms pay ${Math.round(GEN.coinShare * 100)}% of their skill coins, and every ${GEN.repeatEvery}th farm also gives ${ico('feather')} <b>${GEN.repeatFeathers}</b>.`,
+  ].filter(Boolean);
+}
+// The confirm popup: what starts over and what stays. The player always decides; nothing starts by itself.
+function askGeneration() {
+  if (!genReady()) { toast(onCoFarm() ? 'Go back to your own farm first.' : 'Buy all 100 farms first.'); return; }
+  const g = G.s.gen + 1;
+  confirmBox(`<h3>Start generation ${g}?</h3><p>Your rooster hands the farms down to its chick, and you start again from farm 1.</p>`
+    + genFacts(g).map((f) => `<p>${f}</p>`).join('')
+    + '<p><b>Starts over:</b> cash, coops, farmhouse upgrades and your farms.</p>'
+    + '<p><b>You keep:</b> skills and coins, the Egg Jar, every look, Store purchases and Pro Farmer, achievements, pets, Heritage Breeds, the County Show, your Collective, daily progress, your name and settings.</p>',
+    `Start generation ${g}`, () => { if (startGeneration()) closeSheet(); });
+}
+// "Now: ..." for a Generation tree perk at level l
+function perkNow(p, l) {
+  if (!l) return '';
+  if (p.id === 'hatchery') return l >= 2 ? 'Now: Auto Hatchery and Egg Collector' : 'Now: Auto Hatchery';
+  if (p.id === 'coops') return `Now: ${l} more coop${l === 1 ? '' : 's'}`;
+  if (p.id === 'gild') return 'Unlocked';
+  const v = Object.values(p.fx)[0] * l;
+  return `Now: ${p.id === 'land' ? '-' : '+'}${Math.round(v * 100)}%`;
+}
+// The Generation tree (Farms tab): Golden Feathers buy lasting perks, shown once the player has reached farm 100
+function buildGenTree(root, head) {
+  const rows = [];
+  root.append(el('div', 'branch', `Generation tree<span class="bdesc"> · Golden Feathers buy lasting perks</span>`), head);
+  for (const p of GEN_PERKS) {
+    const row = el('div', 'row skill');
+    row.innerHTML = '<div class="info"><b class="nm"></b><small class="ds"></small><small class="ef"></small></div>';
+    const btn = el('button', 'buy coin', '');
+    row.appendChild(btn);
+    btn.onclick = () => {
+      if (buyGenPerk(p.id)) { bought(); save(); tree.update(); return; }
+      const st = genPerkState(p.id);
+      if (!st.maxed) denied(btn, 'Not enough Golden Feathers yet');
+    };
+    rows.push(() => {
+      const st = genPerkState(p.id);
+      row.querySelector('.nm').innerHTML = `${p.name}<span class="lvl"> ${st.l}/${p.max}</span>`;
+      row.querySelector('.ds').textContent = p.desc;
+      row.querySelector('.ef').textContent = perkNow(p, st.l);
+      btn.innerHTML = st.maxed ? 'MAX' : `Learn<small>${ico('feather')} ${fmt(st.cost)}</small>`;
+      afford(btn, G.s.feathers, st.cost, st.maxed);
+    });
+    root.appendChild(row);
+  }
+  const tree = {
+    update: () => {
+      const s = G.s, show = s.gen > 1 || s.feathers > 0 || Math.max(s.bestFarms || 0, s.farms) >= BUYABLE_FARMS;
+      root.hidden = !show;
+      if (!show) return;
+      head.innerHTML = `You have <b>${fmt(s.feathers)}</b> ${ico('feather')} Golden Feathers. You get more with every new generation. The perks stay for good.`;
+      rows.forEach((f) => f());
+    },
+  };
+  return tree;
 }
 
 // ---------- the Farms tab on the Collective farm ----------
@@ -19046,7 +19756,8 @@ function panelCoLevels(el2 = el) {
     confirmBox(`<h3>Go to level ${G.s.farms + 2}?</h3><p>The Collective farm starts over with one coop, and its eggs pay x${(1 + FARM_BONUS).toFixed(2)} more. Collective levels don't give skill coins or looks.</p>`,
       `Buy for ${ico('cash')} ${fmt(farmCostAt(G.s.farms))}`, () => { buyFarm(); closeSheet(); });
   };
-  root.append(card, b, el2('div', 'note', 'This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level 1 each Monday. Your own farm waits for you, and keeps earning while you are away.'));
+  const home = el2('div', 'note', 'Your own farm has all 100 farms. Go back to it to start a new generation.');
+  root.append(card, b, home, el2('div', 'note', 'This is your Collective farm for the week. Every egg you collect here counts for the group. It starts over at level 1 each Monday. Your own farm waits for you, and keeps earning while you are away.'));
   const update = () => {
     const s = G.s, cost = nextFarmCost();
     card.querySelector('h3').textContent = `Collective farm · level ${s.farms + 1} of ${CO.maxLevel + 1}`;
@@ -19055,6 +19766,7 @@ function panelCoLevels(el2 = el) {
     card.querySelector('.bar em').innerHTML = allFarmsOwned() ? 'Top level!' : `${ico('cash')} ${fmt(s.cash)} / ${fmt(cost)}`;
     b.innerHTML = allFarmsOwned() ? 'Top level reached' : `Next level ${ico('cash')} ${fmt(cost)}`;
     b.classList.toggle('no', !canBuyFarm());
+    home.hidden = mainFarms() < BUYABLE_FARMS;
   };
   return { el: root, update };
 }
@@ -19567,7 +20279,7 @@ function panelRanks() {
 // ---------- rooster customiser (Me tab) ----------
 // only: the slots to show (Me tab sub-pages); the first-run screen shows the name and feathers.
 // every look of a slot, plus the County Show looks the player has earned (others are never listed)
-const wardrobeList = (slotId) => [...ITEMS[slotId], ...(SHOW_ITEMS[slotId] || []).filter((it) => owns(slotId, it.id))];
+const wardrobeList = (slotId) => [...ITEMS[slotId], ...(SHOW_ITEMS[slotId] || []).filter((it) => owns(slotId, it.id)), ...(GEN_ITEMS[slotId] || []).filter((it) => owns(slotId, it.id))];
 function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) {
   const root = el('div', 'creator');
   const prevWrap = el('div');
@@ -19879,7 +20591,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
-      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
+      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
     [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
       // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
       resetSave(); G.s.resetAt = Date.now(); save();
@@ -21501,9 +22213,18 @@ on((type, d) => {
     celebrate('big', 'New farm!');
     setTimeout(() => modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
       `<p>Every egg pays <b>x${G.st.farmMult.toFixed(2)}</b> now, and you earned <b>+${d.coins} coins</b>.</p>` +
-      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : ''), 'Cluck yeah!',
+      (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : '') +
+      (d.feathers ? `<p>You also found ${ico('feather')} <b>${d.feathers}</b> Golden Feather${d.feathers === 1 ? '' : 's'}.</p>` : ''), 'Cluck yeah!',
       // a happy moment: reaching farm 3 or farm 10 may bring up Google Play's rating box (at most every 120 days)
       () => { if (d.farms === 2 || d.farms === 9) askForReview(); }), 1300);
+  } else if (type === 'newgen') {
+    walkers.length = 0;
+    flocks.forEach((f) => { f.length = 0; });
+    sfx.unlock(); save();
+    celebrate('big', 'New generation!');
+    setTimeout(() => modal(`<h3>Generation ${d.gen} begins!</h3><p>Your rooster hands the farms down to its chick. You start again from farm 1.</p>` +
+      `<p>Every egg pays <b>x${d.mult.toFixed(2)}</b> now, and you earned ${ico('feather')} <b>${d.feathers}</b> Golden Feathers. Spend them in the Generation tree, in the Farms tab.</p>` +
+      (d.looks.length ? `<p>New look${d.looks.length === 1 ? '' : 's'} unlocked: ${d.looks.map((l) => `<b>${itemOf(l.slot, l.id).name}</b>`).join(' and ')}. Find ${d.looks.length === 1 ? 'it' : 'them'} in the Me tab.</p>` : ''), 'Cluck yeah!'), 1300);
   } else if (type === 'achievement') {
     sfx.unlock(); save();
     // a gold trophy card slides down from the top; tap it to see the achievements

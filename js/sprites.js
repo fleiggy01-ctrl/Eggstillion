@@ -567,6 +567,7 @@ const ICONS = {
   ribbon: ['...rrrr...', '..rrrrrr..', '.rrrwwrrr.', '.rrwyywrr.', '.rrwyywrr.', '.rrrwwrrr.', '..rrrrrr..', '..rr..rr..', '..rr..rr..', '.rR....Rr.'],
   flag: ['S.........', 'Srrrrrr...', 'Srrrrrrr..', 'Srrrrrr...', 'Srrrrr....', 'S.........', 'S.........', 'S.........', 'S.........'],
   pencil: ['......rr', '.....ryr', '....yyy.', '...yyy..', '..yyy...', '.syy....', '.ks.....', 'k.......'],
+  feather: ['.......yy', '......yyY', '.....yyyY', '....yyyyY', '...yyywYY', '..yyywYY.', '.yyywYY..', 'yyywYY...', 'yywYY....', 'ywYY.....', 'kk.......'],
   hen: ['...rr.....', '..wwwwr...', '..wkwwoo..', 'sswwwww...', 'swwwwwww..', 'swwwwwww..', '.wwwwww...', '..wwwws...', '...o.o....', '...o.o....'],
 };
 const iconCache = {};
