@@ -1110,7 +1110,6 @@ export const LANG_RU = {
   "Pets: skills, names and Fox Watch": "Питомцы: навыки, имена и Лисий дозор",
   "Play Fox Watch": "Играть в Лисий дозор",
   "Legendary pet": "Легендарный питомец",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "Питомца пока нет. Выбери ниже: котёнка и щенка дают за достижения, а редкие и легендарные — в магазине.",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "Сначала возьми питомца: он помогает гонять лис и получает ОП.",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "Лисы крадутся к курятникам! Нажимай на них {0} секунд, чтобы прогнать. ОП ещё за {1} игр сегодня: {2} ОП за игру до конца, половина, если лисы утащат {3} кур, и {4} ОП за {5} очков и больше.",
   "Warm Fur": "Тёплая шёрстка",
@@ -1195,6 +1194,7 @@ export const LANG_RU = {
   "Other players will see it once online Collectives launch. The first name is free.": "Другие игроки увидят его, когда начнут работать онлайн-Коллективы. Первое имя бесплатно.",
   "Pick your Collective name, name your pet, and report unkind names.": "Выбери своё имя в Коллективе, назови питомца и жалуйся на обидные имена.",
   "Get a pet first": "Сначала заведи питомца",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "Питомца пока нет. Котёнок появится на ферме 2, щенок — за достижение, а редкие и легендарные — в магазине.",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {

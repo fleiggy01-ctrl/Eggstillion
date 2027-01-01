@@ -1110,7 +1110,6 @@ export const LANG_HI = {
   "Pets: skills, names and Fox Watch": "पालतू: कौशल, नाम और लोमड़ी पहरा",
   "Play Fox Watch": "लोमड़ी पहरा खेलें",
   "Legendary pet": "पौराणिक पालतू",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "अभी कोई पालतू नहीं। नीचे से एक चुनें: बिल्ली का बच्चा और पिल्ला उपलब्धियों से मिलते हैं, और दुर्लभ व पौराणिक पालतू स्टोर में हैं।",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "पहले कोई पालतू साथ रखें: वह लोमड़ियाँ भगाने में मदद करता है और XP पाता है।",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "लोमड़ियाँ दड़बों के आसपास घूम रही हैं! {0} सेकंड तक उन पर टैप करके भगाएँ। आज {1} और गेम से XP: पूरा खेलने पर {2} XP, लोमड़ियाँ {3} मुर्गियाँ ले भागें तो आधा, और {5} या ज़्यादा स्कोर पर {4} XP।",
   "Warm Fur": "गर्म फ़र",
@@ -1195,6 +1194,7 @@ export const LANG_HI = {
   "Other players will see it once online Collectives launch. The first name is free.": "ऑनलाइन कलेक्टिव शुरू होने पर दूसरे खिलाड़ी इसे देखेंगे। पहला नाम मुफ़्त है।",
   "Pick your Collective name, name your pet, and report unkind names.": "अपने कलेक्टिव का नाम चुनो, अपने पालतू का नाम रखो और बुरे नामों की रिपोर्ट करो।",
   "Get a pet first": "पहले एक पालतू लो",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "अभी कोई पालतू नहीं। बिल्ली का बच्चा खेत 2 पर मिलता है, पिल्ला एक उपलब्धि से, और दुर्लभ व पौराणिक पालतू स्टोर में हैं।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },

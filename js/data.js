@@ -232,10 +232,11 @@ export const ACCS = [
   { id: 'heromask', name: 'Hero Mask',     icon: '' },
   { id: 'strawtuft', name: 'Straw Tufts',  icon: '' },
 ];
-// Pets sit beside the rooster. A kitten and a puppy are earned with achievements; the others are in the Store.
+// Pets sit beside the rooster. The kitten comes with farm 2 (the first farm bought), the puppy with an achievement;
+// the others are in the Store.
 export const PETS = [
   { id: 'none',     name: 'No pet',   icon: '' },
-  { id: 'kitten',   name: 'Kitten',   icon: '' },
+  { id: 'kitten',   name: 'Kitten',   icon: '', src: 'farm', farm: 1 },   // farm 2 (2 Jan)
   { id: 'puppy',    name: 'Puppy',    icon: '' },
   { id: 'parrot',   name: 'Parrot',   icon: '' },
   { id: 'bunny',    name: 'Bunny',    icon: '' },
@@ -424,7 +425,7 @@ const SRC = {
   'hat:pirate': 149, 'hat:tophat': 149, 'hat:wizard': 149, 'hat:viking': 149, 'hat:crown': 149,
   'costume:tuxedo': 149, 'costume:cape': 149, 'costume:pirate': 149, 'costume:armor': 149,
   'acc:monocle': 149, 'acc:phones': 149, 'acc:medal': 149,
-  'pet:none': 'free', 'pet:kitten': 'hatch_100k', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
+  'pet:none': 'free', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
   'pet:dragon': 299, 'pet:phoenix': 299, 'pet:pegasus': 299, 'pet:unicorn': 299,   // legendary: also earned late in the game (LEGEND_PETS)
   'hat:spacehelm': 'set', 'costume:spacesuit': 'set', 'costume:herosuit': 'set', 'acc:heromask': 'set', 'hat:firehelm': 'set', 'costume:firecoat': 'set', 'hat:strawfloppy': 'set', 'costume:burlap': 'set', 'acc:strawtuft': 'set',
   'hat:golden_straw': 'starter',
@@ -532,7 +533,7 @@ export const ACHIEVEMENTS = [
   { id: 'hatch_50',  name: 'Proud Parent',     stat: 'hatched', goal: 50,    reward: { slot: 'hat', id: 'party' } },
   { id: 'hatch_500', name: 'Hatchery Hero',    stat: 'hatched', goal: 500,   reward: { slot: 'hat', id: 'beanie' } },
   { id: 'hatch_5k',  name: 'Flock Master',     stat: 'hatched', goal: 5e3,   reward: { slot: 'hat', id: 'cap' } },
-  { id: 'hatch_100k', name: 'Kitten Keeper',   stat: 'hatched', goal: 1e5,   reward: { slot: 'pet', id: 'kitten' } },
+  { id: 'hatch_100k', name: 'Kitten Keeper',   stat: 'hatched', goal: 1e5,   reward: { coins: 40 } },   // the kitten itself now comes with farm 2
   { id: 'taps_20k', name: 'Puppy Pal',         stat: 'taps',    goal: 2e4,   reward: { slot: 'pet', id: 'puppy' } },
   { id: 'coops_3',   name: 'Growing Flock',    stat: 'maxCoops', goal: 3,    reward: { slot: 'costume', id: 'overalls' } },
   { id: 'coops_6',   name: 'Full House',       stat: 'maxCoops', goal: 6,    reward: { slot: 'costume', id: 'sweater' } },

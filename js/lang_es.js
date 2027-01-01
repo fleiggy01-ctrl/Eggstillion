@@ -1110,7 +1110,6 @@ export const LANG_ES = {
   "Pets: skills, names and Fox Watch": "Mascotas: habilidades, nombres y Vigilancia de zorros",
   "Play Fox Watch": "Jugar a Vigilancia de zorros",
   "Legendary pet": "Mascota legendaria",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "Aún no tienes mascota. Elige una abajo: un gatito y un cachorro llegan con logros, y las raras y legendarias están en la tienda.",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "Primero lleva una mascota: te ayuda a espantar a los zorros y gana los PE.",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "¡Los zorros merodean por los corrales! Tócalos para espantarlos durante {0} segundos. PE en {1} partidas más hoy: {2} PE por terminar, la mitad si los zorros se llevan {3} gallinas, y {4} PE con {5} puntos o más.",
   "Warm Fur": "Pelaje cálido",
@@ -1195,6 +1194,7 @@ export const LANG_ES = {
   "Other players will see it once online Collectives launch. The first name is free.": "Otros jugadores lo verán cuando empiecen los Colectivos en línea. El primer nombre es gratis.",
   "Pick your Collective name, name your pet, and report unkind names.": "Elige tu nombre en el Colectivo, ponle nombre a tu mascota y denuncia nombres hirientes.",
   "Get a pet first": "Consigue primero una mascota",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "Aún no tienes mascota. El gatito llega con la granja 2, el cachorro con un logro, y las mascotas raras y legendarias están en la tienda.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {

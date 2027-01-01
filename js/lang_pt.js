@@ -1110,7 +1110,6 @@ export const LANG_PT = {
   "Pets: skills, names and Fox Watch": "Bichinhos: habilidades, nomes e Vigia das Raposas",
   "Play Fox Watch": "Jogar Vigia das Raposas",
   "Legendary pet": "Bichinho lendário",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "Nenhum bichinho ainda. Escolha um abaixo: um gatinho e um cachorrinho vêm de conquistas, e os raros e lendários estão na loja.",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "Use um bichinho primeiro: ele ajuda a espantar as raposas e ganha o XP.",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "As raposas estão rondando os aviários! Toque nelas para espantá-las por {0} segundos. XP em mais {1} partidas hoje: {2} XP por terminar, metade se as raposas levarem {3} galinhas, e {4} XP com {5} pontos ou mais.",
   "Warm Fur": "Pelo Quentinho",
@@ -1195,6 +1194,7 @@ export const LANG_PT = {
   "Other players will see it once online Collectives launch. The first name is free.": "Outros jogadores vão ver o nome quando os Coletivos online começarem. O primeiro nome é grátis.",
   "Pick your Collective name, name your pet, and report unkind names.": "Escolha seu nome no Coletivo, dê um nome ao seu bichinho e denuncie nomes ofensivos.",
   "Get a pet first": "Arranje um bichinho primeiro",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "Nenhum bichinho ainda. O gatinho vem com a fazenda 2, o filhote com uma conquista, e os raros e lendários estão na loja.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {

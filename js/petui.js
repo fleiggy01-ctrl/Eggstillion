@@ -63,7 +63,7 @@ function panelPets() {
       meta.appendChild(el('div', 'bar', `<i style="width:${Math.min(100, (p.xp / need) * 100).toFixed(1)}%"></i><em>${fmt(Math.floor(p.xp))} / ${fmt(need)} XP</em>`));
       card.appendChild(meta);
     } else {
-      card.appendChild(el('div', 'note', 'No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.'));
+      card.appendChild(el('div', 'note', 'No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.'));
     }
     root.appendChild(card);
     const left = petGamesLeft();
@@ -139,7 +139,7 @@ function panelPets() {
         const info = petInfo(v), it = itemOf('pet', v), row = el('div', 'row petrow notyet');
         row.appendChild(petCanvas(v, 2));
         const a = it.src === 'ach' && ACHIEVEMENTS.find((x) => x.id === it.ach);
-        row.appendChild(el('div', 'info', `<b>${info.name}</b><small class="rarity ${info.rarity}">${rarityName(v)}</small><small>${a ? achText(a) : 'In the Store'}</small>`));
+        row.appendChild(el('div', 'info', `<b>${info.name}</b><small class="rarity ${info.rarity}">${rarityName(v)}</small><small>${a ? achText(a) : it.src === 'farm' ? `Reach farm ${it.farm + 1} to unlock this.` : 'In the Store'}</small>`));
         if (it.src === 'iap') {
           const b = el('button', 'buy', priceOf(it));
           b.onclick = () => { togglePets(false); openStore('pet', v); };

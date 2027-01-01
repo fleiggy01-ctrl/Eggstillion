@@ -1110,7 +1110,6 @@ export const LANG_JA = {
   "Pets: skills, names and Fox Watch": "ペット: スキル、名前、キツネ見張り",
   "Play Fox Watch": "キツネ見張りで遊ぶ",
   "Legendary pet": "レジェンドペット",
-  "No pet yet. Pick one to wear below: a kitten and a puppy come from achievements, and rare and legendary pets are in the Store.": "まだペットがいません。下から選んでね: 子ネコと子イヌは実績でもらえ、レアとレジェンドのペットはストアにいます。",
   "Wear a pet first: it helps you chase the foxes and gets the XP.": "まずペットをつけてね: キツネを追いはらうのを手伝って、XPをもらいます。",
   "Foxes are sneaking around the coops! Tap them to shoo them away for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the foxes run off with {3} hens, and {4} XP for {5} points or more.": "キツネが小屋のまわりをうろついています! {0}秒のあいだタップして追いはらってね。今日あと{1}回XPがもらえます: 最後まで遊ぶと{2} XP、めんどりを{3}羽取られたら半分、{5}点以上なら{4} XP。",
   "Warm Fur": "ぬくぬく毛皮",
@@ -1195,6 +1194,7 @@ export const LANG_JA = {
   "Other players will see it once online Collectives launch. The first name is free.": "オンラインコレクティブが始まると、ほかのプレイヤーにも見えます。最初の名前は無料です。",
   "Pick your Collective name, name your pet, and report unkind names.": "コレクティブの名前を決めて、ペットに名前をつけて、意地悪な名前を通報しよう。",
   "Get a pet first": "まずペットをむかえよう",
+  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and legendary pets are in the Store.": "まだペットがいません。子ネコは農場2で、子イヌは実績でもらえます。レアとレジェンドのペットはストアにいます。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
