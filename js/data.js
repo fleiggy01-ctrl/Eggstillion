@@ -157,6 +157,7 @@ export const SLOTS = [
   { id: 'hat',     label: 'Hats',     icon: '🎩' },
   { id: 'costume', label: 'Costumes', icon: '🧥' },
   { id: 'acc',     label: 'Accessories', icon: '🕶' },
+  { id: 'pet',     label: 'Pets',     icon: '🐾' },
   { id: 'theme',   label: 'Farm Themes', icon: '🏞' },
 ];
 export const FEATHERS = [
@@ -190,6 +191,10 @@ export const HATS = [
   { id: 'wizard', name: 'Wizard Hat',   icon: '🧙' },
   { id: 'viking', name: 'Viking Helm', icon: '⚔️' },
   { id: 'crown',  name: 'Golden Crown',icon: '👑' },
+  // pieces of full costumes (Store > Costumes, A$4.99 a set)
+  { id: 'spacehelm',   name: 'Space Helmet',      icon: '' },
+  { id: 'firehelm',    name: 'Firefighter Helmet', icon: '' },
+  { id: 'strawfloppy', name: 'Floppy Straw Hat',  icon: '' },
 ];
 export const COSTUMES = [
   { id: 'none',    name: 'Just feathers',   icon: '🚫' },
@@ -201,6 +206,11 @@ export const COSTUMES = [
   { id: 'cape',    name: 'Hero Cape',      icon: '🦸' },
   { id: 'pirate',  name: 'Pirate Coat',   icon: '🦜' },
   { id: 'armor',   name: 'Knight Armor',  icon: '🛡️' },
+  // pieces of full costumes (Store > Costumes, A$4.99 a set)
+  { id: 'spacesuit', name: 'Space Suit',      icon: '' },
+  { id: 'herosuit',  name: 'Superhero Suit',  icon: '' },
+  { id: 'firecoat',  name: 'Firefighter Coat', icon: '' },
+  { id: 'burlap',    name: 'Scarecrow Burlap', icon: '' },
 ];
 export const ACCS = [
   { id: 'none',     name: 'Nothing',        icon: '🚫' },
@@ -211,6 +221,19 @@ export const ACCS = [
   { id: 'monocle',  name: 'Monocle',       icon: '🧐' },
   { id: 'phones',   name: 'Headphones',    icon: '🎧' },
   { id: 'medal',    name: 'Gold Medal',    icon: '🥇' },
+  // pieces of full costumes (Store > Costumes, A$4.99 a set)
+  { id: 'heromask', name: 'Hero Mask',     icon: '' },
+  { id: 'strawtuft', name: 'Straw Tufts',  icon: '' },
+];
+// Pets sit beside the rooster. A kitten and a puppy are earned with achievements; the others are in the Store.
+export const PETS = [
+  { id: 'none',     name: 'No pet',   icon: '' },
+  { id: 'kitten',   name: 'Kitten',   icon: '' },
+  { id: 'puppy',    name: 'Puppy',    icon: '' },
+  { id: 'parrot',   name: 'Parrot',   icon: '' },
+  { id: 'bunny',    name: 'Bunny',    icon: '' },
+  { id: 'hedgehog', name: 'Hedgehog', icon: '' },
+  { id: 'tortoise', name: 'Tortoise', icon: '' },
 ];
 // Themes recolour the whole farm. fx: weather or sky particles drawn on top.
 export const THEMES = [
@@ -312,7 +335,7 @@ DAILY_LOOKS.acc = tinted([['Purple Scarf', 'scarf', '#7b4fb0', '#fff'], ['Pink B
   ['Blue Bow Tie', 'bowtie', '#3b6fb5', '#1f3f7a'], ['Silver Bell', 'bell', '#b8c0c8'], ['Sunset Scarf', 'scarf', '#e8802a', '#3aa0e0']]);
 [['Bubblegum', 320, 70, 72], ['Ocean', 205, 70, 45], ['Sunflower', 48, 90, 55]].forEach(([name, h, s, l]) => DAILY_LOOKS.feather.push({ id: slug(name), name, c: hex(h, s, l), acc: hex(h + 150, s, Math.max(20, l - 12)), icon: '' }));
 DAILY_LOOKS.comb = tinted([['Teal Comb', 'single', '#1aa0a0'], ['Golden Rose Comb', 'rose', '#e8b030'], ['Silver Spiky Comb', 'spiky', '#b8c0c8']]);
-for (const [slotId, list] of Object.entries(DAILY_LOOKS)) for (const it of list) { it.src = 'daily'; it.price = slotId === 'theme' ? 499 : 299; }
+for (const [slotId, list] of Object.entries(DAILY_LOOKS)) for (const it of list) { it.src = 'daily'; it.price = slotId === 'theme' ? 499 : 149; }   // single looks A$1.49 (1 Jan)
 THEMES.push(...DAILY_LOOKS.theme); HATS.push(...DAILY_LOOKS.hat); COSTUMES.push(...DAILY_LOOKS.costume);
 ACCS.push(...DAILY_LOOKS.acc); FEATHERS.push(...DAILY_LOOKS.feather); COMBS.push(...DAILY_LOOKS.comb);
 // only in the Starter Pack (Store)
@@ -326,30 +349,41 @@ const SRC = {
   'costume:overalls': 'coops_3', 'costume:sweater': 'coops_6', 'costume:hoodie': 'farms_5', 'costume:labcoat': 'daily_30',
   'acc:glasses': 'eggs_1k', 'acc:bandana': 'gold_1', 'acc:shades': 'gold_25', 'acc:scarf': 'daily_7',
   'theme:spring': 'farms_15', 'theme:autumn': 'farms_40', 'theme:winter': 'farms_99',
-  'feather:rosy': 99, 'feather:mint': 199, 'feather:royal': 299, 'comb:spiky': 99,
-  'hat:pirate': 199, 'hat:tophat': 199, 'hat:wizard': 299, 'hat:viking': 299, 'hat:crown': 499,
-  'costume:tuxedo': 299, 'costume:cape': 299, 'costume:pirate': 399, 'costume:armor': 499,
-  'acc:monocle': 99, 'acc:phones': 199, 'acc:medal': 199,
+  // single looks A$1.49 each (1 Jan); full costumes are sets (COSTUME_SETS, A$4.99)
+  'feather:rosy': 149, 'feather:mint': 149, 'feather:royal': 149, 'comb:spiky': 149,
+  'hat:pirate': 149, 'hat:tophat': 149, 'hat:wizard': 149, 'hat:viking': 149, 'hat:crown': 149,
+  'costume:tuxedo': 149, 'costume:cape': 149, 'costume:pirate': 149, 'costume:armor': 149,
+  'acc:monocle': 149, 'acc:phones': 149, 'acc:medal': 149,
+  'pet:none': 'free', 'pet:kitten': 'hatch_100k', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
+  'hat:spacehelm': 'set', 'costume:spacesuit': 'set', 'costume:herosuit': 'set', 'acc:heromask': 'set', 'hat:firehelm': 'set', 'costume:firecoat': 'set', 'hat:strawfloppy': 'set', 'costume:burlap': 'set', 'acc:strawtuft': 'set',
   'hat:golden_straw': 'starter',
   'theme:sunset': 299, 'theme:desert': 299, 'theme:night': 399, 'theme:candy': 499,
 };
-export const ITEMS = { feather: FEATHERS, comb: COMBS, hat: HATS, costume: COSTUMES, acc: ACCS, theme: THEMES };
+export const ITEMS = { feather: FEATHERS, comb: COMBS, hat: HATS, costume: COSTUMES, acc: ACCS, pet: PETS, theme: THEMES };
 for (const [slotId, list] of Object.entries(ITEMS)) {
   for (const it of list) {
     if (it.src === 'farm') { it.product = `item_${slotId}_${it.id}`; continue; }
     if (it.src === 'daily') { it.product = `daily_${slotId}_${it.id}`; continue; }
     const s = SRC[`${slotId}:${it.id}`];
     if (s === undefined) throw new Error(`no source for ${slotId}:${it.id}`);
-    it.src = s === 'free' ? 'free' : s === 'starter' ? 'starter' : typeof s === 'number' ? 'iap' : 'ach';
+    it.src = s === 'free' ? 'free' : s === 'starter' ? 'starter' : s === 'set' ? 'set' : typeof s === 'number' ? 'iap' : 'ach';
     if (it.src === 'iap') it.price = s;
     if (it.src === 'ach') it.ach = s;
     it.product = `item_${slotId}_${it.id}`;
   }
 }
 export const itemOf = (slotId, id) => (ITEMS[slotId] || []).find((x) => x.id === id);
-export const DEFAULT_LOOK = { feather: 'classic', comb: 'single', hat: 'none', costume: 'none', acc: 'none', theme: 'meadow' };
+export const DEFAULT_LOOK = { feather: 'classic', comb: 'single', hat: 'none', costume: 'none', acc: 'none', pet: 'none', theme: 'meadow' };
 export const isFree = (slotId, id) => { const it = itemOf(slotId, id); return !!it && it.src === 'free'; };
 export const priceText = (cents) => `A$${(cents / 100).toFixed(2)}`;   // list price; Google Play shows the local price
+// Full costumes: every piece in one purchase (each piece can then be worn on its own)
+export const COSTUME_SETS = [
+  { id: 'set_astronaut', name: 'Astronaut', price: 499, grants: [['hat', 'spacehelm'], ['costume', 'spacesuit']] },
+  { id: 'set_superhero', name: 'Superhero', price: 499, grants: [['costume', 'herosuit'], ['acc', 'heromask']] },
+  { id: 'set_firefighter', name: 'Firefighter', price: 499, grants: [['hat', 'firehelm'], ['costume', 'firecoat']] },
+  { id: 'set_scarecrow', name: 'Scarecrow', price: 499, grants: [['hat', 'strawfloppy'], ['costume', 'burlap'], ['acc', 'strawtuft']] },
+];
+for (const set of COSTUME_SETS) for (const [slotId, id] of set.grants) { const it = ITEMS[slotId].find((x) => x.id === id); it.set = set.id; it.product = set.id; }
 export const PRODUCTS = Object.entries(ITEMS).flatMap(([slotId, list]) => list.filter((it) => it.src === 'iap' || it.src === 'daily').map((it) => ({ id: it.product, slot: slotId, item: it.id, price: it.price, daily: it.src === 'daily' })));
 // The daily shop (AEST days, like Spudillion's): one theme and three looks a day in a fixed rotation. Looks the player
 // already owns are skipped and the next one takes their place, so nothing is offered twice.
@@ -405,6 +439,8 @@ export const ACHIEVEMENTS = [
   { id: 'hatch_50',  name: 'Proud Parent',     stat: 'hatched', goal: 50,    reward: { slot: 'hat', id: 'party' } },
   { id: 'hatch_500', name: 'Hatchery Hero',    stat: 'hatched', goal: 500,   reward: { slot: 'hat', id: 'beanie' } },
   { id: 'hatch_5k',  name: 'Flock Master',     stat: 'hatched', goal: 5e3,   reward: { slot: 'hat', id: 'cap' } },
+  { id: 'hatch_100k', name: 'Kitten Keeper',   stat: 'hatched', goal: 1e5,   reward: { slot: 'pet', id: 'kitten' } },
+  { id: 'taps_20k', name: 'Puppy Pal',         stat: 'taps',    goal: 2e4,   reward: { slot: 'pet', id: 'puppy' } },
   { id: 'coops_3',   name: 'Growing Flock',    stat: 'maxCoops', goal: 3,    reward: { slot: 'costume', id: 'overalls' } },
   { id: 'coops_6',   name: 'Full House',       stat: 'maxCoops', goal: 6,    reward: { slot: 'costume', id: 'sweater' } },
   { id: 'farms_1',   name: 'Fresh Start',      stat: 'farms',   goal: 1,     reward: { slot: 'comb', id: 'rose' } },

@@ -1,6 +1,6 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
-  MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
+  MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
   farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS as REWARDS,
 } from './data.js';
 import {
@@ -735,6 +735,25 @@ export function openStore(slotId, itemId) {
   if (current) closeSheet();
   openTab('store');
 }
+const ownsSet = (set) => set.grants.every(([sl, id]) => owns(sl, id));
+// A full costume in the Store: the rooster wearing every piece, and one purchase for all of them.
+function setRow(set, refresh) {
+  const row = el('div', 'row');
+  const look = { ...G.s.look }; for (const [sl, id] of set.grants) look[sl] = id;
+  row.appendChild(roosterCanvas(look, 2, null, 24, 30)); row.lastChild.className = 'pv';
+  row.appendChild(el('div', 'info', `<b>${set.name} costume</b><small class="st"></small>`));
+  const btn = el('button', 'buy', '');
+  row.appendChild(btn);
+  const wear = () => { for (const [sl, id] of set.grants) equip(sl, id); };
+  btn.onclick = async () => {
+    if (ownsSet(set)) { wear(); sfx.cluck(); save(); refresh(); return; }
+    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    const r = await buyProduct(set);
+    if (r.ok) { wear(); sfx.unlock(); toast('Your new costume is ready to wear!'); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  return { row, btn, st: row.querySelector('.st') };
+}
 function storeRow(slotId, it, refresh) {
   const row = el('div', 'row');
   row.dataset.item = `${slotId}:${it.id}`;
@@ -957,9 +976,9 @@ function panelStore() {
     privacy.onclick = async () => { if (!(await adPrivacyOptions())) toast('No ad privacy choices are needed where you are.'); };
     root.appendChild(privacy);
   }
-  let rows = [], packs = [], adUpdate = null, extra = [];
+  let rows = [], packs = [], sets = [], adUpdate = null, extra = [];
   const draw = () => {
-    list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; adUpdate = null; extra = [];
+    list.innerHTML = ''; tabs.innerHTML = ''; rows = []; packs = []; sets = []; adUpdate = null; extra = [];
     [{ id: 'coins', label: 'Coins' }, { id: 'today', label: 'Today' }, ...SLOTS].forEach((sl) => {
       const b = el('button', 'chip' + (sl.id === storeSlot ? ' on' : ''), sl.label);
       b.onclick = () => { if (storeSlot !== sl.id) buzz('tick'); storeSlot = sl.id; draw(); fadeIn(list); };
@@ -993,6 +1012,12 @@ function panelStore() {
         list.appendChild(r.row);
       });
     } else {
+      if (storeSlot === 'costume') {
+        // full costumes: every piece in one purchase
+        list.appendChild(el('div', 'branch', 'Full costumes'));
+        COSTUME_SETS.forEach((set) => { const r = setRow(set, () => { draw(); }); sets.push({ set, ...r }); list.appendChild(r.row); });
+        list.appendChild(el('div', 'branch', 'Single pieces'));
+      }
       ITEMS[storeSlot].filter((it) => it.src === 'iap').forEach((it) => {
         const r = storeRow(storeSlot, it, () => { draw(); });
         rows.push({ it, ...r });
@@ -1013,6 +1038,13 @@ function panelStore() {
       btn.className = 'buy coin' + (!shop.available ? ' no' : '');
       btn.innerHTML = `Buy<small>${priceOf({ id: o.id, price: o.price })}</small>`;
       offer.textContent = o.discounted ? `First purchase 10% off (normally ${priceOf({ id: p.id, price: p.price })})` : 'Spend them in the Skills tab';
+    });
+    sets.forEach(({ set, row, btn, st }) => {
+      const own = ownsSet(set), on = set.grants.every(([sl, id]) => G.s.look[sl] === id);
+      row.classList.toggle('equipped', on);
+      st.textContent = set.grants.map(([sl, id]) => t(itemOf(sl, id).name)).join(' · ');
+      btn.className = 'buy' + (on ? ' on' : own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
+      btn.innerHTML = on ? 'Wearing' : own ? 'Wear all' : `Buy<small>${priceOf(set)}</small>`;
     });
     rows.forEach(({ it, slot, row, btn, st }) => {
       const sl = slot || storeSlot, own = owns(sl, it.id), on = G.s.look[sl] === it.id;
@@ -1128,13 +1160,14 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
     ITEMS[sl.id].forEach((it) => {
       const own = owns(sl.id, it.id);
       if (!own && first) return;
-      const how = it.src === 'co' ? `${it.wins} Collective wins` : it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
+      const how = it.src === 'co' ? `${it.wins} Collective wins` : it.src === 'set' ? 'Full costume' : it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
       const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${how}</small>`);
       if (own) {
         b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
         b.classList.toggle('on', G.s.look[sl.id] === it.id);
         btns.push({ b, it });
       } else if (it.src === 'iap') b.onclick = () => openStore(sl.id, it.id);
+      else if (it.src === 'set') b.onclick = () => openStore('costume');
       else if (it.src === 'daily') b.onclick = () => openStore('today');
       else if (it.src === 'starter') b.onclick = () => openStore('coins');
       else if (it.src === 'farm') b.onclick = () => toast(`Buy farm ${it.farm + 1} (the ${farmName(it.farm)}) to unlock ${it.name}.`);
@@ -1546,7 +1579,7 @@ function panelCollection() {
   const all = SLOTS.flatMap((sl) => ITEMS[sl.id].map((it) => [sl.id, it]));
   const have = all.filter(([sl, it]) => owns(sl, it.id)).length;
   root.appendChild(el('div', 'note', `You have ${have} of ${all.length} looks. Farms, achievements and the Store unlock the rest.`));
-  const how = (sl, it) => (it.src === 'co' ? `Win ${it.wins} Collective weeks` : it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
+  const how = (sl, it) => (it.src === 'co' ? `Win ${it.wins} Collective weeks` : it.src === 'set' ? 'Full costume in the Store' : it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
   for (const sl of SLOTS) {
     const list = ITEMS[sl.id], n = list.filter((it) => owns(sl.id, it.id)).length;
     const box = el('div', 'row book');
@@ -1559,7 +1592,7 @@ function panelCollection() {
   }
   return { el: root };
 }
-const WARDROBE = { rooster: ['feather', 'comb'], clothes: ['hat', 'costume', 'acc'], themes: ['theme'] };
+const WARDROBE = { rooster: ['feather', 'comb', 'pet'], clothes: ['hat', 'costume', 'acc'], themes: ['theme'] };
 function panelWardrobe(view = 'rooster') {
   const root = el('div');
   root.appendChild(buildCustomiser({ only: WARDROBE[view] || WARDROBE.rooster }));

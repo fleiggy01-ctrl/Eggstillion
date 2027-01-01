@@ -2,9 +2,9 @@
 // tools/play-products.mjs (creates the products in Google Play).
 // type: 'consumable' (coin packs, Egg Jar: can be bought again) or 'non-consumable' (kept forever).
 // title is at most 55 characters and description at most 200 (Google Play's limits).
-import { PRODUCTS, COIN_PACKS, firstId, itemOf, STARTER, JAR, SLOTS, PRO } from '../js/data.js';
+import { PRODUCTS, COSTUME_SETS, COIN_PACKS, firstId, itemOf, STARTER, JAR, SLOTS, PRO } from '../js/data.js';
 
-const slotLabel = (slot) => ({ feather: 'Feathers', comb: 'Comb', hat: 'Hat', costume: 'Costume', acc: 'Accessory', theme: 'Farm theme' }[slot] || (SLOTS.find((s) => s.id === slot) || {}).label || slot);
+const slotLabel = (slot) => ({ feather: 'Feathers', comb: 'Comb', hat: 'Hat', costume: 'Costume', acc: 'Accessory', pet: 'Pet', theme: 'Farm theme' }[slot] || (SLOTS.find((s) => s.id === slot) || {}).label || slot);
 
 export function catalogue() {
   const out = [];
@@ -22,6 +22,10 @@ export function catalogue() {
   out.push({ id: PRO.id, type: 'non-consumable', cents: PRO.price, title: 'Pro Farmer',
     description: 'Ad rewards straight away without watching the ad (the same daily limit), and time away earns double. One-time purchase.',
     gives: 'Pro Farmer: ad rewards without the ads, double earnings while away' });
+  for (const set of COSTUME_SETS) {
+    const parts = set.grants.map(([slot, id]) => itemOf(slot, id).name);
+    out.push({ id: set.id, type: 'non-consumable', cents: set.price, title: `${set.name} costume`, description: `Full ${set.name} costume for your rooster: ${parts.join(', ')}. Wear the pieces together or on their own.`, gives: `${set.name} costume: ${parts.join(', ')}` });
+  }
   for (const p of PRODUCTS) {
     const name = itemOf(p.slot, p.item).name;
     out.push({ id: p.id, type: 'non-consumable', cents: p.price, title: name,
