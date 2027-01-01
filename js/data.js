@@ -825,16 +825,16 @@ export const SHOW = {
   sets: 13,                                             // season looks repeat after 13 seasons (one year)
 };
 export const SHOW_BASE_KEYS = ['taps', 'eggs', 'hatch', 'buy', 'golden'];   // counted by dailyAdd
-// Weekly task kinds (goals halved on 2 Jan at the owner's request; odd numbers round up). text(n) reuses the daily challenge wording where there is one. target(coopsOwned - 1, farms) sizes it for the player.
+// Weekly task kinds (goals halved on 2 Jan at the owner's request, odd numbers rounded up; then 250 coop taps and 15 Fox Watch games, as the owner asked). text(n) reuses the daily challenge wording where there is one. target(coopsOwned - 1, farms) sizes it for the player.
 export const SHOW_TASKS = {
-  taps:   { text: (n) => `Tap coops to collect ${n} times`, target: () => 175 },
+  taps:   { text: (n) => `Tap coops to collect ${n} times`, target: () => 250 },
   eggs:   { text: (n) => `Collect ${n} eggs`,               target: (c, f) => Math.ceil(3.5 * Math.round(60 * Math.pow(2.2, c) * (1 + f))) },
   hatch:  { text: (n) => `Hatch ${n} chickens`,             target: (c) => 75 + 25 * c },
   buy:    { text: (n) => `Buy ${n} upgrades`,               target: () => 15 },
   golden: { text: (n) => `Find ${n} golden eggs`,           target: () => 2 },
   daily:  { text: (n) => `Claim ${n} daily challenges`,     target: () => 4 },
   gift:   { text: (n) => `Open the daily gift ${n} times`,  target: () => 3 },
-  mini:   { text: (n) => `Finish ${n} Fox Watch games`,     target: () => 3 },
+  mini:   { text: (n) => `Finish ${n} Fox Watch games`,     target: () => 15 },
   play:   { text: (n) => `Play for ${n} minutes`,           target: () => 23 },
 };
 // Ten weekly themes in turn, three tasks each (easy, medium, hard). Everything here is something the game already counts.
