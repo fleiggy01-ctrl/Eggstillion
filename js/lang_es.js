@@ -997,6 +997,9 @@ export const LANG_ES = {
   "Farm on the Collective farm for {0} more minutes this week to share the prize.": "Juega {0} minutos más en la granja colectiva esta semana para compartir el premio.",
   "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "Jugaste menos de {0} minutos en la granja colectiva, así que esta vez no hay Mejora de ADN para ti. ¡Ayuda esta semana para compartir la próxima!",
   "Golden egg! You found today's {0} golden-egg coins, so golden eggs pay {1} minutes of earnings until tomorrow.": "¡Huevo dorado! Ya encontraste las {0} monedas de huevos dorados de hoy, así que hasta mañana los huevos dorados dan {1} minutos de ganancias.",
+  "New farm started": "Nueva granja iniciada",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.": "No se pudo leer tu partida y no había copia de seguridad, así que empezó una granja nueva. Si usas el guardado en la nube, inicia sesión en Google Play Juegos en Ajustes para recuperar tu granja.",
+  "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "El juego no pudo guardar. Puede que el almacenamiento del teléfono esté lleno: libera algo de espacio para conservar tu granja.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {

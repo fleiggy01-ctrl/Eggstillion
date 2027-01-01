@@ -209,6 +209,11 @@ fresh(); assert.equal(G.s.tut, 0);
   fresh(); assert.equal(decide(parseCloud(JSON.stringify({ save: cloudSave })), false), 'restore');
   G.s.total = 100; G.s.hatched = 5; assert.equal(decide(parseCloud(JSON.stringify({ save: cloudSave })), true), 'ask');
   G.s.total = 9999; assert.equal(decide(parseCloud(JSON.stringify({ save: cloudSave })), true), 'keep');
+  { const Cl = await import('../js/cloud.js');
+    assert.ok(Cl.progressOf({ farms: 5, total: 1 }) > Cl.progressOf({ farms: 4, total: 1e40 }), 'a farm beats eggs');
+    assert.ok(Cl.progressOf({ farms: 4, total: 1e40 }) > Cl.progressOf({ farms: 4, total: 1e39 }), 'huge totals still compare');
+    assert.equal(Cl.progressOf({ farms: 90, total: 5, co: { active: true, other: { farms: 3 } } }), Cl.progressOf({ farms: 3, total: 5 }), 'the Collective farm does not count');
+    assert.ok(Cl.progressOf({ farms: 1e6, total: 1e300 }) < 2 ** 53, 'fits in Play Games progress'); }
   assert.equal(parseCloud('nonsense'), null);
 }
 // extras: cash boost, welcome-back double, calendar, Egg Jar, Starter Pack, balloon
@@ -395,6 +400,11 @@ fresh(); assert.equal(G.s.tut, 0);
     assert.ok(p.bonus === 0 ? b < 1 : Math.abs(b - p.bonus) < 1, `${p.id} bonus ${p.bonus}% (really ${b.toFixed(1)}%)`);
     if (p.price >= 299) { assert.ok(rate >= last, `${p.id} gives at least as much per dollar as smaller packs`); last = rate; }
     assert.equal(p.first, Math.floor(p.price * 0.9), `${p.id} first purchase is 10% off`); } }
+// a damaged list of daily challenges is dropped on load instead of stopping the game
+{ const store = {}; globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
+  fresh(); const bad = JSON.parse(JSON.stringify(G.s)); bad.daily = { day: 'x', tasks: 'oops', streak: -3 }; store[D.SAVE_KEY || 'eggstillion_save_v1'] = JSON.stringify(bad);
+  load(); assert.ok(Array.isArray(G.s.daily.tasks) && G.s.daily.streak === 0, 'damaged challenges are reset'); ensureDaily(); assert.equal(G.s.daily.tasks.length, 3);
+  delete globalThis.localStorage; }
 console.log('rules OK');
 
 // ---- economy bot ----

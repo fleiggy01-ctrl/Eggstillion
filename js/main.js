@@ -143,6 +143,7 @@ function popEggs(x, y, n, gold) {
 
 // ---------- events from the rules layer ----------
 on((type, d) => {
+  if (type === 'savefail') { toast("The game could not save. Your phone's storage may be full: free up some space so your farm is kept."); return; }
   if (type === 'hatch') {
     crowT = 0.5;
     if (!G.visit) sfx.crow();
@@ -558,6 +559,7 @@ function startGame() {
   } else { tt.classList.add('hide'); stopTitle(); }
   releaseModals();
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
+  if (G.saveLost) modal(`<h3>New farm started</h3><p>Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.</p>`, 'OK');
   whatsNew();
   // daily gift: offer it once a day, but not during the guided start
   if (calReady() && !tutorialActive() && G.s.giftOffered !== today()) {

@@ -232,11 +232,14 @@ export function visitState(m) {
   s.coops = s.coops.map((c, i) => (i < owned ? { own: true, cap: Math.min(30, 4 + Math.floor(lv / 3) + Math.floor(r() * 4)), speed: Math.min(30, 3 + Math.floor(lv / 4)), chickens: 0, eggs: Math.floor(r() * 20), acc: 0 } : c));
   s.ach = G.s.ach; s.co = null; s.dna = {};
   const keepS = G.s, keepSt = G.st;
-  G.s = s; G.st = {};
-  recalc();
-  s.coops.forEach((c, i) => { if (c.own) c.chickens = Math.floor(G.st.coop[i].cap * (0.5 + 0.5 * r())); });
-  recalc();
-  const st = G.st;
-  G.s = keepS; G.st = keepSt;
+  let st;
+  // the player's own save always comes back, even if building the visit fails
+  try {
+    G.s = s; G.st = {};
+    recalc();
+    s.coops.forEach((c, i) => { if (c.own) c.chickens = Math.floor(G.st.coop[i].cap * (0.5 + 0.5 * r())); });
+    recalc();
+    st = G.st;
+  } finally { G.s = keepS; G.st = keepSt; recalc(); }
   return { s, st, member: m };
 }

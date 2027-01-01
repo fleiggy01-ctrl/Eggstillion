@@ -123,7 +123,8 @@ function showNextModal() {
   card.scrollTop = 0;
   modalBack = null; modalX = null;
   $('modalx').hidden = false;
-  modalQueue.shift()(card, closeModal);
+  // a popup that fails to build must not block every popup after it
+  try { modalQueue.shift()(card, closeModal); } catch (e) { console.error(e); modalOpen = false; card.innerHTML = ''; setTimeout(showNextModal, 0); return; }
   liftTitle(card);
   // default back and X: a popup with one main button presses it (OK, Great); otherwise it just closes
   const one = () => { const bs = card.querySelectorAll('.big'); if (bs.length === 1) bs[0].click(); else closeModal(); };

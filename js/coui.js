@@ -85,7 +85,7 @@ export function coTick(now = Date.now()) {
 // ---------- the panel ----------
 function render(force) {
   const p = $('copanel'), now = Date.now();
-  const key = !coUnlocked() ? 'locked' : !inCollective() ? 'join' : 'in';
+  const key = inCollective() ? 'in' : !coUnlocked() ? 'locked' : 'join';   // members always see their group (also after Reset all progress)
   // what's on screen, rounded the way it is shown: only rebuild when it would look different
   const c = G.s.co, look = key !== 'in' ? '' : [fmt(groupEggs(now)), fmt(c.eggs), daysLeft(weekLeft(now)), onCoFarm(), c.gifts.frenzy, c.gifts.crate, Math.ceil(frenzyLeft(now) / 60), c.picks, G.s.coWins,
     members(now).map((m) => m.id + fmt(counted(memberEggs(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.farms : c.other.farms, Math.ceil((CO.minPlay - (c.playT || 0)) / 60)].join('|');
