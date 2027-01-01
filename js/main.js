@@ -23,7 +23,7 @@ import { dayPhase, houseLights, drawDayNight } from './daynight.js';
 
 const $ = (id) => document.getElementById(id);
 import { initCollective, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js';
-import { initPets, miniActive, stepMini, tapMini, drawMini } from './petui.js';
+import { initPets, miniActive, stepMini, tapMini, drawMini, petPanelOpen, togglePets } from './petui.js';
 import { myName } from './collective.js';
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
@@ -204,7 +204,7 @@ on((type, d) => {
     sfx.unlock(); save();
     // a gold trophy card slides down from the top; tap it to see the achievements
     const r = d.a.reward;
-    const what = [r.coins ? `+${r.coins} coins` : '', r.slot ? `New look: ${itemOf(r.slot, r.id).name}` : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(d.a))}` : ''].filter(Boolean).join(' · ');
+    const what = [r.coins ? `+${r.coins} coins` : '', r.slot === 'pet' ? `New pet: ${itemOf(r.slot, r.id).name}! Tap the paw button to meet it.` : r.slot ? `New look: ${itemOf(r.slot, r.id).name}` : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(d.a))}` : ''].filter(Boolean).join(' · ');
     trophy(d.a.name, what, () => openTab('me', { view: r.tech ? 'coops' : 'ach' }));
   } else if (type === 'daily') {
     if (!tutorialActive() && G.s.hatched > 0) toast('New daily challenges are ready!'); // not on a brand-new farm
@@ -672,6 +672,7 @@ initNative({
     if (!$('modal').hidden) return backPressed();
     if (endVisit()) return true;
     if (coPanelOpen()) { toggleCo(false); return true; }
+    if (petPanelOpen()) { togglePets(false); return true; }
     return backPressed();
   },
   onPause: () => { save(); uploadNow(); suspendAudio(); remind(); },

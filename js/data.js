@@ -1,5 +1,5 @@
 // Static game data: layout, economy formulas, cosmetics, farms and daily challenge templates.
-import { rng } from './util.js';
+import { rng, aest, aestMidnight, easterDate } from './util.js';
 
 export const GAME = {
   name: 'Eggstillion',
@@ -24,8 +24,9 @@ export const WHATS_NEW = [
     ['me', 'My stats: see your farming life in the Me tab.'],
   ] },
   { build: 2, items: [
-    ['paw', 'Pets! Play Fox Watch (Me > Rooster > Pets) to level your pet up and learn pet skills.'],
+    ['paw', 'Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.'],
     ['star', 'Four legendary pets to earn late in the game, or find in the Store.'],
+    ['store', 'Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.'],
     ['flock', 'Pick the name other players see, name your pet, and report unkind names.'],
     ['skills', 'Three new Legend skills with no level cap in the Skill Tree.'],
   ] },
@@ -388,6 +389,25 @@ DAILY_LOOKS.comb = tinted([['Teal Comb', 'single', '#1aa0a0'], ['Golden Rose Com
 for (const [slotId, list] of Object.entries(DAILY_LOOKS)) for (const it of list) { it.src = 'daily'; it.price = slotId === 'theme' ? 499 : 149; }   // single looks A$1.49 (1 Jan)
 THEMES.push(...DAILY_LOOKS.theme); HATS.push(...DAILY_LOOKS.hat); COSTUMES.push(...DAILY_LOOKS.costume);
 ACCS.push(...DAILY_LOOKS.acc); FEATHERS.push(...DAILY_LOOKS.feather); COMBS.push(...DAILY_LOOKS.comb);
+// ---- Seasonal packs (2 Jan): a farm theme, a three-piece outfit and a legendary pet, on sale around each holiday ----
+// (Tinted versions of existing drawings. The pieces come only in their pack; the pet is also sold on its own.)
+const SEASON_LOOKS = {
+  christmas: { theme: makeTheme('Christmas Farm', 0, 'grey', 'snow'), hat: ['Festive Beanie', 'beanie', '#d0301f', '#ffffff'], costume: ['Christmas Sweater', 'sweater', '#c0392b'], acc: ['Jingle Bells', 'bell', '#2e8b57'], pet: 'pegasus' },
+  easter: { theme: makeTheme('Easter Farm', 300, 'day', 'petals'), hat: ['Pastel Bunny Ears', 'bunny', '#ffd8ec'], costume: ['Spring Overalls', 'overalls', '#8ad0f0'], acc: ['Easter Bow Tie', 'bowtie', '#ffb0d0', '#e87aa8'], pet: 'unicorn' },
+  halloween: { theme: makeTheme('Halloween Farm', 28, 'dusk', 'leaves'), hat: ['Witch Hat', 'wizard', '#2a2a34'], costume: ['Spooky Cape', 'cape', '#5a2a80'], acc: ['Pumpkin Scarf', 'scarf', '#e8802a', '#2a2a34'], pet: 'dragon' },
+  summer: { theme: makeTheme('Summer Beach Farm', 50, 'day', 'none'), hat: ['Beach Straw Hat', 'straw', '#f0d890', '#3aa0e0'], costume: ['Beach Shirt', 'hoodie', '#40c0c0'], acc: ['Summer Shades', 'glasses', '#ff6aa8'], pet: 'phoenix' },
+};
+for (const [season, L] of Object.entries(SEASON_LOOKS)) {
+  const set = `season_${season}`;
+  L.theme.src = 'season'; L.theme.set = set; THEMES.push(L.theme);
+  L.items = { theme: L.theme.id };
+  for (const slotId of ['hat', 'costume', 'acc']) {
+    const [name, kind, a, b] = L[slotId];
+    const it = { id: slug(name), name, kind, tint: { a, b }, icon: '', src: 'season', set };
+    ({ hat: HATS, costume: COSTUMES, acc: ACCS })[slotId].push(it);
+    L.items[slotId] = it.id;
+  }
+}
 // only in the Starter Pack (Store)
 HATS.push({ id: 'golden_straw', name: 'Golden Straw Hat', kind: 'straw', tint: { a: '#ffd84a', b: '#c0392b' }, icon: '' });
 // How each cosmetic is obtained: 'free' (everyone has it), an achievement id, or a price in US cents for an
@@ -415,6 +435,7 @@ for (const [slotId, list] of Object.entries(ITEMS)) {
   for (const it of list) {
     if (it.src === 'farm') { it.product = `item_${slotId}_${it.id}`; continue; }
     if (it.src === 'daily') { it.product = `daily_${slotId}_${it.id}`; continue; }
+    if (it.src === 'season') { it.product = it.set; continue; }
     const s = SRC[`${slotId}:${it.id}`];
     if (s === undefined) throw new Error(`no source for ${slotId}:${it.id}`);
     it.src = s === 'free' ? 'free' : s === 'starter' ? 'starter' : s === 'set' ? 'set' : typeof s === 'number' ? 'iap' : 'ach';
@@ -435,6 +456,27 @@ export const COSTUME_SETS = [
   { id: 'set_scarecrow', name: 'Scarecrow', price: 499, grants: [['hat', 'strawfloppy'], ['costume', 'burlap'], ['acc', 'strawtuft']] },
 ];
 for (const set of COSTUME_SETS) for (const [slotId, id] of set.grants) { const it = ITEMS[slotId].find((x) => x.id === id); it.set = set.id; it.product = set.id; }
+// Seasonal packs A$8.99: a theme, a hat, a costume, an accessory and a legendary pet. On sale (AEST) from 14 days before
+// the holiday until the end of the day after it, every year, like Spudillion's. The same pets as Spudillion's packs.
+export const SEASON_PACKS = Object.entries(SEASON_LOOKS).map(([season, L]) => ({
+  id: `season_${season}`, season, name: { christmas: 'Christmas', easter: 'Easter', halloween: 'Halloween', summer: 'Summer' }[season], price: 899,
+  grants: [['theme', L.items.theme], ['hat', L.items.hat], ['costume', L.items.costume], ['acc', L.items.acc], ['pet', L.pet]],
+}));
+const SEASON_DAYS = {
+  christmas: (y) => [aestMidnight(y, 12, 11), aestMidnight(y, 12, 26)],
+  halloween: (y) => [aestMidnight(y, 10, 17), aestMidnight(y, 11, 1)],
+  summer: (y) => [aestMidnight(y, 11, 17), aestMidnight(y + 1, 1, 1)],   // Australian summer, into the new year
+  easter: (y) => { const [m, d] = easterDate(y); return [aestMidnight(y, m, d - 14), aestMidnight(y, m, d + 2)]; },   // to the end of Easter Monday
+};
+// The sale window open at `now`, or the next one: { start, end } in ms
+export function seasonWindow(season, now = Date.now()) {
+  const f = SEASON_DAYS[season], y = aest(now).y;
+  for (const yy of [y - 1, y, y + 1]) { const [start, end] = f(yy); if (now < end) return { start, end }; }
+  return null;
+}
+export const seasonOnSale = (pack, now = Date.now()) => { const w = seasonWindow(pack.season, now); return !!w && now >= w.start && now < w.end; };
+// the full costumes and the seasonal packs: one purchase, several looks
+export const BUNDLES = [...COSTUME_SETS, ...SEASON_PACKS];
 export const PRODUCTS = Object.entries(ITEMS).flatMap(([slotId, list]) => list.filter((it) => it.src === 'iap' || it.src === 'daily').map((it) => ({ id: it.product, slot: slotId, item: it.id, price: it.price, daily: it.src === 'daily' })));
 // The daily shop (AEST days, like Spudillion's): one theme and three looks a day in a fixed rotation. Looks the player
 // already owns are skipped and the next one takes their place, so nothing is offered twice.

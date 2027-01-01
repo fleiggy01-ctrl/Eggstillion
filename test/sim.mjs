@@ -93,7 +93,7 @@ assert.ok(buyFarm());
 assert.equal(G.s.farms, 1); assert.equal(ownedCount(), 1); assert.ok(G.s.coins > 0);
 assert.ok(G.st.valueMult > 1, 'farm bonus');
 // cosmetics: every item has exactly one source; achievements and purchases unlock them
-for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap', 'farm', 'starter', 'daily', 'co', 'set'].includes(it.src), `${slot}:${it.id} source`);
+for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap', 'farm', 'starter', 'daily', 'co', 'set', 'season'].includes(it.src), `${slot}:${it.id} source`);
 for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'set')) assert.ok(D.COSTUME_SETS.some((st) => st.id === it.set && st.grants.some(([, id]) => id === it.id)), `full costume for ${it.id}`);
 for (const st of D.COSTUME_SETS) assert.ok(st.price === 499 && st.grants.length >= 2, `${st.id}: A$4.99, two or more pieces`);
 for (const p of D.PRODUCTS) assert.ok(p.slot === 'theme' ? true : D.LEGEND_PETS.some((lp) => p.item === lp.id && p.slot === 'pet') ? p.price === 299 : p.price === 149, `${p.id}: single looks are A$1.49, legendary pets A$2.99`);
