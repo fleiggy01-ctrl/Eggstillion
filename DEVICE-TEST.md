@@ -120,3 +120,6 @@ Send Kiro anything that looks wrong, with the phone model.
 ## Pet art and wandering (2 Jan)
 - [ ] Pets are drawn with twice the pixels (16x14). Check the Fox Cub, Panda, Red Panda, Pegasus and Unicorn in the Pets menu.
 - [ ] The worn pet wanders the open grass on its own, stops now and then, and hops with a heart when tapped. It no longer walks glued to the rooster.
+
+## Pets stay (2 Jan)
+- [ ] Pets stay unlocked for good once unlocked (an earned legendary pet too), also after Reset all progress. Bought full costumes and seasonal packs are kept after a reset as well.

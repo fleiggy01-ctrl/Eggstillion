@@ -4,7 +4,7 @@ import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, curr
 import { gameNames } from './names.js';
 import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
-  ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
+  keepPets, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
 } from './state.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, drawPetAt, ico } from './sprites.js';
 import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice, techOf, techLvlOf } from './ui.js';
@@ -633,6 +633,8 @@ function boot() {
   initTabs();
   initCollective();
   initPets();
+  // pets stay unlocked for good once unlocked; a newly earned legendary pet is announced
+  setInterval(() => { for (const id of keepPets()) { toast(`New pet: ${itemOf('pet', id).name}! Tap the paw button to meet it.`); sfx.unlock(); save(); } }, 1000);
   coTick();
   setInterval(() => { if (titleEl.classList.contains('hide')) coTick(); }, 5000);
   initShop();

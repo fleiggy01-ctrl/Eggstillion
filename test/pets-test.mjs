@@ -52,7 +52,10 @@ assert.equal(C.myName(), C.publicName());
 assert.equal(S.setName('Sir Clucks').r, 'ok'); assert.equal(C.myName(), 'Sir Clucks');
 // legendary pets
 assert.equal(S.owns('pet', 'dragon'), false);
+assert.deepEqual(S.keepPets(), [], 'the first check only records');
 G.s.farms = 60; assert.ok(S.owns('pet', 'dragon'), '60 farms earn the Dragon');
+assert.deepEqual(S.keepPets(), ['dragon'], 'a new pet is announced once');
+G.s.farms = 6; assert.ok(S.owns('pet', 'dragon'), 'the Dragon stays');
 assert.equal(S.owns('pet', 'unicorn'), false);
 G.s.pets.kitten.lvl = 25; assert.ok(S.owns('pet', 'unicorn'), 'a level 25 pet earns the Unicorn');
 assert.equal(S.owns('pet', 'pegasus'), false);
@@ -81,6 +84,7 @@ S.load();
 assert.equal(G.s.pets.kitten.name, ''); assert.ok(!G.s.pets.kitten.sk.charm); assert.ok(G.s.pets.kitten.sk.guard <= 1);
 assert.equal(G.s.name, 'Rooster');
 assert.ok(G.s.reported.includes(m.id));
+S.resetSave(); assert.ok(S.owns('pet', 'dragon'), 'kept after Reset all progress'); assert.ok(S.owns('pet', 'pegasus'), 'bought pets kept too');
 // Legend skills with no cap: open with the Legend branch, get dearer slowly, and work
 {
   const k = D.SKILLS.find((x) => x.id === 'g_eggs');

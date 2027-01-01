@@ -12712,6 +12712,7 @@ function newState() {
     petGames: { day: '', n: 0 },  // Fox Watch games with XP today
     petBest: 0,               // best Fox Watch score
     reported: [],             // Collective members whose names this player reported: hidden from then on
+    petsKept: null,           // every pet unlocked so far (null until the first check)
   };
 }
 
@@ -13089,6 +13090,15 @@ function legendProgress(lp) {
   return [bestPetLevel(), e.petLevel];
 }
 const legendEarned = (lp) => { const [have, need] = legendProgress(lp); return have >= need; };
+// Pets stay unlocked once they have been unlocked (an earned legendary pet is added to what the player owns).
+// Called every second: returns the pets that are new since the last check (the first check only records).
+function keepPets() {
+  const s = G.s, first = !Array.isArray(s.petsKept);
+  if (first) s.petsKept = [];
+  const fresh = [];
+  for (const id of PET_IDS) if (!s.petsKept.includes(id) && owns('pet', id)) { s.petsKept.push(id); s.owned[`pet:${id}`] = 1; fresh.push(id); }
+  return first ? [] : fresh;
+}
 
 // ---------- pets ----------
 // Each pet has its own level. Fox Watch (foxgame.js) gives XP to the pet being worn; every level gives a pet
@@ -13173,6 +13183,7 @@ function sanitizePets() {
   s.petGames = g && typeof g === 'object' && typeof g.day === 'string' ? { day: g.day, n: Math.max(0, Math.floor(n(g.n))) } : { day: '', n: 0 };
   s.petBest = Math.max(0, Math.floor(n(s.petBest)));
   s.reported = Array.isArray(s.reported) ? s.reported.filter((x) => typeof x === 'string').slice(-200) : [];
+  s.petsKept = Array.isArray(s.petsKept) ? s.petsKept.filter((id) => PET_IDS.includes(id)) : null;
   s.bestFarms = Math.max(Math.floor(n(s.bestFarms)), s.co && s.co.active ? 0 : s.farms);
 }
 // Pays out a coin pack once per store transaction. Either the normal or the first-purchase product id works.
@@ -13588,7 +13599,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-const RESET_KEEPS = ['pets', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
+const RESET_KEEPS = ['petsKept', 'pets', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
 function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
@@ -13597,7 +13608,9 @@ function resetSave() {
   for (const k of RESET_KEEPS) if (old && old[k] !== undefined) G.s[k] = old[k];
   // owned looks: keep the bought ones and the achievement rewards
   const keep = new Set([...PRODUCTS.filter((p) => G.s.purchases[p.id]).map((p) => `${p.slot}:${p.item}`),
-    ...ACHIEVEMENTS.filter((a) => G.s.ach[a.id] && a.reward.slot).map((a) => `${a.reward.slot}:${a.reward.id}`)]);
+    ...ACHIEVEMENTS.filter((a) => G.s.ach[a.id] && a.reward.slot).map((a) => `${a.reward.slot}:${a.reward.id}`),
+    ...BUNDLES.filter((b) => G.s.purchases[b.id]).flatMap((b) => b.grants.map(([sl, id]) => `${sl}:${id}`)),   // full costumes and seasonal packs
+    ...(G.s.petsKept || []).map((id) => `pet:${id}`)]);   // pets stay once unlocked
   for (const k of Object.keys((old && old.owned) || {})) if (keep.has(k)) G.s.owned[k] = 1;
   G.s.look = { ...(old ? old.look : G.s.look) };
   techStart(G.s.coops[0]);
@@ -13605,7 +13618,7 @@ function resetSave() {
   sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoinsLeft,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,legendProgress,legendEarned,petRecord,petLevel,bestPetLevel,petPoints,wornPet,petFx,buyPetSkill,namePet,petShownName,petGamesLeft,xpForResult,awardPetXp,customName,setName,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoinsLeft,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,skillState,buySkill,statValue,checkAchievements,owns,legendProgress,legendEarned,keepPets,petRecord,petLevel,bestPetLevel,petPoints,wornPet,petFx,buyPetSkill,namePet,petShownName,petGamesLeft,xpForResult,awardPetXp,customName,setName,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
 })();
 const M_collective = (() => {
 // Collectives: 4 to 6 players share a weekly egg goal. Each plays a Collective farm that starts at level 1
@@ -18585,7 +18598,7 @@ const { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, curre
 
 const { gameNames } = M_names;
 
-const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC, } = M_state;
+const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, keepPets, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC, } = M_state;
 
 const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, drawPetAt, ico } = M_sprites;
 
@@ -19231,6 +19244,8 @@ function boot() {
   initTabs();
   initCollective();
   initPets();
+  // pets stay unlocked for good once unlocked; a newly earned legendary pet is announced
+  setInterval(() => { for (const id of keepPets()) { toast(`New pet: ${itemOf('pet', id).name}! Tap the paw button to meet it.`); sfx.unlock(); save(); } }, 1000);
   coTick();
   setInterval(() => { if (titleEl.classList.contains('hide')) coTick(); }, 5000);
   initShop();
