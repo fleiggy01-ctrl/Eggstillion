@@ -1183,6 +1183,18 @@ export const LANG_JA = {
   "Beach Shirt": "ビーチシャツ",
   "Summer Shades": "夏のサングラス",
   "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "季節パック: お祝いの時期ごとに、農場テーマ、衣装、レジェンドペット。",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.": "<0>残るもの:</0> ストアで買ったもの(見た目、フルコスチューム、季節パック、スターターパック、プロファーマー)、たまごジャーとそのレベル、実績とそのごほうび、ペット(レベル、スキルポイント、名前)とキツネ見張りのベストスコア、コレクティブ、DNAブーストとコレクティブの勝利、ニワトリの名前、設定。[i1]<2>なくなるもの:</2> お金、コイン、ニワトリ小屋、アップグレード、スキル、農場、その農場で解放された見た目。",
+  "Leave my Collective": "自分のコレクティブをぬける",
+  "This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can't be undone.": "この端末で、コレクティブからぬけます。コレクティブはまだオンラインに保存されていないので、消すものはありません。元に戻せません。",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.": "<0>残るもの:</0> この端末の農場、DNAブースト、コレクティブの勝利、コーデ。あとで新しいコレクティブに入れます。",
+  "You left your Collective.": "コレクティブをぬけました。",
+  "In your Collective you appear as": "コレクティブでの表示名:",
+  "Pick your Collective name": "コレクティブの名前を決める",
+  "This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be {0}.": "この名前はコレクティブで使われます。やさしい名前にしてください。意地悪な言葉を含む名前は使えません。オンラインコレクティブが始まると、ほかのプレイヤーにも見えて、通報できるようになります。空にすると{0}になります。",
+  "Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.": "意地悪な名前、失礼な名前、どの年齢のプレイヤーにもふさわしくない名前を通報してください。名前はこの端末ですぐに非表示になります。通報は、オンラインコレクティブが始まってから確認されます。",
+  "Other players will see it once online Collectives launch. The first name is free.": "オンラインコレクティブが始まると、ほかのプレイヤーにも見えます。最初の名前は無料です。",
+  "Pick your Collective name, name your pet, and report unkind names.": "コレクティブの名前を決めて、ペットに名前をつけて、意地悪な名前を通報しよう。",
+  "Get a pet first": "まずペットをむかえよう",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",

@@ -1183,6 +1183,18 @@ export const LANG_ES = {
   "Beach Shirt": "Camisa de playa",
   "Summer Shades": "Gafas de verano",
   "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "Paquetes de temporada: un tema de granja, un atuendo y una mascota legendaria, en cada fiesta.",
+  "<0>You keep:</0> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster's name and your settings.[i1]<2>You lose:</2> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.": "<0>Conservas:</0> lo que compraste en la Tienda (aspectos, disfraces completos, paquetes de temporada, el Pack Inicial, Granjero Pro), tu Tarro de Huevos y su nivel, los logros y sus recompensas, tus mascotas (niveles, puntos de habilidad y nombres) y tu mejor puntuación de Guardia del Zorro, tu Colectivo, los Boosts de ADN y las victorias del Colectivo, el nombre de tu gallo y tus ajustes.[i1]<2>Pierdes:</2> dinero, monedas, gallineros, mejoras, habilidades, granjas y los aspectos que esas granjas desbloquearon.",
+  "Leave my Collective": "Dejar mi Colectivo",
+  "This removes you from your Collective on this phone. Collectives are not stored online yet, so there is nothing to delete. It can't be undone.": "Esto te saca de tu Colectivo en este teléfono. Los Colectivos aún no se guardan en línea, así que no hay nada que borrar. No se puede deshacer.",
+  "<0>You keep:</0> your farms, DNA Boosts, Collective wins and outfits on this phone. You can join a new Collective later.": "<0>Conservas:</0> tus granjas, Boosts de ADN, victorias del Colectivo y atuendos en este teléfono. Más adelante puedes unirte a un nuevo Colectivo.",
+  "You left your Collective.": "Dejaste tu Colectivo.",
+  "In your Collective you appear as": "En tu Colectivo apareces como",
+  "Pick your Collective name": "Elige tu nombre en el Colectivo",
+  "This name is used in your Collective. Keep it friendly: names with unkind words are not allowed. Once online Collectives launch, other players will see it and can report it. Leave it empty to be {0}.": "Este nombre se usa en tu Colectivo. Mantenlo amable: no se permiten nombres con palabras hirientes. Cuando empiecen los Colectivos en línea, otros jugadores lo verán y podrán denunciarlo. Déjalo vacío para ser {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The names are hidden on this phone straight away. Reports will be checked once online Collectives launch.": "Denuncia nombres que sean hirientes, groseros o no aptos para jugadores de todas las edades. Los nombres se ocultan en este teléfono al instante. Las denuncias se revisarán cuando empiecen los Colectivos en línea.",
+  "Other players will see it once online Collectives launch. The first name is free.": "Otros jugadores lo verán cuando empiecen los Colectivos en línea. El primer nombre es gratis.",
+  "Pick your Collective name, name your pet, and report unkind names.": "Elige tu nombre en el Colectivo, ponle nombre a tu mascota y denuncia nombres hirientes.",
+  "Get a pet first": "Consigue primero una mascota",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
