@@ -94,6 +94,25 @@ assert.ok(G.s.reported.includes(m.id));
   const t0 = G.st.tapBonus; assert.ok(S.buySkill('g_taps')); assert.ok(Math.abs(G.st.tapBonus / t0 - 1.05) < 1e-9);
   const n0 = G.st.coop[0].eggCap; G.s.skills.g_nest = 10; S.recalc(); assert.ok(G.st.coop[0].eggCap > n0);
 }
+// Seasonal packs: A$8.99, a theme, three pieces and a legendary pet; on sale only around the holiday
+{
+  assert.equal(D.SEASON_PACKS.length, 4);
+  for (const pk of D.SEASON_PACKS) {
+    assert.equal(pk.price, 899);
+    assert.deepEqual(pk.grants.map(([sl]) => sl), ['theme', 'hat', 'costume', 'acc', 'pet']);
+    assert.equal(D.petInfo(pk.grants[4][1]).rarity, 'legendary');
+    for (const [sl, id] of pk.grants.slice(0, 4)) assert.equal(D.itemOf(sl, id).src, 'season', `${id} only in its pack`);
+  }
+  const xmas = D.SEASON_PACKS.find((p) => p.season === 'christmas');
+  assert.ok(D.seasonOnSale(xmas, new RealDate('2027-12-20T10:00:00+10:00').getTime()));
+  assert.ok(!D.seasonOnSale(xmas, new RealDate('2027-07-01T10:00:00+10:00').getTime()));
+  const easter = D.SEASON_PACKS.find((p) => p.season === 'easter');
+  assert.ok(D.seasonOnSale(easter, new RealDate('2027-03-25T10:00:00+10:00').getTime()), 'Easter 2027 is 28 March');
+  G.s = S.newState(); S.recalc();
+  assert.equal(S.owns('pet', 'pegasus'), false);
+  assert.ok(S.grantProduct('season_christmas'));
+  for (const [sl, id] of xmas.grants) assert.ok(S.owns(sl, id), `${sl}:${id} from the pack`);
+}
 // Fox Watch
 {
   const g = F.newGame([0, 1, 2, 3, 4, 5], () => 0.5);

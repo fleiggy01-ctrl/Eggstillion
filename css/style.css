@@ -445,25 +445,25 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 .row.coop .btns .buy { min-width: 0; overflow-wrap: anywhere; }
 
 /* ---------- Collective: the button at the left of the farm bar and the panel that slides down under it ---------- */
-#cobtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 0; }
-#cobtn .ico, #cobtn img { width: 20px; height: 20px; }
-#cobtn.on { border-color: var(--accent); background: #6d5030; }
-#copanel { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--panel); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; border-bottom: 0 solid var(--line); }
-#copanel.open { max-height: 100%; padding: 6px 8px 8px; border-bottom-width: 3px; }
-#copanel .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--panel); padding: 4px 0; z-index: 1; }
-#copanel .cohead b { font-size: 16px; }
-#copanel .cohead small { color: var(--dim); flex: 1; }
-#copanel .cox { margin-left: auto; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); display: grid; place-items: center; }
-#copanel .big { width: 100%; margin: 6px 0; font-size: 17px; padding: 10px; }
-#copanel .cogoal .bar { height: 22px; margin: 4px 0; }
-#copanel .cogoal .bar em { font-size: 13px; line-height: 21px; }
-#copanel .row canvas.pv { width: 36px; height: 45px; }
-#copanel .row.mine { border-color: var(--accent); }
-#copanel .who { font-weight: 800; }
-#copanel .row { padding: 4px 6px; margin-bottom: 4px; }
-#copanel .btns { display: flex; flex-direction: row; gap: 4px; flex: none; flex-wrap: nowrap; align-items: center; margin: 0; }
-#copanel .btns .buy, #copanel .row > .buy { flex: none; min-width: 0; height: auto; margin: 0; padding: 6px 8px; font-size: 12px; line-height: 1.1; }
-#copanel .chip { margin: 6px 0; }
+:is(#cobtn, #petbtn) { flex: none; width: 34px; height: 26px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 0; }
+:is(#cobtn, #petbtn) .ico, #cobtn img { width: 20px; height: 20px; }
+:is(#cobtn, #petbtn).on { border-color: var(--accent); background: #6d5030; }
+:is(#copanel, #petpanel) { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--panel); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; border-bottom: 0 solid var(--line); }
+:is(#copanel, #petpanel).open { max-height: 100%; padding: 6px 8px 8px; border-bottom-width: 3px; }
+:is(#copanel, #petpanel) .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--panel); padding: 4px 0; z-index: 1; }
+:is(#copanel, #petpanel) .cohead b { font-size: 16px; }
+:is(#copanel, #petpanel) .cohead small { color: var(--dim); flex: 1; }
+:is(#copanel, #petpanel) .cox { margin-left: auto; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); display: grid; place-items: center; }
+:is(#copanel, #petpanel) .big { width: 100%; margin: 6px 0; font-size: 17px; padding: 10px; }
+:is(#copanel, #petpanel) .cogoal .bar { height: 22px; margin: 4px 0; }
+:is(#copanel, #petpanel) .cogoal .bar em { font-size: 13px; line-height: 21px; }
+:is(#copanel, #petpanel) .row canvas.pv { width: 36px; height: 45px; }
+:is(#copanel, #petpanel) .row.mine { border-color: var(--accent); }
+:is(#copanel, #petpanel) .who { font-weight: 800; }
+:is(#copanel, #petpanel) .row { padding: 4px 6px; margin-bottom: 4px; }
+:is(#copanel, #petpanel) .btns { display: flex; flex-direction: row; gap: 4px; flex: none; flex-wrap: nowrap; align-items: center; margin: 0; }
+:is(#copanel, #petpanel) .btns .buy, #copanel .row > .buy { flex: none; min-width: 0; height: auto; margin: 0; padding: 6px 8px; font-size: 12px; line-height: 1.1; }
+:is(#copanel, #petpanel) .chip { margin: 6px 0; }
 /* the Collective farm: the farm bar turns blue so it is clear which farm this is */
 #app.cofarm #farmbar { background: rgba(40, 90, 160, .55); }
 /* visiting another member's farm */
@@ -472,9 +472,9 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 #visitbar button { border: 2px solid #3b7a2c; background: #4a9a38; border-radius: 8px; padding: 6px 14px; font-weight: 800; }
 #app.visiting #coopbar, #app.visiting #alert { display: none; }
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 620px) { #visitbar { grid-column: 2; grid-row: 2; align-self: start; margin: 6px 8px 0 4px; flex-wrap: wrap; } }
-#copanel .dnalist { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-#cobtn { position: relative; }
-#cobtn.codot::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e04a3a; box-shadow: 0 0 0 2px #2a1a10; animation: copulse 1.2s ease-in-out infinite; }
+:is(#copanel, #petpanel) .dnalist { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+:is(#cobtn, #petbtn) { position: relative; }
+:is(#cobtn, #petbtn).codot::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e04a3a; box-shadow: 0 0 0 2px #2a1a10; animation: copulse 1.2s ease-in-out infinite; }
 @keyframes copulse { 50% { transform: scale(1.3); } }
 @media (prefers-reduced-motion: reduce) { #cobtn.codot::after { animation: none; } }
 
@@ -502,3 +502,5 @@ body.minigame #tabs, body.minigame #coopbar, body.minigame #farmbar, body.miniga
 .corow .petname { display: block; font-size: 11px; opacity: .85; }
 .btns .report { padding: 4px 6px; min-width: 0; }
 .btns .report .pi { width: 12px; height: 12px; }
+.petrow.notyet canvas, .petrow.notyet .info { opacity: .7; }
+body.minigame #alert, body.minigame #boostchip { visibility: hidden; }

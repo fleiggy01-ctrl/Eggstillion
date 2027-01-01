@@ -1,6 +1,6 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
-  BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, COIN_PACKS, ADS, firstId,
+  BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS,
@@ -659,7 +659,7 @@ export function grantStarter() {
 }
 // Real-money purchases (see shop.js) end up here once the store confirms them.
 export function grantProduct(productId) {
-  const set = COSTUME_SETS.find((x) => x.id === productId);
+  const set = BUNDLES.find((x) => x.id === productId);   // a full costume or a seasonal pack: every piece
   if (set) { for (const [slot, id] of set.grants) G.s.owned[`${slot}:${id}`] = 1; G.s.purchases[productId] = 1; return true; }   // a full costume: every piece
   const p = PRODUCTS.find((x) => x.id === productId);
   if (!p) return false;

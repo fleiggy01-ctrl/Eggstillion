@@ -76,6 +76,10 @@ Regenerate this table with `node tools/products.mjs`.
 | `item_pet_bunny` | Non-consumable | A$1.49 | Bunny |
 | `item_pet_hedgehog` | Non-consumable | A$1.49 | Hedgehog |
 | `item_pet_tortoise` | Non-consumable | A$1.49 | Tortoise |
+| `season_christmas` | Non-consumable | A$8.99 | Christmas pack: Christmas Farm theme, Festive Beanie, Christmas Sweater, Jingle Bells and the legendary Pegasus (11-25 Dec) |
+| `season_easter` | Non-consumable | A$8.99 | Easter pack: Easter Farm theme, Pastel Bunny Ears, Spring Overalls, Easter Bow Tie and the legendary Unicorn (14 days before Easter to Easter Monday) |
+| `season_halloween` | Non-consumable | A$8.99 | Halloween pack: Halloween Farm theme, Witch Hat, Spooky Cape, Pumpkin Scarf and the legendary Dragon (17-31 Oct) |
+| `season_summer` | Non-consumable | A$8.99 | Summer pack: Summer Beach Farm theme, Beach Straw Hat, Beach Shirt, Summer Shades and the legendary Phoenix (17 Nov-31 Dec) |
 | `item_pet_dragon` | Non-consumable | A$2.99 | Dragon (legendary pet; also earned by buying 60 farms) |
 | `item_pet_phoenix` | Non-consumable | A$2.99 | Phoenix (legendary pet; also earned by buying 99 farms) |
 | `item_pet_pegasus` | Non-consumable | A$2.99 | Pegasus (legendary pet; also earned with 25 Collective wins) |
@@ -134,7 +138,7 @@ Australia, and Google's own local price for every other country), then puts it o
 4. **Store the key in GitHub, not anywhere else:** this repository > *Settings > Secrets and variables > Actions >
    New repository secret*, name `PLAY_SERVICE_ACCOUNT_JSON`, paste the whole key file.
 5. **Create the products:** *Actions > Play products > Run workflow*. Run it once with *apply* off to see the list,
-   then again with *apply* on. Leave the product box empty for all of them (83), or type e.g. `starter_pack,egg_jar`.
+   then again with *apply* on. Leave the product box empty for all of them (87), or type e.g. `starter_pack,egg_jar`.
    (On a computer: `node tools/play-products.mjs --apply` with the key in `PLAY_SERVICE_ACCOUNT_FILE`.)
 6. **RevenueCat:** add the app (Google Play, with Play service credentials), import the products, and mark each one:
    coin packs, their `_first` versions and `egg_jar` are **consumable** with no entitlement; `starter_pack`, `pro_farmer`, every
@@ -159,3 +163,6 @@ Australia, and Google's own local price for every other country), then puts it o
 
 Privacy settings in code (keep them): ads only play after the player taps Watch, ads are non-personalised, and Google's
 consent form shows where the law requires it. No Eggstillion ad unit exists yet, so none is hard-coded here.
+
+## Seasonal packs (2 Jan)
+Four packs at A$8.99, like Spudillion's: each is a farm theme, a hat, a costume, an accessory and a legendary pet (A$2.99 alone). The theme and pieces only come in the pack. A pack is on sale (AEST) from 14 days before its holiday until the end of the day after it, every year (`SEASON_PACKS` and `seasonWindow` in `js/data.js`); the Store shows it in Today and Costumes, with a countdown. Bought packs stay wearable all year. Keep the products active all year; the game decides what shows.

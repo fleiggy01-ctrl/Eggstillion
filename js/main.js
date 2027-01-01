@@ -23,7 +23,7 @@ import { dayPhase, houseLights, drawDayNight } from './daynight.js';
 
 const $ = (id) => document.getElementById(id);
 import { initCollective, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js';
-import { initPets, miniActive, stepMini, tapMini, drawMini } from './petui.js';
+import { initPets, miniActive, stepMini, tapMini, drawMini, petPanelOpen, togglePets } from './petui.js';
 import { myName } from './collective.js';
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
@@ -204,7 +204,7 @@ on((type, d) => {
     sfx.unlock(); save();
     // a gold trophy card slides down from the top; tap it to see the achievements
     const r = d.a.reward;
-    const what = [r.coins ? `+${r.coins} coins` : '', r.slot ? `New look: ${itemOf(r.slot, r.id).name}` : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(d.a))}` : ''].filter(Boolean).join(' · ');
+    const what = [r.coins ? `+${r.coins} coins` : '', r.slot === 'pet' ? `New pet: ${itemOf(r.slot, r.id).name}! Tap the paw button to meet it.` : r.slot ? `New look: ${itemOf(r.slot, r.id).name}` : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(d.a))}` : ''].filter(Boolean).join(' · ');
     trophy(d.a.name, what, () => openTab('me', { view: r.tech ? 'coops' : 'ach' }));
   } else if (type === 'daily') {
     if (!tutorialActive() && G.s.hatched > 0) toast('New daily challenges are ready!'); // not on a brand-new farm
@@ -238,7 +238,7 @@ function renderFarm() {
   for (let i = 0; i < MAX_COOPS; i++) drawSlot(i, i === next, th);
 
   drawCritters();
-  if (!G.visit) drawBalloon();
+  if (!G.visit && !miniActive()) drawBalloon();
 
   // rooster
   const bob = Math.round(Math.sin(time * 3) * 0.6);
@@ -246,7 +246,7 @@ function renderFarm() {
 
   // chickens walking to their coop
   for (const w of walkers) {
-    if (w.delay > 0 || G.visit) continue;
+    if (w.delay > 0 || G.visit || miniActive()) continue;
     drawHen(ctx, w.x - 5, w.y - 9, { kind: w.kind, walk: true, t: time + w.kind, facing: w.facing });
   }
   // time of day by the phone's clock (Settings > Day and night)
@@ -263,12 +263,13 @@ function renderFarm() {
 
   // effects
   for (const p of pops) {
-    if (!!p.vis !== !!G.visit) continue;
+    if (!!p.vis !== !!G.visit || (miniActive() && !G.visit)) continue;
     if (p.kind === 'spark') { ctx.fillStyle = Math.floor(p.life * 20) % 2 ? '#ffe46a' : '#ffffff'; const x = Math.round(p.x), y = Math.round(p.y); ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
     else if (p.kind === 'gold') drawCoin(ctx, p.x, p.y);
     else drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
   }
-  for (const f of floaters) {   // floating "+$1.2K" and the rooster's crow, on the sharp label layer too
+  for (const f of floaters) {
+    if (miniActive() && !G.visit) break;   // floating "+$1.2K" and the rooster's crow, on the sharp label layer too
     if (!!f.vis !== !!G.visit) continue;
     labelAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
     label(f.text, f.x, f.y, f.color, 'center', 11);
@@ -338,7 +339,9 @@ function drawSlot(i, isNext, th) {
   const q = G.st.coop[i], full = coopFull(i);
   const eggs = Math.floor(c.eggs);
   const sel = s.sel === i;
-  drawCoop(ctx, x, y, coopTier(c), th, { eggs, tech: techShown(s.ach, s.techHide) });
+  // Fox Watch: only the coops, the hens, the foxes and the pet show (no gadgets, numbers or effects)
+  const mini = miniActive() && !G.visit;
+  drawCoop(ctx, x, y, coopTier(c), th, { eggs, tech: mini ? {} : techShown(s.ach, s.techHide) });
   // pen: a roomy yard for the flock to wander in
   ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sl.pen.x, sl.pen.y, sl.pen.w, sl.pen.h);
   ctx.fillStyle = th.fence;
@@ -350,6 +353,7 @@ function drawSlot(i, isNext, th) {
     const hy = sl.pen.y + 2 + (sl.pen.h - 12) * (0.5 + 0.5 * Math.sin(b));
     drawHen(ctx, hx, hy, { kind: flockKind(i, k), walk: Math.cos(a) !== 0 && (k + Math.floor(time)) % 3 !== 0, t: time + k, facing: Math.cos(a) >= 0 ? 1 : -1, peck: Math.sin(time * 2 + k * 3) > 0.85 });
   }
+  if (mini) return;
   const nestFull = eggs >= q.eggCap;
   // number badge
   ctx.fillStyle = sel ? '#ffd84a' : 'rgba(0,0,0,.62)'; ctx.fillRect(sl.x - 1, y + 1, 11, 12);
@@ -395,7 +399,7 @@ function update(dt) {
   const playing = titleEl.classList.contains('hide') && !document.hidden;
   if (playing) G.s.playTime = (G.s.playTime || 0) + dt;   // Me > My stats
   if (playing) stuckCheck(dt);
-  updateBalloon(dt, playing);
+  updateBalloon(dt, playing && !miniActive());
   // background life: birds by day, crickets at night
   ambientT -= dt;
   if (playing && ambientT <= 0) {
@@ -672,6 +676,7 @@ initNative({
     if (!$('modal').hidden) return backPressed();
     if (endVisit()) return true;
     if (coPanelOpen()) { toggleCo(false); return true; }
+    if (petPanelOpen()) { togglePets(false); return true; }
     return backPressed();
   },
   onPause: () => { save(); uploadNow(); suspendAudio(); remind(); },

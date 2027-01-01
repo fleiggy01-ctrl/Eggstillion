@@ -8,7 +8,7 @@ import {
   freeLeft, paidLeft, sendBoost, useGift, frenzyLeft, vote, dnaChoices, pickDNA, visitState, publicName, coCheck, grantOutfits,
   myName, memberName, memberPetName, reportName, isReported,
 } from './collective.js';
-import { toast, choice, customModal, modal, roosterCanvas, closeSheet, updateHud, coHooks, nameDialog } from './ui.js';
+import { toast, choice, customModal, modal, roosterCanvas, closeSheet, updateHud, coHooks, petHooks, nameDialog } from './ui.js';
 import { setName, customName } from './state.js';
 import { fmt, fmtTime } from './util.js';
 // "3d 4h" for the time left in the week
@@ -43,7 +43,7 @@ export function toggle(force) {
   p.setAttribute('aria-hidden', open ? 'false' : 'true');
   if (open && !G.s.coSeen) { G.s.coSeen = true; save(); }
   updateBadge();
-  if (open) { closeSheet(); sfx.cluck(); render(true); } else sfx.cluck();
+  if (open) { closeSheet(); petHooks.close(); sfx.cluck(); render(true); } else sfx.cluck();
 }
 export const coPanelOpen = () => open;
 

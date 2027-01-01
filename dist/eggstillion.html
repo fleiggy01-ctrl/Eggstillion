@@ -456,25 +456,25 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 .row.coop .btns .buy { min-width: 0; overflow-wrap: anywhere; }
 
 /* ---------- Collective: the button at the left of the farm bar and the panel that slides down under it ---------- */
-#cobtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 0; }
-#cobtn .ico, #cobtn img { width: 20px; height: 20px; }
-#cobtn.on { border-color: var(--accent); background: #6d5030; }
-#copanel { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--panel); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; border-bottom: 0 solid var(--line); }
-#copanel.open { max-height: 100%; padding: 6px 8px 8px; border-bottom-width: 3px; }
-#copanel .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--panel); padding: 4px 0; z-index: 1; }
-#copanel .cohead b { font-size: 16px; }
-#copanel .cohead small { color: var(--dim); flex: 1; }
-#copanel .cox { margin-left: auto; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); display: grid; place-items: center; }
-#copanel .big { width: 100%; margin: 6px 0; font-size: 17px; padding: 10px; }
-#copanel .cogoal .bar { height: 22px; margin: 4px 0; }
-#copanel .cogoal .bar em { font-size: 13px; line-height: 21px; }
-#copanel .row canvas.pv { width: 36px; height: 45px; }
-#copanel .row.mine { border-color: var(--accent); }
-#copanel .who { font-weight: 800; }
-#copanel .row { padding: 4px 6px; margin-bottom: 4px; }
-#copanel .btns { display: flex; flex-direction: row; gap: 4px; flex: none; flex-wrap: nowrap; align-items: center; margin: 0; }
-#copanel .btns .buy, #copanel .row > .buy { flex: none; min-width: 0; height: auto; margin: 0; padding: 6px 8px; font-size: 12px; line-height: 1.1; }
-#copanel .chip { margin: 6px 0; }
+:is(#cobtn, #petbtn) { flex: none; width: 34px; height: 26px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 0; }
+:is(#cobtn, #petbtn) .ico, #cobtn img { width: 20px; height: 20px; }
+:is(#cobtn, #petbtn).on { border-color: var(--accent); background: #6d5030; }
+:is(#copanel, #petpanel) { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--panel); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; border-bottom: 0 solid var(--line); }
+:is(#copanel, #petpanel).open { max-height: 100%; padding: 6px 8px 8px; border-bottom-width: 3px; }
+:is(#copanel, #petpanel) .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--panel); padding: 4px 0; z-index: 1; }
+:is(#copanel, #petpanel) .cohead b { font-size: 16px; }
+:is(#copanel, #petpanel) .cohead small { color: var(--dim); flex: 1; }
+:is(#copanel, #petpanel) .cox { margin-left: auto; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 8px; background: var(--panel2); display: grid; place-items: center; }
+:is(#copanel, #petpanel) .big { width: 100%; margin: 6px 0; font-size: 17px; padding: 10px; }
+:is(#copanel, #petpanel) .cogoal .bar { height: 22px; margin: 4px 0; }
+:is(#copanel, #petpanel) .cogoal .bar em { font-size: 13px; line-height: 21px; }
+:is(#copanel, #petpanel) .row canvas.pv { width: 36px; height: 45px; }
+:is(#copanel, #petpanel) .row.mine { border-color: var(--accent); }
+:is(#copanel, #petpanel) .who { font-weight: 800; }
+:is(#copanel, #petpanel) .row { padding: 4px 6px; margin-bottom: 4px; }
+:is(#copanel, #petpanel) .btns { display: flex; flex-direction: row; gap: 4px; flex: none; flex-wrap: nowrap; align-items: center; margin: 0; }
+:is(#copanel, #petpanel) .btns .buy, #copanel .row > .buy { flex: none; min-width: 0; height: auto; margin: 0; padding: 6px 8px; font-size: 12px; line-height: 1.1; }
+:is(#copanel, #petpanel) .chip { margin: 6px 0; }
 /* the Collective farm: the farm bar turns blue so it is clear which farm this is */
 #app.cofarm #farmbar { background: rgba(40, 90, 160, .55); }
 /* visiting another member's farm */
@@ -483,9 +483,9 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 #visitbar button { border: 2px solid #3b7a2c; background: #4a9a38; border-radius: 8px; padding: 6px 14px; font-weight: 800; }
 #app.visiting #coopbar, #app.visiting #alert { display: none; }
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 620px) { #visitbar { grid-column: 2; grid-row: 2; align-self: start; margin: 6px 8px 0 4px; flex-wrap: wrap; } }
-#copanel .dnalist { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-#cobtn { position: relative; }
-#cobtn.codot::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e04a3a; box-shadow: 0 0 0 2px #2a1a10; animation: copulse 1.2s ease-in-out infinite; }
+:is(#copanel, #petpanel) .dnalist { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+:is(#cobtn, #petbtn) { position: relative; }
+:is(#cobtn, #petbtn).codot::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e04a3a; box-shadow: 0 0 0 2px #2a1a10; animation: copulse 1.2s ease-in-out infinite; }
 @keyframes copulse { 50% { transform: scale(1.3); } }
 @media (prefers-reduced-motion: reduce) { #cobtn.codot::after { animation: none; } }
 
@@ -513,6 +513,8 @@ body.minigame #tabs, body.minigame #coopbar, body.minigame #farmbar, body.miniga
 .corow .petname { display: block; font-size: 11px; opacity: .85; }
 .btns .report { padding: 4px 6px; min-width: 0; }
 .btns .report .pi { width: 12px; height: 12px; }
+.petrow.notyet canvas, .petrow.notyet .info { opacity: .7; }
+body.minigame #alert, body.minigame #boostchip { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -530,9 +532,10 @@ body.minigame #tabs, body.minigame #coopbar, body.minigame #farmbar, body.miniga
         <button id="cobtn" type="button" aria-label="Collective" title="Collective"></button>
         <span id="farmname">Humble Henhouse Farm</span>
         <div class="bar"><i id="farmfill"></i><em id="farmpct"></em></div>
+        <button id="petbtn" type="button" aria-label="Pets" title="Pets"></button>
         <button id="boostchip" type="button" hidden aria-label="Cash boost"></button>
       </div>
-      <div id="canvaswrap"><section id="copanel" aria-label="Collective" aria-hidden="true"></section><canvas id="labels" aria-hidden="true"></canvas><canvas id="game" width="192" height="300" role="img" aria-label="Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs."></canvas><div id="minihud" hidden><span id="minitime"></span><span id="miniscore"></span><span class="lives"><span data-ico="hen"></span><span id="minilives"></span></span><button id="miniquit" type="button">Stop</button></div></div>
+      <div id="canvaswrap"><section id="copanel" aria-label="Collective" aria-hidden="true"></section><section id="petpanel" aria-label="Pets" aria-hidden="true"></section><canvas id="labels" aria-hidden="true"></canvas><canvas id="game" width="192" height="300" role="img" aria-label="Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs."></canvas><div id="minihud" hidden><span id="minitime"></span><span id="miniscore"></span><span class="lives"><span data-ico="hen"></span><span id="minilives"></span></span><button id="miniquit" type="button">Stop</button></div></div>
       <div id="visitbar" hidden></div>
       <div id="coopbar" aria-label="Choose which coop new chickens walk to"></div>
       <div id="alert"><span id="alerttext"></span></div>
@@ -621,7 +624,23 @@ function dayKey(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-return {hashStr,rng,setNumberStyle,fmt,fmtTime,hsl,clamp,dayKey};
+// ---- Australian eastern time calendar (seasonal packs), as in Spudillion ----
+const AEST_OFFSET = 10 * 3600e3;
+function aest(ms = Date.now()) {
+  const d = new Date(ms + AEST_OFFSET);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+}
+// The instant of 00:00 AEST on a calendar date (month 1-12; days past the month's end roll over).
+const aestMidnight = (y, m, d) => Date.UTC(y, m - 1, d) - AEST_OFFSET;
+// Easter Sunday [month, day] in year y (Gregorian calendar)
+function easterDate(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  return [Math.floor((h + l - 7 * m + 114) / 31), ((h + l - 7 * m + 114) % 31) + 1];
+}
+
+return {hashStr,rng,setNumberStyle,fmt,fmtTime,hsl,clamp,dayKey,aest,aestMidnight,easterDate};
 })();
 const M_namecheck = (() => {
 // Names other players can see (the farmer's name and pet names) go through this check first. No DOM here:
@@ -1845,10 +1864,44 @@ const LANG_ES = {
   "{0} egg storage in nests per level": "{0} de almacenamiento en nidos por nivel",
   "Other players see this name in your Collective and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be {0}.": "Los demás ven este nombre en tu colectivo y en el Top 100. Que sea amable: no se permiten nombres con palabras feas, y otros jugadores pueden denunciar un nombre. Déjalo vacío para ser {0}.",
   "Pets ({0} of {1} owned)": "Mascotas ({0} de {1})",
-  "Pets! Play Fox Watch (Me > Rooster > Pets) to level your pet up and learn pet skills.": "¡Mascotas! Juega a Vigilancia de zorros (Yo > Gallo > Mascotas) para subir de nivel a tu mascota y aprender habilidades.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.": "¡Mascotas! Toca el botón de la huella junto al nombre de la granja para elegir tu mascota y juega a Vigilancia de zorros para subirla de nivel.",
   "Four legendary pets to earn late in the game, or find in the Store.": "Cuatro mascotas legendarias: gánalas al final del juego o búscalas en la tienda.",
   "Pick the name other players see, name your pet, and report unkind names.": "Elige el nombre que ven los demás, ponle nombre a tu mascota y denuncia nombres feos.",
   "Three new Legend skills with no level cap in the Skill Tree.": "Tres habilidades de Leyenda nuevas sin nivel máximo en el árbol de habilidades.",
+  "More pets": "Más mascotas",
+  "New pet: {0}! Tap the paw button to meet it.": "¡Nueva mascota: {0}! Toca el botón de la huella para conocerla.",
+  "Pets (skill points to spend)": "Mascotas (puntos de habilidad para gastar)",
+  "In the Store": "En la tienda",
+  "Limited time": "Tiempo limitado",
+  "Seasonal packs": "Paquetes de temporada",
+  "Seasonal pack": "Paquete de temporada",
+  "A farm theme, an outfit and a legendary pet, only around the holiday.": "Un tema de granja, un atuendo y una mascota legendaria, solo en torno a la fiesta.",
+  "Christmas pack": "Paquete de Navidad",
+  "Easter pack": "Paquete de Pascua",
+  "Halloween pack": "Paquete de Halloween",
+  "Summer pack": "Paquete de verano",
+  "Leaves the Store in {0} {1}": "Sale de la tienda en {0} {1}",
+  "This look comes in a seasonal pack, on sale in the Store around its holiday.": "Este look viene en un paquete de temporada, a la venta en la tienda en torno a su fiesta.",
+  "Your seasonal pack is ready: the theme, the outfit and a legendary pet!": "¡Tu paquete de temporada está listo: el tema, el atuendo y una mascota legendaria!",
+  "That seasonal pack is not on sale right now.": "Ese paquete de temporada no está a la venta ahora.",
+  "Legendary pets learn {0} skills. Earn them late in the game, or get one in the Store on its own or in a seasonal pack.": "Las mascotas legendarias aprenden {0} habilidades. Gánalas al final del juego o consigue una en la tienda, sola o en un paquete de temporada.",
+  "Christmas Farm": "Granja navideña",
+  "Easter Farm": "Granja de Pascua",
+  "Halloween Farm": "Granja de Halloween",
+  "Summer Beach Farm": "Granja de playa de verano",
+  "Festive Beanie": "Gorro festivo",
+  "Christmas Sweater": "Suéter navideño",
+  "Jingle Bells": "Cascabeles",
+  "Pastel Bunny Ears": "Orejas de conejo pastel",
+  "Spring Overalls": "Peto de primavera",
+  "Easter Bow Tie": "Pajarita de Pascua",
+  "Witch Hat": "Sombrero de bruja",
+  "Spooky Cape": "Capa espeluznante",
+  "Pumpkin Scarf": "Bufanda de calabaza",
+  "Beach Straw Hat": "Sombrero de paja de playa",
+  "Beach Shirt": "Camisa de playa",
+  "Summer Shades": "Gafas de verano",
+  "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "Paquetes de temporada: un tema de granja, un atuendo y una mascota legendaria, en cada fiesta.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -3022,10 +3075,44 @@ const LANG_PT = {
   "{0} egg storage in nests per level": "{0} de espaço nos ninhos por nível",
   "Other players see this name in your Collective and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be {0}.": "Os outros veem este nome no seu coletivo e no Top 100. Seja simpático: nomes com palavras feias não são permitidos, e outros jogadores podem denunciar um nome. Deixe vazio para ser {0}.",
   "Pets ({0} of {1} owned)": "Bichinhos ({0} de {1})",
-  "Pets! Play Fox Watch (Me > Rooster > Pets) to level your pet up and learn pet skills.": "Bichinhos! Jogue Vigia das Raposas (Eu > Galo > Bichinhos) para subir o nível do bichinho e aprender habilidades.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.": "Bichinhos! Toque no botão da patinha ao lado do nome da fazenda para escolher seu bichinho e jogue Vigia das Raposas para subir o nível dele.",
   "Four legendary pets to earn late in the game, or find in the Store.": "Quatro bichinhos lendários: ganhe no fim do jogo ou encontre na loja.",
   "Pick the name other players see, name your pet, and report unkind names.": "Escolha o nome que os outros veem, dê nome ao bichinho e denuncie nomes maldosos.",
   "Three new Legend skills with no level cap in the Skill Tree.": "Três novas habilidades Lendárias sem nível máximo na Árvore de Habilidades.",
+  "More pets": "Mais bichinhos",
+  "New pet: {0}! Tap the paw button to meet it.": "Novo bichinho: {0}! Toque no botão da patinha para conhecê-lo.",
+  "Pets (skill points to spend)": "Bichinhos (pontos de habilidade para gastar)",
+  "In the Store": "Na loja",
+  "Limited time": "Tempo limitado",
+  "Seasonal packs": "Pacotes sazonais",
+  "Seasonal pack": "Pacote sazonal",
+  "A farm theme, an outfit and a legendary pet, only around the holiday.": "Um tema de fazenda, uma roupa e um bichinho lendário, só perto do feriado.",
+  "Christmas pack": "Pacote de Natal",
+  "Easter pack": "Pacote de Páscoa",
+  "Halloween pack": "Pacote de Halloween",
+  "Summer pack": "Pacote de Verão",
+  "Leaves the Store in {0} {1}": "Sai da loja em {0} {1}",
+  "This look comes in a seasonal pack, on sale in the Store around its holiday.": "Este visual vem num pacote sazonal, à venda na loja perto do feriado dele.",
+  "Your seasonal pack is ready: the theme, the outfit and a legendary pet!": "Seu pacote sazonal chegou: o tema, a roupa e um bichinho lendário!",
+  "That seasonal pack is not on sale right now.": "Esse pacote sazonal não está à venda agora.",
+  "Legendary pets learn {0} skills. Earn them late in the game, or get one in the Store on its own or in a seasonal pack.": "Bichinhos lendários aprendem {0} habilidades. Ganhe-os no fim do jogo ou pegue um na loja, sozinho ou num pacote sazonal.",
+  "Christmas Farm": "Fazenda de Natal",
+  "Easter Farm": "Fazenda de Páscoa",
+  "Halloween Farm": "Fazenda de Halloween",
+  "Summer Beach Farm": "Fazenda Praia de Verão",
+  "Festive Beanie": "Gorro Festivo",
+  "Christmas Sweater": "Suéter de Natal",
+  "Jingle Bells": "Sininhos",
+  "Pastel Bunny Ears": "Orelhas de Coelho Pastel",
+  "Spring Overalls": "Macacão de Primavera",
+  "Easter Bow Tie": "Gravata-Borboleta de Páscoa",
+  "Witch Hat": "Chapéu de Bruxa",
+  "Spooky Cape": "Capa Assustadora",
+  "Pumpkin Scarf": "Cachecol de Abóbora",
+  "Beach Straw Hat": "Chapéu de Palha de Praia",
+  "Beach Shirt": "Camisa de Praia",
+  "Summer Shades": "Óculos de Verão",
+  "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "Pacotes sazonais: um tema de fazenda, uma roupa e um bichinho lendário, perto de cada feriado.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -4200,10 +4287,44 @@ const LANG_DE = {
   "{0} egg storage in nests per level": "{0} Eierlager in den Nestern pro Stufe",
   "Other players see this name in your Collective and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be {0}.": "Andere Spieler sehen diesen Namen in deinem Kollektiv und in den Top 100. Bleib freundlich: Namen mit gemeinen Wörtern sind nicht erlaubt, und andere können einen Namen melden. Lass das Feld leer, um {0} zu sein.",
   "Pets ({0} of {1} owned)": "Haustiere ({0} von {1} im Besitz)",
-  "Pets! Play Fox Watch (Me > Rooster > Pets) to level your pet up and learn pet skills.": "Haustiere! Spiel Fuchswache (Ich > Hahn > Haustiere), damit dein Haustier aufsteigt und Fähigkeiten lernt.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.": "Haustiere! Tipp auf den Pfoten-Knopf neben dem Hofnamen, such dir ein Haustier aus und spiel Fuchswache, damit es aufsteigt.",
   "Four legendary pets to earn late in the game, or find in the Store.": "Vier legendäre Haustiere: spät im Spiel zu verdienen oder im Shop.",
   "Pick the name other players see, name your pet, and report unkind names.": "Wähle den Namen, den andere sehen, benenne dein Haustier und melde gemeine Namen.",
   "Three new Legend skills with no level cap in the Skill Tree.": "Drei neue Legenden-Fähigkeiten ohne Stufengrenze im Fähigkeitenbaum.",
+  "More pets": "Weitere Haustiere",
+  "New pet: {0}! Tap the paw button to meet it.": "Neues Haustier: {0}! Tipp auf den Pfoten-Knopf, um es kennenzulernen.",
+  "Pets (skill points to spend)": "Haustiere (Fähigkeitspunkte zu vergeben)",
+  "In the Store": "Im Shop",
+  "Limited time": "Nur kurze Zeit",
+  "Seasonal packs": "Saisonpakete",
+  "Seasonal pack": "Saisonpaket",
+  "A farm theme, an outfit and a legendary pet, only around the holiday.": "Ein Hof-Thema, ein Outfit und ein legendäres Haustier, nur rund um den Feiertag.",
+  "Christmas pack": "Weihnachtspaket",
+  "Easter pack": "Osterpaket",
+  "Halloween pack": "Halloween-Paket",
+  "Summer pack": "Sommerpaket",
+  "Leaves the Store in {0} {1}": "Verlässt den Shop in {0} {1}",
+  "This look comes in a seasonal pack, on sale in the Store around its holiday.": "Dieser Look gehört zu einem Saisonpaket, das rund um seinen Feiertag im Shop erhältlich ist.",
+  "Your seasonal pack is ready: the theme, the outfit and a legendary pet!": "Dein Saisonpaket ist da: das Thema, das Outfit und ein legendäres Haustier!",
+  "That seasonal pack is not on sale right now.": "Dieses Saisonpaket gibt es gerade nicht zu kaufen.",
+  "Legendary pets learn {0} skills. Earn them late in the game, or get one in the Store on its own or in a seasonal pack.": "Legendäre Haustiere lernen {0} Fähigkeiten. Verdiene sie spät im Spiel oder hol dir eins im Shop, einzeln oder in einem Saisonpaket.",
+  "Christmas Farm": "Weihnachtshof",
+  "Easter Farm": "Osterhof",
+  "Halloween Farm": "Halloween-Hof",
+  "Summer Beach Farm": "Sommerstrand-Hof",
+  "Festive Beanie": "Festliche Mütze",
+  "Christmas Sweater": "Weihnachtspulli",
+  "Jingle Bells": "Glöckchen",
+  "Pastel Bunny Ears": "Pastell-Hasenohren",
+  "Spring Overalls": "Frühlings-Latzhose",
+  "Easter Bow Tie": "Oster-Fliege",
+  "Witch Hat": "Hexenhut",
+  "Spooky Cape": "Gruselumhang",
+  "Pumpkin Scarf": "Kürbisschal",
+  "Beach Straw Hat": "Strand-Strohhut",
+  "Beach Shirt": "Strandhemd",
+  "Summer Shades": "Sommerbrille",
+  "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "Saisonpakete: ein Hof-Thema, ein Outfit und ein legendäres Haustier, rund um jeden Feiertag.",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -5362,10 +5483,44 @@ const LANG_ID = {
   "{0} egg storage in nests per level": "{0} penyimpanan telur di sarang per level",
   "Other players see this name in your Collective and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be {0}.": "Pemain lain melihat nama ini di Kolektif-mu dan di Top 100. Buat yang ramah: nama dengan kata kasar tidak diizinkan, dan pemain lain bisa melaporkan nama. Kosongkan untuk menjadi {0}.",
   "Pets ({0} of {1} owned)": "Hewan peliharaan ({0} dari {1} dimiliki)",
-  "Pets! Play Fox Watch (Me > Rooster > Pets) to level your pet up and learn pet skills.": "Peliharaan! Main Jaga Rubah (Aku > Ayam Jago > Peliharaan) untuk menaikkan level peliharaan dan mempelajari keahlian.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.": "Peliharaan! Ketuk tombol cakar di samping nama ladang untuk memilih peliharaan, lalu main Jaga Rubah untuk menaikkan levelnya.",
   "Four legendary pets to earn late in the game, or find in the Store.": "Empat peliharaan legendaris: dapatkan di akhir permainan, atau temukan di Toko.",
   "Pick the name other players see, name your pet, and report unkind names.": "Pilih nama yang dilihat pemain lain, beri nama peliharaanmu, dan laporkan nama yang kasar.",
   "Three new Legend skills with no level cap in the Skill Tree.": "Tiga keahlian Legenda baru tanpa batas level di Pohon Keahlian.",
+  "More pets": "Peliharaan lain",
+  "New pet: {0}! Tap the paw button to meet it.": "Peliharaan baru: {0}! Ketuk tombol cakar untuk berkenalan.",
+  "Pets (skill points to spend)": "Peliharaan (ada poin keahlian)",
+  "In the Store": "Di Toko",
+  "Limited time": "Waktu terbatas",
+  "Seasonal packs": "Paket musiman",
+  "Seasonal pack": "Paket musiman",
+  "A farm theme, an outfit and a legendary pet, only around the holiday.": "Tema ladang, pakaian, dan peliharaan legendaris, hanya di sekitar hari raya.",
+  "Christmas pack": "Paket Natal",
+  "Easter pack": "Paket Paskah",
+  "Halloween pack": "Paket Halloween",
+  "Summer pack": "Paket Musim Panas",
+  "Leaves the Store in {0} {1}": "Keluar dari Toko dalam {0} {1}",
+  "This look comes in a seasonal pack, on sale in the Store around its holiday.": "Tampilan ini ada di paket musiman, dijual di Toko di sekitar hari rayanya.",
+  "Your seasonal pack is ready: the theme, the outfit and a legendary pet!": "Paket musimanmu siap: tema, pakaian, dan peliharaan legendaris!",
+  "That seasonal pack is not on sale right now.": "Paket musiman itu sedang tidak dijual.",
+  "Legendary pets learn {0} skills. Earn them late in the game, or get one in the Store on its own or in a seasonal pack.": "Peliharaan legendaris mempelajari {0} keahlian. Dapatkan di akhir permainan, atau beli di Toko sendiri atau dalam paket musiman.",
+  "Christmas Farm": "Ladang Natal",
+  "Easter Farm": "Ladang Paskah",
+  "Halloween Farm": "Ladang Halloween",
+  "Summer Beach Farm": "Ladang Pantai Musim Panas",
+  "Festive Beanie": "Kupluk Meriah",
+  "Christmas Sweater": "Sweter Natal",
+  "Jingle Bells": "Lonceng Natal",
+  "Pastel Bunny Ears": "Telinga Kelinci Pastel",
+  "Spring Overalls": "Overall Musim Semi",
+  "Easter Bow Tie": "Dasi Kupu-kupu Paskah",
+  "Witch Hat": "Topi Penyihir",
+  "Spooky Cape": "Jubah Seram",
+  "Pumpkin Scarf": "Syal Labu",
+  "Beach Straw Hat": "Topi Jerami Pantai",
+  "Beach Shirt": "Kemeja Pantai",
+  "Summer Shades": "Kacamata Musim Panas",
+  "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "Paket musiman: tema ladang, pakaian, dan peliharaan legendaris, di setiap hari raya.",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -6529,10 +6684,44 @@ const LANG_RU = {
   "{0} egg storage in nests per level": "{0} к гнёздам за уровень",
   "Other players see this name in your Collective and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be {0}.": "Это имя видят другие игроки в твоём Коллективе и в топ-100. Будь вежлив: имена с грубыми словами запрещены, а другие игроки могут пожаловаться на имя. Оставь поле пустым, чтобы быть {0}.",
   "Pets ({0} of {1} owned)": "Питомцы (есть {0} из {1})",
-  "Pets! Play Fox Watch (Me > Rooster > Pets) to level your pet up and learn pet skills.": "Питомцы! Играй в Лисий дозор (Я > Петух > Питомцы), чтобы прокачать питомца и изучить навыки.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.": "Питомцы! Нажми кнопку с лапкой рядом с названием фермы, выбери питомца и играй в Лисий дозор, чтобы его прокачать.",
   "Four legendary pets to earn late in the game, or find in the Store.": "Четыре легендарных питомца: заслужи их в конце игры или найди в магазине.",
   "Pick the name other players see, name your pet, and report unkind names.": "Выбери имя для других игроков, назови питомца и жалуйся на грубые имена.",
   "Three new Legend skills with no level cap in the Skill Tree.": "Три новых легендарных навыка без предела уровня в дереве навыков.",
+  "More pets": "Другие питомцы",
+  "New pet: {0}! Tap the paw button to meet it.": "Новый питомец: {0}! Нажми кнопку с лапкой, чтобы познакомиться.",
+  "Pets (skill points to spend)": "Питомцы (есть очки навыков)",
+  "In the Store": "В магазине",
+  "Limited time": "Ненадолго",
+  "Seasonal packs": "Сезонные наборы",
+  "Seasonal pack": "Сезонный набор",
+  "A farm theme, an outfit and a legendary pet, only around the holiday.": "Тема фермы, наряд и легендарный питомец — только к празднику.",
+  "Christmas pack": "Рождественский набор",
+  "Easter pack": "Пасхальный набор",
+  "Halloween pack": "Хэллоуинский набор",
+  "Summer pack": "Летний набор",
+  "Leaves the Store in {0} {1}": "Уйдёт из магазина через {0} {1}",
+  "This look comes in a seasonal pack, on sale in the Store around its holiday.": "Этот образ входит в сезонный набор, он продаётся в магазине к своему празднику.",
+  "Your seasonal pack is ready: the theme, the outfit and a legendary pet!": "Сезонный набор готов: тема, наряд и легендарный питомец!",
+  "That seasonal pack is not on sale right now.": "Этот сезонный набор сейчас не продаётся.",
+  "Legendary pets learn {0} skills. Earn them late in the game, or get one in the Store on its own or in a seasonal pack.": "Легендарные питомцы изучают {0} навыка. Их можно заслужить в конце игры или взять в магазине — отдельно или в сезонном наборе.",
+  "Christmas Farm": "Рождественская ферма",
+  "Easter Farm": "Пасхальная ферма",
+  "Halloween Farm": "Ферма Хэллоуина",
+  "Summer Beach Farm": "Летняя пляжная ферма",
+  "Festive Beanie": "Праздничная шапка",
+  "Christmas Sweater": "Рождественский свитер",
+  "Jingle Bells": "Бубенцы",
+  "Pastel Bunny Ears": "Пастельные заячьи ушки",
+  "Spring Overalls": "Весенний комбинезон",
+  "Easter Bow Tie": "Пасхальная бабочка",
+  "Witch Hat": "Шляпа ведьмы",
+  "Spooky Cape": "Жуткий плащ",
+  "Pumpkin Scarf": "Тыквенный шарф",
+  "Beach Straw Hat": "Пляжная соломенная шляпа",
+  "Beach Shirt": "Пляжная рубашка",
+  "Summer Shades": "Летние очки",
+  "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "Сезонные наборы: тема фермы, наряд и легендарный питомец — к каждому празднику.",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -7716,10 +7905,44 @@ const LANG_HI = {
   "{0} egg storage in nests per level": "हर स्तर पर घोंसलों में {0} जगह",
   "Other players see this name in your Collective and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be {0}.": "दूसरे खिलाड़ी यह नाम आपके कलेक्टिव और टॉप 100 में देखते हैं। नाम अच्छा रखें: बुरे शब्दों वाले नाम मान्य नहीं हैं, और दूसरे खिलाड़ी नाम की शिकायत कर सकते हैं। {0} रहने के लिए खाली छोड़ें।",
   "Pets ({0} of {1} owned)": "पालतू ({1} में से {0} आपके पास)",
-  "Pets! Play Fox Watch (Me > Rooster > Pets) to level your pet up and learn pet skills.": "पालतू! अपने पालतू का स्तर बढ़ाने और कौशल सीखने के लिए लोमड़ी पहरा (मैं > मुर्गा > पालतू) खेलें।",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.": "पालतू! फ़ार्म के नाम के पास पंजे वाला बटन दबाकर अपना पालतू चुनें, और उसका स्तर बढ़ाने के लिए लोमड़ी पहरा खेलें।",
   "Four legendary pets to earn late in the game, or find in the Store.": "चार पौराणिक पालतू: खेल के आख़िर में कमाएँ, या स्टोर में पाएँ।",
   "Pick the name other players see, name your pet, and report unkind names.": "दूसरों को दिखने वाला नाम चुनें, अपने पालतू का नाम रखें और बुरे नामों की शिकायत करें।",
   "Three new Legend skills with no level cap in the Skill Tree.": "स्किल ट्री में बिना स्तर सीमा वाले तीन नए लीजेंड कौशल।",
+  "More pets": "और पालतू",
+  "New pet: {0}! Tap the paw button to meet it.": "नया पालतू: {0}! मिलने के लिए पंजे वाला बटन दबाएँ।",
+  "Pets (skill points to spend)": "पालतू (खर्च करने को कौशल पॉइंट)",
+  "In the Store": "स्टोर में",
+  "Limited time": "सीमित समय",
+  "Seasonal packs": "मौसमी पैक",
+  "Seasonal pack": "मौसमी पैक",
+  "A farm theme, an outfit and a legendary pet, only around the holiday.": "एक फ़ार्म थीम, एक पोशाक और एक पौराणिक पालतू, सिर्फ़ त्योहार के आसपास।",
+  "Christmas pack": "क्रिसमस पैक",
+  "Easter pack": "ईस्टर पैक",
+  "Halloween pack": "हैलोवीन पैक",
+  "Summer pack": "गर्मी पैक",
+  "Leaves the Store in {0} {1}": "{0} {1} में स्टोर से हट जाएगा",
+  "This look comes in a seasonal pack, on sale in the Store around its holiday.": "यह लुक एक मौसमी पैक में आता है, जो अपने त्योहार के आसपास स्टोर में मिलता है।",
+  "Your seasonal pack is ready: the theme, the outfit and a legendary pet!": "आपका मौसमी पैक तैयार है: थीम, पोशाक और एक पौराणिक पालतू!",
+  "That seasonal pack is not on sale right now.": "यह मौसमी पैक अभी बिक्री पर नहीं है।",
+  "Legendary pets learn {0} skills. Earn them late in the game, or get one in the Store on its own or in a seasonal pack.": "पौराणिक पालतू {0} कौशल सीखते हैं। इन्हें खेल के आख़िर में कमाएँ, या स्टोर से अकेले या मौसमी पैक में लें।",
+  "Christmas Farm": "क्रिसमस फ़ार्म",
+  "Easter Farm": "ईस्टर फ़ार्म",
+  "Halloween Farm": "हैलोवीन फ़ार्म",
+  "Summer Beach Farm": "गर्मी का समुद्र तट फ़ार्म",
+  "Festive Beanie": "त्योहारी टोपी",
+  "Christmas Sweater": "क्रिसमस स्वेटर",
+  "Jingle Bells": "घुंघरू",
+  "Pastel Bunny Ears": "पेस्टल खरगोश कान",
+  "Spring Overalls": "बसंत ओवरऑल",
+  "Easter Bow Tie": "ईस्टर बो टाई",
+  "Witch Hat": "चुड़ैल की टोपी",
+  "Spooky Cape": "डरावना लबादा",
+  "Pumpkin Scarf": "कद्दू स्कार्फ़",
+  "Beach Straw Hat": "समुद्र तट की पुआल टोपी",
+  "Beach Shirt": "समुद्र तट की शर्ट",
+  "Summer Shades": "गर्मी के चश्मे",
+  "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "मौसमी पैक: हर त्योहार के आसपास एक फ़ार्म थीम, एक पोशाक और एक पौराणिक पालतू।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -8902,10 +9125,44 @@ const LANG_JA = {
   "{0} egg storage in nests per level": "巣の保管量 レベルごとに{0}",
   "Other players see this name in your Collective and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be {0}.": "この名前はコレクティブとトップ100でほかのプレイヤーに見えます。やさしい名前にしてね: いやな言葉の入った名前は使えず、ほかのプレイヤーは名前を報告できます。空のままなら{0}になります。",
   "Pets ({0} of {1} owned)": "ペット ({0}/{1} 持っている)",
-  "Pets! Play Fox Watch (Me > Rooster > Pets) to level your pet up and learn pet skills.": "ペット登場! キツネ見張り(わたし > おんどり > ペット)でペットのレベルを上げてスキルを覚えよう。",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.": "ペット登場! 農場名のとなりの肉球ボタンでペットを選び、キツネ見張りでレベルを上げよう。",
   "Four legendary pets to earn late in the game, or find in the Store.": "レジェンドペットが4匹: ゲームの終盤で手に入るほか、ストアにもいます。",
   "Pick the name other players see, name your pet, and report unkind names.": "ほかのプレイヤーに見える名前を選び、ペットに名前をつけ、いやな名前を報告できます。",
   "Three new Legend skills with no level cap in the Skill Tree.": "スキルツリーにレベル上限のない新しいレジェンドスキルが3つ。",
+  "More pets": "ほかのペット",
+  "New pet: {0}! Tap the paw button to meet it.": "新しいペット: {0}! 肉球ボタンで会いに行こう。",
+  "Pets (skill points to spend)": "ペット(使えるスキルポイントあり)",
+  "In the Store": "ストアにいます",
+  "Limited time": "期間限定",
+  "Seasonal packs": "季節パック",
+  "Seasonal pack": "季節パック",
+  "A farm theme, an outfit and a legendary pet, only around the holiday.": "農場テーマ、衣装、レジェンドペットのセット。お祝いの時期だけ。",
+  "Christmas pack": "クリスマスパック",
+  "Easter pack": "イースターパック",
+  "Halloween pack": "ハロウィンパック",
+  "Summer pack": "夏パック",
+  "Leaves the Store in {0} {1}": "ストアから消えるまで {0} {1}",
+  "This look comes in a seasonal pack, on sale in the Store around its holiday.": "この見た目は季節パックに入っていて、お祝いの時期にストアで買えます。",
+  "Your seasonal pack is ready: the theme, the outfit and a legendary pet!": "季節パックが届きました: テーマ、衣装、レジェンドペット!",
+  "That seasonal pack is not on sale right now.": "その季節パックは今は売っていません。",
+  "Legendary pets learn {0} skills. Earn them late in the game, or get one in the Store on its own or in a seasonal pack.": "レジェンドペットはスキルを{0}つ覚えます。ゲームの終盤で手に入るほか、ストアで単品か季節パックで買えます。",
+  "Christmas Farm": "クリスマス農場",
+  "Easter Farm": "イースター農場",
+  "Halloween Farm": "ハロウィン農場",
+  "Summer Beach Farm": "夏のビーチ農場",
+  "Festive Beanie": "おまつりニット帽",
+  "Christmas Sweater": "クリスマスセーター",
+  "Jingle Bells": "ジングルベル",
+  "Pastel Bunny Ears": "パステルうさみみ",
+  "Spring Overalls": "春のオーバーオール",
+  "Easter Bow Tie": "イースターの蝶ネクタイ",
+  "Witch Hat": "魔女のぼうし",
+  "Spooky Cape": "こわいマント",
+  "Pumpkin Scarf": "かぼちゃマフラー",
+  "Beach Straw Hat": "ビーチの麦わらぼうし",
+  "Beach Shirt": "ビーチシャツ",
+  "Summer Shades": "夏のサングラス",
+  "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "季節パック: お祝いの時期ごとに、農場テーマ、衣装、レジェンドペット。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -10070,10 +10327,44 @@ const LANG_KO = {
   "{0} egg storage in nests per level": "레벨당 둥지 보관량 {0}",
   "Other players see this name in your Collective and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be {0}.": "이 이름은 컬렉티브와 톱 100에서 다른 플레이어에게 보여요. 다정한 이름으로 해 주세요: 나쁜 말이 든 이름은 쓸 수 없고, 다른 플레이어가 이름을 신고할 수 있어요. 비워 두면 {0}(으)로 보여요.",
   "Pets ({0} of {1} owned)": "펫 ({1}개 중 {0}개 보유)",
-  "Pets! Play Fox Watch (Me > Rooster > Pets) to level your pet up and learn pet skills.": "펫이 나왔어요! 여우 감시(나 > 수탉 > 펫)로 펫 레벨을 올리고 스킬을 배워요.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.": "펫이 나왔어요! 농장 이름 옆 발바닥 버튼으로 펫을 고르고, 여우 감시로 레벨을 올려요.",
   "Four legendary pets to earn late in the game, or find in the Store.": "전설 펫 4마리: 게임 후반에 얻거나 상점에서 찾아보세요.",
   "Pick the name other players see, name your pet, and report unkind names.": "다른 플레이어에게 보일 이름을 정하고, 펫 이름을 짓고, 나쁜 이름을 신고할 수 있어요.",
   "Three new Legend skills with no level cap in the Skill Tree.": "스킬 트리에 레벨 제한 없는 새 전설 스킬 3개.",
+  "More pets": "다른 펫",
+  "New pet: {0}! Tap the paw button to meet it.": "새 펫: {0}! 발바닥 버튼을 눌러 만나 보세요.",
+  "Pets (skill points to spend)": "펫 (쓸 수 있는 스킬 포인트)",
+  "In the Store": "상점에 있어요",
+  "Limited time": "기간 한정",
+  "Seasonal packs": "시즌 팩",
+  "Seasonal pack": "시즌 팩",
+  "A farm theme, an outfit and a legendary pet, only around the holiday.": "농장 테마, 의상, 전설 펫. 명절 즈음에만 있어요.",
+  "Christmas pack": "크리스마스 팩",
+  "Easter pack": "부활절 팩",
+  "Halloween pack": "핼러윈 팩",
+  "Summer pack": "여름 팩",
+  "Leaves the Store in {0} {1}": "상점에서 사라지기까지 {0} {1}",
+  "This look comes in a seasonal pack, on sale in the Store around its holiday.": "이 꾸미기는 시즌 팩에 들어 있고, 명절 즈음에 상점에서 팔아요.",
+  "Your seasonal pack is ready: the theme, the outfit and a legendary pet!": "시즌 팩이 도착했어요: 테마, 의상, 전설 펫!",
+  "That seasonal pack is not on sale right now.": "그 시즌 팩은 지금 팔지 않아요.",
+  "Legendary pets learn {0} skills. Earn them late in the game, or get one in the Store on its own or in a seasonal pack.": "전설 펫은 스킬을 {0}개 배워요. 게임 후반에 얻거나 상점에서 단품 또는 시즌 팩으로 살 수 있어요.",
+  "Christmas Farm": "크리스마스 농장",
+  "Easter Farm": "부활절 농장",
+  "Halloween Farm": "핼러윈 농장",
+  "Summer Beach Farm": "여름 해변 농장",
+  "Festive Beanie": "축제 비니",
+  "Christmas Sweater": "크리스마스 스웨터",
+  "Jingle Bells": "징글벨",
+  "Pastel Bunny Ears": "파스텔 토끼 귀",
+  "Spring Overalls": "봄 멜빵바지",
+  "Easter Bow Tie": "부활절 나비넥타이",
+  "Witch Hat": "마녀 모자",
+  "Spooky Cape": "으스스한 망토",
+  "Pumpkin Scarf": "호박 목도리",
+  "Beach Straw Hat": "해변 밀짚모자",
+  "Beach Shirt": "해변 셔츠",
+  "Summer Shades": "여름 선글라스",
+  "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "시즌 팩: 명절마다 농장 테마, 의상, 전설 펫.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -11230,10 +11521,44 @@ const LANG_ZH = {
   "{0} egg storage in nests per level": "每级窝里存蛋量 {0}",
   "Other players see this name in your Collective and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be {0}.": "其他玩家会在你的合作社和前 100 名里看到这个名字。请友善：不允许含有不友好词语的名字，其他玩家也可以举报名字。留空就显示为 {0}。",
   "Pets ({0} of {1} owned)": "宠物（已拥有 {0}/{1}）",
-  "Pets! Play Fox Watch (Me > Rooster > Pets) to level your pet up and learn pet skills.": "宠物来啦！玩狐狸看守（我 > 公鸡 > 宠物）给宠物升级、学技能。",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.": "宠物来啦！点农场名字旁的爪印按钮选宠物，玩狐狸看守给它升级。",
   "Four legendary pets to earn late in the game, or find in the Store.": "四只传说宠物：游戏后期可获得，商店里也有。",
   "Pick the name other players see, name your pet, and report unkind names.": "可以设置其他玩家看到的名字、给宠物起名，还能举报不友善的名字。",
   "Three new Legend skills with no level cap in the Skill Tree.": "技能树新增三个没有等级上限的传奇技能。",
+  "More pets": "更多宠物",
+  "New pet: {0}! Tap the paw button to meet it.": "新宠物：{0}！点爪印按钮去看看它。",
+  "Pets (skill points to spend)": "宠物（有可用技能点）",
+  "In the Store": "在商店里",
+  "Limited time": "限时",
+  "Seasonal packs": "季节礼包",
+  "Seasonal pack": "季节礼包",
+  "A farm theme, an outfit and a legendary pet, only around the holiday.": "农场主题、服装和传说宠物，只在节日前后出售。",
+  "Christmas pack": "圣诞礼包",
+  "Easter pack": "复活节礼包",
+  "Halloween pack": "万圣节礼包",
+  "Summer pack": "夏日礼包",
+  "Leaves the Store in {0} {1}": "{0} {1} 后下架",
+  "This look comes in a seasonal pack, on sale in the Store around its holiday.": "这个外观在季节礼包里，节日前后在商店出售。",
+  "Your seasonal pack is ready: the theme, the outfit and a legendary pet!": "季节礼包到啦：主题、服装和一只传说宠物！",
+  "That seasonal pack is not on sale right now.": "这个季节礼包现在不出售。",
+  "Legendary pets learn {0} skills. Earn them late in the game, or get one in the Store on its own or in a seasonal pack.": "传说宠物能学 {0} 个技能。可在游戏后期获得，也可在商店单独购买或从季节礼包中获得。",
+  "Christmas Farm": "圣诞农场",
+  "Easter Farm": "复活节农场",
+  "Halloween Farm": "万圣节农场",
+  "Summer Beach Farm": "夏日海滩农场",
+  "Festive Beanie": "节日毛线帽",
+  "Christmas Sweater": "圣诞毛衣",
+  "Jingle Bells": "铃铛",
+  "Pastel Bunny Ears": "粉彩兔耳朵",
+  "Spring Overalls": "春季背带裤",
+  "Easter Bow Tie": "复活节领结",
+  "Witch Hat": "女巫帽",
+  "Spooky Cape": "幽灵斗篷",
+  "Pumpkin Scarf": "南瓜围巾",
+  "Beach Straw Hat": "海滩草帽",
+  "Beach Shirt": "海滩衬衫",
+  "Summer Shades": "夏日墨镜",
+  "Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.": "季节礼包：每个节日前后推出，含农场主题、服装和传说宠物。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -11514,7 +11839,7 @@ return {LANGS,currentLang,pickLang,setNames,setMapWords,t,translateTree,startTra
 })();
 const M_data = (() => {
 // Static game data: layout, economy formulas, cosmetics, farms and daily challenge templates.
-const { rng } = M_util;
+const { rng, aest, aestMidnight, easterDate } = M_util;
 
 
 const GAME = {
@@ -11540,8 +11865,9 @@ const WHATS_NEW = [
     ['me', 'My stats: see your farming life in the Me tab.'],
   ] },
   { build: 2, items: [
-    ['paw', 'Pets! Play Fox Watch (Me > Rooster > Pets) to level your pet up and learn pet skills.'],
+    ['paw', 'Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.'],
     ['star', 'Four legendary pets to earn late in the game, or find in the Store.'],
+    ['store', 'Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.'],
     ['flock', 'Pick the name other players see, name your pet, and report unkind names.'],
     ['skills', 'Three new Legend skills with no level cap in the Skill Tree.'],
   ] },
@@ -11904,6 +12230,25 @@ DAILY_LOOKS.comb = tinted([['Teal Comb', 'single', '#1aa0a0'], ['Golden Rose Com
 for (const [slotId, list] of Object.entries(DAILY_LOOKS)) for (const it of list) { it.src = 'daily'; it.price = slotId === 'theme' ? 499 : 149; }   // single looks A$1.49 (1 Jan)
 THEMES.push(...DAILY_LOOKS.theme); HATS.push(...DAILY_LOOKS.hat); COSTUMES.push(...DAILY_LOOKS.costume);
 ACCS.push(...DAILY_LOOKS.acc); FEATHERS.push(...DAILY_LOOKS.feather); COMBS.push(...DAILY_LOOKS.comb);
+// ---- Seasonal packs (2 Jan): a farm theme, a three-piece outfit and a legendary pet, on sale around each holiday ----
+// (Tinted versions of existing drawings. The pieces come only in their pack; the pet is also sold on its own.)
+const SEASON_LOOKS = {
+  christmas: { theme: makeTheme('Christmas Farm', 0, 'grey', 'snow'), hat: ['Festive Beanie', 'beanie', '#d0301f', '#ffffff'], costume: ['Christmas Sweater', 'sweater', '#c0392b'], acc: ['Jingle Bells', 'bell', '#2e8b57'], pet: 'pegasus' },
+  easter: { theme: makeTheme('Easter Farm', 300, 'day', 'petals'), hat: ['Pastel Bunny Ears', 'bunny', '#ffd8ec'], costume: ['Spring Overalls', 'overalls', '#8ad0f0'], acc: ['Easter Bow Tie', 'bowtie', '#ffb0d0', '#e87aa8'], pet: 'unicorn' },
+  halloween: { theme: makeTheme('Halloween Farm', 28, 'dusk', 'leaves'), hat: ['Witch Hat', 'wizard', '#2a2a34'], costume: ['Spooky Cape', 'cape', '#5a2a80'], acc: ['Pumpkin Scarf', 'scarf', '#e8802a', '#2a2a34'], pet: 'dragon' },
+  summer: { theme: makeTheme('Summer Beach Farm', 50, 'day', 'none'), hat: ['Beach Straw Hat', 'straw', '#f0d890', '#3aa0e0'], costume: ['Beach Shirt', 'hoodie', '#40c0c0'], acc: ['Summer Shades', 'glasses', '#ff6aa8'], pet: 'phoenix' },
+};
+for (const [season, L] of Object.entries(SEASON_LOOKS)) {
+  const set = `season_${season}`;
+  L.theme.src = 'season'; L.theme.set = set; THEMES.push(L.theme);
+  L.items = { theme: L.theme.id };
+  for (const slotId of ['hat', 'costume', 'acc']) {
+    const [name, kind, a, b] = L[slotId];
+    const it = { id: slug(name), name, kind, tint: { a, b }, icon: '', src: 'season', set };
+    ({ hat: HATS, costume: COSTUMES, acc: ACCS })[slotId].push(it);
+    L.items[slotId] = it.id;
+  }
+}
 // only in the Starter Pack (Store)
 HATS.push({ id: 'golden_straw', name: 'Golden Straw Hat', kind: 'straw', tint: { a: '#ffd84a', b: '#c0392b' }, icon: '' });
 // How each cosmetic is obtained: 'free' (everyone has it), an achievement id, or a price in US cents for an
@@ -11931,6 +12276,7 @@ for (const [slotId, list] of Object.entries(ITEMS)) {
   for (const it of list) {
     if (it.src === 'farm') { it.product = `item_${slotId}_${it.id}`; continue; }
     if (it.src === 'daily') { it.product = `daily_${slotId}_${it.id}`; continue; }
+    if (it.src === 'season') { it.product = it.set; continue; }
     const s = SRC[`${slotId}:${it.id}`];
     if (s === undefined) throw new Error(`no source for ${slotId}:${it.id}`);
     it.src = s === 'free' ? 'free' : s === 'starter' ? 'starter' : s === 'set' ? 'set' : typeof s === 'number' ? 'iap' : 'ach';
@@ -11951,6 +12297,27 @@ const COSTUME_SETS = [
   { id: 'set_scarecrow', name: 'Scarecrow', price: 499, grants: [['hat', 'strawfloppy'], ['costume', 'burlap'], ['acc', 'strawtuft']] },
 ];
 for (const set of COSTUME_SETS) for (const [slotId, id] of set.grants) { const it = ITEMS[slotId].find((x) => x.id === id); it.set = set.id; it.product = set.id; }
+// Seasonal packs A$8.99: a theme, a hat, a costume, an accessory and a legendary pet. On sale (AEST) from 14 days before
+// the holiday until the end of the day after it, every year, like Spudillion's. The same pets as Spudillion's packs.
+const SEASON_PACKS = Object.entries(SEASON_LOOKS).map(([season, L]) => ({
+  id: `season_${season}`, season, name: { christmas: 'Christmas', easter: 'Easter', halloween: 'Halloween', summer: 'Summer' }[season], price: 899,
+  grants: [['theme', L.items.theme], ['hat', L.items.hat], ['costume', L.items.costume], ['acc', L.items.acc], ['pet', L.pet]],
+}));
+const SEASON_DAYS = {
+  christmas: (y) => [aestMidnight(y, 12, 11), aestMidnight(y, 12, 26)],
+  halloween: (y) => [aestMidnight(y, 10, 17), aestMidnight(y, 11, 1)],
+  summer: (y) => [aestMidnight(y, 11, 17), aestMidnight(y + 1, 1, 1)],   // Australian summer, into the new year
+  easter: (y) => { const [m, d] = easterDate(y); return [aestMidnight(y, m, d - 14), aestMidnight(y, m, d + 2)]; },   // to the end of Easter Monday
+};
+// The sale window open at `now`, or the next one: { start, end } in ms
+function seasonWindow(season, now = Date.now()) {
+  const f = SEASON_DAYS[season], y = aest(now).y;
+  for (const yy of [y - 1, y, y + 1]) { const [start, end] = f(yy); if (now < end) return { start, end }; }
+  return null;
+}
+const seasonOnSale = (pack, now = Date.now()) => { const w = seasonWindow(pack.season, now); return !!w && now >= w.start && now < w.end; };
+// the full costumes and the seasonal packs: one purchase, several looks
+const BUNDLES = [...COSTUME_SETS, ...SEASON_PACKS];
 const PRODUCTS = Object.entries(ITEMS).flatMap(([slotId, list]) => list.filter((it) => it.src === 'iap' || it.src === 'daily').map((it) => ({ id: it.product, slot: slotId, item: it.id, price: it.price, daily: it.src === 'daily' })));
 // The daily shop (AEST days, like Spudillion's): one theme and three looks a day in a fixed rotation. Looks the player
 // already owns are skipped and the next one takes their place, so nothing is offered twice.
@@ -12261,7 +12628,7 @@ const farmEnd = (w) => weekStart(w) + CO.playDays * 86400e3;
 const CO_PROFILES = { idle: 2.1e7, casual: 6.4e8, regular: 3.9e9, hardcore: 4.2e9 };
 const CO_CURVE = [0, 0.06, 0.24, 0.41, 0.61, 0.77, 1];
 
-return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,PETS,LEGEND_PETS,PET_RARITY,PET_SKILL_MAX,PET_SKILLS,PET_IDS,petInfo,MINI,petXpFor,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,COSTUME_SETS,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,farmEnd,CO_PROFILES,CO_CURVE};
+return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,PETS,LEGEND_PETS,PET_RARITY,PET_SKILL_MAX,PET_SKILLS,PET_IDS,petInfo,MINI,petXpFor,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,COSTUME_SETS,SEASON_PACKS,seasonWindow,seasonOnSale,BUNDLES,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,farmEnd,CO_PROFILES,CO_CURVE};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences (upgrades, skills, achievements, looks, farms), so the
@@ -12284,7 +12651,7 @@ return {gameNames};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS, } = M_data;
+const { BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS, } = M_data;
 
 const { checkName } = M_namecheck;
 
@@ -12942,7 +13309,7 @@ function grantStarter() {
 }
 // Real-money purchases (see shop.js) end up here once the store confirms them.
 function grantProduct(productId) {
-  const set = COSTUME_SETS.find((x) => x.id === productId);
+  const set = BUNDLES.find((x) => x.id === productId);   // a full costume or a seasonal pack: every piece
   if (set) { for (const [slot, id] of set.grants) G.s.owned[`${slot}:${id}`] = 1; G.s.purchases[productId] = 1; return true; }   // a full costume: every piece
   const p = PRODUCTS.find((x) => x.id === productId);
   if (!p) return false;
@@ -15401,7 +15768,7 @@ const M_shop = (() => {
 // then paste the RevenueCat public SDK key below.
 //
 // Privacy: anonymous App User ID only (never logIn), no customer attributes, no device identifiers.
-const { PRODUCTS, COSTUME_SETS, COIN_PACKS, firstId, priceText, STARTER, JAR, PRO, dailyOnSale } = M_data;
+const { PRODUCTS, BUNDLES, SEASON_PACKS, seasonOnSale, COIN_PACKS, firstId, priceText, STARTER, JAR, PRO, dailyOnSale } = M_data;
 
 const { G, grantProduct, creditCoinPack, firstOfferAvailable, adsLeftToday, creditAdReward, grantStarter, ownsStarter, creditJar, jarReady, ownsPro, grantPro, owns } = M_state;
 
@@ -15418,7 +15785,7 @@ const onShopChange = (fn) => listeners.add(fn);
 const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } });
 
 const shop = { available: false, products: new Map(), busy: false, adReady: false, adBusy: false, consentOk: false };
-const ITEM_IDS = [...PRODUCTS.map((p) => p.id), ...COSTUME_SETS.map((p) => p.id)];   // non-consumables, restored from the store
+const ITEM_IDS = [...PRODUCTS.map((p) => p.id), ...BUNDLES.map((p) => p.id)];   // non-consumables, restored from the store
 const PACK_IDS = COIN_PACKS.flatMap((p) => [p.id, firstId(p.id)]);
 const IDS = [...ITEM_IDS, ...PACK_IDS, STARTER.id, JAR.id, PRO.id];
 
@@ -15494,6 +15861,9 @@ async function buy(thing) {
   // a daily look can only be bought on its day (and never twice)
   const prod = PRODUCTS.find((p) => p.id === id);
   if (prod && prod.daily && !dailyOnSale(id, Date.now(), (pid) => { const q = PRODUCTS.find((x) => x.id === pid); return !!q && owns(q.slot, q.item); })) return { ok: false, message: 'That offer has ended. Have a look at what is in the Store today.' };
+  // a seasonal pack only while it is on sale
+  const pack = SEASON_PACKS.find((x) => x.id === id);
+  if (pack && !seasonOnSale(pack)) return { ok: false, message: 'That seasonal pack is not on sale right now.' };
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
@@ -15611,7 +15981,7 @@ return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,pur
 })();
 const M_ui = (() => {
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
-const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS: REWARDS, } = M_data;
+const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, SEASON_PACKS, seasonOnSale, seasonWindow, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS: REWARDS, } = M_data;
 
 const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex, coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro, } = M_state;
 
@@ -15648,14 +16018,14 @@ const { NAME_MAX, NAME_WHY } = M_namecheck;
 // The Collective menu (coui.js) loads after this file and fills these in
 const coHooks = { close: () => {}, isOpen: () => false };
 // ...and so does the pets screen (petui.js)
-const petHooks = { panel: () => ({ el: el('div') }) };
+const petHooks = { open: () => {}, close: () => {}, isOpen: () => false };
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 // the achievement trophy waits until no panel, popup or message is showing
 // also waits while the team menu is open or a member's farm is being visited
-setTrophyGate(() => !current && !modalOpen && !inMiniGame() && !$('toasts').children.length && !document.querySelector('#copanel.open') && !$('app').classList.contains('visiting'));
+setTrophyGate(() => !current && !modalOpen && !inMiniGame() && !$('toasts').children.length && !document.querySelector('#copanel.open, #petpanel.open') && !$('app').classList.contains('visiting'));
 // Skill coins fly to the counter, which then rolls up (fx.js)
 setCoinRefresh(() => { const e = $('coins'); if (e) statText(e, fmt(coinDisplay(G.s.coins))); });
 let buyMode = 1;
@@ -16047,7 +16417,7 @@ function updateHud() {
 }
 
 // ---------- panels ----------
-const TITLES = { pets: 'Pets', coops: 'Coops', house: 'Farmhouse', skills: 'Skill Tree', farms: 'Farms for Sale', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster', store: 'Store' };
+const TITLES = { coops: 'Coops', house: 'Farmhouse', skills: 'Skill Tree', farms: 'Farms for Sale', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster', store: 'Store' };
 const TAB_ICONS = { coops: 'coop', house: 'house', skills: 'skills', farms: 'farm', daily: 'daily', ranks: 'ranks', me: 'me' };
 
 function initTabs() {
@@ -16070,11 +16440,11 @@ const memoKey = (tab) => `${tab}:${tab === 'me' ? meView : tab === 'store' ? sto
 function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
 const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
-  coHooks.close();
+  coHooks.close(); petHooks.close();
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   buzz('tick');
   rememberScroll();
-  const builders = { pets: (o) => petHooks.panel(o), coops: panelCoops, house: panelHouse, skills: panelSkills, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
+  const builders = { coops: panelCoops, house: panelHouse, skills: panelSkills, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
   const panel = builders[tab](opts);
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
@@ -16390,11 +16760,20 @@ function openStore(slotId, itemId) {
 }
 const ownsSet = (set) => set.grants.every(([sl, id]) => owns(sl, id));
 // A full costume in the Store: the rooster wearing every piece, and one purchase for all of them.
+// Seasonal packs on sale now (Store > Today and Costumes). Bought ones stay in the list so they can be worn.
+function seasonRows(list, sets, draw) {
+  const on = SEASON_PACKS.filter((p) => seasonOnSale(p) || ownsSet(p));
+  if (!on.length) return;
+  list.appendChild(el('div', 'branch', 'Seasonal packs'));
+  list.appendChild(el('div', 'note', 'A farm theme, an outfit and a legendary pet, only around the holiday.'));
+  on.forEach((set) => { const r = setRow(set, () => { draw(); }); sets.push({ set, ...r }); list.appendChild(r.row); });
+}
 function setRow(set, refresh) {
   const row = el('div', 'row');
   const look = { ...G.s.look }; for (const [sl, id] of set.grants) look[sl] = id;
   row.appendChild(roosterCanvas(look, 2, null, 24, 30)); row.lastChild.className = 'pv';
-  row.appendChild(el('div', 'info', `<b>${set.name} costume</b><small class="st"></small>`));
+  const pack = !!set.season;
+  row.appendChild(el('div', 'info', `<b>${pack ? `${set.name} pack <span class="bonus">Limited time</span>` : `${set.name} costume`}</b><small class="st"></small>${pack ? '<small class="when"></small>' : ''}`));
   const btn = el('button', 'buy', '');
   row.appendChild(btn);
   const wear = () => { for (const [sl, id] of set.grants) equip(sl, id); };
@@ -16402,7 +16781,7 @@ function setRow(set, refresh) {
     if (ownsSet(set)) { wear(); sfx.cluck(); save(); refresh(); return; }
     if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
     const r = await buyProduct(set);
-    if (r.ok) { wear(); sfx.unlock(); toast('Your new costume is ready to wear!'); save(); refresh(); }
+    if (r.ok) { wear(); sfx.unlock(); toast(pack ? 'Your seasonal pack is ready: the theme, the outfit and a legendary pet!' : 'Your new costume is ready to wear!'); save(); refresh(); }
     else if (r.message) toast(r.message);
   };
   return { row, btn, st: row.querySelector('.st') };
@@ -16656,6 +17035,7 @@ function panelStore() {
       const timer = el('div', 'note');
       list.appendChild(timer);
       extra.push(() => { timer.textContent = `New looks arrive in ${fmtTime((dailyEnds() - Date.now()) / 1000)} (midnight AEST). Looks you own are never offered again.`; });
+      seasonRows(list, sets, draw);
       const today = [dailyTheme(Date.now(), ownsP), ...dailyItems(Date.now(), ownsP)].filter(Boolean);
       if (!today.length) list.appendChild(el('div', 'note', 'You own every daily look. Well done!'));
       today.forEach((p) => {
@@ -16666,6 +17046,7 @@ function panelStore() {
       });
     } else {
       if (storeSlot === 'costume') {
+        seasonRows(list, sets, draw);
         // full costumes: every piece in one purchase
         list.appendChild(el('div', 'branch', 'Full costumes'));
         COSTUME_SETS.forEach((set) => { const r = setRow(set, () => { draw(); }); sets.push({ set, ...r }); list.appendChild(r.row); });
@@ -16694,6 +17075,8 @@ function panelStore() {
     });
     sets.forEach(({ set, row, btn, st }) => {
       const own = ownsSet(set), on = set.grants.every(([sl, id]) => G.s.look[sl] === id);
+      const when = row.querySelector('.when'), w = set.season && seasonWindow(set.season);
+      if (when && w) { const sec = Math.max(0, (w.end - Date.now()) / 1000), d = Math.floor(sec / 86400); when.textContent = `Leaves the Store in ${d ? `${d}d ${Math.floor((sec % 86400) / 3600)}h` : fmtTime(sec)}`; }
       row.classList.toggle('equipped', on);
       st.textContent = set.grants.map(([sl, id]) => t(itemOf(sl, id).name)).join(' · ');
       btn.className = 'buy' + (on ? ' on' : own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
@@ -16824,15 +17207,16 @@ function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) 
       const own = owns(sl.id, it.id);
       if (!own && first) return;
       const legend = sl.id === 'pet' && LEGEND_PETS.some((lp) => lp.id === it.id);
-      const how = legend ? 'Legendary pet' : it.src === 'co' ? `${it.wins} Collective wins` : it.src === 'set' ? 'Full costume' : it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
+      const how = legend ? 'Legendary pet' : it.src === 'season' ? 'Seasonal pack' : it.src === 'co' ? `${it.wins} Collective wins` : it.src === 'set' ? 'Full costume' : it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
       const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${how}</small>`);
       if (own) {
         b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
         b.classList.toggle('on', G.s.look[sl.id] === it.id);
         btns.push({ b, it });
-      } else if (legend) b.onclick = () => openTab('pets');   // the Pets screen says how to earn it, and has the Store button
+      } else if (legend) b.onclick = () => petHooks.open();   // the Pets screen says how to earn it, and has the Store button
       else if (it.src === 'iap') b.onclick = () => openStore(sl.id, it.id);
       else if (it.src === 'set') b.onclick = () => openStore('costume');
+      else if (it.src === 'season') b.onclick = () => (SEASON_PACKS.some((p) => p.id === it.set && seasonOnSale(p)) ? openStore('today') : toast('This look comes in a seasonal pack, on sale in the Store around its holiday.'));
       else if (it.src === 'daily') b.onclick = () => openStore('today');
       else if (it.src === 'starter') b.onclick = () => openStore('coins');
       else if (it.src === 'farm') b.onclick = () => toast(`Buy farm ${it.farm + 1} (the ${farmName(it.farm)}) to unlock ${it.name}.`);
@@ -16847,11 +17231,6 @@ function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) 
       root.append(more, lockedWrap);
     }
   });
-  if (!first && slots.some((sl) => sl.id === 'pet')) {
-    const pb = el('button', 'chip', `${ico('paw')} Pets: skills, names and Fox Watch`);
-    pb.onclick = () => openTab('pets');
-    root.appendChild(pb);
-  }
   if (first) root.appendChild(el('div', 'note', 'Win more outfits with achievements, or find them in the Store (the green plus at the top).'));
   else root.appendChild(el('div', 'note', 'Faded items are not yours yet. Tap one to see how to get it.'));
   if (onDone) {
@@ -17249,7 +17628,7 @@ function panelCollection() {
   const all = SLOTS.flatMap((sl) => ITEMS[sl.id].map((it) => [sl.id, it]));
   const have = all.filter(([sl, it]) => owns(sl, it.id)).length;
   root.appendChild(el('div', 'note', `You have ${have} of ${all.length} looks. Farms, achievements and the Store unlock the rest.`));
-  const how = (sl, it) => (it.src === 'co' ? `Win ${it.wins} Collective weeks` : it.src === 'set' ? 'Full costume in the Store' : it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
+  const how = (sl, it) => (it.src === 'season' ? 'Seasonal pack' : it.src === 'co' ? `Win ${it.wins} Collective weeks` : it.src === 'set' ? 'Full costume in the Store' : it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
   for (const sl of SLOTS) {
     const list = ITEMS[sl.id], n = list.filter((it) => owns(sl.id, it.id)).length;
     const box = el('div', 'row book');
@@ -17262,7 +17641,8 @@ function panelCollection() {
   }
   return { el: root };
 }
-const WARDROBE = { rooster: ['feather', 'comb', 'pet'], clothes: ['hat', 'costume', 'acc'], themes: ['theme'] };
+// (pets are picked in the Pets menu, the paw button)
+const WARDROBE = { rooster: ['feather', 'comb'], clothes: ['hat', 'costume', 'acc'], themes: ['theme'] };
 function panelWardrobe(view = 'rooster') {
   const root = el('div');
   root.appendChild(buildCustomiser({ only: WARDROBE[view] || WARDROBE.rooster }));
@@ -17425,7 +17805,7 @@ const { G, save, onCoFarm, mainFarms } = M_state;
 
 const { coUnlocked, inCollective, joinCollective, coSwap, leaveCollective, members, memberEggs, groupEggs, counted, weekLeft, nextWeekIn, collecting, votesOpen, freeLeft, paidLeft, sendBoost, useGift, frenzyLeft, vote, dnaChoices, pickDNA, visitState, publicName, coCheck, grantOutfits, myName, memberName, memberPetName, reportName, isReported, } = M_collective;
 
-const { toast, choice, customModal, modal, roosterCanvas, closeSheet, updateHud, coHooks, nameDialog } = M_ui;
+const { toast, choice, customModal, modal, roosterCanvas, closeSheet, updateHud, coHooks, petHooks, nameDialog } = M_ui;
 
 const { setName, customName } = M_state;
 
@@ -17465,7 +17845,7 @@ function toggle(force) {
   p.setAttribute('aria-hidden', open ? 'false' : 'true');
   if (open && !G.s.coSeen) { G.s.coSeen = true; save(); }
   updateBadge();
-  if (open) { closeSheet(); sfx.cluck(); render(true); } else sfx.cluck();
+  if (open) { closeSheet(); petHooks.close(); sfx.cluck(); render(true); } else sfx.cluck();
 }
 const coPanelOpen = () => open;
 
@@ -17861,9 +18241,10 @@ const timeLeft = (g) => Math.max(0, MINI.secs - g.t);
 return {HIT_R,SNEAK,foxPath,along,newGame,pace,activeFoxes,foxAt,step,tapAt,timeLeft};
 })();
 const M_petui = (() => {
-// The Pets screen (Me > Rooster > Pets) and Fox Watch, the pet mini game drawn over the farm.
+// The Pets menu (the paw button at the right of the farm bar drops it down over the farm, like the Collective menu)
+// and Fox Watch, the pet mini game drawn over the farm.
 // Rules live in state.js (levels, XP, pet skills, names) and foxgame.js (the game itself).
-const { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, LEGEND_PETS, MAX_COOPS, W, HOME, petInfo, petXpFor, itemOf } = M_data;
+const { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, LEGEND_PETS, MAX_COOPS, W, HOME, petInfo, petXpFor, itemOf, ACHIEVEMENTS } = M_data;
 
 const { G, save, recalc, owns, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress, } = M_state;
 
@@ -17871,7 +18252,7 @@ const { newGame, step, tapAt, foxAt, timeLeft } = M_foxgame;
 
 const { drawPetAt, drawFox, ico } = M_sprites;
 
-const { toast, choice, closeSheet, holdForMiniGame, openStore, openTab, petHooks, nameDialog, coHooks } = M_ui;
+const { toast, choice, closeSheet, holdForMiniGame, openStore, achText, petHooks, nameDialog, coHooks } = M_ui;
 
 const { teamPetBonus, inCollective } = M_collective;
 
@@ -17989,14 +18370,31 @@ function panelPets() {
     const todo = LEGEND_PETS.filter((lp) => !owns('pet', lp.id));
     if (todo.length) {
       root.appendChild(el('div', 'branch', `${ico('star')} Legendary pets`));
-      root.appendChild(el('div', 'note', 'Legendary pets learn 4 skills. Earn them late in the game, or get one in the Store.'));
+      root.appendChild(el('div', 'note', 'Legendary pets learn 4 skills. Earn them late in the game, or get one in the Store on its own or in a seasonal pack.'));
       for (const lp of todo) {
-        const it = itemOf('pet', lp.id), row = el('div', 'row petrow locked');
+        const it = itemOf('pet', lp.id), row = el('div', 'row petrow notyet');
         row.appendChild(petCanvas(lp.id, 2));
         row.appendChild(el('div', 'info', `<b>${it.name}</b><small>${earnText(lp)}</small>`));
         const b = el('button', 'buy', priceOf(it));
-        b.onclick = () => openStore('pet', lp.id);
+        b.onclick = () => { togglePets(false); openStore('pet', lp.id); };
         row.appendChild(b);
+        root.appendChild(row);
+      }
+    }
+    // the other pets, and how to get them
+    const more = PET_IDS.filter((v) => !owns('pet', v) && !LEGEND_PETS.some((lp) => lp.id === v));
+    if (more.length) {
+      root.appendChild(el('div', 'branch', `${ico('lock')} More pets`));
+      for (const v of more) {
+        const info = petInfo(v), it = itemOf('pet', v), row = el('div', 'row petrow notyet');
+        row.appendChild(petCanvas(v, 2));
+        const a = it.src === 'ach' && ACHIEVEMENTS.find((x) => x.id === it.ach);
+        row.appendChild(el('div', 'info', `<b>${info.name}</b><small class="rarity ${info.rarity}">${rarityName(v)}</small><small>${a ? achText(a) : 'In the Store'}</small>`));
+        if (it.src === 'iap') {
+          const b = el('button', 'buy', priceOf(it));
+          b.onclick = () => { togglePets(false); openStore('pet', v); };
+          row.appendChild(b);
+        }
         root.appendChild(row);
       }
     }
@@ -18006,6 +18404,36 @@ function panelPets() {
   const update = () => { const k = look(); if (k !== sig) { sig = k; draw(); } };
   update();
   return { el: root, update };
+}
+// ---------- the drop-down menu ----------
+let open = false, touching = false, body = null;
+const petPanelOpen = () => open;
+function togglePets(force) {
+  open = force === undefined ? !open : force;
+  const p = $('petpanel');
+  p.classList.toggle('open', open);
+  $('petbtn').classList.toggle('on', open);
+  p.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open) {
+    closeSheet(); coHooks.close(); sfx.cluck();
+    p.innerHTML = '';
+    const h = el('div', 'cohead');
+    h.append(el('b', '', 'Pets'));
+    const x = el('button', 'cox', ico('close'));
+    x.setAttribute('aria-label', 'Close');
+    x.onclick = () => togglePets(false);
+    h.append(x);
+    body = panelPets();
+    p.append(h, body.el);
+    p.scrollTop = 0;
+  } else { body = null; }
+  updatePetBadge();
+}
+// the button shows a dot when the worn pet has skill points to spend
+function updatePetBadge() {
+  const b = $('petbtn'), val = wornPet(), on = !!val && petPoints(val) > 0 && !open;
+  b.classList.toggle('codot', on);
+  b.setAttribute('aria-label', on ? 'Pets (skill points to spend)' : 'Pets');
 }
 function renameDialog(id) {
   const p = petRecord(id), first = !p.name;
@@ -18024,7 +18452,7 @@ function startMini() {
   if (game || !wornPet()) return;
   if (G.visit) { toast('Go back to your own farm to play.'); return; }
   unlockAudio();
-  closeSheet(); coHooks.close();
+  closeSheet(); coHooks.close(); if (open) togglePets(false);
   // foxes go for any of the six coop spots, so it plays the same however many coops the farm has
   game = newGame([...Array(MAX_COOPS).keys()]);
   count = 3.4; floats = [];
@@ -18116,7 +18544,7 @@ function endMini(quit) {
   else lines.push(`<p class="note">No XP for this game: ${id ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${ico('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
   if (g.result !== 'great') lines.push(`<p class="note">Score ${fmt(Math.round(MINI.casual * MINI.great))} or more for x1.5 XP.</p>`);
-  const btns = [{ text: 'Pet skills', onClick: () => openTab('pets') }, { text: 'Play again', onClick: () => startMini() }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
+  const btns = [{ text: 'Pet skills', onClick: () => togglePets(true) }, { text: 'Play again', onClick: () => startMini() }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
   if (g.result === 'great') sfx.unlock(); else sfx.collect();
   choice(`<h3>${head}</h3>${lines.join('')}`, btns, { first: true });
@@ -18124,9 +18552,23 @@ function endMini(quit) {
 }
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
-function initPets() { petHooks.panel = panelPets; }
+function initPets() {
+  petHooks.open = () => togglePets(true);
+  petHooks.close = () => { if (open) togglePets(false); };
+  petHooks.isOpen = () => open;
+  const b = $('petbtn');
+  b.innerHTML = ico('paw');
+  b.onclick = () => { unlockAudio(); if (game) return; togglePets(); };
+  const p = $('petpanel');
+  // never rebuild under a finger: a tap that starts on a button must land on the same button
+  p.addEventListener('pointerdown', () => { touching = true; }, true);
+  window.addEventListener('pointerup', () => { setTimeout(() => { touching = false; }, 60); }, true);
+  window.addEventListener('pointercancel', () => { touching = false; }, true);
+  setInterval(() => { if (open && body && !touching) body.update(); updatePetBadge(); }, 1000);
+  updatePetBadge();
+}
 
-return {ownedPets,miniActive,startMini,stepMini,tapMini,drawMini,initPets};
+return {ownedPets,petPanelOpen,togglePets,miniActive,startMini,stepMini,tapMini,drawMini,initPets};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
@@ -18170,7 +18612,7 @@ const { dayPhase, houseLights, drawDayNight } = M_daynight;
 const $ = (id) => document.getElementById(id);
 const { initCollective, coTick, endVisit, coPanelOpen, toggle: toggleCo } = M_coui;
 
-const { initPets, miniActive, stepMini, tapMini, drawMini } = M_petui;
+const { initPets, miniActive, stepMini, tapMini, drawMini, petPanelOpen, togglePets } = M_petui;
 
 const { myName } = M_collective;
 
@@ -18353,7 +18795,7 @@ on((type, d) => {
     sfx.unlock(); save();
     // a gold trophy card slides down from the top; tap it to see the achievements
     const r = d.a.reward;
-    const what = [r.coins ? `+${r.coins} coins` : '', r.slot ? `New look: ${itemOf(r.slot, r.id).name}` : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(d.a))}` : ''].filter(Boolean).join(' · ');
+    const what = [r.coins ? `+${r.coins} coins` : '', r.slot === 'pet' ? `New pet: ${itemOf(r.slot, r.id).name}! Tap the paw button to meet it.` : r.slot ? `New look: ${itemOf(r.slot, r.id).name}` : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(d.a))}` : ''].filter(Boolean).join(' · ');
     trophy(d.a.name, what, () => openTab('me', { view: r.tech ? 'coops' : 'ach' }));
   } else if (type === 'daily') {
     if (!tutorialActive() && G.s.hatched > 0) toast('New daily challenges are ready!'); // not on a brand-new farm
@@ -18387,7 +18829,7 @@ function renderFarm() {
   for (let i = 0; i < MAX_COOPS; i++) drawSlot(i, i === next, th);
 
   drawCritters();
-  if (!G.visit) drawBalloon();
+  if (!G.visit && !miniActive()) drawBalloon();
 
   // rooster
   const bob = Math.round(Math.sin(time * 3) * 0.6);
@@ -18395,7 +18837,7 @@ function renderFarm() {
 
   // chickens walking to their coop
   for (const w of walkers) {
-    if (w.delay > 0 || G.visit) continue;
+    if (w.delay > 0 || G.visit || miniActive()) continue;
     drawHen(ctx, w.x - 5, w.y - 9, { kind: w.kind, walk: true, t: time + w.kind, facing: w.facing });
   }
   // time of day by the phone's clock (Settings > Day and night)
@@ -18412,12 +18854,13 @@ function renderFarm() {
 
   // effects
   for (const p of pops) {
-    if (!!p.vis !== !!G.visit) continue;
+    if (!!p.vis !== !!G.visit || (miniActive() && !G.visit)) continue;
     if (p.kind === 'spark') { ctx.fillStyle = Math.floor(p.life * 20) % 2 ? '#ffe46a' : '#ffffff'; const x = Math.round(p.x), y = Math.round(p.y); ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
     else if (p.kind === 'gold') drawCoin(ctx, p.x, p.y);
     else drawEgg(ctx, Math.round(p.x), Math.round(p.y), false);
   }
-  for (const f of floaters) {   // floating "+$1.2K" and the rooster's crow, on the sharp label layer too
+  for (const f of floaters) {
+    if (miniActive() && !G.visit) break;   // floating "+$1.2K" and the rooster's crow, on the sharp label layer too
     if (!!f.vis !== !!G.visit) continue;
     labelAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
     label(f.text, f.x, f.y, f.color, 'center', 11);
@@ -18487,7 +18930,9 @@ function drawSlot(i, isNext, th) {
   const q = G.st.coop[i], full = coopFull(i);
   const eggs = Math.floor(c.eggs);
   const sel = s.sel === i;
-  drawCoop(ctx, x, y, coopTier(c), th, { eggs, tech: techShown(s.ach, s.techHide) });
+  // Fox Watch: only the coops, the hens, the foxes and the pet show (no gadgets, numbers or effects)
+  const mini = miniActive() && !G.visit;
+  drawCoop(ctx, x, y, coopTier(c), th, { eggs, tech: mini ? {} : techShown(s.ach, s.techHide) });
   // pen: a roomy yard for the flock to wander in
   ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sl.pen.x, sl.pen.y, sl.pen.w, sl.pen.h);
   ctx.fillStyle = th.fence;
@@ -18499,6 +18944,7 @@ function drawSlot(i, isNext, th) {
     const hy = sl.pen.y + 2 + (sl.pen.h - 12) * (0.5 + 0.5 * Math.sin(b));
     drawHen(ctx, hx, hy, { kind: flockKind(i, k), walk: Math.cos(a) !== 0 && (k + Math.floor(time)) % 3 !== 0, t: time + k, facing: Math.cos(a) >= 0 ? 1 : -1, peck: Math.sin(time * 2 + k * 3) > 0.85 });
   }
+  if (mini) return;
   const nestFull = eggs >= q.eggCap;
   // number badge
   ctx.fillStyle = sel ? '#ffd84a' : 'rgba(0,0,0,.62)'; ctx.fillRect(sl.x - 1, y + 1, 11, 12);
@@ -18544,7 +18990,7 @@ function update(dt) {
   const playing = titleEl.classList.contains('hide') && !document.hidden;
   if (playing) G.s.playTime = (G.s.playTime || 0) + dt;   // Me > My stats
   if (playing) stuckCheck(dt);
-  updateBalloon(dt, playing);
+  updateBalloon(dt, playing && !miniActive());
   // background life: birds by day, crickets at night
   ambientT -= dt;
   if (playing && ambientT <= 0) {
@@ -18821,6 +19267,7 @@ initNative({
     if (!$('modal').hidden) return backPressed();
     if (endVisit()) return true;
     if (coPanelOpen()) { toggleCo(false); return true; }
+    if (petPanelOpen()) { togglePets(false); return true; }
     return backPressed();
   },
   onPause: () => { save(); uploadNow(); suspendAudio(); remind(); },

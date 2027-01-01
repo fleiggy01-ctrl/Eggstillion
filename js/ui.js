@@ -1,6 +1,6 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
-  MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
+  MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, SEASON_PACKS, seasonOnSale, seasonWindow, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS,
   farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS as REWARDS,
 } from './data.js';
 import {
@@ -29,14 +29,14 @@ import { NAME_MAX, NAME_WHY } from './namecheck.js';
 // The Collective menu (coui.js) loads after this file and fills these in
 export const coHooks = { close: () => {}, isOpen: () => false };
 // ...and so does the pets screen (petui.js)
-export const petHooks = { panel: () => ({ el: el('div') }) };
+export const petHooks = { open: () => {}, close: () => {}, isOpen: () => false };
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 // the achievement trophy waits until no panel, popup or message is showing
 // also waits while the team menu is open or a member's farm is being visited
-setTrophyGate(() => !current && !modalOpen && !inMiniGame() && !$('toasts').children.length && !document.querySelector('#copanel.open') && !$('app').classList.contains('visiting'));
+setTrophyGate(() => !current && !modalOpen && !inMiniGame() && !$('toasts').children.length && !document.querySelector('#copanel.open, #petpanel.open') && !$('app').classList.contains('visiting'));
 // Skill coins fly to the counter, which then rolls up (fx.js)
 setCoinRefresh(() => { const e = $('coins'); if (e) statText(e, fmt(coinDisplay(G.s.coins))); });
 let buyMode = 1;
@@ -428,7 +428,7 @@ export function updateHud() {
 }
 
 // ---------- panels ----------
-const TITLES = { pets: 'Pets', coops: 'Coops', house: 'Farmhouse', skills: 'Skill Tree', farms: 'Farms for Sale', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster', store: 'Store' };
+const TITLES = { coops: 'Coops', house: 'Farmhouse', skills: 'Skill Tree', farms: 'Farms for Sale', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster', store: 'Store' };
 const TAB_ICONS = { coops: 'coop', house: 'house', skills: 'skills', farms: 'farm', daily: 'daily', ranks: 'ranks', me: 'me' };
 
 export function initTabs() {
@@ -451,11 +451,11 @@ const memoKey = (tab) => `${tab}:${tab === 'me' ? meView : tab === 'store' ? sto
 function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
 export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
-  coHooks.close();
+  coHooks.close(); petHooks.close();
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   buzz('tick');
   rememberScroll();
-  const builders = { pets: (o) => petHooks.panel(o), coops: panelCoops, house: panelHouse, skills: panelSkills, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
+  const builders = { coops: panelCoops, house: panelHouse, skills: panelSkills, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
   const panel = builders[tab](opts);
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
@@ -771,11 +771,20 @@ export function openStore(slotId, itemId) {
 }
 const ownsSet = (set) => set.grants.every(([sl, id]) => owns(sl, id));
 // A full costume in the Store: the rooster wearing every piece, and one purchase for all of them.
+// Seasonal packs on sale now (Store > Today and Costumes). Bought ones stay in the list so they can be worn.
+function seasonRows(list, sets, draw) {
+  const on = SEASON_PACKS.filter((p) => seasonOnSale(p) || ownsSet(p));
+  if (!on.length) return;
+  list.appendChild(el('div', 'branch', 'Seasonal packs'));
+  list.appendChild(el('div', 'note', 'A farm theme, an outfit and a legendary pet, only around the holiday.'));
+  on.forEach((set) => { const r = setRow(set, () => { draw(); }); sets.push({ set, ...r }); list.appendChild(r.row); });
+}
 function setRow(set, refresh) {
   const row = el('div', 'row');
   const look = { ...G.s.look }; for (const [sl, id] of set.grants) look[sl] = id;
   row.appendChild(roosterCanvas(look, 2, null, 24, 30)); row.lastChild.className = 'pv';
-  row.appendChild(el('div', 'info', `<b>${set.name} costume</b><small class="st"></small>`));
+  const pack = !!set.season;
+  row.appendChild(el('div', 'info', `<b>${pack ? `${set.name} pack <span class="bonus">Limited time</span>` : `${set.name} costume`}</b><small class="st"></small>${pack ? '<small class="when"></small>' : ''}`));
   const btn = el('button', 'buy', '');
   row.appendChild(btn);
   const wear = () => { for (const [sl, id] of set.grants) equip(sl, id); };
@@ -783,7 +792,7 @@ function setRow(set, refresh) {
     if (ownsSet(set)) { wear(); sfx.cluck(); save(); refresh(); return; }
     if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
     const r = await buyProduct(set);
-    if (r.ok) { wear(); sfx.unlock(); toast('Your new costume is ready to wear!'); save(); refresh(); }
+    if (r.ok) { wear(); sfx.unlock(); toast(pack ? 'Your seasonal pack is ready: the theme, the outfit and a legendary pet!' : 'Your new costume is ready to wear!'); save(); refresh(); }
     else if (r.message) toast(r.message);
   };
   return { row, btn, st: row.querySelector('.st') };
@@ -1037,6 +1046,7 @@ function panelStore() {
       const timer = el('div', 'note');
       list.appendChild(timer);
       extra.push(() => { timer.textContent = `New looks arrive in ${fmtTime((dailyEnds() - Date.now()) / 1000)} (midnight AEST). Looks you own are never offered again.`; });
+      seasonRows(list, sets, draw);
       const today = [dailyTheme(Date.now(), ownsP), ...dailyItems(Date.now(), ownsP)].filter(Boolean);
       if (!today.length) list.appendChild(el('div', 'note', 'You own every daily look. Well done!'));
       today.forEach((p) => {
@@ -1047,6 +1057,7 @@ function panelStore() {
       });
     } else {
       if (storeSlot === 'costume') {
+        seasonRows(list, sets, draw);
         // full costumes: every piece in one purchase
         list.appendChild(el('div', 'branch', 'Full costumes'));
         COSTUME_SETS.forEach((set) => { const r = setRow(set, () => { draw(); }); sets.push({ set, ...r }); list.appendChild(r.row); });
@@ -1075,6 +1086,8 @@ function panelStore() {
     });
     sets.forEach(({ set, row, btn, st }) => {
       const own = ownsSet(set), on = set.grants.every(([sl, id]) => G.s.look[sl] === id);
+      const when = row.querySelector('.when'), w = set.season && seasonWindow(set.season);
+      if (when && w) { const sec = Math.max(0, (w.end - Date.now()) / 1000), d = Math.floor(sec / 86400); when.textContent = `Leaves the Store in ${d ? `${d}d ${Math.floor((sec % 86400) / 3600)}h` : fmtTime(sec)}`; }
       row.classList.toggle('equipped', on);
       st.textContent = set.grants.map(([sl, id]) => t(itemOf(sl, id).name)).join(' · ');
       btn.className = 'buy' + (on ? ' on' : own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
@@ -1205,15 +1218,16 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
       const own = owns(sl.id, it.id);
       if (!own && first) return;
       const legend = sl.id === 'pet' && LEGEND_PETS.some((lp) => lp.id === it.id);
-      const how = legend ? 'Legendary pet' : it.src === 'co' ? `${it.wins} Collective wins` : it.src === 'set' ? 'Full costume' : it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
+      const how = legend ? 'Legendary pet' : it.src === 'season' ? 'Seasonal pack' : it.src === 'co' ? `${it.wins} Collective wins` : it.src === 'set' ? 'Full costume' : it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
       const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${how}</small>`);
       if (own) {
         b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
         b.classList.toggle('on', G.s.look[sl.id] === it.id);
         btns.push({ b, it });
-      } else if (legend) b.onclick = () => openTab('pets');   // the Pets screen says how to earn it, and has the Store button
+      } else if (legend) b.onclick = () => petHooks.open();   // the Pets screen says how to earn it, and has the Store button
       else if (it.src === 'iap') b.onclick = () => openStore(sl.id, it.id);
       else if (it.src === 'set') b.onclick = () => openStore('costume');
+      else if (it.src === 'season') b.onclick = () => (SEASON_PACKS.some((p) => p.id === it.set && seasonOnSale(p)) ? openStore('today') : toast('This look comes in a seasonal pack, on sale in the Store around its holiday.'));
       else if (it.src === 'daily') b.onclick = () => openStore('today');
       else if (it.src === 'starter') b.onclick = () => openStore('coins');
       else if (it.src === 'farm') b.onclick = () => toast(`Buy farm ${it.farm + 1} (the ${farmName(it.farm)}) to unlock ${it.name}.`);
@@ -1228,11 +1242,6 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
       root.append(more, lockedWrap);
     }
   });
-  if (!first && slots.some((sl) => sl.id === 'pet')) {
-    const pb = el('button', 'chip', `${ico('paw')} Pets: skills, names and Fox Watch`);
-    pb.onclick = () => openTab('pets');
-    root.appendChild(pb);
-  }
   if (first) root.appendChild(el('div', 'note', 'Win more outfits with achievements, or find them in the Store (the green plus at the top).'));
   else root.appendChild(el('div', 'note', 'Faded items are not yours yet. Tap one to see how to get it.'));
   if (onDone) {
@@ -1630,7 +1639,7 @@ function panelCollection() {
   const all = SLOTS.flatMap((sl) => ITEMS[sl.id].map((it) => [sl.id, it]));
   const have = all.filter(([sl, it]) => owns(sl, it.id)).length;
   root.appendChild(el('div', 'note', `You have ${have} of ${all.length} looks. Farms, achievements and the Store unlock the rest.`));
-  const how = (sl, it) => (it.src === 'co' ? `Win ${it.wins} Collective weeks` : it.src === 'set' ? 'Full costume in the Store' : it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
+  const how = (sl, it) => (it.src === 'season' ? 'Seasonal pack' : it.src === 'co' ? `Win ${it.wins} Collective weeks` : it.src === 'set' ? 'Full costume in the Store' : it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
   for (const sl of SLOTS) {
     const list = ITEMS[sl.id], n = list.filter((it) => owns(sl.id, it.id)).length;
     const box = el('div', 'row book');
@@ -1643,7 +1652,8 @@ function panelCollection() {
   }
   return { el: root };
 }
-const WARDROBE = { rooster: ['feather', 'comb', 'pet'], clothes: ['hat', 'costume', 'acc'], themes: ['theme'] };
+// (pets are picked in the Pets menu, the paw button)
+const WARDROBE = { rooster: ['feather', 'comb'], clothes: ['hat', 'costume', 'acc'], themes: ['theme'] };
 function panelWardrobe(view = 'rooster') {
   const root = el('div');
   root.appendChild(buildCustomiser({ only: WARDROBE[view] || WARDROBE.rooster }));
