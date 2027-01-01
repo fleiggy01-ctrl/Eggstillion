@@ -997,6 +997,9 @@ export const LANG_HI = {
   "Farm on the Collective farm for {0} more minutes this week to share the prize.": "इनाम में हिस्सा पाने के लिए इस हफ़्ते कलेक्टिव फ़ार्म पर {0} मिनट और खेती करें।",
   "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "आपने कलेक्टिव फ़ार्म पर {0} मिनट से कम खेती की, इसलिए इस बार आपको DNA बूस्ट नहीं मिला। अगला पाने के लिए इस हफ़्ते मदद करें!",
   "Golden egg! You found today's {0} golden-egg coins, so golden eggs pay {1} minutes of earnings until tomorrow.": "सुनहरा अंडा! आपको आज के {0} सुनहरे-अंडे वाले सिक्के मिल चुके हैं, इसलिए कल तक सुनहरे अंडे {1} मिनट की कमाई देंगे।",
+  "New farm started": "नया फ़ार्म शुरू हुआ",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.": "आपका सेव पढ़ा नहीं जा सका और कोई बैकअप नहीं था, इसलिए नया फ़ार्म शुरू हुआ है। अगर आप क्लाउड सेव इस्तेमाल करते हैं, तो अपना फ़ार्म वापस पाने के लिए सेटिंग्स में Google Play Games में साइन इन करें।",
+  "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "गेम सेव नहीं हो सका। शायद आपके फ़ोन की स्टोरेज भरी है: थोड़ी जगह खाली करें ताकि आपका फ़ार्म बचा रहे।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },

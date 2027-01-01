@@ -997,6 +997,9 @@ export const LANG_JA = {
   "Farm on the Collective farm for {0} more minutes this week to share the prize.": "賞品をもらうには、今週あと {0} 分コレクティブ農場で育てよう。",
   "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "コレクティブ農場で育てた時間が {0} 分未満だったので、今回はDNAブーストはありません。今週は手伝って次をもらおう!",
   "Golden egg! You found today's {0} golden-egg coins, so golden eggs pay {1} minutes of earnings until tomorrow.": "黄金のたまご! 今日の黄金のたまごコイン {0} 枚はもう見つけたので、明日まで黄金のたまごは {1} 分ぶんの稼ぎになります。",
+  "New farm started": "新しい農場をはじめました",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.": "セーブデータが読めず、戻せるバックアップもなかったため、新しい農場がはじまりました。クラウドセーブを使っている場合は、設定で Google Play Games にログインすると農場が戻ります。",
+  "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "ゲームを保存できませんでした。スマホの容量がいっぱいかもしれません。農場を残すために空きを作ってください。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",

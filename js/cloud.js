@@ -41,6 +41,17 @@ export function parseCloud(text) {
   return { at: Number(p.at) || 0, save: p.save, total: Number.isFinite(total) ? total : 0 };
 }
 
+// How far along a save is, for "which save is further" (here and in Play Games' conflict rule, which
+// keeps the save with the highest progress): farms bought on the player's own farm first, then eggs.
+// The Collective farm doesn't count. Stays below 2^53, so the whole number Play Games stores (a long)
+// can always tell two saves apart (egg totals go far past what a long can hold).
+export function progressOf(s) {
+  const n = (v) => (Number.isFinite(+v) && +v > 0 ? +v : 0);
+  if (!s || typeof s !== 'object') return 0;
+  const home = s.co && s.co.active && s.co.other ? s.co.other : s;
+  return Math.floor(Math.min(1e6, n(home.farms)) * 1e6 + Math.min(999999, Math.log10(1 + n(s.total)) * 3000));
+}
+
 // Purchases are never lost by picking the other save: bought items, the Google orders already
 // paid out and used-up first-purchase discounts from both saves are combined.
 export function mergePurchases(keep, other) {
@@ -65,7 +76,7 @@ export function decide(cloudSave, hadLocalSave) {
   if (!cloudSave) return 'keep';
   if (G.s.resetAt && !(cloudSave.at > G.s.resetAt)) return 'keep';
   if (!hadLocalSave || (G.s.total === 0 && G.s.hatched === 0)) return cloudSave.total > 0 ? 'restore' : 'keep';
-  return cloudSave.total > G.s.total ? 'ask' : 'keep';
+  return progressOf(cloudSave.save) > progressOf(G.s) ? 'ask' : 'keep';
 }
 
 // Writes the cloud save over this phone's save (keeping this phone's purchases), then restarts on it.
@@ -100,7 +111,7 @@ export async function uploadNow(force = false) {
   cloud.busy = true; changed();
   try {
     save();
-    await p.save({ data: cloudPayload(), description: `${G.s.name}: ${Math.floor(G.s.total).toLocaleString('en')} eggs`, progress: Math.floor(G.s.total) });
+    await p.save({ data: cloudPayload(), description: `${G.s.name}: ${Math.floor(G.s.total).toLocaleString('en')} eggs`, progress: progressOf(G.s) });
     lastSent = fp;
     cloud.lastUpload = Date.now();
     cloud.error = '';

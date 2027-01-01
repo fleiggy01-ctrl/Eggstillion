@@ -587,10 +587,11 @@ export function ensureDaily() {
   const r = rng(`daily-${key}-${s.seed}`);
   const pool = DAILY_TEMPLATES.slice();
   const tasks = [];
-  const owned = ownedCount();
+  // sized for the player's own farm, even if the day starts on the Collective farm
+  const home = onCoFarm() ? s.co.other : s, owned = home.coops.filter((c) => c.own).length;
   while (tasks.length < 3 && pool.length) {
     const t = pool.splice(Math.floor(r() * pool.length), 1)[0];
-    const target = t.target(owned - 1, s.farms);
+    const target = t.target(owned - 1, home.farms);
     tasks.push({ id: t.id, text: t.text(target), target, prog: 0, claimed: false, base: 3 + owned });
   }
   s.daily = { day: key, tasks, streak, streakCounted: false };
@@ -666,7 +667,12 @@ export function save() {
     const json = JSON.stringify(G.s);
     localStorage.setItem(SAVE_KEY, json);
     keepAutosave(json);
-  } catch (e) { /* storage full or blocked */ }
+    G.saveFails = 0;
+  } catch (e) {
+    // storage full or blocked: after a few misses in a row, tell the player (once until a save works again)
+    G.saveFails = (G.saveFails || 0) + 1;
+    if (G.saveFails === 3) emit('savefail');
+  }
 }
 export function stopSaving() { saving = false; }
 
@@ -724,6 +730,7 @@ export function load() {
       try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
       const list = autosaves();
       for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
+      if (!p) G.saveLost = true;   // nothing readable: a new farm starts, and main.js says so
     }
     if (p) {
       if (p.tut === undefined && Number(p.hatched) > 0) p.tut = 99; // existing players skip the guided start
@@ -752,6 +759,16 @@ export function load() {
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
+  // daily challenges: a damaged list would stop the game on every start, so anything odd is dropped
+  // (a new set comes with the next day)
+  const d = s.daily;
+  if (!d || typeof d !== 'object') s.daily = { day: '', tasks: [], streak: 0, streakCounted: false };
+  else {
+    d.day = typeof d.day === 'string' ? d.day : '';
+    d.tasks = Array.isArray(d.tasks) ? d.tasks.filter((t) => t && typeof t === 'object' && typeof t.id === 'string' && typeof t.text === 'string').slice(0, 3) : [];
+    for (const t of d.tasks) { t.target = Math.max(1, fix(t.target, 1)); t.prog = fix(t.prog, 0, t.target); t.base = fix(t.base, 0, 99); t.claimed = !!t.claimed; }
+    d.streak = Math.floor(fix(d.streak, 0, 1e6)); d.streakCounted = !!d.streakCounted;
+  }
   for (const k of ['cash', 'coins', 'total', 'farms', 'hatched', 'taps', 'crows', 'goldens', 'claims', 'maxCoops', 'upgrades', 'playTime', 'seenBuild', 'tut', 'boostUntil', 'rushUntil', 'jar', 'jarLevel', 'maxNow', 'coPicks', 'resetAt']) s[k] = fix(s[k]);
   s.coPicks = Math.floor(Math.min(s.coPicks, 52));
   const tc = s.tapCoins;

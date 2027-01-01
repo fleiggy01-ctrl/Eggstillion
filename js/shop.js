@@ -189,6 +189,8 @@ export async function watchAd(kind = 'coins', off = null) {
     return { ok: got > 0, got, coins: kind === 'coins' ? got : 0 };
   } catch (e) {
     shop.adReady = false;
+    // the AdMob plugin rejects (REWARDED_AD_CANCELLED) when the player closes the ad before the end
+    if (/cancel/i.test(String((e && (e.code || e.message)) || e))) return { ok: false, message: 'Watch the whole ad to get the reward.' };
     return { ok: false, message: 'The ad could not play. Try again in a moment.' };
   } finally {
     shop.adBusy = false; changed();

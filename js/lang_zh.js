@@ -997,6 +997,9 @@ export const LANG_ZH = {
   "Farm on the Collective farm for {0} more minutes this week to share the prize.": "本周再在合作社农场经营 {0} 分钟，就能分享奖励。",
   "You farmed on the Collective farm for less than {0} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!": "你在合作社农场经营不到 {0} 分钟，所以这次没有你的DNA强化。本周来帮忙，一起分享下一次奖励吧！",
   "Golden egg! You found today's {0} golden-egg coins, so golden eggs pay {1} minutes of earnings until tomorrow.": "金蛋！今天的 {0} 个金蛋技能币已经找到了，所以明天之前金蛋改为奖励 {1} 分钟的收入。",
+  "New farm started": "已开始新农场",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.": "无法读取你的存档，也没有可恢复的备份，所以开始了一个新农场。如果你使用云存档，请在设置中登录 Google Play 游戏来找回农场。",
+  "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "游戏无法保存。你的手机存储空间可能已满：请腾出一些空间，以便保住你的农场。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
