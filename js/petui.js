@@ -7,7 +7,7 @@ import {
 } from './state.js';
 import { newGame, step, tapAt, foxAt, timeLeft } from './foxgame.js';
 import { drawPetAt, drawFox, ico } from './sprites.js';
-import { toast, choice, closeSheet, holdForMiniGame, openStore, achText, petHooks, nameDialog, coHooks } from './ui.js';
+import { toast, choice, closeSheet, holdForMiniGame, openStore, achText, petHooks, nameDialog, coHooks, showHooks } from './ui.js';
 import { teamPetBonus, inCollective } from './collective.js';
 import { priceOf } from './shop.js';
 import { t } from './i18n.js';
@@ -165,7 +165,7 @@ export function togglePets(force) {
   $('petbtn').classList.toggle('on', open);
   p.setAttribute('aria-hidden', open ? 'false' : 'true');
   if (open) {
-    closeSheet(); coHooks.close(); sfx.cluck();
+    closeSheet(); coHooks.close(); showHooks.close(); sfx.cluck();
     p.innerHTML = '';
     const h = el('div', 'cohead');
     h.append(el('b', '', 'Pets'));
@@ -202,7 +202,7 @@ export function startMini() {
   if (game || !wornPet()) return false;
   if (G.visit) { toast('Go back to your own farm to play.'); return false; }
   unlockAudio();
-  closeSheet(); coHooks.close(); if (open) togglePets(false);
+  closeSheet(); coHooks.close(); showHooks.close(); if (open) togglePets(false);
   // foxes go for any of the six coop spots, so it plays the same however many coops the farm has
   game = newGame([...Array(MAX_COOPS).keys()]);
   count = 3.4; floats = [];

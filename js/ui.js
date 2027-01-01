@@ -12,7 +12,7 @@ import {
   coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro,
 } from './state.js';
 import { fmt, fmtTime, setNumberStyle } from './util.js';
-import { drawRooster, drawHouse, drawCoop, drawPetAt, ico } from './sprites.js';
+import { drawRooster, drawHouse, drawCoop, drawPetAt, drawHen, ico } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
 import { sfx, applyVolumes, unlockAudio } from './audio.js';
 import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases, supportId, adPrivacyOptions } from './shop.js';
@@ -23,20 +23,23 @@ import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js';
 import { notifyAvailable, askPermission, cancelReminders } from './notify.js';
 import { deleteAccount, frenzyLeft } from './collective.js';
 import { onCoFarm } from './state.js';
-import { CO, LEGEND_PETS } from './data.js';
+import { CO, LEGEND_PETS, SHOW, SHOW_ITEMS, seasonOf, showSetOf, BREEDS, BREED_IDS, BREED_SET_IDS, BREED_TABLE, breedInfo } from './data.js';
+import { ownsPass, breedOwned, breedsOwned, breedsOn } from './state.js';
 import { setName } from './state.js';
 import { NAME_MAX, NAME_WHY } from './namecheck.js';
 // The Collective menu (coui.js) loads after this file and fills these in
 export const coHooks = { close: () => {}, isOpen: () => false };
 // ...and so does the pets screen (petui.js)
 export const petHooks = { open: () => {}, close: () => {}, isOpen: () => false };
+// ...and the County Show panel (showui.js)
+export const showHooks = { open: () => {}, close: () => {}, isOpen: () => false };
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 // the achievement trophy waits until no panel, popup or message is showing
 // also waits while the team menu is open or a member's farm is being visited
-setTrophyGate(() => !current && !modalOpen && !inMiniGame() && !$('toasts').children.length && !document.querySelector('#copanel.open, #petpanel.open') && !$('app').classList.contains('visiting'));
+setTrophyGate(() => !current && !modalOpen && !inMiniGame() && !$('toasts').children.length && !document.querySelector('#copanel.open, #petpanel.open, #showpanel.open') && !$('app').classList.contains('visiting'));
 // Skill coins fly to the counter, which then rolls up (fx.js)
 setCoinRefresh(() => { const e = $('coins'); if (e) statText(e, fmt(coinDisplay(G.s.coins))); });
 let buyMode = 1;
@@ -62,6 +65,7 @@ function releaseToasts() {
 }
 // Fox Watch (petui.js) holds every message and popup until the game ends
 const inMiniGame = () => document.body.classList.contains('minigame');
+export const inMiniGameNow = () => inMiniGame();
 export function holdForMiniGame(on) { modalsHeld = on; if (!on) { releaseToasts(); showNextModal(); } }
 export function toast(msg, icon, opts = {}) {
   if (inMiniGame() || (current && performance.now() - lastInput > 800)) {
@@ -461,7 +465,7 @@ function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('s
 export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
   if (inMiniGame()) return;   // Fox Watch is running
-  coHooks.close(); petHooks.close();
+  coHooks.close(); petHooks.close(); showHooks.close();
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   buzz('tick');
   rememberScroll();
@@ -992,6 +996,29 @@ function starterRow(refresh) {
   };
   return { row, update };
 }
+// Store > Coins: the Show Pass (this season's paid County Show track). Optional: the free track is complete without it.
+function passRow(refresh) {
+  const row = el('div', 'row');
+  row.appendChild(el('div', 'ic', ico('ribbon')));
+  const info = el('div', 'info', '<b>Show Pass</b><small></small>');
+  row.appendChild(info);
+  const btn = el('button', 'buy coin', '');
+  row.appendChild(btn);
+  btn.onclick = async () => {
+    if (ownsPass()) return;
+    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    const r = await buyProduct({ id: SHOW.passId });
+    if (r.ok) { sfx.unlock(); toast('Show Pass: the paid track of this season is open!', 'ribbon'); save(); refresh(); }
+    else if (r.message) toast(r.message);
+  };
+  const update = () => {
+    const own = ownsPass();
+    info.querySelector('small').textContent = `The paid track of this season's County Show: extra skill coins on every tier and 3 looks only this season brings. It lasts one 4-week season, and the free track is complete without it.`;
+    btn.className = 'buy' + (own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
+    btn.innerHTML = own ? `${ico('check')} Owned` : `Buy<small>${priceOf({ id: SHOW.passId, price: SHOW.passPrice })}</small>`;
+  };
+  return { row, update };
+}
 function jarRow(refresh) {
   const row = el('div', 'row');
   row.appendChild(el('div', 'ic', ico('egg')));
@@ -1049,6 +1076,7 @@ function panelStore() {
       const pr = proRow(draw); extra.push(pr.update); list.appendChild(pr.row);
       const sp = starterRow(draw); extra.push(sp.update); list.appendChild(sp.row);
       const jr = jarRow(draw); extra.push(jr.update); list.appendChild(jr.row);
+      if (seasonOf(Date.now()) >= 1) { const pp = passRow(draw); extra.push(pp.update); list.appendChild(pp.row); }
       list.appendChild(el('div', 'branch', 'Skill coin packs'));
       COIN_PACKS.forEach((p) => { const r = packRow(p, draw); packs.push({ p, ...r }); list.appendChild(r.row); });
     } else if (storeSlot === 'today') {
@@ -1187,6 +1215,8 @@ function panelRanks() {
 
 // ---------- rooster customiser (Me tab) ----------
 // only: the slots to show (Me tab sub-pages); the first-run screen shows the name and feathers.
+// every look of a slot, plus the County Show looks the player has earned (others are never listed)
+const wardrobeList = (slotId) => [...ITEMS[slotId], ...(SHOW_ITEMS[slotId] || []).filter((it) => owns(slotId, it.id))];
 export function buildCustomiser({ first = false, onDone, doneText, only = null } = {}) {
   const root = el('div', 'creator');
   const prevWrap = el('div');
@@ -1219,14 +1249,14 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
   }
   const slots = first ? SLOTS.filter((s) => s.id === 'feather') : only ? SLOTS.filter((s) => only.includes(s.id)) : SLOTS;
   slots.forEach((sl) => {
-    const have = ITEMS[sl.id].filter((it) => owns(sl.id, it.id));
-    root.appendChild(el('label', '', `${sl.label} (${have.length} of ${ITEMS[sl.id].length} owned)`));
+    const all = wardrobeList(sl.id), have = all.filter((it) => owns(sl.id, it.id));
+    root.appendChild(el('label', '', `${sl.label} (${have.length} of ${all.length} owned)`));
     const wrap = el('div', 'opts');
     const lockedWrap = el('div', 'opts');
     lockedWrap.hidden = true;
     const btns = [];
     let lockedCount = 0;
-    ITEMS[sl.id].forEach((it) => {
+    all.forEach((it) => {
       const own = owns(sl.id, it.id);
       if (!own && first) return;
       const legend = sl.id === 'pet' && LEGEND_PETS.some((lp) => lp.id === it.id);
@@ -1496,7 +1526,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
-      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
+      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best Fox Watch score, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms, Heritage Breeds and the looks those farms unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
     [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
       // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
       resetSave(); G.s.resetAt = Date.now(); save();
@@ -1619,7 +1649,7 @@ function panelAchievements() {
   return { el: root, update };
 }
 // Me tab: sub-pages for the rooster, clothes, farm themes and the farmhouse, like Spudillion's
-const ME_VIEWS = [['rooster', 'Rooster'], ['clothes', 'Clothes'], ['themes', 'Themes'], ['house', 'House'], ['coops', 'Coops'], ['book', 'Collection'], ['ach', 'Achievements']];
+const ME_VIEWS = [['rooster', 'Rooster'], ['clothes', 'Clothes'], ['themes', 'Themes'], ['house', 'House'], ['coops', 'Coops'], ['book', 'Collection'], ['breeds', 'Breeds'], ['ach', 'Achievements']];
 let meView = 'rooster';
 function panelMe(opts = {}) {
   if (opts.view) meView = opts.view;
@@ -1638,7 +1668,7 @@ function panelMe(opts = {}) {
       seg.appendChild(b);
     });
     body.innerHTML = '';
-    sub = v === 'ach' ? panelAchievements() : v === 'book' ? panelCollection() : v === 'house' ? panelHouseLook() : v === 'coops' ? panelCoopTech() : panelWardrobe(v);
+    sub = v === 'ach' ? panelAchievements() : v === 'book' ? panelCollection() : v === 'breeds' ? panelBreeds() : v === 'house' ? panelHouseLook() : v === 'coops' ? panelCoopTech() : panelWardrobe(v);
     body.appendChild(sub.el);
     fadeIn(sub.el);
     if (sub.update) sub.update();
@@ -1649,12 +1679,12 @@ function panelMe(opts = {}) {
 // Me > Collection: every look in the game, how many you have, and how to get the next ones
 function panelCollection() {
   const root = el('div');
-  const all = SLOTS.flatMap((sl) => ITEMS[sl.id].map((it) => [sl.id, it]));
+  const all = SLOTS.flatMap((sl) => wardrobeList(sl.id).map((it) => [sl.id, it]));
   const have = all.filter(([sl, it]) => owns(sl, it.id)).length;
   root.appendChild(el('div', 'note', `You have ${have} of ${all.length} looks. Farms, achievements and the Store unlock the rest.`));
   const how = (sl, it) => (it.src === 'season' ? 'Seasonal pack' : it.src === 'co' ? `Win ${it.wins} Collective weeks` : it.src === 'set' ? 'Full costume in the Store' : it.src === 'farm' ? `Buy farm ${it.farm + 1}` : it.src === 'iap' ? 'In the Store' : it.src === 'daily' ? 'Daily shop' : it.src === 'starter' ? 'Starter Pack' : `Achievement: ${(ACHIEVEMENTS.find((a) => a.id === it.ach) || {}).name || ''}`);
   for (const sl of SLOTS) {
-    const list = ITEMS[sl.id], n = list.filter((it) => owns(sl.id, it.id)).length;
+    const list = wardrobeList(sl.id), n = list.filter((it) => owns(sl.id, it.id)).length;
     const box = el('div', 'row book');
     box.innerHTML = `<div class="info"><b>${sl.label}</b><div class="bar"><i style="width:${(n / list.length) * 100}%"></i><em>${n} / ${list.length}</em></div><small class="next"></small></div>`;
     // the next looks to get: the nearest farm rewards first, then achievements and the Store
@@ -1664,6 +1694,58 @@ function panelCollection() {
     root.appendChild(box);
   }
   return { el: root };
+}
+// Me > Breeds: the 24 Heritage Breeds in 6 sets, what each gives and what a whole set gives
+const pctText = (x) => `${+(x * 100).toFixed(1)}%`;
+function henCanvas(id, owned, scale = 4) {
+  const cv = el('canvas', 'breedhen');
+  cv.width = 14 * scale; cv.height = 14 * scale;
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false; c.scale(scale, scale);
+  drawHen(c, 2, 3, { kind: id, t: 0 });
+  if (!owned) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#2a1a10'; c.fillRect(0, 0, 14, 14); }
+  return cv;
+}
+function panelBreeds() {
+  const root = el('div');
+  const head = root.appendChild(el('div', 'note'));
+  const intro = root.appendChild(el('div', 'note'));
+  let sig = '';
+  const draw = () => {
+    while (root.children.length > 2) root.removeChild(root.lastChild);
+    BREEDS.sets.forEach((set, si) => {
+      const ids = BREED_SET_IDS[si], have = ids.filter(breedOwned).length, full = have === ids.length;
+      const box = el('div', 'breedset' + (full ? ' full' : ''));
+      const h = el('div', 'branch', `${ico('hen')} ${set.name} (${have}/${ids.length})`);
+      box.appendChild(h);
+      // one piece per line, so each sentence has its own translation
+      const fxline = (lead, v) => { const d = el('div', 'note'); d.append(el('b', '', lead), document.createTextNode(' ')); d.append(el('span', '', set.text.replace('{0}', pctText(v)))); return d; };
+      box.append(fxline('Each breed:', set.per), fxline('Whole set:', set.bonus));
+      if (full) box.appendChild(el('div', 'note', 'Set complete!'));
+      const grid = el('div', 'breedgrid');
+      for (const id of ids) {
+        const own = breedOwned(id), cell = el('div', 'breedcell' + (own ? ' got' : ''));
+        cell.appendChild(henCanvas(id, own));
+        const nm = el('b', '', own ? BREED_TABLE[id].name : '???');
+        cell.appendChild(nm);
+        if (own && G.s.breeds[id] > 1) cell.appendChild(el('small', '', `Found ${G.s.breeds[id]} times`));
+        grid.appendChild(cell);
+      }
+      box.appendChild(grid);
+      root.appendChild(box);
+    });
+  };
+  const update = () => {
+    const n = breedsOwned().length, k = `${n}|${breedsOn()}|${JSON.stringify(G.s.breeds)}`;
+    if (k === sig) return;
+    sig = k;
+    head.innerHTML = `<b>${n} of ${BREED_IDS.length} breeds found</b>`;
+    intro.textContent = breedsOn() || n > 0
+      ? `Rare hens sometimes hatch on your own farm, from farm ${BREEDS.startFarms + 1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives ${BREEDS.dupCoins} skill coins.`
+      : `Rare hens start to hatch on your own farm from farm ${BREEDS.startFarms + 1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.`;
+    draw();
+  };
+  return { el: root, update };
 }
 // (pets are picked in the Pets menu, the paw button)
 const WARDROBE = { rooster: ['feather', 'comb'], clothes: ['hat', 'costume', 'acc'], themes: ['theme'] };
