@@ -61,6 +61,7 @@ export function newState() {
     petGames: { day: '', n: 0 },  // Fox Watch games with XP today
     petBest: 0,               // best Fox Watch score
     reported: [],             // Collective members whose names this player reported: hidden from then on
+    petsKept: null,           // every pet unlocked so far (null until the first check)
   };
 }
 
@@ -438,6 +439,15 @@ export function legendProgress(lp) {
   return [bestPetLevel(), e.petLevel];
 }
 export const legendEarned = (lp) => { const [have, need] = legendProgress(lp); return have >= need; };
+// Pets stay unlocked once they have been unlocked (an earned legendary pet is added to what the player owns).
+// Called every second: returns the pets that are new since the last check (the first check only records).
+export function keepPets() {
+  const s = G.s, first = !Array.isArray(s.petsKept);
+  if (first) s.petsKept = [];
+  const fresh = [];
+  for (const id of PET_IDS) if (!s.petsKept.includes(id) && owns('pet', id)) { s.petsKept.push(id); s.owned[`pet:${id}`] = 1; fresh.push(id); }
+  return first ? [] : fresh;
+}
 
 // ---------- pets ----------
 // Each pet has its own level. Fox Watch (foxgame.js) gives XP to the pet being worn; every level gives a pet
@@ -522,6 +532,7 @@ function sanitizePets() {
   s.petGames = g && typeof g === 'object' && typeof g.day === 'string' ? { day: g.day, n: Math.max(0, Math.floor(n(g.n))) } : { day: '', n: 0 };
   s.petBest = Math.max(0, Math.floor(n(s.petBest)));
   s.reported = Array.isArray(s.reported) ? s.reported.filter((x) => typeof x === 'string').slice(-200) : [];
+  s.petsKept = Array.isArray(s.petsKept) ? s.petsKept.filter((id) => PET_IDS.includes(id)) : null;
   s.bestFarms = Math.max(Math.floor(n(s.bestFarms)), s.co && s.co.active ? 0 : s.farms);
 }
 // Pays out a coin pack once per store transaction. Either the normal or the first-purchase product id works.
@@ -937,7 +948,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['pets', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
+export const RESET_KEEPS = ['petsKept', 'pets', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
@@ -946,7 +957,9 @@ export function resetSave() {
   for (const k of RESET_KEEPS) if (old && old[k] !== undefined) G.s[k] = old[k];
   // owned looks: keep the bought ones and the achievement rewards
   const keep = new Set([...PRODUCTS.filter((p) => G.s.purchases[p.id]).map((p) => `${p.slot}:${p.item}`),
-    ...ACHIEVEMENTS.filter((a) => G.s.ach[a.id] && a.reward.slot).map((a) => `${a.reward.slot}:${a.reward.id}`)]);
+    ...ACHIEVEMENTS.filter((a) => G.s.ach[a.id] && a.reward.slot).map((a) => `${a.reward.slot}:${a.reward.id}`),
+    ...BUNDLES.filter((b) => G.s.purchases[b.id]).flatMap((b) => b.grants.map(([sl, id]) => `${sl}:${id}`)),   // full costumes and seasonal packs
+    ...(G.s.petsKept || []).map((id) => `pet:${id}`)]);   // pets stay once unlocked
   for (const k of Object.keys((old && old.owned) || {})) if (keep.has(k)) G.s.owned[k] = 1;
   G.s.look = { ...(old ? old.look : G.s.look) };
   techStart(G.s.coops[0]);
