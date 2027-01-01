@@ -1373,6 +1373,14 @@ export const LANG_JA = {
   "Berry Outfit": "ベリーコーデ",
   "Berry Scarf": "ベリーマフラー",
   "Berry Farm": "ベリー農場",
+  "Purchases are available in the iPhone app.": "購入は iPhone アプリで行えます。",
+  "Purchases are available in the iPhone app. You can look at everything here.": "購入は iPhone アプリで行えます。ここではすべて見ることができます。",
+  "Ads are available in the iPhone app.": "広告は iPhone アプリで見られます。",
+  "Purchases go through the App Store. Tap Restore purchases on a new phone.": "購入は App Store を通して行われます。新しいスマホでは「購入を復元」をタップしてください。",
+  "Payment pending. Your item arrives as soon as the App Store confirms it.": "お支払い確認中です。App Store で確認できしだい、アイテムが届きます。",
+  "The App Store had a problem. Please try again in a moment.": "App Store でエラーが出ました。少ししてからもう一度ためしてね。",
+  "Notifications are turned off for this app. You can allow them in your iPhone's Settings.": "このアプリの通知はオフです。iPhone の設定で許可できます。",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started.": "セーブデータが読めず、戻せるバックアップもなかったため、新しい農場がはじまりました。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",

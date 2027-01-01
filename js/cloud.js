@@ -4,10 +4,11 @@
 // (android/app/src/main/res/values/strings.xml, game_services_project_id).
 import { G, save, stopSaving, SAVE_KEY } from './state.js';
 import { purchasedKeys, isShowKey, SHOW, SHOW_TASKS } from './data.js';
-import { isNative } from './native.js';
+import { isNative, platform } from './native.js';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
-const plugin = () => (isNative && C && C.Plugins && C.Plugins.PlayGamesSaves) || null;
+// Android only: there is no Play Games on iOS, so cloud saves stay off there (no rows, popups or text)
+const plugin = () => (isNative && platform() === 'android' && C && C.Plugins && C.Plugins.PlayGamesSaves) || null;
 
 const UPLOAD_EVERY_MS = 3 * 60 * 1000;
 const RESTORED_FLAG = 'eggstillion_cloud_restored';

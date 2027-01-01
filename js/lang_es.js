@@ -1373,6 +1373,14 @@ export const LANG_ES = {
   "Berry Outfit": "Traje Bayas",
   "Berry Scarf": "Bufanda Bayas",
   "Berry Farm": "Granja Bayas",
+  "Purchases are available in the iPhone app.": "Las compras están disponibles en la app del iPhone.",
+  "Purchases are available in the iPhone app. You can look at everything here.": "Las compras están disponibles en la app del iPhone. Aquí puedes ver todo.",
+  "Ads are available in the iPhone app.": "Los anuncios están disponibles en la app del iPhone.",
+  "Purchases go through the App Store. Tap Restore purchases on a new phone.": "Las compras se hacen con el App Store. En un teléfono nuevo, toca Restaurar compras.",
+  "Payment pending. Your item arrives as soon as the App Store confirms it.": "Pago pendiente. Tu artículo llegará en cuanto el App Store lo confirme.",
+  "The App Store had a problem. Please try again in a moment.": "El App Store tuvo un problema. Inténtalo de nuevo en un momento.",
+  "Notifications are turned off for this app. You can allow them in your iPhone's Settings.": "Las notificaciones están desactivadas para esta app. Puedes permitirlas en los ajustes de tu iPhone.",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started.": "No se pudo leer tu partida y no había copia de seguridad, así que empezó una granja nueva.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {

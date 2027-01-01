@@ -1357,5 +1357,13 @@
  "{0} cash",
  "{0} looks",
  "{0} of {1} breeds found",
- "{0} pet XP"
+ "{0} pet XP",
+ "Purchases are available in the iPhone app.",
+ "Purchases are available in the iPhone app. You can look at everything here.",
+ "Ads are available in the iPhone app.",
+ "Purchases go through the App Store. Tap Restore purchases on a new phone.",
+ "Payment pending. Your item arrives as soon as the App Store confirms it.",
+ "The App Store had a problem. Please try again in a moment.",
+ "Notifications are turned off for this app. You can allow them in your iPhone's Settings.",
+ "Your save could not be read and there was no backup to go back to, so a new farm has started."
 ]

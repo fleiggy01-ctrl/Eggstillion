@@ -15,8 +15,8 @@ import { fmt, fmtTime, setNumberStyle } from './util.js';
 import { drawRooster, drawHouse, drawCoop, drawPetAt, drawHen, ico } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
 import { sfx, applyVolumes, unlockAudio } from './audio.js';
-import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases, supportId, adPrivacyOptions } from './shop.js';
-import { buzz, isNative, applySystemBars } from './native.js';
+import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases, supportId, adPrivacyOptions, storeOnlyInApp, adsOnlyInApp, storeFootNote } from './shop.js';
+import { buzz, isNative, isIOS, applySystemBars } from './native.js';
 import { coinDisplay, setCoinRefresh, setTrophyGate } from './fx.js';
 import { LANGS, t, currentLang } from './i18n.js';
 import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js';
@@ -805,7 +805,7 @@ function setRow(set, refresh) {
   const wear = () => { for (const [sl, id] of set.grants) equip(sl, id); };
   btn.onclick = async () => {
     if (ownsSet(set)) { wear(); sfx.cluck(); save(); refresh(); return; }
-    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    if (!shop.available) { toast(storeOnlyInApp()); return; }
     const r = await buyProduct(set);
     if (r.ok) { wear(); sfx.unlock(); toast(pack ? 'Your seasonal pack is ready: the theme, the outfit and a legendary pet!' : 'Your new costume is ready to wear!'); save(); refresh(); }
     else if (r.message) toast(r.message);
@@ -828,7 +828,7 @@ function storeRow(slotId, it, refresh) {
   row.appendChild(btn);
   btn.onclick = async () => {
     if (owns(slotId, it.id)) { equip(slotId, it.id); sfx.cluck(); save(); refresh(); return; }
-    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    if (!shop.available) { toast(storeOnlyInApp()); return; }
     const r = await buyProduct(it);
     if (r.ok) { equip(slotId, it.id); sfx.unlock(); toast(`${it.name} is yours!`); save(); refresh(); }
     else if (r.message) toast(r.message);
@@ -843,7 +843,7 @@ function packRow(pack, refresh) {
   const btn = el('button', 'buy coin', '');
   row.appendChild(btn);
   btn.onclick = async () => {
-    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    if (!shop.available) { toast(storeOnlyInApp()); return; }
     const offer = packOffer(pack);
     const r = await buyProduct({ id: offer.id });
     if (r.ok) { sfx.unlock(); toast(`+${pack.coins} skill coins!`); save(); refresh(); }
@@ -960,7 +960,7 @@ function proRow(refresh) {
   row.appendChild(btn);
   btn.onclick = async () => {
     if (ownsPro()) return;
-    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    if (!shop.available) { toast(storeOnlyInApp()); return; }
     const r = await buyProduct({ id: PRO.id });
     if (r.ok) { sfx.unlock(); toast('Pro Farmer: ad rewards without the ads, and double earnings while you are away!', 'star'); save(); refresh(); }
     else if (r.message) toast(r.message);
@@ -974,7 +974,7 @@ function proRow(refresh) {
 }
 // the ad rows say "Get" (no ad) for Pro Farmer owners
 const adWord = () => (ownsPro() ? 'Get' : 'Watch');
-const adNote = (left, normal) => (!adsEnabled() ? 'Ads are available in the Android app.' : left <= 0 ? 'That is all the ad rewards for today.' : ownsPro() ? `Pro Farmer: no ad needed. ${left} left today.` : normal);
+const adNote = (left, normal) => (!adsEnabled() ? adsOnlyInApp() : left <= 0 ? 'That is all the ad rewards for today.' : ownsPro() ? `Pro Farmer: no ad needed. ${left} left today.` : normal);
 // Store > Coins: the Starter Pack and the Egg Jar
 function starterRow(refresh) {
   const row = el('div', 'row');
@@ -984,7 +984,7 @@ function starterRow(refresh) {
   row.appendChild(btn);
   btn.onclick = async () => {
     if (ownsStarter()) return;
-    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    if (!shop.available) { toast(storeOnlyInApp()); return; }
     const r = await buyProduct({ id: STARTER.id });
     if (r.ok) { sfx.unlock(); toast('Starter Pack: egg cash x2, and the Golden Straw Hat is in your wardrobe!', 'star'); save(); refresh(); }
     else if (r.message) toast(r.message);
@@ -1006,7 +1006,7 @@ function passRow(refresh) {
   row.appendChild(btn);
   btn.onclick = async () => {
     if (ownsPass()) return;
-    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    if (!shop.available) { toast(storeOnlyInApp()); return; }
     const r = await buyProduct({ id: SHOW.passId });
     if (r.ok) { sfx.unlock(); toast('Show Pass: the paid track of this season is open!', 'ribbon'); save(); refresh(); }
     else if (r.message) toast(r.message);
@@ -1027,7 +1027,7 @@ function jarRow(refresh) {
   const btn = el('button', 'buy coin', '');
   row.appendChild(btn);
   btn.onclick = async () => {
-    if (!shop.available) { toast('Purchases are available in the Android app.'); return; }
+    if (!shop.available) { toast(storeOnlyInApp()); return; }
     const r = await buyProduct({ id: JAR.id });
     if (r.ok) { sfx.unlock(); toast(`+${fmt(r.jarCoins || 0)} skill coins from the Egg Jar!`, 'coin'); save(); refresh(); }
     else if (r.message) toast(r.message);
@@ -1114,7 +1114,7 @@ function panelStore() {
     intro.innerHTML = storeSlot === 'today' ? 'Limited-time looks, only on sale today. Like everything in the Store, they only change looks.' : storeSlot === 'coins'
       ? `You have <b>${fmt(G.s.coins)}</b> ${ico('coin')}. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.`
       : 'Outfits and farm themes for your rooster. They only change looks and never change how the game plays. Many more can be earned for free with achievements (Me tab).';
-    foot.textContent = shop.available ? 'Purchases go through Google Play. Tap Restore purchases on a new phone.' : 'Purchases are available in the Android app. You can look at everything here.';
+    foot.textContent = storeFootNote();
     if (adUpdate) adUpdate();
     extra.forEach((f) => f());
     packs.forEach(({ p, btn, offer }) => {
@@ -1336,7 +1336,9 @@ const SUPPORT = 'support@bustedpluggerstudios.com';
 function phoneModel() {
   const ua = navigator.userAgent || '';
   const m = ua.match(/Android ([\d.]+);\s*([^;)]+)/);
-  return m ? `Android ${m[1]}, ${m[2].replace(/ Build\/.*$/, '').trim()}` : ua.slice(0, 80);
+  if (m) return `Android ${m[1]}, ${m[2].replace(/ Build\/.*$/, '').trim()}`;
+  const i = ua.match(/(iPhone|iPad)[^)]*OS ([\d_]+)/);   // iOS: "iPhone, iOS 17.2" (the browser hides the exact model)
+  return i ? `${i[1]}, iOS ${i[2].replace(/_/g, '.')}` : ua.slice(0, 80);
 }
 function feedbackLink() {
   const a = el('a', 'chip feedback', `${ico('hen')} Send feedback`);
@@ -1447,7 +1449,7 @@ function buildSettings(card, done) {
     nt.onclick = async () => {
       if (st.notify) { st.notify = false; cancelReminders(); }
       else if (await askPermission()) { st.notify = true; toast('Reminders on: when your farm is full, and for your daily gift. Never at night.', 'check'); }
-      else toast('Android did not allow notifications. You can allow them in your phone\'s settings.');
+      else toast(isIOS() ? 'Notifications are turned off for this app. You can allow them in your iPhone\'s Settings.' : 'Android did not allow notifications. You can allow them in your phone\'s settings.');
       ntLabel(); buzz('tick'); save();
     };
     ntLabel();

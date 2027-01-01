@@ -18,7 +18,7 @@ import { submitScore } from './leaderboard.js';
 import { initShop, initAds, adsEnabled, watchAd } from './shop.js';
 import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js';
 import { startTitle, stopTitle } from './title.js';
-import { isNative, initNative, buzz, askForReview } from './native.js';
+import { isNative, isIOS, initNative, buzz, askForReview } from './native.js';
 import { fmt, fmtTime, clamp, dayKey } from './util.js';
 import { dayPhase, houseLights, drawDayNight } from './daynight.js';
 
@@ -619,7 +619,7 @@ function startGame() {
   } else { tt.classList.add('hide'); stopTitle(); }
   releaseModals();
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
-  if (G.saveLost) modal(`<h3>New farm started</h3><p>Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.</p>`, 'OK');
+  if (G.saveLost) modal(`<h3>New farm started</h3><p>${isIOS() ? 'Your save could not be read and there was no backup to go back to, so a new farm has started.' : 'Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.'}</p>`, 'OK');
   whatsNew();
   // daily gift: offer it once a day, but not during the guided start
   if (calReady() && !tutorialActive() && G.s.giftOffered !== today()) {
