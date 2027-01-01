@@ -858,7 +858,7 @@
  "In a Collective, {0} to {1} farmers share a weekly egg goal. Everyone farms a fresh Collective farm, sends each other boosts, and the whole group wins a DNA Boost for their own farms.",
  "Join a Collective",
  "Team up with {0} to {1} other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level {2} that can grow to level {3}. Your skills and DNA Boosts work there too.",
- "When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.",
+ "When the group's eggs reach the goal by Saturday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at {0} and {1} wins.",
  "Other players will see you as",
  "Week ends in {0} {1}",
  "Week ends in {0}",
@@ -998,5 +998,15 @@
  "Golden egg! You found today's {0} golden-egg coins, so golden eggs pay {1} minutes of earnings until tomorrow.",
  "New farm started",
  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.",
- "The game could not save. Your phone's storage may be full: free up some space so your farm is kept."
+ "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.",
+ "Farming ends in {0} {1}",
+ "Collection day: the next week starts in {0} {1}",
+ "The group reached the goal this week!",
+ "The group did not reach the goal this week.",
+ "Farming is over for this week, so you are back on your own farm.",
+ "Farming runs Monday to Saturday (Australian eastern time), and Sunday is collection day.",
+ "Sunday is collection day. The Collective farm opens again on Monday.",
+ "The Collective week is over",
+ "Sunday is collection day. A fresh Collective farm opens on Monday. Good luck next week!",
+ "The Collective collected [i0] <1>{0}</1> of {1} eggs, not quite enough."
 ]

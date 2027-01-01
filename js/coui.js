@@ -4,7 +4,7 @@
 import { CO, CO_BOOSTS, DNA, DNA_MAX, CO_OUTFITS } from './data.js';
 import { G, save, onCoFarm, mainFarms } from './state.js';
 import {
-  coUnlocked, inCollective, joinCollective, coSwap, leaveCollective, members, memberEggs, groupEggs, counted, weekLeft, votesOpen,
+  coUnlocked, inCollective, joinCollective, coSwap, leaveCollective, members, memberEggs, groupEggs, counted, weekLeft, nextWeekIn, collecting, votesOpen,
   freeLeft, paidLeft, sendBoost, useGift, frenzyLeft, vote, dnaChoices, pickDNA, visitState, publicName, coCheck, grantOutfits,
 } from './collective.js';
 import { toast, choice, customModal, modal, roosterCanvas, closeSheet, updateHud, coHooks } from './ui.js';
@@ -73,9 +73,11 @@ export function coTick(now = Date.now()) {
       ? `<h3>Your Collective did it!</h3><p>Together you collected ${ico('egg')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} eggs last week.</p><p>You farmed on the Collective farm for less than ${CO.minPlay / 60} minutes, so there is no DNA Boost for you this time. Help out this week to share the next one!</p>`
       : s.won
       ? `<h3>Your Collective did it!</h3><p>Together you collected ${ico('egg')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} eggs last week.</p><p>You won a DNA Boost: pick a lasting bonus for your own farms. You have won ${G.s.coWins} weeks.</p>`
-      : `<h3>A new Collective week</h3><p>Last week the Collective collected ${ico('egg')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} eggs, not quite enough.</p><p>Your Collective farm starts over at level 1. Good luck this week!</p>`,
+      : `<h3>The Collective week is over</h3><p>The Collective collected ${ico('egg')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} eggs, not quite enough.</p><p>Sunday is collection day. A fresh Collective farm opens on Monday. Good luck next week!</p>`,
     s.won && s.helped ? 'Pick my DNA Boost' : 'OK', () => { if (G.s.co && G.s.co.picks > 0) pickModal(); });
     for (const o of grantOutfits()) toast(`You earned the ${o.name}!`, 'star');
+    if (s.sentHome) { toast('Farming is over for this week, so you are back on your own farm.', 'flock'); updateHud(); }
+    if (open) render(true);
   }
   for (const g of r.gifts) toast(`${g.from} sent you a Laying Frenzy! Use it on the Collective farm.`, 'flock');
   for (const m of r.joinedNew) toast(`${m.name} joined your Collective.`, 'flock');
@@ -88,7 +90,7 @@ function render(force) {
   const key = inCollective() ? 'in' : !coUnlocked() ? 'locked' : 'join';   // members always see their group (also after Reset all progress)
   // what's on screen, rounded the way it is shown: only rebuild when it would look different
   const c = G.s.co, look = key !== 'in' ? '' : [fmt(groupEggs(now)), fmt(c.eggs), daysLeft(weekLeft(now)), onCoFarm(), c.gifts.frenzy, c.gifts.crate, Math.ceil(frenzyLeft(now) / 60), c.picks, G.s.coWins,
-    members(now).map((m) => m.id + fmt(counted(memberEggs(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.farms : c.other.farms, Math.ceil((CO.minPlay - (c.playT || 0)) / 60)].join('|');
+    members(now).map((m) => m.id + fmt(counted(memberEggs(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.farms : c.other.farms, Math.ceil((CO.minPlay - (c.playT || 0)) / 60), collecting(), daysLeft(nextWeekIn(now))].join('|');
   if (force || key !== built || look !== sig) {
     sig = look;
     // rebuild in place, keeping the scroll position
@@ -122,7 +124,8 @@ function lockedView(p) {
 function joinView(p) {
   head(p, 'Join a Collective');
   p.append(el('p', 'note', 'Team up with 3 to 5 other farmers for a weekly egg goal. Each of you gets a fresh Collective farm at level 1 that can grow to level 100. Your skills and DNA Boosts work there too.'),
-    el('p', 'note', `When the group's eggs reach the goal by Sunday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at ${CO_OUTFITS[0].wins} and ${CO_OUTFITS[1].wins} wins.`));
+    el('p', 'note', `When the group's eggs reach the goal by Saturday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at ${CO_OUTFITS[0].wins} and ${CO_OUTFITS[1].wins} wins.`));
+  p.append(el('p', 'note', 'Farming runs Monday to Saturday (Australian eastern time), and Sunday is collection day.'));
   const who = el('p', 'note', 'Other players will see you as ');
   who.append(name(publicName()));
   who.append('.');
@@ -138,12 +141,14 @@ function joinView(p) {
 }
 function memberView(p, now) {
   const c = G.s.co, g = c.group;
-  head(p, g.name, `Week ends in ${daysLeft(weekLeft(now))}`);
+  const done = collecting();   // Sunday: collection day
+  head(p, g.name, done ? `Collection day: the next week starts in ${daysLeft(nextWeekIn(now))}` : `Farming ends in ${daysLeft(weekLeft(now))}`);
   // the goal
   const got = groupEggs(now), pct = Math.min(100, (got / CO.target) * 100);
   const goal = el('div', 'cogoal');
   goal.append(el('div', 'bar', `<i style="width:${pct.toFixed(1)}%"></i><em>${ico('egg')} ${fmt(got)} / ${fmt(CO.target)}</em>`));
-  goal.append(el('small', 'note', got >= CO.target ? 'Goal reached! Everyone wins a DNA Boost when the week ends.' : `Each farmer's eggs count up to ${fmt(CO.target * CO.shareCap)}, so it takes the whole group.`));
+  if (done) goal.append(el('small', 'note', c.result && c.result.won ? 'The group reached the goal this week!' : 'The group did not reach the goal this week.'));
+  else goal.append(el('small', 'note', got >= CO.target ? 'Goal reached! Everyone wins a DNA Boost when the week ends.' : `Each farmer's eggs count up to ${fmt(CO.target * CO.shareCap)}, so it takes the whole group.`));
   p.append(goal);
   // the Collective farm
   const farm = el('div', 'row corow mine');
@@ -157,10 +162,11 @@ function memberView(p, now) {
     if (off && off.eggs >= 1) toast(`While you were away: ${fmt(off.eggs)} eggs${off.collected ? `, ${fmt(off.cash)} cash` : ' in the nests'}.`, 'egg');
     render(true);
   };
-  farm.append(go);
+  if (done) farm.append(el('small', 'note', 'Sunday is collection day. The Collective farm opens again on Monday.'));
+  else farm.append(go);
   p.append(farm);
   const needMin = Math.ceil((CO.minPlay - (c.playT || 0)) / 60);
-  if (needMin > 0) p.append(el('div', 'note', `Farm on the Collective farm for ${needMin} more minutes this week to share the prize.`));
+  if (needMin > 0 && !done) p.append(el('div', 'note', `Farm on the Collective farm for ${needMin} more minutes this week to share the prize.`));
   // boosts sent to the player
   const fl = frenzyLeft(now);
   if (c.gifts.frenzy > 0 || c.gifts.crate > 0 || fl > 0) {
@@ -212,7 +218,8 @@ function memberView(p, now) {
     v.onclick = () => startVisit(m);
     const s = el('button', 'buy', 'Boost');
     s.onclick = () => boostMenu(m);
-    btns.append(v, s);
+    btns.append(v);
+    if (!done) btns.append(s);   // no boosts on collection day
     if (open3 && !c.voted.includes(m.id)) {
       const vo = el('button', 'buy alt', 'Vote');
       vo.onclick = () => voteMenu(m);

@@ -7,7 +7,7 @@
 // Stage 2 (launch): `service` below is swapped for Firebase (see FIREBASE.md). The calls stay the same:
 // join, members, send, vote, leave, deleteAccount. Only made-up member code lives in this file.
 import {
-  CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, DNA, DNA_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, WEEK_MS,
+  CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, DNA, DNA_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, WEEK_MS, farmEnd,
   aestDay, FEATHERS, HATS, COSTUMES, ACCS, THEMES, COMBS, FARM_REWARDS, MAX_COOPS,
 } from './data.js';
 import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec } from './state.js';
@@ -41,9 +41,10 @@ function makeMember(seed, slotIdx, joined, myLevel) {
 // Collective farm grows (slow at first, faster later), from the time they joined.
 export function memberEggs(m, now = Date.now(), week = G.s.co.week) {
   if (!m.bot) return G.s.co.eggs;
-  const from = Math.max(m.joined, weekStart(week)), t = Math.max(0, Math.min(now, weekStart(week + 1)) - from) / DAY;
+  // members farm Monday to Saturday like the player: nothing more counts on collection day
+  const from = Math.max(m.joined, weekStart(week)), t = Math.max(0, Math.min(now, farmEnd(week)) - from) / DAY;
   if (t <= 0) return m.bonus || 0;
-  const d = Math.floor(Math.min(t, 6.999)), f = CO_CURVE[d] + (CO_CURVE[d + 1] - CO_CURVE[d]) * (t - d);
+  const d = Math.floor(Math.min(t, CO.playDays - 0.001)), f = CO_CURVE[d] + (CO_CURVE[d + 1] - CO_CURVE[d]) * (t - d);
   return Math.floor(CO_PROFILES[m.prof] * m.form * f + (m.bonus || 0));
 }
 
@@ -98,6 +99,7 @@ export function joinCollective(now = Date.now()) {
 export function coSwap(now = Date.now()) {
   const s = G.s, c = s.co;
   if (!c) return null;
+  if (!c.active && c.settled) return null;   // collection day: the Collective farm opens again on Monday
   const seen = c.otherSeen || now;
   for (const k of CO_FIELDS) { const v = s[k]; s[k] = c.other[k]; c.other[k] = v; }
   c.active = !c.active;
@@ -125,22 +127,31 @@ export const members = (now = Date.now()) => (G.s.co ? shown(G.s.co.group, now) 
 // What counts toward the goal: each player's eggs up to their share cap
 export const counted = (eggs) => Math.min(eggs, CO.target * CO.shareCap);
 export const groupEggs = (now = Date.now()) => (G.s.co ? counted(G.s.co.eggs) + members(now).reduce((a, m) => a + counted(memberEggs(m, now)), 0) : 0);
-export const weekLeft = (now = Date.now()) => Math.max(0, (weekStart(weekOf(now) + 1) - now) / 1000);
-export const votesOpen = (now = Date.now()) => now >= weekStart(weekOf(now)) + CO.voteAfterDays * DAY;
+// farming time left this week (seconds), and on collection day the time until the next week starts
+export const weekLeft = (now = Date.now()) => Math.max(0, (farmEnd(weekOf(now)) - now) / 1000);
+export const nextWeekIn = (now = Date.now()) => Math.max(0, (weekStart(weekOf(now) + 1) - now) / 1000);
+export const collecting = () => !!(G.s.co && G.s.co.settled);
+export const votesOpen = (now = Date.now()) => now >= weekStart(weekOf(now)) + CO.voteAfterDays * DAY && !collecting();
 // Checked every few seconds and when the game opens: a new week settles the last one; gifts arrive.
 export function coCheck(now = Date.now()) {
   const c = G.s.co;
   if (!c) return null;
   const out = { gifts: [], settled: null, joinedNew: [] };
   const w = weekOf(now);
-  // Only a later week settles: a phone clock set back must not settle the week early (or twice).
-  if (w > c.week) {
-    const end = weekStart(c.week + 1) - 1, total = counted(c.eggs) + shown(c.group, end).reduce((a, m) => a + counted(memberEggs(m, end, c.week)), 0);
+  // Saturday midnight: farming ends and the week settles once (time only moves this forward: a phone
+  // clock set back can neither settle early nor settle twice). Sunday is collection day.
+  if (!c.settled && (w > c.week || now >= farmEnd(c.week))) {
+    const end = farmEnd(c.week) - 1, total = counted(c.eggs) + shown(c.group, end).reduce((a, m) => a + counted(memberEggs(m, end, c.week)), 0);
     const won = total >= CO.target, helped = (c.playT || 0) >= CO.minPlay;
-    out.settled = { won, helped, total, week: c.week, eggs: c.eggs };
+    out.settled = { won, helped, total, week: c.week, eggs: c.eggs, sentHome: c.active };
     if (won && helped) { G.s.coWins = (G.s.coWins || 0) + 1; c.picks += 1; }
     if (c.active) coSwap(now);
-    c.other = freshCoFarm(); c.eggs = 0; c.playT = 0; c.week = w; c.voted = []; c.frenzyUntil = 0;
+    c.settled = true; c.result = { won, helped, total }; c.frenzyUntil = 0;
+    grantOutfits();
+  }
+  // Monday: a new week, with a fresh Collective farm
+  if (w > c.week) {
+    c.other = freshCoFarm(); c.eggs = 0; c.playT = 0; c.week = w; c.voted = []; c.frenzyUntil = 0; c.settled = false; c.result = null;
     for (const m of c.group.members) { m.joined = Math.min(m.joined, weekStart(w)); m.bonus = 0; }
     c.group.members = c.group.members.filter((m) => m.joined <= now);
     while (c.group.members.length < CO.maxMembers - 1) { const m = service.newcomer(c.group, weekStart(w)); c.group.members.push(m); }
@@ -159,6 +170,7 @@ export const freeLeft = (now = Date.now()) => (G.s.co ? CO.freePerDay - sentToda
 export const paidLeft = (now = Date.now()) => (G.s.co ? CO.paidPerDay - sentToday(now).paid : 0);
 // Send a boost to a member: the free Laying Frenzy, or one bought with skill coins.
 export function sendBoost(memberId, kind, free = false, now = Date.now()) {
+  if (collecting()) return { r: 'closed' };
   const c = G.s.co, b = CO_BOOSTS.find((x) => x.id === kind), m = c && members(now).find((x) => x.id === memberId);
   if (!m || !b) return { r: 'none' };
   const sent = sentToday(now);
@@ -172,7 +184,7 @@ export function sendBoost(memberId, kind, free = false, now = Date.now()) {
 // Use a boost someone sent the player. Only on the Collective farm, where it counts.
 export function useGift(kind, now = Date.now()) {
   const c = G.s.co;
-  if (!c || !onCoFarm() || !(c.gifts[kind] > 0)) return 0;
+  if (!c || !onCoFarm() || c.settled || !(c.gifts[kind] > 0)) return 0;
   c.gifts[kind]--;
   if (kind === 'frenzy') {
     const b = CO_BOOSTS[0];

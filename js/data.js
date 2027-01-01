@@ -608,9 +608,10 @@ export const CO = {
   minMembers: 4, maxMembers: 6,
   maxLevel: 99,            // levels 1..100 (farms bought 0..99)
   levelCost: 1.6,          // each Collective level costs this much more than the same normal farm, compounding
-  target: 4.5e9,           // eggs the whole group needs in a week: 5 casual players' week (12 min a day, test/collective-sim.mjs)
+  target: 3.15e9,          // eggs the whole group needs in a week's 6 farming days: 5 sensible casual players (12 min a day, test/collective-sim.mjs, 1 Jan)
   shareCap: 0.4,           // one player's eggs count up to 40% of the target, so it takes at least three players
   voteAfterDays: 2,        // votes open on day 3 of the week
+  playDays: 6,             // farming runs Monday to Saturday; Sunday is collection day (results and prizes)
   minPlay: 20 * 60,        // seconds on the Collective farm in a week to share the prize (about 3 minutes a day)
   freePerDay: 1, paidPerDay: 5,
 };
@@ -646,7 +647,9 @@ export const CO_GROUP = ['Roost', 'Flock', 'Coop', 'Nest', 'Brood', 'Clutch'];
 export const weekOf = (now = Date.now()) => Math.floor((aestDay(now) + 3) / 7);
 export const weekStart = (w) => (w * 7 - 3) * 86400e3 - 10 * 3600e3;
 export const WEEK_MS = 7 * 86400e3;
+// when farming on the Collective farm ends for week w (Saturday midnight AEST); Sunday is collection day
+export const farmEnd = (w) => weekStart(w) + CO.playDays * 86400e3;
 // Stage 1 members: eggs a week on the Collective farm for each play style, and how a week's eggs build up
-// day by day (share of the week's eggs collected by the end of day 0..7). From test/collective-sim.mjs.
-export const CO_PROFILES = { idle: 2.2e7, casual: 9.1e8, regular: 4.6e9, hardcore: 6.6e9 };
-export const CO_CURVE = [0, 0.03, 0.17, 0.32, 0.49, 0.63, 0.83, 1];
+// day by day over the 6 farming days (share of the week's eggs by the end of day 0..6). From test/collective-sim.mjs (1 Jan).
+export const CO_PROFILES = { idle: 2.1e7, casual: 6.4e8, regular: 3.9e9, hardcore: 4.2e9 };
+export const CO_CURVE = [0, 0.06, 0.24, 0.41, 0.61, 0.77, 1];

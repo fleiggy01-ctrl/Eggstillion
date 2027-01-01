@@ -1,5 +1,5 @@
 // Collective week bots: each player farms their own farm for PREP days (for skills), then joins a Collective
-// and plays its farm for 7 days. Prints eggs collected on the Collective farm by day and the level reached.
+// and plays its farm for the 6 farming days of a week (Sunday is collection day). Prints eggs collected on the Collective farm by day and the level reached.
 // Usage: node test/collective-sim.mjs [prepDays=10] [profile] [dnaPicks=0]
 // (based on the playtest bots), over simulated days with real offline time (ported from Spudillion).
 // Usage: node test/playtest.mjs [days=14] [profile]
@@ -17,7 +17,7 @@ const C = await import('../js/collective.js');
 const S = await import('../js/state.js');
 const { G } = S;
 
-const PREP = Number(process.argv[2] || 10), DAYS = PREP + 7, DNA_PICKS = Number(process.argv[4] || 0);
+const PREP = Number(process.argv[2] || 10), DAYS = PREP + D.CO.playDays, DNA_PICKS = Number(process.argv[4] || 0);
 const only = process.argv[3];
 
 // sessions: [hour of day, minutes]. react: seconds before tapping a ready farmhouse. tapsPerSec: coop taps a second
@@ -110,6 +110,7 @@ function play(name, p) {
       for (const k of D.DNA) G.s.dna[k.id] = Math.min(D.DNA_MAX, DNA_PICKS);
       simNow = new RealDate(2027, 0, 10 + day, 0, 0, 0).getTime(); G.s.lastSeen = simNow;
       C.joinCollective(simNow); C.coSwap(simNow);
+      G.s.co.week = D.weekOf(simNow) + 1;   // the sim plays six whole days from here: keep the farm open for all of them
       mainSkills = S.skillLevels();
     }
     for (const [hour, mins] of p.sessions) {
@@ -173,3 +174,5 @@ function play(name, p) {
 const RESULTS = {};
 for (const [name, p] of Object.entries(PROFILES)) if (!only || only === name) play(name, p);
 if (RESULTS.casual) console.log(`target ${fmt(D.CO.target)}: 4 casual ${(4 * RESULTS.casual / D.CO.target * 100).toFixed(0)}%, 5 casual ${(5 * RESULTS.casual / D.CO.target * 100).toFixed(0)}%, 6 casual ${(6 * RESULTS.casual / D.CO.target * 100).toFixed(0)}%`);
+const sc = RESULTS['casual-cheapest'];
+if (sc) console.log(`sensible casual (cheapest buys): 4 players ${(4 * sc / D.CO.target * 100).toFixed(0)}%, 5 players ${(5 * sc / D.CO.target * 100).toFixed(0)}%, 6 players ${(6 * sc / D.CO.target * 100).toFixed(0)}% of the target`);
