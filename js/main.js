@@ -23,7 +23,7 @@ import { dayPhase, houseLights, drawDayNight } from './daynight.js';
 
 const $ = (id) => document.getElementById(id);
 import { initCollective, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js';
-import { initPets, miniActive, stepMini, tapMini, drawMini, petPanelOpen, togglePets } from './petui.js';
+import { initPets, miniActive, quitMini, stepMini, tapMini, drawMini, petPanelOpen, togglePets } from './petui.js';
 import { myName } from './collective.js';
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
@@ -701,6 +701,7 @@ document.addEventListener('visibilitychange', () => {
 initNative({
   onBack: () => {
     if (document.querySelector('.fullscreen')) return true; // first-run rooster screen: stay put
+    if (quitMini()) return true;   // Fox Watch: back quits the game
     if (!$('modal').hidden) return backPressed();
     if (endVisit()) return true;
     if (coPanelOpen()) { toggleCo(false); return true; }

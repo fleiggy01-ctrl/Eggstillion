@@ -27,7 +27,7 @@ export const WHATS_NEW = [
     ['paw', 'Pets! Tap the paw button by the farm name to pick your pet, and play Fox Watch to level it up.'],
     ['star', 'Four legendary pets to earn late in the game, or find in the Store.'],
     ['store', 'Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.'],
-    ['flock', 'Pick the name other players see, name your pet, and report unkind names.'],
+    ['flock', 'Pick your Collective name, name your pet, and report unkind names.'],
     ['skills', 'Three new Legend skills with no level cap in the Skill Tree.'],
   ] },
 ];
@@ -463,8 +463,8 @@ export const SEASON_PACKS = Object.entries(SEASON_LOOKS).map(([season, L]) => ({
   grants: [['theme', L.items.theme], ['hat', L.items.hat], ['costume', L.items.costume], ['acc', L.items.acc], ['pet', L.pet]],
 }));
 const SEASON_DAYS = {
-  christmas: (y) => [aestMidnight(y, 12, 11), aestMidnight(y, 12, 26)],
-  halloween: (y) => [aestMidnight(y, 10, 17), aestMidnight(y, 11, 1)],
+  christmas: (y) => [aestMidnight(y, 12, 11), aestMidnight(y, 12, 27)],   // to the end of Boxing Day
+  halloween: (y) => [aestMidnight(y, 10, 17), aestMidnight(y, 11, 2)],   // to the end of 1 Nov
   summer: (y) => [aestMidnight(y, 11, 17), aestMidnight(y + 1, 1, 1)],   // Australian summer, into the new year
   easter: (y) => { const [m, d] = easterDate(y); return [aestMidnight(y, m, d - 14), aestMidnight(y, m, d + 2)]; },   // to the end of Easter Monday
 };
@@ -709,6 +709,16 @@ export const COIN_BOOSTS = [
 export const PRO = { id: 'pro_farmer', price: 799, awayMult: 2 };
 // Starter Pack (one purchase): egg cash x2 forever, plus the Golden Straw Hat, which can't be got any other way.
 export const STARTER = { id: 'starter_pack', price: 499, cashMult: 2, grants: 'hat:golden_straw' };
+// Every owned-item key (`slot:id`) that the bought ids in `purchases` hand out: single looks, full costumes,
+// seasonal packs and the Starter Pack. Used to put back pieces a merge or an old save lost.
+export function purchasedKeys(purchases) {
+  const out = [];
+  if (!purchases || typeof purchases !== 'object') return out;
+  for (const p of PRODUCTS) if (purchases[p.id]) out.push(`${p.slot}:${p.item}`);
+  for (const b of BUNDLES) if (purchases[b.id]) for (const [sl, id] of b.grants) out.push(`${sl}:${id}`);
+  if (purchases[STARTER.id]) out.push(STARTER.grants);
+  return out;
+}
 // Egg Jar: fills with 1 skill coin for every skill coin earned while playing; buy it to open it. Each opening
 // makes the next jar bigger and adds a bonus.
 export const JAR = { id: 'egg_jar', price: 299, min: 60, cap: 300, capPerLevel: 50, bonusPerLevel: 0.1 };
