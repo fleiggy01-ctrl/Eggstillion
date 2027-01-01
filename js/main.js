@@ -1,12 +1,12 @@
 // Boot, game loop, canvas rendering and input.
-import { techShown, techName, GAME, BUILD, WHATS_NEW, VISITOR, eventNow, houseParts, W, H, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN } from './data.js';
+import { techShown, techName, GAME, BUILD, WHATS_NEW, VISITOR, eventNow, houseParts, W, H, LANE1, HOUSE_BOX, DOOR, HOME, MAX_COOPS, slot, route, themeDef, itemOf, coopTier, houseTier, farmName, FARM_ADJ, FARM_NOUN, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN } from './data.js';
 import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js';
 import { gameNames } from './names.js';
 import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
   ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
 } from './state.js';
-import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, ico } from './sprites.js';
+import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, drawPetAt, ico } from './sprites.js';
 import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice, techOf, techLvlOf } from './ui.js';
 import { initCloud, uploadNow } from './cloud.js';
 import { scheduleReminders, cancelReminders } from './notify.js';
@@ -63,6 +63,28 @@ function drawCritters() {
     if (c.type === 'sheep') drawSheep(ctx, c.x, c.y, { t: time, walk: moving, graze: c.graze, facing: c.facing });
     else drawHen(ctx, c.x, c.y, { kind: c.kind, t: time + c.id, walk: moving, facing: c.facing, peck: c.graze && Math.sin(time * 4 + c.id) > 0.3 });
   }
+}
+// The pet wanders the open path below the farmhouse, stops to sniff around,
+// and hops when tapped. While Fox Watch runs, petui.js draws it on the farm instead.
+const PET_ZONES = () => ({ lane: { x0: 10, x1: W - 10, y0: LANE1 - 4, y1: LANE1 + 6 } });
+const pw = { zone: 'lane', x: 60, y: LANE1 + 2, tx: 60, ty: LANE1 + 2, face: 1, wait: 1, walk: false, hop: 0 };
+function updatePet(dt) {
+  pw.hop = Math.max(0, pw.hop - dt);
+  if (!pw.walk) {
+    pw.wait -= dt;
+    if (pw.wait > 0) return;
+    const z = PET_ZONES()[pw.zone];
+    pw.tx = Math.min(z.x1, Math.max(z.x0, pw.x + (Math.random() - 0.5) * 100)); pw.ty = z.y0 + Math.random() * (z.y1 - z.y0); pw.walk = true;
+    return;
+  }
+  const dx = pw.tx - pw.x, dy = pw.ty - pw.y, d = Math.hypot(dx, dy), step = 16 * dt;
+  if (d <= step) { pw.x = pw.tx; pw.y = pw.ty; pw.walk = false; pw.wait = 1.5 + Math.random() * 4; }
+  else { pw.x += (dx / d) * step; pw.y += (dy / d) * step; if (Math.abs(dx) > 0.5) pw.face = dx > 0 ? 1 : -1; }
+}
+function drawWanderingPet() {
+  if (!G.s.look.pet || G.s.look.pet === 'none' || (miniActive() && !G.visit)) return;
+  const hop = pw.hop > 0 ? Math.max(0, Math.round(Math.sin((0.5 - pw.hop) * Math.PI * 2) * 3)) : 0;
+  drawPetAt(ctx, G.s.look.pet, pw.x, pw.y - hop, time * 1.6, pw.face, !pw.walk);
 }
 let time = 0, crowT = 0, ambientT = 5;
 
@@ -238,6 +260,7 @@ function renderFarm() {
   for (let i = 0; i < MAX_COOPS; i++) drawSlot(i, i === next, th);
 
   drawCritters();
+  drawWanderingPet();
   if (!G.visit && !miniActive()) drawBalloon();
 
   // rooster
@@ -396,6 +419,7 @@ function update(dt) {
   tick(dt);
   stepMini(dt);
   updateCritters(dt);
+  updatePet(dt);
   const playing = titleEl.classList.contains('hide') && !document.hidden;
   if (playing) G.s.playTime = (G.s.playTime || 0) + dt;   // Me > My stats
   if (playing) stuckCheck(dt);
@@ -448,6 +472,8 @@ canvas.addEventListener('pointerdown', (e) => {
   const p = toGame(e);
   if (p.x < -view.ox || p.y < -view.oy || p.x > W + view.ox || p.y > H + view.oy) return;
   if (miniActive()) { tapMini(p); return; }   // Fox Watch: taps go to the foxes
+  // the pet: a hop and a heart
+  if (G.s.look.pet && G.s.look.pet !== 'none' && Math.abs(p.x - pw.x) <= 9 && p.y <= pw.y + 3 && p.y >= pw.y - 17) { pw.hop = 0.5; sfx.cluck(); floater(pw.x, pw.y - 18, '♥', '#ff6a9a', 1.1, !!G.visit); return; }
   for (const c of critters) {
     const bx = critterBox(c);
     if (inBox(p, { x: c.x - 3, y: c.y - 3, w: bx.w + 6, h: bx.h + 6 })) {

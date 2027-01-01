@@ -12,7 +12,7 @@ import {
   coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro,
 } from './state.js';
 import { fmt, fmtTime, setNumberStyle } from './util.js';
-import { drawRooster, drawHouse, drawCoop, ico } from './sprites.js';
+import { drawRooster, drawHouse, drawCoop, drawPetAt, ico } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
 import { sfx, applyVolumes, unlockAudio } from './audio.js';
 import { shop, onShopChange, priceOf, packOffer, adsEnabled, watchAd, buy as buyProduct, restorePurchases, supportId, adPrivacyOptions } from './shop.js';
@@ -322,6 +322,15 @@ export function askBuyCoop() {
 }
 
 // ---------- rooster preview ----------
+// A pet on its own, the size of a rooster thumbnail (Store rows, achievements)
+export function petThumb(id, scale = 2) {
+  const cv = el('canvas');
+  cv.width = 24 * scale; cv.height = 30 * scale;
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false; c.scale(scale, scale);
+  drawPetAt(c, id, 12, 24, 0, 1, true);
+  return cv;
+}
 export function roosterCanvas(look, scale, bgColor, w = 24, h = 30, o = {}) {
   const cv = el('canvas');
   cv.width = w * scale; cv.height = h * scale;
@@ -805,7 +814,7 @@ function storeRow(slotId, it, refresh) {
     sw.style.background = `linear-gradient(${it.sky[0]} 0 28%, ${it.g1} 28% 70%, ${it.path} 70%)`;
     row.appendChild(sw);
   } else {
-    row.appendChild(roosterCanvas({ ...G.s.look, [slotId]: it.id }, 2, null, 24, 30));
+    row.appendChild(slotId === 'pet' ? petThumb(it.id) : roosterCanvas({ ...G.s.look, [slotId]: it.id }, 2, null, 24, 30));
     row.lastChild.className = 'pv';
   }
   row.appendChild(el('div', 'info', `<b>${it.name}</b><small class="st"></small>`));
@@ -1583,7 +1592,7 @@ function panelAchievements() {
   ACHIEVEMENTS.forEach((a) => {
     const row = el('div', 'row task');
     if (a.reward.slot) {
-      row.appendChild(a.reward.slot === 'theme' ? el('div', 'swatch') : roosterCanvas({ ...G.s.look, [a.reward.slot]: a.reward.id }, 2, null, 24, 30));
+      row.appendChild(a.reward.slot === 'theme' ? el('div', 'swatch') : (a.reward.slot === 'pet' ? petThumb(a.reward.id) : roosterCanvas({ ...G.s.look, [a.reward.slot]: a.reward.id }, 2, null, 24, 30)));
       if (a.reward.slot !== 'theme') row.lastChild.className = 'pv';
       else { const t = itemOf('theme', a.reward.id); row.lastChild.style.background = `linear-gradient(${t.sky[0]} 0 28%, ${t.g1} 28% 70%, ${t.path} 70%)`; }
     } else if (a.reward.tech) { row.appendChild(coopCanvas({ [a.reward.tech]: techLvlOf(a) }, 0)); row.lastChild.className = 'pv coop'; }

@@ -116,3 +116,7 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Store → Pets: four legendary pets at A$2.99.
 - [ ] Seasonal packs (A$8.99): from 14 days before Christmas, Easter, Halloween and the Australian summer, Store → Today and Costumes show the pack: a farm theme, a hat, a costume, an accessory and a legendary pet. "Wear all" puts everything on. Set the phone's date to 20 December to see the Christmas and Summer packs.
 - [ ] Skill Tree → Legend (after 50 farms): Eternal Eggs, Legendary Taps and Bottomless Nests show "Lv 0" with no cap.
+
+## Pet art and wandering (2 Jan)
+- [ ] Pets are drawn with twice the pixels (16x14). Check the Fox Cub, Panda, Red Panda, Pegasus and Unicorn in the Pets menu.
+- [ ] The worn pet wanders the open grass on its own, stops now and then, and hops with a heart when tapped. It no longer walks glued to the rooster.

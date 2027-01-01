@@ -484,7 +484,7 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 .petcard .info b { display: flex; align-items: center; gap: 6px; font-size: 16px; }
 .petcard .bar { margin-top: 6px; height: 16px; }
 .petbig, .petrow canvas { image-rendering: pixelated; flex: none; }
-.petrow canvas { width: 36px; height: 33px; }
+.petrow canvas { width: 40px; height: 36px; }
 .iconbtn { background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 6px; padding: 3px 5px; line-height: 0; }
 .iconbtn .pi { width: 14px; height: 14px; }
 small.rarity { font-weight: bold; }
