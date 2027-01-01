@@ -6,8 +6,10 @@ import { G, save, onCoFarm, mainFarms } from './state.js';
 import {
   coUnlocked, inCollective, joinCollective, coSwap, leaveCollective, members, memberEggs, groupEggs, counted, weekLeft, nextWeekIn, collecting, votesOpen,
   freeLeft, paidLeft, sendBoost, useGift, frenzyLeft, vote, dnaChoices, pickDNA, visitState, publicName, coCheck, grantOutfits,
+  myName, memberName, memberPetName, reportName, isReported,
 } from './collective.js';
-import { toast, choice, customModal, modal, roosterCanvas, closeSheet, updateHud, coHooks } from './ui.js';
+import { toast, choice, customModal, modal, roosterCanvas, closeSheet, updateHud, coHooks, nameDialog } from './ui.js';
+import { setName, customName } from './state.js';
 import { fmt, fmtTime } from './util.js';
 // "3d 4h" for the time left in the week
 const daysLeft = (sec) => { const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600); return d ? `${d}d ${h}h` : fmtTime(sec); };
@@ -80,7 +82,7 @@ export function coTick(now = Date.now()) {
     if (open) render(true);
   }
   for (const g of r.gifts) toast(`${g.from} sent you a Laying Frenzy! Use it on the Collective farm.`, 'flock');
-  for (const m of r.joinedNew) toast(`${m.name} joined your Collective.`, 'flock');
+  for (const m of r.joinedNew) toast(`${memberName(m)} joined your Collective.`, 'flock');
   if (r.gifts.length || r.joinedNew.length) { save(); if (open) render(true); }
 }
 
@@ -90,7 +92,7 @@ function render(force) {
   const key = inCollective() ? 'in' : !coUnlocked() ? 'locked' : 'join';   // members always see their group (also after Reset all progress)
   // what's on screen, rounded the way it is shown: only rebuild when it would look different
   const c = G.s.co, look = key !== 'in' ? '' : [fmt(groupEggs(now)), fmt(c.eggs), daysLeft(weekLeft(now)), onCoFarm(), c.gifts.frenzy, c.gifts.crate, Math.ceil(frenzyLeft(now) / 60), c.picks, G.s.coWins,
-    members(now).map((m) => m.id + fmt(counted(memberEggs(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.farms : c.other.farms, Math.ceil((CO.minPlay - (c.playT || 0)) / 60), collecting(), daysLeft(nextWeekIn(now))].join('|');
+    members(now).map((m) => m.id + fmt(counted(memberEggs(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.farms : c.other.farms, Math.ceil((CO.minPlay - (c.playT || 0)) / 60), collecting(), daysLeft(nextWeekIn(now)), myName(), (G.s.reported || []).length, G.s.look.pet].join('|');
   if (force || key !== built || look !== sig) {
     sig = look;
     // rebuild in place, keeping the scroll position
@@ -127,9 +129,9 @@ function joinView(p) {
     el('p', 'note', `When the group's eggs reach the goal by Saturday night, everyone wins a DNA Boost: a lasting bonus for their own farms. Send each other one free boost a day, or more with skill coins. You also win a full outfit for your rooster at ${CO_OUTFITS[0].wins} and ${CO_OUTFITS[1].wins} wins.`));
   p.append(el('p', 'note', 'Farming runs Monday to Saturday (Australian eastern time), and Sunday is collection day.'));
   const who = el('p', 'note', 'Other players will see you as ');
-  who.append(name(publicName()));
+  who.append(name(myName()));
   who.append('.');
-  p.append(who);
+  p.append(who, nameButton());
   const b = el('button', 'big', 'Join a Collective');
   b.onclick = () => {
     if (!joinCollective()) return;
@@ -199,9 +201,12 @@ function memberView(p, now) {
   me.lastChild.className = 'pv';
   const mi = el('div', 'info');
   const mb = el('b', '', 'You · ');
-  mb.append(name(publicName()));
+  mb.append(name(myName()));
   mi.append(mb, el('small', '', `Farm ${mainFarms() + 1} · ${ico('egg')} ${fmt(counted(c.eggs))} this week`));
   me.append(mi);
+  const meBtns = el('div', 'btns');
+  meBtns.append(nameButton(true));
+  me.append(meBtns);
   p.append(me);
   const open3 = votesOpen(now);
   for (const m of members(now)) {
@@ -210,8 +215,10 @@ function memberView(p, now) {
     row.lastChild.className = 'pv';
     const info = el('div', 'info');
     const nb = el('b', '');
-    nb.append(name(m.name));
+    nb.append(name(memberName(m)));
     info.append(nb, el('small', '', `Farm ${m.level} · ${ico('egg')} ${fmt(counted(memberEggs(m, now)))} this week`));
+    const pn = memberPetName(m);
+    if (pn) { const ps = el('small', 'petname', `${ico('paw')} `); ps.append(m.pet && m.pet.name && !isReported(m) ? name(pn) : el('span', '', pn)); info.append(ps); }   // a typed pet name stays as it is; a pet's kind is translated
     row.append(info);
     const btns = el('div', 'btns');
     const v = el('button', 'buy alt', 'Visit');
@@ -220,6 +227,12 @@ function memberView(p, now) {
     s.onclick = () => boostMenu(m);
     btns.append(v);
     if (!done) btns.append(s);   // no boosts on collection day
+    if (!isReported(m)) {
+      const rp = el('button', 'buy alt report', ico('flag'));
+      rp.setAttribute('aria-label', 'Report name');
+      rp.onclick = () => reportMenu(m);
+      btns.append(rp);
+    }
     if (open3 && !c.voted.includes(m.id)) {
       const vo = el('button', 'buy alt', 'Vote');
       vo.onclick = () => voteMenu(m);
@@ -249,7 +262,7 @@ function boostMenu(m) {
   const fr = CO_BOOSTS[0], cr = CO_BOOSTS[1], left = paidLeft();
   const send = (kind, free) => {
     const r = sendBoost(m.id, kind, free);
-    if (r.r === 'ok') { sfx.golden(); save(); updateHud(); toast(kind === 'frenzy' ? `You sent ${m.name} a Laying Frenzy!` : `You sent ${m.name} an Egg Crate!`, 'flock'); render(true); }
+    if (r.r === 'ok') { sfx.golden(); save(); updateHud(); toast(kind === 'frenzy' ? `You sent ${memberName(m)} a Laying Frenzy!` : `You sent ${memberName(m)} an Egg Crate!`, 'flock'); render(true); }
     else toast(r.r === 'coins' ? 'Not enough skill coins.' : r.r === 'limit' ? `You can send ${CO.paidPerDay} bought boosts a day. More tomorrow!` : 'Your free boost for today is used.');
   };
   const buttons = [];
@@ -259,7 +272,7 @@ function boostMenu(m) {
   buttons.push({ text: 'Cancel', alt: true, cancel: true, onClick: () => {} });
   const h = `<h3>Send a boost</h3><p><b>${fr.name}:</b> their hens lay x${fr.mult} for ${fr.mins} minutes on the Collective farm.<br><b>${cr.name}:</b> ${cr.hours} hour of their Collective farm's eggs and cash, at once.</p><p>Free boosts left today: ${Math.max(0, freeLeft())}. Bought boosts left today: ${Math.max(0, left)}.</p>`;
   choice(h, buttons);
-  nameInModal(m.name);
+  nameInModal(memberName(m));
 }
 function voteMenu(m) {
   choice(`<h3>Vote to replace this member?</h3><p>If most of the group agrees, someone new takes their place for the rest of the week. Their eggs this week: ${fmt(counted(memberEggs(m)))}.</p>`,
@@ -270,9 +283,37 @@ function voteMenu(m) {
       else if (r.r === 'stays') toast(`${r.yes} of ${r.of} voted yes. ${r.name} stays in the group.`, 'flock');
       render(true);
     } }]);
-  nameInModal(m.name);
+  nameInModal(memberName(m));
 }
 // the member's name in a popup, kept as it is (it is not translated)
+// The player's name in the Collective: pick one (it goes through the name filter) or keep the made-up one
+function nameButton(small = false) {
+  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick the name other players see`);
+  b.type = 'button';
+  b.setAttribute('aria-label', 'Change my name');
+  b.onclick = () => nameDialog({
+    title: 'Your name',
+    value: customName(),
+    note: `Other players see this name in your Collective and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be ${publicName()}.`,
+    save: (v) => {
+      if (!v.trim()) { G.s.name = 'Rooster'; save(); render(true); return { r: 'ok' }; }
+      const r = setName(v);
+      if (r.r === 'ok') { save(); toast('Name saved.'); render(true); }
+      return r;
+    },
+  });
+  return b;
+}
+// Report a name that got past the filter: it's hidden on this phone at once (Stage 2 also sends it to us)
+function reportMenu(m) {
+  const who = el('div', ''), pn = m.pet && m.pet.name ? m.pet.name : '';
+  who.append(el('p', '', pn ? "Report this player's name and their pet's name?" : "Report this player's name?"));
+  const n1 = el('p', 'who', ''); n1.textContent = memberName(m); n1.setAttribute('data-noi18n', ''); who.append(n1);
+  if (pn) { const n2 = el('p', 'who', ''); n2.textContent = pn; n2.setAttribute('data-noi18n', ''); who.append(n2); }
+  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The names are hidden for you straight away, and we check every report.</p>`,
+    [{ text: 'Report', danger: true, onClick: () => { if (reportName(m)) { save(); toast('Thanks for the report. That name is hidden for you now.'); render(true); } } },
+      { text: 'Cancel', alt: true, cancel: true, onClick: () => {} }]);
+}
 function nameInModal(n) { const h = $('modalcard') && $('modalcard').querySelector('h3'); if (h) { h.append(' '); h.append(name(n)); } }
 export function pickModal() {
   const c = G.s.co;
@@ -296,7 +337,7 @@ function startVisit(m) {
   const bar = $('visitbar');
   bar.innerHTML = '';
   const t = el('span', '', 'Visiting ');
-  t.append(name(m.name));
+  t.append(name(memberName(m)));
   t.append(` · Farm ${m.level}`);
   const back = el('button', '', 'Back');
   back.onclick = endVisit;

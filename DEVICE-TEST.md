@@ -105,3 +105,12 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Me → Rooster: a Pets row. The Kitten comes with 100K chickens hatched, the Puppy with 20K coop taps; the pet sits by the rooster's feet on the farm.
 - [ ] Store → Costumes: four full costumes at A$4.99 (Astronaut, Superhero, Firefighter, Scarecrow). Buying one gives every piece; "Wear all" puts them on.
 - [ ] Store: single looks A$1.49, four pets A$1.49 in the Pets tab.
+
+## Pets, names and Legend skills (2 Jan)
+- [ ] Me → Rooster → "Pets: skills, names and Fox Watch": the worn pet with its rarity, level and XP bar. Tap the pencil to name it; a rude name is refused, a friendly one is kept. Renaming later costs 1 pet skill point.
+- [ ] Play Fox Watch: a 3-2-1 countdown, then foxes run along the paths to the coops for 40 seconds. Tap them to shoo them; the pet jumps to where you tap. A fox that reaches a coop takes a hen (the count at the top). No popups or messages appear until the game ends.
+- [ ] The result popup shows the score and the XP. Only the first 5 games a day give XP. Losing 10 hens ends the game early with half XP.
+- [ ] Learn a pet skill with a skill point. Its effect works only while that pet is worn.
+- [ ] Collective menu: pick your name (pencil next to "You"). Other members show their pet's name, and the flag button reports a name (it is hidden for you at once).
+- [ ] Store → Pets: four legendary pets at A$2.99.
+- [ ] Skill Tree → Legend (after 50 farms): Eternal Eggs, Legendary Taps and Bottomless Nests show "Lv 0" with no cap.

@@ -76,6 +76,10 @@ Regenerate this table with `node tools/products.mjs`.
 | `item_pet_bunny` | Non-consumable | A$1.49 | Bunny |
 | `item_pet_hedgehog` | Non-consumable | A$1.49 | Hedgehog |
 | `item_pet_tortoise` | Non-consumable | A$1.49 | Tortoise |
+| `item_pet_dragon` | Non-consumable | A$2.99 | Dragon (legendary pet; also earned by buying 60 farms) |
+| `item_pet_phoenix` | Non-consumable | A$2.99 | Phoenix (legendary pet; also earned by buying 99 farms) |
+| `item_pet_pegasus` | Non-consumable | A$2.99 | Pegasus (legendary pet; also earned with 25 Collective wins) |
+| `item_pet_unicorn` | Non-consumable | A$2.99 | Unicorn (legendary pet; also earned when a pet reaches level 25) |
 | `item_theme_sunset` | Non-consumable | A$2.99 | Golden Sunset |
 | `item_theme_desert` | Non-consumable | A$2.99 | Desert Ranch |
 | `item_theme_night` | Non-consumable | A$3.99 | Starry Night |
@@ -130,7 +134,7 @@ Australia, and Google's own local price for every other country), then puts it o
 4. **Store the key in GitHub, not anywhere else:** this repository > *Settings > Secrets and variables > Actions >
    New repository secret*, name `PLAY_SERVICE_ACCOUNT_JSON`, paste the whole key file.
 5. **Create the products:** *Actions > Play products > Run workflow*. Run it once with *apply* off to see the list,
-   then again with *apply* on. Leave the product box empty for all of them (79), or type e.g. `starter_pack,egg_jar`.
+   then again with *apply* on. Leave the product box empty for all of them (83), or type e.g. `starter_pack,egg_jar`.
    (On a computer: `node tools/play-products.mjs --apply` with the key in `PLAY_SERVICE_ACCOUNT_FILE`.)
 6. **RevenueCat:** add the app (Google Play, with Play service credentials), import the products, and mark each one:
    coin packs, their `_first` versions and `egg_jar` are **consumable** with no entitlement; `starter_pack`, `pro_farmer`, every

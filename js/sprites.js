@@ -170,6 +170,11 @@ const PET_ART = {
   bunny: { g: ['.....E.E', '.....E.E', '....HHHH', 'T...HKHN', '.BBBBHH.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#f4f0f2', H: '#ffffff', E: '#ffc0d0', K: '#2a1a10', N: '#ff8aa8', T: '#ffffff', L: '#e8e0e4' } },
   hedgehog: { g: ['........', '..PQPP..', '.PPPQPP.', 'PQPPPPHH', 'PPPQPHKH', '.PPPPHHN', '..L..L..'], pal: { P: '#6a4a2a', Q: '#a8805a', H: '#e0c090', K: '#1a1a1a', N: '#1a1a1a', L: '#a8805a' } },
   tortoise: { g: ['........', '........', '..SSSS..', '.SPSSPS.', '.SSSSSHH', '.SSSSSHK', '.LL..LL.'], pal: { S: '#5a8a3a', P: '#8ab05a', H: '#a8b870', K: '#1a1a1a', L: '#8a9a60' } },
+  // 2 Jan: legendary pets, with a twinkle
+  dragon: { g: ['.....E.E', '...WHHHH', '.WWWHKHK', 'TBBBBHHN', 'TBBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#d8402a', H: '#e85a3a', E: '#ffd84a', W: '#ffb040', T: '#a82a1a', L: '#8a2010', K: '#1a1a1a', N: '#ffd84a' }, legend: true },
+  phoenix: { g: ['...YHH..', '..HHHHH.', '..HHKHNN', 'TBBBBBB.', 'TTBWWBB.', 'T.BBBB..', '...L.L..'], pal: { H: '#ff7a1a', Y: '#ffd84a', B: '#e84a1a', W: '#ffd84a', T: '#ffb020', N: '#ffe080', K: '#1a1a1a', L: '#a83a10' }, legend: true },
+  pegasus: { g: ['.....E..', '....HHH.', 'T.W.HKHN', 'TBWWBHH.', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#f4f4ff', H: '#ffffff', E: '#d0d8f0', W: '#a8d8ff', T: '#c8d0ff', K: '#2a2a4a', N: '#e0c0d0', L: '#c0c8e0' }, legend: true },
+  unicorn: { g: ['......Y.', '....MHH.', 'T..MHKHN', 'TBBMBHH.', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#fff4fa', H: '#ffffff', Y: '#ffd84a', M: '#ff8ad0', T: '#b08aff', K: '#2a1a3a', N: '#ffc0d8', L: '#e8d8f0' }, legend: true },
 };
 // x, y: top-left of the 8x7 pet, in the rooster's own pixels; it hops a little.
 function drawPet(c, id, x, y, t) {
@@ -179,6 +184,41 @@ function drawPet(c, id, x, y, t) {
   R(c, x + 1, y + 7, 7, 1, 'rgba(0,0,0,.22)');
   for (let yy = -1; yy <= 7; yy++) for (let xx = -1; xx <= 8; xx++) if (!on(xx, yy) && (on(xx - 1, yy) || on(xx + 1, yy) || on(xx, yy - 1) || on(xx, yy + 1))) R(c, x + xx, y + yy - hop, 1, 1, '#2a1a10');
   art.g.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch !== '.') R(c, x + xx, y + yy - hop, 1, 1, art.pal[ch] || '#000'); }));
+  if (art.legend) {
+    const k = Math.floor(t * 3) % 4, sx = x + [0, 7, 2, 8][k], sy = y - 2 - hop + [0, 2, -1, 4][k];
+    R(c, sx, sy, 1, 1, '#fff6b0');
+    if (Math.floor(t * 6) % 2) { R(c, sx - 1, sy, 1, 1, 'rgba(255,246,176,.6)'); R(c, sx + 1, sy, 1, 1, 'rgba(255,246,176,.6)'); }
+  }
+}
+// A pet on its own (the Pets screen and Fox Watch). x, y: where its feet are; facing 1 right, -1 left.
+export function drawPetAt(c, id, x, y, t = 0, facing = 1) {
+  if (!PET_ART[id]) return;
+  c.save();
+  c.translate(Math.round(x), Math.round(y) - 8);
+  if (facing < 0) { c.translate(9, 0); c.scale(-1, 1); }
+  drawPet(c, id, 0, 0, t);
+  c.restore();
+}
+// ---------- Fox Watch: a fox running along the paths (14x9, facing right) ----------
+const FOX = ['..E.E.........', '.EEOEO......TT', 'OOOKOOO...TTTW', 'NOOOOOOOOOTTW.', '..WWOOOOOOOT..', '...OOOOOOO....', '...L.L..L.L...'];
+const FOX_PAL = { O: '#e8782a', E: '#2a1a10', K: '#1a1a1a', N: '#1a1a1a', W: '#fff4e8', T: '#e8782a', L: '#2a1a10' };
+const FOX_FAST = { O: '#e8eef4', E: '#8a9aaa', K: '#1a1a1a', N: '#1a1a1a', W: '#ffffff', T: '#e8eef4', L: '#6a7a8a' };   // a quick arctic fox
+// x, y: the fox's feet; face 1 right, -1 left; dazed: just shooed (eyes closed, running off)
+export function drawFox(c, x, y, { face = 1, t = 0, gold = false, dazed = false } = {}) {
+  const pal = gold ? FOX_FAST : FOX_PAL, step = Math.floor(t * 12) % 2;
+  c.save();
+  c.translate(Math.round(x) - 7, Math.round(y) - 8);
+  if (face > 0) { c.translate(14, 0); c.scale(-1, 1); }   // drawn facing left
+  const on = (xx, yy) => yy >= 0 && yy < 7 && xx >= 0 && xx < 14 && FOX[yy][xx] !== '.';
+  R(c, 2, 7, 10, 1, 'rgba(0,0,0,.22)');
+  for (let yy = -1; yy <= 7; yy++) for (let xx = -1; xx <= 14; xx++) if (!on(xx, yy) && (on(xx - 1, yy) || on(xx + 1, yy) || on(xx, yy - 1) || on(xx, yy + 1))) R(c, xx, yy, 1, 1, '#2a1a10');
+  FOX.forEach((row, yy) => [...row].forEach((ch, xx) => {
+    if (ch === '.') return;
+    if (ch === 'L' && (xx % 2) === step) return;   // legs take turns: running
+    R(c, xx, yy, 1, 1, dazed && ch === 'K' ? '#fff4e8' : pal[ch]);
+  }));
+  if (dazed) for (let k = 0; k < 3; k++) { const a = t * 6 + k * 2.1; R(c, 7 + Math.cos(a) * 6, -3 + Math.sin(a) * 1.5, 1, 1, '#ffe07a'); }
+  c.restore();
 }
 
 // ---------- hens, eggs, coins ----------
@@ -486,6 +526,9 @@ const ICONS = {
   ranks: ['yyyyyyyyyy', 'yyyyyyyyyy', 'y.yyyyyy.y', 'y.yyyyyy.y', '..yyyyyy..', '...yyyy...', '....yy....', '....yy....', '...YYYY...', '..YYYYYY..'],
   me: ['...r.r....', '..rrrrr...', '..ccccc...', '.ccwkcc...', '.cccckcoo.', '.ccccccoo.', '.ccccccr..', '..cccccr..', '...ccc....', '....oo....'],
   flock: ['..rr....rr..', '.wwww..wwww.', '.wkwwowkwwoo', 'wwwww.wwwww.', 'wwwwwwwwwww.', 'wwwwwwwwwww.', '.wwwwwwwwww.', '..o.o..o.o..'],
+  paw: ['.b..b..b.', '.b..b..b.', '.........', 'b..bbb..b', '..bbbbb..', '.bbbbbbb.', '.bbbbbbb.', '..bb.bb..'],
+  flag: ['S.........', 'Srrrrrr...', 'Srrrrrrr..', 'Srrrrrr...', 'Srrrrr....', 'S.........', 'S.........', 'S.........', 'S.........'],
+  pencil: ['......rr', '.....ryr', '....yyy.', '...yyy..', '..yyy...', '.syy....', '.ks.....', 'k.......'],
   hen: ['...rr.....', '..wwwwr...', '..wkwwoo..', 'sswwwww...', 'swwwwwww..', 'swwwwwww..', '.wwwwww...', '..wwwws...', '...o.o....', '...o.o....'],
 };
 const iconCache = {};

@@ -23,16 +23,20 @@ import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js';
 import { notifyAvailable, askPermission, cancelReminders } from './notify.js';
 import { deleteAccount, frenzyLeft } from './collective.js';
 import { onCoFarm } from './state.js';
-import { CO } from './data.js';
+import { CO, LEGEND_PETS } from './data.js';
+import { setName } from './state.js';
+import { NAME_MAX, NAME_WHY } from './namecheck.js';
 // The Collective menu (coui.js) loads after this file and fills these in
 export const coHooks = { close: () => {}, isOpen: () => false };
+// ...and so does the pets screen (petui.js)
+export const petHooks = { panel: () => ({ el: el('div') }) };
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 // the achievement trophy waits until no panel, popup or message is showing
 // also waits while the team menu is open or a member's farm is being visited
-setTrophyGate(() => !current && !modalOpen && !$('toasts').children.length && !document.querySelector('#copanel.open') && !$('app').classList.contains('visiting'));
+setTrophyGate(() => !current && !modalOpen && !inMiniGame() && !$('toasts').children.length && !document.querySelector('#copanel.open') && !$('app').classList.contains('visiting'));
 // Skill coins fly to the counter, which then rolls up (fx.js)
 setCoinRefresh(() => { const e = $('coins'); if (e) statText(e, fmt(coinDisplay(G.s.coins))); });
 let buyMode = 1;
@@ -56,8 +60,11 @@ function releaseToasts() {
   const now = Date.now(), list = heldToasts.splice(0).filter((h) => now - h.at < 60e3);
   list.forEach((h, i) => setTimeout(() => toast(h.msg, h.icon, h.opts), 300 + i * 200));
 }
+// Fox Watch (petui.js) holds every message and popup until the game ends
+const inMiniGame = () => document.body.classList.contains('minigame');
+export function holdForMiniGame(on) { modalsHeld = on; if (!on) { releaseToasts(); showNextModal(); } }
 export function toast(msg, icon, opts = {}) {
-  if (current && performance.now() - lastInput > 800) {
+  if (inMiniGame() || (current && performance.now() - lastInput > 800)) {
     if (!heldToasts.some((h) => h.msg === msg)) heldToasts.push({ msg, icon, opts, at: Date.now() });
     if (heldToasts.length > 3) heldToasts.shift();
     return;
@@ -158,7 +165,7 @@ export function modal(html, buttonText = 'OK', onClose) {
 // A popup with several answers. buttons: [{ text, onClick, alt, danger, cancel }]. The X presses the
 // cancel button (or just closes); the back button does the same.
 export function choice(html, buttons, opts = {}) {
-  modalQueue.push((card, close) => {
+  modalQueue[opts.first ? 'unshift' : 'push']((card, close) => {
     card.innerHTML = html;
     if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
@@ -176,6 +183,33 @@ export function choice(html, buttons, opts = {}) {
 export const confirmBox = (html, okText, onOk) => choice(html, [{ text: okText, onClick: onOk }, { text: 'Cancel', alt: true, cancel: true, onClick: () => {} }]);
 // A popup built by code (Settings, Save backup): build(card, close) fills it in.
 export function customModal(build) { modalQueue.push(build); showNextModal(); }
+// A popup to type a name (the rooster's or a pet's). save(name) returns { r: 'ok' } or { r: 'bad', why }
+// (why is a key of NAME_WHY), or { r: 'points' } when renaming costs a pet skill point the pet doesn't have.
+export function nameDialog({ title, value = '', note = '', save: onSave }) {
+  customModal((card, close) => {
+    card.appendChild(el('h3', '', title));
+    if (note) card.appendChild(el('p', 'note', note));
+    const inp = el('input');
+    inp.type = 'text'; inp.maxLength = NAME_MAX; inp.value = value; inp.autocomplete = 'off'; inp.spellcheck = false;
+    inp.setAttribute('data-noi18n', '');
+    card.appendChild(inp);
+    const err = card.appendChild(el('p', 'note bad', ''));
+    err.hidden = true;
+    const ok = el('button', 'big wide', 'Save');
+    ok.onclick = () => {
+      const r = onSave(inp.value);
+      if (r && r.r === 'ok') { close(); return; }
+      err.hidden = false;
+      err.textContent = r && r.r === 'bad' ? NAME_WHY[r.why] : r && r.r === 'points' ? 'Changing a name costs 1 pet skill point. Level your pet up in Fox Watch to get one.' : 'That name did not change.';
+      sfx.full(); buzz('light');
+    };
+    const no = el('button', 'big wide alt', 'Cancel');
+    no.onclick = close;
+    card.append(ok, no);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok.click(); });
+    setTimeout(() => inp.focus(), 50);
+  });
+}
 
 // ---------- buying feel (from Spudillion) ----------
 // A Buy button the player can't afford yet fills up as the money comes in, and gives a little pop
@@ -394,7 +428,7 @@ export function updateHud() {
 }
 
 // ---------- panels ----------
-const TITLES = { coops: 'Coops', house: 'Farmhouse', skills: 'Skill Tree', farms: 'Farms for Sale', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster', store: 'Store' };
+const TITLES = { pets: 'Pets', coops: 'Coops', house: 'Farmhouse', skills: 'Skill Tree', farms: 'Farms for Sale', daily: 'Daily Challenges', ranks: 'Top 100 Farmers', me: 'My Rooster', store: 'Store' };
 const TAB_ICONS = { coops: 'coop', house: 'house', skills: 'skills', farms: 'farm', daily: 'daily', ranks: 'ranks', me: 'me' };
 
 export function initTabs() {
@@ -421,7 +455,7 @@ export function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.view) { closeSheet(); return; }
   buzz('tick');
   rememberScroll();
-  const builders = { coops: panelCoops, house: panelHouse, skills: panelSkills, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
+  const builders = { pets: (o) => petHooks.panel(o), coops: panelCoops, house: panelHouse, skills: panelSkills, farms: panelFarms, daily: panelDaily, ranks: panelRanks, me: panelMe, store: panelStore };
   const panel = builders[tab](opts);
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
@@ -673,7 +707,7 @@ const effectText = (k, l) => {
     if (key === 'farmb') return `+${Math.round(v * 100)}% per farm`;
     if (key === 'away') return `${8 + v} hours away`;
     return `+${v}`;
-  }).join(', ') : `Now: -${Math.round((1 - Math.pow(Object.values(k.mul)[0], l)) * 100)}%`;
+  }).join(', ') : Object.values(k.mul)[0] > 1 ? `Now: x${fmt(Math.pow(Object.values(k.mul)[0], l))}` : `Now: -${Math.round((1 - Math.pow(Object.values(k.mul)[0], l)) * 100)}%`;
 };
 function panelSkills() {
   const root = el('div');
@@ -702,7 +736,7 @@ function panelSkills() {
         const st = skillState(k.id);
         row.classList.toggle('locked', !st.unlocked);
         row.classList.toggle('sub', !!st.need);
-        row.querySelector('.nm').innerHTML = `${k.name}<span class="lvl"> ${st.l}/${k.max}</span>`;
+        row.querySelector('.nm').innerHTML = `${k.name}<span class="lvl"> ${k.max === Infinity ? `Lv ${st.l}` : `${st.l}/${k.max}`}</span>`;
         row.querySelector('.ds').textContent = k.desc;
         row.querySelector('.ef').textContent = st.l ? effectText(k, st.l) : '';
         row.querySelector('.rq').textContent = st.unlocked ? '' : st.gate ? 'Opens after buying 50 farms' : `Needs ${SKILLS.find((x) => x.id === st.need.id).name} level ${st.need.lvl}`;
@@ -1144,9 +1178,19 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
   if (first || !only || only.includes('feather')) {
     root.appendChild(el('label', '', 'Name'));
     const name = el('input');
-    name.type = 'text'; name.maxLength = 16; name.value = G.s.name;
-    name.oninput = () => { G.s.name = name.value.trim().slice(0, 16) || 'Rooster'; };
-    root.appendChild(name);
+    name.type = 'text'; name.maxLength = NAME_MAX; name.value = G.s.name; name.setAttribute('data-noi18n', '');
+    // other players can see it (Collective, Top 100), so it goes through the name filter when typing stops
+    const nameErr = el('div', 'note bad', '');
+    nameErr.hidden = true;
+    const keepName = () => {
+      const v = name.value.trim();
+      if (!v) { G.s.name = 'Rooster'; nameErr.hidden = true; save(); return; }
+      const r = setName(v);
+      nameErr.hidden = r.r === 'ok';
+      if (r.r === 'ok') { if (name.value !== r.name) name.value = r.name; save(); } else nameErr.textContent = NAME_WHY[r.why];
+    };
+    name.onchange = keepName; name.onblur = keepName;
+    root.append(name, nameErr);
   }
   const slots = first ? SLOTS.filter((s) => s.id === 'feather') : only ? SLOTS.filter((s) => only.includes(s.id)) : SLOTS;
   slots.forEach((sl) => {
@@ -1160,13 +1204,15 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
     ITEMS[sl.id].forEach((it) => {
       const own = owns(sl.id, it.id);
       if (!own && first) return;
-      const how = it.src === 'co' ? `${it.wins} Collective wins` : it.src === 'set' ? 'Full costume' : it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
+      const legend = sl.id === 'pet' && LEGEND_PETS.some((lp) => lp.id === it.id);
+      const how = legend ? 'Legendary pet' : it.src === 'co' ? `${it.wins} Collective wins` : it.src === 'set' ? 'Full costume' : it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
       const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${how}</small>`);
       if (own) {
         b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
         b.classList.toggle('on', G.s.look[sl.id] === it.id);
         btns.push({ b, it });
-      } else if (it.src === 'iap') b.onclick = () => openStore(sl.id, it.id);
+      } else if (legend) b.onclick = () => openTab('pets');   // the Pets screen says how to earn it, and has the Store button
+      else if (it.src === 'iap') b.onclick = () => openStore(sl.id, it.id);
       else if (it.src === 'set') b.onclick = () => openStore('costume');
       else if (it.src === 'daily') b.onclick = () => openStore('today');
       else if (it.src === 'starter') b.onclick = () => openStore('coins');
@@ -1182,6 +1228,11 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
       root.append(more, lockedWrap);
     }
   });
+  if (!first && slots.some((sl) => sl.id === 'pet')) {
+    const pb = el('button', 'chip', `${ico('paw')} Pets: skills, names and Fox Watch`);
+    pb.onclick = () => openTab('pets');
+    root.appendChild(pb);
+  }
   if (first) root.appendChild(el('div', 'note', 'Win more outfits with achievements, or find them in the Store (the green plus at the top).'));
   else root.appendChild(el('div', 'note', 'Faded items are not yours yet. Tap one to see how to get it.'));
   if (onDone) {

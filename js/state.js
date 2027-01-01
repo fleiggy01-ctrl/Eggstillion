@@ -3,7 +3,9 @@ import {
   BRANCHES, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
+  PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, LEGEND_PETS,
 } from './data.js';
+import { checkName } from './namecheck.js';
 import { rng, dayKey, setNumberStyle } from './util.js';
 
 export const SAVE_KEY = 'eggstillion_save_v1';
@@ -55,6 +57,10 @@ export function newState() {
     coWins: 0,                // Collective weeks won
     coIntro: false,           // the "you can join" popup has been shown
     coSeen: false,            // the menu has been opened since it opened up (hides its alert dot)
+    pets: {},                 // pet progress: { kitten: { xp, lvl, sk: { guard: 2 }, name, renames } }
+    petGames: { day: '', n: 0 },  // Fox Watch games with XP today
+    petBest: 0,               // best Fox Watch score
+    reported: [],             // Collective members whose names this player reported: hidden from then on
   };
 }
 
@@ -96,34 +102,36 @@ export function recalc() {
   }
   st.fx = { add, mul };
   const A = (k) => add[k] || 0, M = (k) => mul[k] || 1;
+  const pf = st.pet = petFx();   // the worn pet's skills
+  st.teamPet = onCoFarm() ? 1 + (s.co.petBonus || 0) : 1;   // everyone's pets, on the Collective farm (collective.js)
   const tf = st.tech = techFx(s.ach);   // coop gadgets (Me > Coops)
   st.batch = 1 + hu('batch') + A('batch');
-  st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch') * (1 - dnaBonus('hatch')));
+  st.hatchTime = Math.max(0.25, HATCH_BASE * Math.pow(0.9, hu('hatch')) * M('hatch') * (1 - dnaBonus('hatch')) * (1 - pf.warm));
   st.autoMul = M('auto');
   st.twin = A('twin'); st.crow = A('crow');
   st.autoHatch = hu('autohatch') > 0;
   st.autoCollect = hu('autocollect') > 0;
-  st.collectEvery = Math.max(0.5, COLLECT_BASE * Math.pow(0.85, hu('collector')) * M('collect'));
+  st.collectEvery = Math.max(0.5, COLLECT_BASE * Math.pow(0.85, hu('collector')) * M('collect') * (1 - pf.quick));
   st.farmMult = Math.pow(1 + FARM_BONUS + A('farmb'), s.farms);
   st.boost = (s.boostUntil || 0) > Date.now() ? BOOST.mult : 1;
   st.rush = (s.rushUntil || 0) > Date.now() ? COIN_BOOSTS[0].mult : 1;
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
   const onCo = onCoFarm();
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Laying Frenzy sent by a Collective member
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value'));
-  st.tapBonus = 1 + A('tap');
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet;
+  st.tapBonus = (1 + A('tap') + pf.tapper) * M('tapx');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline')) * (1 + dnaBonus('away'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
   const fest = eventNow() && eventNow().id === 'golden';
-  st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1));
+  st.goldenChance = Math.min(0.15, (GOLDEN_CHANCE + A('gold')) * (fest ? 2 : 1) * (1 + pf.lucky));
   st.discount = Math.min(0.9, A('discount'));
   st.coopDisc = Math.min(0.9, A('coopdisc'));
   st.farmDisc = Math.min(0.9, A('farmdisc') + dnaBonus('farm'));
   st.coop = s.coops.map((c, i) => {
-    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay) / (1 + dnaBonus('lay')) / st.frenzy), value = eggValue(i) * st.valueMult;
-    const cap = Math.floor((capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap')));
+    const interval = Math.max(0.25, intervalAt(c.speed) * M('lay') * (1 - tf.lay) / (1 + dnaBonus('lay')) / st.frenzy * (1 - pf.guard)), value = eggValue(i) * st.valueMult;
+    const cap = Math.floor((capAt(c.cap) + A('cap')) * (1 + dnaBonus('cap')) * (1 + pf.cosy));
     const eggRate = c.own ? c.chickens / interval : 0;
-    return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest') + tf.nest) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
+    return { cap, eggCap: Math.floor(eggCapAt(c.cap) * (1 + A('nest') + tf.nest + pf.farmhand) + 3 * A('cap')), interval, value, eggRate, cashRate: eggRate * value };
   });
   st.cashRate = st.coop.reduce((a, c) => a + c.cashRate, 0);
 }
@@ -367,6 +375,7 @@ export function buyFarm() {
   }
   const gain = farmCoinsAt(s.farms) * (eventNow() && eventNow().id === 'farms' ? 2 : 1);
   s.farms++;
+  s.bestFarms = Math.max(s.bestFarms || 0, s.farms);   // the Dragon stays earned after Reset all progress
   s.coins += gain;
   fillJar(gain);
   s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
@@ -420,7 +429,101 @@ export function checkAchievements() {
 // ---------- cosmetics (bought with coins in the Store) ----------
 // Collective outfits belong to whoever has won enough weeks
 const coWon = (slot, id) => { const it = itemOf(slot, id); return !!it && it.src === 'co' && (G.s.coWins || 0) >= it.wins; };
-export const owns = (slot, id) => isFree(slot, id) || !!G.s.owned[`${slot}:${id}`] || coWon(slot, id);
+export const owns = (slot, id) => isFree(slot, id) || !!G.s.owned[`${slot}:${id}`] || coWon(slot, id) || (slot === 'pet' && LEGEND_PETS.some((lp) => lp.id === id && legendEarned(lp)));
+// legendary pets earned late in the game (data.js LEGEND_PETS)
+export function legendProgress(lp) {
+  const e = lp.earn, s = G.s;
+  if (e.farms) return [Math.max(mainFarms(), s.bestFarms || 0), e.farms];
+  if (e.coWins) return [s.coWins || 0, e.coWins];
+  return [bestPetLevel(), e.petLevel];
+}
+export const legendEarned = (lp) => { const [have, need] = legendProgress(lp); return have >= need; };
+
+// ---------- pets ----------
+// Each pet has its own level. Fox Watch (foxgame.js) gives XP to the pet being worn; every level gives a pet
+// skill point. The worn pet's skills work on whichever farm the player is on.
+const blankPet = () => ({ xp: 0, lvl: 1, sk: {}, name: '', renames: 0 });
+export const petRecord = (id) => (petInfo(id) ? G.s.pets[id] || (G.s.pets[id] = blankPet()) : null);
+const peekPet = (id) => (G.s.pets && G.s.pets[id]) || blankPet();
+export const petLevel = (id) => peekPet(id).lvl;
+export const bestPetLevel = () => Object.values(G.s.pets || {}).reduce((m, p) => Math.max(m, p.lvl || 1), 1);
+export function petPoints(id) {
+  const p = peekPet(id);
+  return Math.max(0, p.lvl - 1 - Object.values(p.sk).reduce((a, b) => a + b, 0) - p.renames);
+}
+export const wornPet = () => (petInfo(G.s.look.pet) ? G.s.look.pet : null);
+export function petFx() {
+  const out = {};
+  for (const k of PET_SKILLS) out[k.id] = 0;
+  const id = wornPet();
+  if (!id) return out;
+  const p = peekPet(id);
+  for (const k of petInfo(id).skills) out[k] = (p.sk[k] || 0) * PET_SKILLS.find((x) => x.id === k).per;
+  return out;
+}
+export function buyPetSkill(id, skill) {
+  const info = petInfo(id);
+  if (!info || !info.skills.includes(skill) || !owns('pet', id)) return false;
+  const p = petRecord(id);
+  if (petPoints(id) < 1 || (p.sk[skill] || 0) >= PET_SKILL_MAX) return false;
+  p.sk[skill] = (p.sk[skill] || 0) + 1;
+  recalc();
+  return true;
+}
+// Name a pet. The first name is free; changing it costs one pet skill point.
+export function namePet(id, name) {
+  if (!petInfo(id) || !owns('pet', id)) return { r: 'none' };
+  const chk = checkName(name);
+  if (!chk.ok) return { r: 'bad', why: chk.why };
+  const p = petRecord(id);
+  if (p.name === chk.name) return { r: 'same' };
+  if (p.name) { if (petPoints(id) < 1) return { r: 'points' }; p.renames++; }
+  p.name = chk.name;
+  return { r: 'ok', name: chk.name };
+}
+export const petShownName = (id) => peekPet(id).name || (petInfo(id) || {}).name || '';
+export const petGamesLeft = () => (G.s.petGames.day === today() ? Math.max(0, MINI.perDay - G.s.petGames.n) : MINI.perDay);
+export const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : 1));
+export function awardPetXp(res, score = 0) {
+  G.s.petBest = Math.max(G.s.petBest || 0, Math.floor(score));
+  const id = wornPet();
+  if (!id || petGamesLeft() < 1) return { xp: 0, levels: 0, id };
+  if (G.s.petGames.day !== today()) G.s.petGames = { day: today(), n: 0 };
+  G.s.petGames.n++;
+  const p = petRecord(id), xp = xpForResult(res);
+  let levels = 0;
+  p.xp += xp;
+  while (p.xp >= petXpFor(p.lvl) && p.lvl < 999) { p.xp -= petXpFor(p.lvl); p.lvl++; levels++; }
+  recalc();
+  return { xp, levels, id, lvl: p.lvl };
+}
+// The name other players see: the one the player picked (filtered), or until then a made-up one (collective.js)
+export const customName = () => (G.s.name && G.s.name !== 'Rooster' && checkName(G.s.name).ok ? G.s.name : '');
+export function setName(name) {
+  const chk = checkName(name);
+  if (!chk.ok) return { r: 'bad', why: chk.why };
+  G.s.name = chk.name;
+  return { r: 'ok', name: chk.name };
+}
+function sanitizePets() {
+  const s = G.s, src = s.pets && typeof s.pets === 'object' ? s.pets : {};
+  s.pets = {};
+  const n = (v) => (Number.isFinite(+v) ? +v : 0);
+  for (const id of PET_IDS) {
+    const p = src[id];
+    if (!p || typeof p !== 'object') continue;
+    const sk = {};
+    for (const k of petInfo(id).skills) { const v = Math.min(PET_SKILL_MAX, Math.max(0, Math.floor(n((p.sk || {})[k])))); if (v) sk[k] = v; }
+    const q = { xp: Math.max(0, n(p.xp)), lvl: Math.min(999, Math.max(1, Math.floor(n(p.lvl) || 1))), sk, name: typeof p.name === 'string' && checkName(p.name).ok ? checkName(p.name).name : '', renames: Math.max(0, Math.floor(n(p.renames))) };
+    while (Object.values(q.sk).reduce((a, b) => a + b, 0) + q.renames > q.lvl - 1) { const k = Object.keys(q.sk)[0]; if (!k) { q.renames = q.lvl - 1; break; } q.sk[k]--; if (!q.sk[k]) delete q.sk[k]; }
+    s.pets[id] = q;
+  }
+  const g = s.petGames;
+  s.petGames = g && typeof g === 'object' && typeof g.day === 'string' ? { day: g.day, n: Math.max(0, Math.floor(n(g.n))) } : { day: '', n: 0 };
+  s.petBest = Math.max(0, Math.floor(n(s.petBest)));
+  s.reported = Array.isArray(s.reported) ? s.reported.filter((x) => typeof x === 'string').slice(-200) : [];
+  s.bestFarms = Math.max(Math.floor(n(s.bestFarms)), s.co && s.co.active ? 0 : s.farms);
+}
 // Pays out a coin pack once per store transaction. Either the normal or the first-purchase product id works.
 // Returns the coins added (0 if already paid or unknown).
 export const packOf = (productId) => COIN_PACKS.find((p) => p.id === productId || firstId(p.id) === productId);
@@ -789,6 +892,8 @@ function sanitizeNumbers() {
   for (const u of HOUSE_UPG) s.hu[u.id] = Math.floor(fix(s.hu[u.id], 0, u.max));
   if (typeof s.name !== 'string') s.name = 'Rooster';
   s.name = s.name.slice(0, 16) || 'Rooster';
+  if (s.name !== 'Rooster' && !checkName(s.name).ok) s.name = 'Rooster';   // names from before the filter are checked too
+  sanitizePets();
   if (!s.owned || typeof s.owned !== 'object') s.owned = {};
   if (!s.ach || typeof s.ach !== 'object') s.ach = {};
   if (!s.purchases || typeof s.purchases !== 'object') s.purchases = {};
@@ -832,7 +937,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
+export const RESET_KEEPS = ['pets', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide'];
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

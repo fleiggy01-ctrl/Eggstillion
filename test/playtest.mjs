@@ -156,7 +156,7 @@ function play(name, p) {
   console.log('  day  farm  eggs collected  cash/s     skill lvls  coins  hours played');
   for (const d of daily) if ([1, 2, 3, 5, 7, 10, 14, 21, 30].includes(d.day) || d.day === DAYS)
     console.log(`  ${String(d.day).padStart(3)}  ${String(d.farms + 1).padStart(4)}  ${fmt(d.total).padStart(14)}  ${fmt(d.rate).padStart(9)}  ${String(d.skills).padStart(10)}  ${String(Math.round(d.coins)).padStart(5)}  ${(d.played / 60).toFixed(1).padStart(5)}`);
-  console.log(`  skill tree: ${S.skillLevels()}/${D.SKILLS.reduce((a, s) => a + s.max, 0)} levels; achievements ${Object.keys(G.s.ach).length}/${D.ACHIEVEMENTS.length}`);
+  console.log(`  skill tree: ${S.skillLevels()}/${D.SKILLS.filter((s) => isFinite(s.max)).reduce((a, s) => a + s.max, 0)} levels; achievements ${Object.keys(G.s.ach).length}/${D.ACHIEVEMENTS.length}`);
   console.log(`  Legend levels: ${['g_val', 'g_lay', 'g_farm', 'g_coin'].map((k) => G.s.skills[k] || 0).join('/')}; Cash Rushes used: ${boostsUsed}; Pro: ${S.ownsPro() ? 'yes' : 'no'}`);
   console.log(`  coop taps: ${fmt(taps)}; golden egg chance at the end ${(G.st.goldenChance * 100).toFixed(1)}%`);
   console.log(`  coins: ${coinsGold} from golden eggs, ${coinsDaily} from dailies. Time with the chosen coop full: ${(fullTime / 60).toFixed(1)} min.`);
