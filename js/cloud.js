@@ -3,7 +3,8 @@
 // Everything here is a no-op in a browser or until Play Games is set up in the app
 // (android/app/src/main/res/values/strings.xml, game_services_project_id).
 import { G, save, stopSaving, SAVE_KEY } from './state.js';
-import { purchasedKeys, isShowKey, SHOW, SHOW_TASKS } from './data.js';
+import { purchasedKeys, isShowKey, SHOW, SHOW_TASKS, PET_IDS, PET_RANKS } from './data.js';
+import { treatsSpent } from './state.js';
 import { isNative, platform } from './native.js';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
@@ -65,10 +66,48 @@ export function mergePurchases(keep, other) {
   for (const k of purchasedKeys(out.purchases)) out.owned[k] = 1;   // single looks, full costumes, seasonal packs, Starter Pack
   for (const k of Object.keys(obj(other && other.owned))) if (isShowKey(k)) out.owned[k] = 1;   // County Show looks already earned
   out.show = mergeShow(keep.show, other && other.show);   // the higher Rosettes of the same season, and every claim
+  out.pets = mergePets(keep.pets, other && other.pets);   // the higher rarity and skill levels of each pet
+  out.treats = mergeTreats(keep, other, out.pets);
   const ads = (s) => (s && s.ads && typeof s.ads.day === 'string' ? s.ads : { day: '', count: 0 });
   const a = ads(keep), b = ads(other);
   out.ads = a.day === b.day ? { day: a.day, count: Math.max(+a.count || 0, +b.count || 0) } : (a.day > b.day ? a : b);
   return out;
+}
+
+// Pets from two saves: each pet keeps the record with the higher level (its XP, name and points), the higher rarity,
+// and the higher level of each skill, so an upgrade or a skill level bought with Treats on either phone is never lost.
+export function mergePets(a, b) {
+  const obj = (v) => (v && typeof v === 'object' ? v : {});
+  const A = obj(a), B = obj(b), out = {};
+  for (const id of new Set([...Object.keys(A), ...Object.keys(B)])) {
+    const x = A[id], y = B[id];
+    if (!x || typeof x !== 'object') { if (y) out[id] = y; continue; }
+    if (!y || typeof y !== 'object') { out[id] = x; continue; }
+    const top = (+y.lvl || 1) > (+x.lvl || 1) ? y : x, sk = { ...obj(x.sk) };
+    for (const [k, v] of Object.entries(obj(y.sk))) sk[k] = Math.max(+sk[k] || 0, +v || 0);
+    const rank = (r) => Math.max(0, PET_RANKS.indexOf(r));
+    out[id] = { ...top, sk };
+    const r = rank(y.rarity) > rank(x.rarity) ? y.rarity : x.rarity;
+    if (r) out[id].rarity = r; else delete out[id].rarity;
+  }
+  return out;
+}
+// Mysterious Pet Treats from two saves: got is the most either phone has seen, plus the paid Show tiers with a Treat that
+// one phone claimed and the other did not (same season); used is the larger of both, and never less than the merged pets cost.
+export function mergeTreats(a, b, pets) {
+  const num = (v) => (Number.isFinite(+v) && +v > 0 ? Math.floor(+v) : 0);
+  const tr = (s) => (s && s.treats && typeof s.treats === 'object' ? s.treats : {});
+  const ta = tr(a), tb = tr(b);
+  let got = Math.max(num(ta.got), num(tb.got));
+  const sa = a && a.show, sb = b && b.show;
+  if (sa && sb && +sa.season >= 1 && +sa.season === +sb.season && Array.isArray(sa.claimedPaid) && Array.isArray(sb.claimedPaid)) {
+    const n = (l) => l.filter((t) => Number.isInteger(t) && t >= 1 && t <= SHOW.tiers && t % SHOW.treatEvery === 0).length * SHOW.treatEach;
+    const union = [...new Set([...sa.claimedPaid, ...sb.claimedPaid])];
+    const before = Math.max(num(ta.got) - n(sa.claimedPaid), num(tb.got) - n(sb.claimedPaid), 0);   // Treats from earlier seasons
+    got = Math.max(got, before + n(union));
+  }
+  const used = Math.min(got, Math.max(num(ta.used), num(tb.used), treatsSpent(pets)));
+  return { got, used };
 }
 
 // County Show progress from two saves: the newer season wins; in the same season the higher points and the union of

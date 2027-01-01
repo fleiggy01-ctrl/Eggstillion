@@ -1,4 +1,4 @@
-// Pets: rarities, XP from Fox Watch, levels and skill points, pet skills, names, legendary pets, the
+// Pets: rarities, XP from Fox Watch, levels and skill points, pet skills, names, mythical pets, the
 // Collective pet bonus, reporting names, saves, and the new Legend skills. Usage: node test/pets-test.mjs   (prints "pets OK")
 import assert from 'node:assert/strict';
 const RealDate = Date;
@@ -24,7 +24,7 @@ for (const it of D.PETS.filter((x) => x.id !== 'none')) {
 }
 assert.equal(D.petInfo('kitten').rarity, 'normal'); assert.equal(D.petInfo('puppy').rarity, 'normal');
 for (const id of ['parrot', 'hedgehog', 'tortoise']) assert.equal(D.petInfo(id).rarity, 'rare', id);
-for (const lp of D.LEGEND_PETS) { assert.equal(D.petInfo(lp.id).rarity, 'legendary'); assert.equal(D.itemOf('pet', lp.id).price, 299, `${lp.id} A$2.99`); }
+for (const lp of D.LEGEND_PETS) { assert.equal(D.petInfo(lp.id).rarity, 'mythical', `${lp.id} reads as Mythical`); assert.equal(D.itemOf('pet', lp.id).price, 299, `${lp.id} A$2.99`); }
 
 G.s = S.newState(); S.recalc();
 assert.equal(S.awardPetXp('done', 800).xp, 0, 'no pet, no XP');
@@ -52,7 +52,7 @@ assert.ok(pts >= 1);
 assert.equal(S.setName('fuuuck').r, 'bad');
 assert.equal(C.myName(), C.publicName());
 assert.equal(S.setName('Sir Clucks').r, 'ok'); assert.equal(C.myName(), 'Sir Clucks');
-// legendary pets
+// mythical pets (legendary until the Treats came in)
 assert.equal(S.owns('pet', 'dragon'), false);
 assert.deepEqual(S.keepPets(), [], 'the first check only records');
 G.s.farms = 60; assert.ok(S.owns('pet', 'dragon'), '60 farms earn the Dragon');
@@ -67,7 +67,7 @@ G.s.farms = 6; S.recalc();
 assert.ok(C.joinCollective(now));
 G.s.look.pet = 'pegasus'; S.recalc();
 const bots = C.members(now).reduce((a, m) => a + (D.petInfo(m.look.pet) ? D.PET_RARITY[D.petInfo(m.look.pet).rarity].team : 0), 0);
-assert.ok(Math.abs(C.teamPetBonus(now) - (0.03 + bots)) < 1e-9);
+assert.ok(Math.abs(C.teamPetBonus(now) - (0.05 + bots)) < 1e-9);
 C.coCheck(now);
 C.coSwap(now);
 const v1 = G.st.valueMult;
@@ -100,13 +100,13 @@ S.resetSave(); assert.ok(S.owns('pet', 'dragon'), 'kept after Reset all progress
   const t0 = G.st.tapBonus; assert.ok(S.buySkill('g_taps')); assert.ok(Math.abs(G.st.tapBonus / t0 - 1.05) < 1e-9);
   const n0 = G.st.coop[0].eggCap; G.s.skills.g_nest = 10; S.recalc(); assert.ok(G.st.coop[0].eggCap > n0);
 }
-// Seasonal packs: A$8.99, a theme, three pieces and a legendary pet; on sale only around the holiday
+// Seasonal packs: A$8.99, a theme, three pieces and a mythical pet; on sale only around the holiday
 {
   assert.equal(D.SEASON_PACKS.length, 4);
   for (const pk of D.SEASON_PACKS) {
     assert.equal(pk.price, 899);
     assert.deepEqual(pk.grants.map(([sl]) => sl), ['theme', 'hat', 'costume', 'acc', 'pet']);
-    assert.equal(D.petInfo(pk.grants[4][1]).rarity, 'legendary');
+    assert.equal(D.petInfo(pk.grants[4][1]).rarity, 'mythical');
     for (const [sl, id] of pk.grants.slice(0, 4)) assert.equal(D.itemOf(sl, id).src, 'season', `${id} only in its pack`);
   }
   const xmas = D.SEASON_PACKS.find((p) => p.season === 'christmas');

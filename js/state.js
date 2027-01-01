@@ -3,7 +3,7 @@ import {
   BRANCHES, ITEMS, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, purchasedKeys, COIN_PACKS, ADS, firstId,
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
-  PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo, petXpFor, MINI, MINIS, MINI_IDS, LEGEND_PETS,
+  PET_RARITY, PET_RANKS, TREAT_COST, nextRarity, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo as basePetInfo, petXpFor, MINI, MINIS, MINI_IDS, LEGEND_PETS,
   GEN, GEN_FX, GEN_PERKS, GEN_LOOKS, GEN_THEME, genMult, genFeathers, genPerkCost, isGenKey,
   SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS,
 } from './data.js';
@@ -16,6 +16,7 @@ export const OFFLINE_CAP_SEC = 8 * 3600;
 const blankCoop = (own = false) => ({ own, chickens: 0, eggs: 0, acc: 0, cap: 0, speed: 0 });
 const freshCoops = () => Array.from({ length: MAX_COOPS }, (_, i) => blankCoop(i === 0));
 
+export const newTreats = () => ({ got: 0, used: 0 });
 export const newShow = () => ({ season: 0, points: 0, claimedFree: [], claimedPaid: [], week: 0, tasks: [], playDay: '', playPts: 0, playAcc: 0, pending: null });
 export function newState() {
   return {
@@ -63,7 +64,8 @@ export function newState() {
     coWins: 0,                // Collective weeks won
     coIntro: false,           // the "you can join" popup has been shown
     coSeen: false,            // the menu has been opened since it opened up (hides its alert dot)
-    pets: {},                 // pet progress: { kitten: { xp, lvl, sk: { guard: 2 }, name, renames } }
+    pets: {},                 // pet progress: { kitten: { xp, lvl, sk: { guard: 2 }, name, renames, rarity } } (rarity only once a Treat has upgraded it)
+    treats: newTreats(),      // Mysterious Pet Treats: got (from claimed Show Pass tiers) and used (upgrades and skill levels past 10). Kept through Reset, Replant and New Generation
     petGames: { day: '', n: 0 },  // pet games with XP today (shared by all three games)
     petBest: {},              // best score in each pet game: { fox, egg, chorus }
     reported: [],             // Collective members whose names this player reported: hidden from then on
@@ -116,6 +118,7 @@ export function recalc() {
   st.fx = { add, mul };
   const A = (k) => add[k] || 0, M = (k) => mul[k] || 1;
   const pf = st.pet = petFx();   // the worn pet's skills
+  st.petOwn = onCoFarm() ? 1 : 1 + ((wornPet() && PET_RARITY[petInfo(wornPet()).rarity].own) || 0);   // a mythical pet: +5% to everything the player's own farm earns
   st.teamPet = onCoFarm() ? 1 + (s.co.petBonus || 0) : 1;   // everyone's pets, on the Collective farm (collective.js)
   const tf = st.tech = techFx(s.ach);   // coop gadgets (Me > Coops)
   const bf = st.breed = breedFx(s.breeds);   // Heritage Breeds
@@ -136,7 +139,7 @@ export function recalc() {
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
   const onCo = onCoFarm();
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Laying Frenzy sent by a Collective member
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.gen * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet * (1 + bf.value);
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.gen * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet * st.petOwn * (1 + bf.value);
   st.tapBonus = (1 + A('tap') + pf.tapper) * M('tapx');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline')) * (1 + dnaBonus('away'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
@@ -539,6 +542,8 @@ export function keepPets() {
 // ---------- pets ----------
 // Each pet has its own level. The pet games (foxgame.js, eggdrop.js, chorus.js) give XP to the pet being worn; every level gives a pet
 // skill point. The worn pet's skills work on whichever farm the player is on.
+// The pet with its real rarity: the one it started with, or the one Treats have upgraded it to (pets[id].rarity)
+export const petInfo = (id) => basePetInfo(id, G.s && G.s.pets && G.s.pets[id] ? G.s.pets[id].rarity : undefined);
 const blankPet = () => ({ xp: 0, lvl: 1, sk: {}, name: '', renames: 0 });
 export const petRecord = (id) => (petInfo(id) ? G.s.pets[id] || (G.s.pets[id] = blankPet()) : null);
 const peekPet = (id) => (G.s.pets && G.s.pets[id]) || blankPet();
@@ -546,8 +551,9 @@ export const petLevel = (id) => peekPet(id).lvl;
 export const bestPetLevel = () => Object.values(G.s.pets || {}).reduce((m, p) => Math.max(m, p.lvl || 1), 1);
 export function petPoints(id) {
   const p = peekPet(id);
-  return Math.max(0, p.lvl - 1 - Object.values(p.sk).reduce((a, b) => a + b, 0) - p.renames);
+  return Math.max(0, p.lvl - 1 - Object.values(p.sk).reduce((a, b) => a + Math.min(b, PET_SKILL_MAX), 0) - p.renames);   // levels past 10 cost Treats, not points
 }
+export const isMythical = (id) => { const i = petInfo(id); return !!i && i.rarity === 'mythical'; };
 export const wornPet = () => (petInfo(G.s.look.pet) ? G.s.look.pet : null);
 export function petFx() {
   const out = {};
@@ -561,9 +567,31 @@ export function petFx() {
 export function buyPetSkill(id, skill) {
   const info = petInfo(id);
   if (!info || !info.skills.includes(skill) || !owns('pet', id)) return false;
-  const p = petRecord(id);
-  if (petPoints(id) < 1 || (p.sk[skill] || 0) >= PET_SKILL_MAX) return false;
-  p.sk[skill] = (p.sk[skill] || 0) + 1;
+  const p = petRecord(id), lv = p.sk[skill] || 0;
+  if (lv >= PET_SKILL_MAX) {
+    // past level 10 (mythical pets only, no top level): 1 Treat a level
+    if (PET_RARITY[info.rarity].max <= lv || treatsLeft() < 1) return false;
+    G.s.treats.used++;
+  } else if (petPoints(id) < 1) return false;
+  p.sk[skill] = lv + 1;
+  recalc();
+  return true;
+}
+// ---------- Mysterious Pet Treats (a Show Pass reward) ----------
+export const treatsLeft = () => Math.max(0, (G.s.treats ? G.s.treats.got - G.s.treats.used : 0));
+// What upgrading this pet costs: { to, cost, have, ok } or null at the top rarity
+export function upgradeState(id) {
+  const info = petInfo(id), to = info && nextRarity(info.rarity);
+  if (!to) return null;
+  const cost = TREAT_COST[to];
+  return { to, cost, have: treatsLeft(), ok: treatsLeft() >= cost };
+}
+// Lifts an owned pet to its next rarity for good. The new skills start at level 0 (in the pet's fixed order, data.js PET_ORDER).
+export function upgradePet(id) {
+  const u = petInfo(id) && owns('pet', id) && upgradeState(id);
+  if (!u || !u.ok) return false;
+  G.s.treats.used += u.cost;
+  petRecord(id).rarity = u.to;
   recalc();
   return true;
 }
@@ -613,6 +641,18 @@ export function setName(name) {
   G.s.name = chk.name;
   return { r: 'ok', name: chk.name };
 }
+// What the upgrades and the skill levels past 10 in these pet records have cost in Treats
+export function treatsSpent(pets) {
+  let sum = 0;
+  for (const id of PET_IDS) {
+    const p = pets && pets[id];
+    if (!p) continue;
+    const from = PET_RANKS.indexOf(basePetInfo(id).rarity), to = PET_RANKS.indexOf(PET_RANKS.includes(p.rarity) ? p.rarity : basePetInfo(id).rarity);
+    for (let i = from + 1; i <= to; i++) sum += TREAT_COST[PET_RANKS[i]];
+    for (const v of Object.values(p.sk || {})) sum += Math.max(0, (+v || 0) - PET_SKILL_MAX);
+  }
+  return sum;
+}
 function sanitizePets() {
   const s = G.s, src = s.pets && typeof s.pets === 'object' ? s.pets : {};
   s.pets = {};
@@ -621,11 +661,18 @@ function sanitizePets() {
     const p = src[id];
     if (!p || typeof p !== 'object') continue;
     const sk = {};
-    for (const k of petInfo(id).skills) { const v = Math.min(PET_SKILL_MAX, Math.max(0, Math.floor(n((p.sk || {})[k])))); if (v) sk[k] = v; }
+    const rarity = PET_RANKS.includes(p.rarity) && PET_RANKS.indexOf(p.rarity) > PET_RANKS.indexOf(basePetInfo(id).rarity) ? p.rarity : undefined;
+    const info = basePetInfo(id, rarity), top = PET_RARITY[info.rarity].max;
+    for (const k of info.skills) { const v = Math.min(top, 1e6, Math.max(0, Math.floor(n((p.sk || {})[k])))); if (v) sk[k] = v; }
     const q = { xp: Math.max(0, n(p.xp)), lvl: Math.min(999, Math.max(1, Math.floor(n(p.lvl) || 1))), sk, name: typeof p.name === 'string' && checkName(p.name).ok ? checkName(p.name).name : '', renames: Math.max(0, Math.floor(n(p.renames))) };
-    while (Object.values(q.sk).reduce((a, b) => a + b, 0) + q.renames > q.lvl - 1) { const k = Object.keys(q.sk)[0]; if (!k) { q.renames = q.lvl - 1; break; } q.sk[k]--; if (!q.sk[k]) delete q.sk[k]; }
+    if (rarity) q.rarity = rarity;
+    while (Object.values(q.sk).reduce((a, b) => a + Math.min(b, PET_SKILL_MAX), 0) + q.renames > q.lvl - 1) { const k = Object.keys(q.sk)[0]; if (!k) { q.renames = q.lvl - 1; break; } q.sk[k] = Math.min(q.sk[k], PET_SKILL_MAX) - 1; if (!q.sk[k]) delete q.sk[k]; }
     s.pets[id] = q;
   }
+  // Treats: used is never less than what the upgrades and levels past 10 cost, and never more than got
+  const tr = s.treats && typeof s.treats === 'object' ? s.treats : {};
+  const got = Math.min(1e6, Math.max(0, Math.floor(n(tr.got))));
+  s.treats = { got, used: Math.min(got, Math.max(0, Math.floor(n(tr.used)), treatsSpent(s.pets))) };
   const g = s.petGames;
   s.petGames = g && typeof g === 'object' && typeof g.day === 'string' ? { day: g.day, n: Math.max(0, Math.floor(n(g.n))) } : { day: '', n: 0 };
   // best score per game; an old save has one number (Fox Watch's best)
@@ -861,7 +908,7 @@ function makeTasks(week) {
 }
 // Gives out one reward { coins, cash, xp, rush, warp, item }. Free coins are coins earned by playing (they fill the Egg Jar);
 // the pass's are not. Pet XP goes to the worn pet (else the first pet owned; with no pet it turns into coins).
-function applyShowReward(r, fill, out = { coins: 0, cash: 0, xp: 0, rush: 0, warp: 0, items: [], levels: 0 }) {
+function applyShowReward(r, fill, out = { coins: 0, cash: 0, xp: 0, rush: 0, warp: 0, treats: 0, items: [], levels: 0 }) {
   const s = G.s;
   let coins = r.coins || 0;
   if (r.cash) { const c = incomePerSec() * 60 * r.cash; s.cash += c; out.cash += c; }
@@ -871,6 +918,7 @@ function applyShowReward(r, fill, out = { coins: 0, cash: 0, xp: 0, rush: 0, war
     const id = wornPet() || PET_IDS.find((p) => owns('pet', p));
     if (id) { out.xp += r.xp; out.levels += addPetXp(id, r.xp).levels; } else coins += Math.floor(r.xp / 50);
   }
+  if (r.treats) { s.treats.got += r.treats; out.treats += r.treats; }
   if (r.item) { s.owned[`${r.item[0]}:${r.item[1]}`] = 1; out.items.push(r.item); }
   if (coins) { s.coins += coins; out.coins += coins; if (fill) fillJar(coins); }
   return out;
@@ -907,7 +955,7 @@ function showPlay(dt) {
 // What the player gets at the end of a season: every reached tier not yet claimed, free and pass, all at once
 function settleShow(sh) {
   const reached = tierOf(sh.points), pass = !!G.s.purchases[passKey(sh.season)];
-  const out = { coins: 0, cash: 0, xp: 0, rush: 0, warp: 0, items: [], levels: 0 };
+  const out = { coins: 0, cash: 0, xp: 0, rush: 0, warp: 0, treats: 0, items: [], levels: 0 };
   for (let t = 1; t <= reached; t++) {
     if (!sh.claimedFree.includes(t)) applyShowReward(showReward('free', t, sh.season), true, out);
     if (pass && !sh.claimedPaid.includes(t)) applyShowReward(showReward('paid', t, sh.season), false, out);
@@ -946,7 +994,7 @@ export function showClaimable() {
   return n;
 }
 export function showClaimAll() {
-  const sh = G.s.show, out = { coins: 0, cash: 0, xp: 0, rush: 0, warp: 0, items: [], levels: 0 }, t = showTier(), pass = ownsPass(sh.season);
+  const sh = G.s.show, out = { coins: 0, cash: 0, xp: 0, rush: 0, warp: 0, treats: 0, items: [], levels: 0 }, t = showTier(), pass = ownsPass(sh.season);
   let n = 0;
   for (let k = 1; k <= t; k++) {
     for (const track of pass ? ['free', 'paid'] : ['free']) {
@@ -1219,7 +1267,7 @@ function sanitizeShow() {
   const p = src.pending;
   if (p && typeof p === 'object') {
     sh.pending = { season: Math.floor(fix(p.season, 1, 1e5)), tier: Math.floor(fix(p.tier, 0, SHOW.tiers)), pass: !!p.pass,
-      coins: Math.floor(fix(p.coins, 0, 1e6)), cash: fix(p.cash, 0, 1e300), xp: Math.floor(fix(p.xp, 0, 1e6)), rush: Math.floor(fix(p.rush, 0, 999)), warp: Math.floor(fix(p.warp, 0, 999)), levels: Math.floor(fix(p.levels, 0, 999)),
+      coins: Math.floor(fix(p.coins, 0, 1e6)), cash: fix(p.cash, 0, 1e300), xp: Math.floor(fix(p.xp, 0, 1e6)), rush: Math.floor(fix(p.rush, 0, 999)), warp: Math.floor(fix(p.warp, 0, 999)), treats: Math.floor(fix(p.treats, 0, 999)), levels: Math.floor(fix(p.levels, 0, 999)),
       items: (Array.isArray(p.items) ? p.items : []).filter((it) => Array.isArray(it) && isShowKey(`${it[0]}:${it[1]}`)).slice(0, 10).map((it) => [it[0], it[1]]) };
   }
   s.show = sh;
@@ -1258,7 +1306,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['petsKept', 'pets', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide', 'show'];   // (Heritage Breeds are farm progress: Reset clears them)
+export const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide', 'show'];   // (Heritage Breeds are farm progress: Reset clears them)
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

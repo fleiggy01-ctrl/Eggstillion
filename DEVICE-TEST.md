@@ -116,8 +116,8 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Learn a pet skill with a skill point. Its effect works only while that pet is worn.
 - [ ] Collective menu: pick your name (pencil next to "You"). Other members show their pet's name, and the flag button reports a name (it is hidden for you at once).
 - [ ] Pick a pet in the Pets menu (Your pets → Wear). Pets are no longer in Me → Rooster. "More pets" lists the ones still to get, and how.
-- [ ] Store → Pets: four legendary pets at A$2.99.
-- [ ] Seasonal packs (A$8.99): from 14 days before Christmas, Easter, Halloween and the Australian summer, Store → Today and Costumes show the pack: a farm theme, a hat, a costume, an accessory and a legendary pet. "Wear all" puts everything on. Set the phone's date to 20 December to see the Christmas and Summer packs.
+- [ ] Store → Pets: four mythical pets (Dragon, Phoenix, Pegasus, Unicorn) at A$2.99.
+- [ ] Seasonal packs (A$8.99): from 14 days before Christmas, Easter, Halloween and the Australian summer, Store → Today and Costumes show the pack: a farm theme, a hat, a costume, an accessory and a mythical pet. "Wear all" puts everything on. Set the phone's date to 20 December to see the Christmas and Summer packs.
 - [ ] Skill Tree → Legend (after 50 farms): Eternal Eggs, Legendary Taps and Bottomless Nests show "Lv 0" with no cap.
 
 ## Pet art and wandering (2 Jan)
@@ -125,7 +125,7 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] The worn pet wanders the open grass on its own, stops now and then, and hops with a heart when tapped. It no longer walks glued to the rooster.
 
 ## Pets stay (2 Jan)
-- [ ] Pets stay unlocked for good once unlocked (an earned legendary pet too), also after Reset all progress. Bought full costumes and seasonal packs are kept after a reset as well.
+- [ ] Pets stay unlocked for good once unlocked (an earned mythical pet too), also after Reset all progress. Bought full costumes and seasonal packs are kept after a reset as well.
 
 ## County Show and Heritage Breeds (needs a season to be running: the first one starts Monday 4 Jan 2027)
 - [ ] A ribbon button sits at the right of the farm bar (after the paw). It is hidden before 4 Jan 2027. Tapping it drops the County Show panel over the farm; the Collective and Pets menus close when it opens, and it closes when they open. Back closes it. On a 320 px wide phone the bar still shows "Next farm" and its price.
@@ -140,3 +140,12 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] A breed found again gives 5 skill coins. Breeds stay through new farms.
 
 For iPhone, see the test list at the end of `IOS.md` (it cannot be tested until a Mac and an Apple account exist).
+
+## Mysterious Pet Treats and Mythical pets
+- [ ] Show panel: on the Pass row, tiers 3, 6, 9 ... 30 show a purple and gold biscuit icon with 1. The free row never shows one. The pass box says it gives 10 Mysterious Pet Treats.
+- [ ] Claim a paid tier with a Treat: the toast says "Claimed: ..., 1 Mysterious Pet Treat". Buy the pass mid-season: the reached Treat tiers can all be claimed.
+- [ ] Pets menu: the worn pet's card shows its rarity and "Treats: N". Below it, the upgrade row says "Upgrade to Rare" (2 Treats), Rare to Legendary 5, Legendary to Mythical 10. With too few Treats the button is greyed and the row says "From the Show Pass" with an "Open the Show" link. Tap Upgrade: a confirm appears; Upgrade raises the rarity with confetti and the new skill starts at level 0.
+- [ ] A Mythical pet (Dragon, Phoenix, Pegasus, Unicorn, or an upgraded one) has a purple and gold outline with sparkles on the farm and in the Pets menu, and its skills show "Level 12 · next: 1 Treat" past level 10. Learn costs 1 Treat, with no top level.
+- [ ] Wearing a Mythical pet: everything the farm earns is 5% higher on your own farm; on the Collective farm it adds 5% to the team instead of 3%.
+- [ ] Reset all progress, Replant and New Generation keep your Treats and pet rarities.
+- [ ] Fox Watch: x1.5 XP now needs 1250 points.

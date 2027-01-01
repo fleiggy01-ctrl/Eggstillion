@@ -96,7 +96,7 @@ assert.ok(G.st.valueMult > 1, 'farm bonus');
 for (const [slot, list] of Object.entries(D.ITEMS)) for (const it of list) assert.ok(['free', 'ach', 'iap', 'farm', 'starter', 'daily', 'co', 'set', 'season'].includes(it.src), `${slot}:${it.id} source`);
 for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'set')) assert.ok(D.COSTUME_SETS.some((st) => st.id === it.set && st.grants.some(([, id]) => id === it.id)), `full costume for ${it.id}`);
 for (const st of D.COSTUME_SETS) assert.ok(st.price === 499 && st.grants.length >= 2, `${st.id}: A$4.99, two or more pieces`);
-for (const p of D.PRODUCTS) assert.ok(p.slot === 'theme' ? true : D.LEGEND_PETS.some((lp) => p.item === lp.id && p.slot === 'pet') ? p.price === 299 : p.price === 149, `${p.id}: single looks are A$1.49, legendary pets A$2.99`);
+for (const p of D.PRODUCTS) assert.ok(p.slot === 'theme' ? true : D.LEGEND_PETS.some((lp) => p.item === lp.id && p.slot === 'pet') ? p.price === 299 : p.price === 149, `${p.id}: single looks are A$1.49, mythical pets A$2.99`);
 for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'co')) assert.ok(D.CO_OUTFITS.some((o) => o.wins === it.wins && o.items.some(([, id]) => id === it.id)), `Collective outfit for ${it.id}`);
 for (const it of Object.values(D.ITEMS).flat().filter((x) => x.src === 'ach')) assert.ok(D.ACHIEVEMENTS.some((a) => a.id === it.ach && a.reward.id === it.id), `achievement for ${it.id}`);
 for (const a of D.ACHIEVEMENTS) if (a.reward.slot) assert.equal(D.itemOf(a.reward.slot, a.reward.id).src, 'ach', `${a.id} rewards an achievement item`);

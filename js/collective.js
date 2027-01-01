@@ -10,7 +10,7 @@ import {
   CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, DNA, DNA_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, WEEK_MS, farmEnd,
   aestDay, FEATHERS, HATS, COSTUMES, ACCS, THEMES, COMBS, FARM_REWARDS, MAX_COOPS, petInfo, PET_RARITY,
 } from './data.js';
-import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec, customName, wornPet } from './state.js';
+import { G, petInfo as myPetInfo, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec, customName, wornPet } from './state.js';
 import { rng, hashStr } from './util.js';
 
 const DAY = 86400e3;
@@ -34,11 +34,12 @@ export function reportName(m) {
   return true;
 }
 // ---------- pets help the whole group ----------
-// Every member's pet adds a little to everyone's Collective farm: 1% for a normal pet, 2% rare, 3% legendary.
-const petTeam = (id) => { const i = petInfo(id); return i ? PET_RARITY[i.rarity].team : 0; };
+// Every member's pet adds a little to everyone's Collective farm: 1% for a normal pet, 2% rare, 3% legendary, 5% mythical.
+// The player's own pet counts at its real rarity (a Treat may have upgraded it); the group's made-up members wear pets as they start.
+const petTeam = (id, mine = false) => { const i = mine ? myPetInfo(id) : petInfo(id); return i ? PET_RARITY[i.rarity].team : 0; };
 export function teamPetBonus(now = Date.now()) {
   if (!G.s.co) return 0;
-  return petTeam(wornPet()) + shown(G.s.co.group, now).reduce((a, m) => a + petTeam(m.look.pet), 0);
+  return petTeam(wornPet(), true) + shown(G.s.co.group, now).reduce((a, m) => a + petTeam(m.look.pet), 0);
 }
 function updatePetBonus(now) {
   const c = G.s.co, b = Math.round(teamPetBonus(now) * 1000) / 1000;

@@ -30,7 +30,7 @@ Regenerate this table with `node tools/products.mjs`.
 | `starter_pack` | Non-consumable | A$4.99 | Starter Pack: egg cash x2 forever, plus the Golden Straw Hat |
 | `egg_jar` | Consumable | A$2.99 | Egg Jar: opens the jar of skill coins saved up while playing (needs 60) |
 | `pro_farmer` | Non-consumable | A$7.99 | Pro Farmer: ad rewards without the ads, double earnings while away |
-| `show_pass` | Consumable | A$4.99 | Show Pass: the paid County Show track for the current 4-week season (extra skill coins and 3 season looks) |
+| `show_pass` | Consumable | A$4.99 | Show Pass: the paid County Show track for the current 4-week season (extra skill coins, 3 season looks and 10 Mysterious Pet Treats) |
 | `set_astronaut` | Non-consumable | A$4.99 | Astronaut costume: Space Helmet, Space Suit |
 | `set_superhero` | Non-consumable | A$4.99 | Superhero costume: Superhero Suit, Hero Mask |
 | `set_firefighter` | Non-consumable | A$4.99 | Firefighter costume: Firefighter Helmet, Firefighter Coat |
@@ -120,7 +120,7 @@ Regenerate this table with `node tools/products.mjs`.
 - **Pro Farmer** (`pro_farmer`, non-consumable, A$7.99): ad rewards straight away without watching the ad (the same
   10 a day), and time away earns double. Restore purchases brings it back.
 - **Show Pass** (`show_pass`, consumable, A$4.99): the paid row of the County Show for the current 4-week season (extra skill
-  coins on every tier, about 3x the free row's, and three exclusive season looks). It is a consumable because it lasts one
+  coins on every tier, about 3x the free row's, three exclusive season looks and 10 Mysterious Pet Treats, one on every 3rd paid tier). It is a consumable because it lasts one
   season. The game records it as `purchases.show_pass_<season>` and the Google order id in `credited`, exactly once per order
   (`creditShowPass` in `js/state.js`). The season is the one the order was made in (RevenueCat's `purchaseDate`), so a restore
   on a new phone puts each pass back on its own season. Buying mid-season opens every paid tier already reached. When a season
@@ -128,7 +128,14 @@ Regenerate this table with `node tools/products.mjs`.
   popup. Rosettes never come from ads, and the free row is complete without the pass. Reset all progress and new farms keep
   the Show progress, the pass and the season looks; the cloud merge keeps the higher Rosettes of the same season and every
   claim and pass from both saves (`mergeShow` in `js/cloud.js`). In Play Console create it as a **consumable** in-app product
-  (`node tools/play-products.mjs --only show_pass --apply`).
+  (`node tools/play-products.mjs --only show_pass --apply`). The description changed with the Treats: re-run it so Play Console shows
+  "10 Mysterious Pet Treats" (and "a mythical pet" in the four season packs).
+  **Mysterious Pet Treats** are a paid pass reward only: no free tier gives one, and they are not sold on their own. Tiers 3, 6, ... 30
+  of the paid row give one each (`SHOW.treatEvery`, `SHOW.treatEach` in `js/data.js`), so 10 a season, and unclaimed ones come with
+  the season-end grant. A Treat lifts a pet to its next rarity for good (Normal to Rare 2, Rare to Legendary 5, Legendary to Mythical
+  10; `TREAT_COST`) or buys one skill level past 10 on a Mythical pet. They are stored as `treats: { got, used }`, the pet's new
+  rarity as `pets[id].rarity`, and both are kept by Reset all progress, Replant and New Generation; the cloud merge takes the most of
+  each (`mergeTreats`, `mergePets` in `js/cloud.js`).
 - **Daily shop** (Store > Today): one farm theme (A$4.99) and three looks (A$1.49 each) a day, new at midnight AEST,
   from 12 themes and 24 looks (`daily_*`, `DAILY_LOOKS` in `js/data.js`) that are only sold there. Owned ones are
   skipped and the next in the rotation takes their place, so nothing is offered twice; buying checks the day again.
@@ -178,4 +185,4 @@ Privacy settings in code (keep them): ads only play after the player taps Watch,
 consent form shows where the law requires it. No Eggstillion ad unit exists yet, so none is hard-coded here.
 
 ## Seasonal packs (2 Jan)
-Four packs at A$8.99, like Spudillion's: each is a farm theme, a hat, a costume, an accessory and a legendary pet (A$2.99 alone). The theme and pieces only come in the pack. A pack is on sale (AEST) from 14 days before its holiday until the end of the day after it, every year (`SEASON_PACKS` and `seasonWindow` in `js/data.js`); the Store shows it in Today and Costumes, with a countdown. Bought packs stay wearable all year. Keep the products active all year; the game decides what shows.
+Four packs at A$8.99, like Spudillion's: each is a farm theme, a hat, a costume, an accessory and a mythical pet (A$2.99 alone). The theme and pieces only come in the pack. A pack is on sale (AEST) from 14 days before its holiday until the end of the day after it, every year (`SEASON_PACKS` and `seasonWindow` in `js/data.js`); the Store shows it in Today and Costumes, with a countdown. Bought packs stay wearable all year. Keep the products active all year; the game decides what shows.

@@ -25,10 +25,11 @@ export const WHATS_NEW = [
   ] },
   { build: 2, items: [
     ['paw', 'Pets! Tap the paw button by the farm name to pick your pet, and play the pet games to level it up.'],
-    ['star', 'Four legendary pets to earn late in the game, or find in the Store.'],
-    ['store', 'Seasonal packs: a farm theme, an outfit and a legendary pet, around each holiday.'],
+    ['star', 'Four mythical pets to earn late in the game, or find in the Store.'],
+    ['store', 'Seasonal packs: a farm theme, an outfit and a mythical pet, around each holiday.'],
     ['flock', 'Pick your Collective name, name your pet, and report unkind names.'],
     ['skills', 'Three new Legend skills with no level cap in the Skill Tree.'],
+    ['treat', 'Mysterious Pet Treats come with the Show Pass. They lift a pet to its next rarity, and a mythical pet has no skill level cap.'],
     ['ribbon', 'The County Show: weekly tasks and a 30-tier reward track that resets every 4 weeks. Tap the ribbon button by the farm name.'],
     ['hen', 'Heritage Breeds: from farm 30, rare hens hatch now and then. Collect 24 breeds for lasting bonuses (Me > Breeds).'],
   ] },
@@ -285,13 +286,13 @@ export const PETS = [
   { id: 'bunny',    name: 'Bunny',    icon: '' },
   { id: 'hedgehog', name: 'Hedgehog', icon: '' },
   { id: 'tortoise', name: 'Tortoise', icon: '' },
-  // 2 Jan: legendary pets, earned late in the game or A$2.99 each in the Store
+  // 2 Jan: the four mythical pets (legendary until the Treats came in), earned late in the game or A$2.99 each in the Store
   { id: 'dragon',   name: 'Dragon',   icon: '' },
   { id: 'phoenix',  name: 'Phoenix',  icon: '' },
   { id: 'pegasus',  name: 'Pegasus',  icon: '' },
   { id: 'unicorn',  name: 'Unicorn',  icon: '' },
 ];
-// Legendary pets: how each is earned (or buy it in the Store)
+// The mythical pets: how each is earned (or buy it in the Store)
 export const LEGEND_PETS = [
   { id: 'dragon', earn: { farms: 60 } },
   { id: 'phoenix', earn: { farms: 99 } },
@@ -299,14 +300,21 @@ export const LEGEND_PETS = [
   { id: 'unicorn', earn: { petLevel: 25 } },
 ];
 // ---- Pets: the pet games, pet levels and pet skills (2 Jan) ----
-// Every pet has a rarity. Normal pets learn 2 skills, rare pets 3 and legendary pets 4. A worn pet's skills
-// work on the farm, and every member's pet adds a little to everyone's Collective farm (team).
+// Every pet has a rarity. Normal pets learn 2 skills, rare pets 3, legendary and mythical pets 4. A worn pet's skills
+// work on the farm, and every member's pet adds a little to everyone's Collective farm (team). A mythical pet also adds
+// own: +5% to everything the player's own farm earns while it is worn. max: the top level of each pet skill (mythical: none,
+// a level past PET_SKILL_MAX costs a Mysterious Pet Treat). The pets that were legendary on 2 Jan are mythical from the start.
 export const PET_RARITY = {
-  normal: { name: 'Normal', skills: 2, team: 0.01 },
-  rare: { name: 'Rare', skills: 3, team: 0.02 },
-  legendary: { name: 'Legendary', skills: 4, team: 0.03 },
+  normal: { name: 'Normal', skills: 2, team: 0.01, own: 0, max: 10 },
+  rare: { name: 'Rare', skills: 3, team: 0.02, own: 0, max: 10 },
+  legendary: { name: 'Legendary', skills: 4, team: 0.03, own: 0, max: 10 },
+  mythical: { name: 'Mythical', skills: 4, team: 0.05, own: 0.05, max: Infinity },
 };
-export const PET_SKILL_MAX = 10;   // each pet skill goes to level 10; per: the effect of one level
+export const PET_RANKS = ['normal', 'rare', 'legendary', 'mythical'];
+// Mysterious Pet Treats an upgrade TO this rarity costs (a paid pass reward, see SHOW.treatEvery)
+export const TREAT_COST = { rare: 2, legendary: 5, mythical: 10 };
+export const nextRarity = (r) => PET_RANKS[PET_RANKS.indexOf(r) + 1] || null;
+export const PET_SKILL_MAX = 10;   // each pet skill goes to level 10 (points); a mythical pet goes on for 1 Treat a level. per: the effect of one level
 export const PET_SKILLS = [
   { id: 'guard', name: 'Guard', desc: 'Keeps foxes away: hens lay 2% faster', per: 0.02 },
   { id: 'charm', name: 'Charmer', desc: 'Buyers love it: eggs sell for 3% more', per: 0.03 },
@@ -321,11 +329,25 @@ const PET_TABLE = {
   kitten: ['normal', ['guard', 'lucky']], puppy: ['normal', ['guard', 'farmhand']],
   parrot: ['rare', ['charm', 'lucky', 'tapper']], bunny: ['rare', ['warm', 'cosy', 'farmhand']],
   hedgehog: ['rare', ['guard', 'quick', 'charm']], tortoise: ['rare', ['cosy', 'warm', 'quick']],
-  dragon: ['legendary', ['guard', 'warm', 'charm', 'tapper']], phoenix: ['legendary', ['warm', 'lucky', 'charm', 'quick']],
-  pegasus: ['legendary', ['quick', 'farmhand', 'guard', 'lucky']], unicorn: ['legendary', ['lucky', 'charm', 'cosy', 'farmhand']],
+  dragon: ['mythical', ['guard', 'warm', 'charm', 'tapper']], phoenix: ['mythical', ['warm', 'lucky', 'charm', 'quick']],
+  pegasus: ['mythical', ['quick', 'farmhand', 'guard', 'lucky']], unicorn: ['mythical', ['lucky', 'charm', 'cosy', 'farmhand']],
 };
 export const PET_IDS = Object.keys(PET_TABLE);
-export const petInfo = (id) => { const r = PET_TABLE[id]; return r ? { id, name: PETS.find((p) => p.id === id).name, rarity: r[0], skills: r[1] } : null; };
+// The order a pet learns its skills in: the ones it has, then the others, turned by the pet's place in the list so each pet
+// differs. Fixed, so a rarity upgrade adds the same new skills on every phone.
+const petSkillOrder = (id) => {
+  const base = PET_TABLE[id][1], rest = PET_SKILLS.map((k) => k.id).filter((k) => !base.includes(k)), r = PET_IDS.indexOf(id) % rest.length;
+  return [...base, ...rest.slice(r), ...rest.slice(0, r)];
+};
+export const PET_ORDER = Object.fromEntries(PET_IDS.map((id) => [id, petSkillOrder(id)]));
+// rarity: the pet's real rarity (state.js passes the upgraded one); left out, the rarity it starts with. Skills: the first
+// PET_RARITY[rarity].skills of its order.
+export const petInfo = (id, rarity) => {
+  const r = PET_TABLE[id];
+  if (!r) return null;
+  const ry = PET_RARITY[rarity] ? (PET_RANKS.indexOf(rarity) > PET_RANKS.indexOf(r[0]) ? rarity : r[0]) : r[0];
+  return { id, name: PETS.find((p) => p.id === id).name, rarity: ry, base: r[0], skills: PET_ORDER[id].slice(0, PET_RARITY[ry].skills) };
+};
 // The pet games (Fox Watch, Egg Drop, Rooster Chorus). XP from the first MINI.perDay games each AEST day, shared by all three
 // (so a pet does not level 3x faster). Failing gives half the XP; a score of 1.5x what a casual player usually gets (the sims in
 // test/) gives 1.5x; a perfect game (no lives lost) gives 2x. The same rules for every game; each game has its own numbers in MINIS.
@@ -333,7 +355,7 @@ export const MINI = { secs: 40, xp: 100, perDay: 5, fail: 0.5, great: 1.5, perfe
 // Per game: lives, casual (a casual bot's usual score: test/fox-sim.mjs, egg-sim.mjs, chorus-sim.mjs), greatScore (half of 1.5x casual,
 // the owner's rule from 1 Jan) and the numbers that tune how it plays. Perfect = no lives lost.
 export const MINIS = {
-  fox: { lives: 10, casual: 1670, greatScore: 950 },   // casual: foxes at 75% of their old speed (2 Jan)
+  fox: { lives: 10, casual: 1670, greatScore: 1250 },   // casual: foxes at 75% of their old speed (2 Jan)
   // Egg Drop: hens lay along a perch, drag the basket. lay/fall: [start, end] over the game (seconds between eggs, pixels a second)
   egg: { lives: 6, casual: 1220, greatScore: 915, lay: [1.0, 0.5], fall: [100, 170], gold: 0.08, rotten: 0.14, basketW: 32, basketSpeed: 440, pts: 15 },
   // Rooster Chorus: repeat the coops' order. pads: the coop slots that light up; on/gap: seconds a coop is lit / dark between (start, slowest..fastest)
@@ -444,7 +466,7 @@ DAILY_LOOKS.comb = tinted([['Teal Comb', 'single', '#1aa0a0'], ['Golden Rose Com
 for (const [slotId, list] of Object.entries(DAILY_LOOKS)) for (const it of list) { it.src = 'daily'; it.price = slotId === 'theme' ? 499 : 149; }   // single looks A$1.49 (1 Jan)
 THEMES.push(...DAILY_LOOKS.theme); HATS.push(...DAILY_LOOKS.hat); COSTUMES.push(...DAILY_LOOKS.costume);
 ACCS.push(...DAILY_LOOKS.acc); FEATHERS.push(...DAILY_LOOKS.feather); COMBS.push(...DAILY_LOOKS.comb);
-// ---- Seasonal packs (2 Jan): a farm theme, a three-piece outfit and a legendary pet, on sale around each holiday ----
+// ---- Seasonal packs (2 Jan): a farm theme, a three-piece outfit and a mythical pet, on sale around each holiday ----
 // (Tinted versions of existing drawings. The pieces come only in their pack; the pet is also sold on its own.)
 const SEASON_LOOKS = {
   christmas: { theme: makeTheme('Christmas Farm', 0, 'grey', 'snow'), hat: ['Festive Beanie', 'beanie', '#d0301f', '#ffffff'], costume: ['Christmas Sweater', 'sweater', '#c0392b'], acc: ['Jingle Bells', 'bell', '#2e8b57'], pet: 'pegasus' },
@@ -482,7 +504,7 @@ const SRC = {
   'costume:tuxedo': 149, 'costume:cape': 149, 'costume:pirate': 149, 'costume:armor': 149,
   'acc:monocle': 149, 'acc:phones': 149, 'acc:medal': 149,
   'pet:none': 'free', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
-  'pet:dragon': 299, 'pet:phoenix': 299, 'pet:pegasus': 299, 'pet:unicorn': 299,   // legendary: also earned late in the game (LEGEND_PETS)
+  'pet:dragon': 299, 'pet:phoenix': 299, 'pet:pegasus': 299, 'pet:unicorn': 299,   // mythical: also earned late in the game (LEGEND_PETS)
   'hat:spacehelm': 'set', 'costume:spacesuit': 'set', 'costume:herosuit': 'set', 'acc:heromask': 'set', 'hat:firehelm': 'set', 'costume:firecoat': 'set', 'hat:strawfloppy': 'set', 'costume:burlap': 'set', 'acc:strawtuft': 'set',
   'hat:golden_straw': 'starter', 'hat:heirloom_crown': 'gen_2',
   'theme:sunset': 299, 'theme:desert': 299, 'theme:night': 399, 'theme:candy': 499,
@@ -518,7 +540,7 @@ export const COSTUME_SETS = [
   { id: 'set_scarecrow', name: 'Scarecrow', price: 499, grants: [['hat', 'strawfloppy'], ['costume', 'burlap'], ['acc', 'strawtuft']] },
 ];
 for (const set of COSTUME_SETS) for (const [slotId, id] of set.grants) { const it = ITEMS[slotId].find((x) => x.id === id); it.set = set.id; it.product = set.id; }
-// Seasonal packs A$8.99: a theme, a hat, a costume, an accessory and a legendary pet. On sale (AEST) from 14 days before
+// Seasonal packs A$8.99: a theme, a hat, a costume, an accessory and a mythical pet. On sale (AEST) from 14 days before
 // the holiday until the end of the day after it, every year, like Spudillion's. The same pets as Spudillion's packs.
 export const SEASON_PACKS = Object.entries(SEASON_LOOKS).map(([season, L]) => ({
   id: `season_${season}`, season, name: { christmas: 'Christmas', easter: 'Easter', halloween: 'Halloween', summer: 'Summer' }[season], price: 899,
@@ -875,7 +897,9 @@ export const SHOW = {
   taskPts: [100, 150, 200],                             // an easy, a medium and a hard weekly task
   passId: 'show_pass', passPrice: 499,
   sets: 13,                                             // season looks repeat after 13 seasons (one year)
+  treatEvery: 3, treatEach: 1,                          // the pass gives Mysterious Pet Treats on every 3rd paid tier (3, 6, ... 30): 10 a season. Paid track only.
 };
+export const treatsPerSeason = () => Math.floor(SHOW.tiers / SHOW.treatEvery) * SHOW.treatEach;
 export const SHOW_BASE_KEYS = ['taps', 'eggs', 'hatch', 'buy', 'golden'];   // counted by dailyAdd
 // Weekly task kinds (goals halved on 2 Jan at the owner's request, odd numbers rounded up; then 250 coop taps and 15 pet games (any of the three), as the owner asked). text(n) reuses the daily challenge wording where there is one. target(coopsOwned - 1, farms) sizes it for the player.
 export const SHOW_TASKS = {
@@ -954,7 +978,7 @@ for (let g = 2; g <= GEN.lookMax; g++) {
 export const GEN_THEME = Object.assign(makeTheme('Golden Meadow', 45, 'day', 'petals'), { src: 'gen', perk: 'gild' });
 GEN_ITEMS.theme.push(GEN_THEME);
 
-// The track. Each tier's reward: { coins, cash (minutes of earnings), xp (pet XP), rush, warp (boosts kept in the bag), item: [slot, id] }.
+// The track. Each tier's reward: { coins, cash (minutes of earnings), xp (pet XP), rush, warp (boosts kept in the bag), treats (paid only), item: [slot, id] }.
 // Free: every tier has something, about 80 skill coins in all. Pass: coins on every tier (about 3x the free coins), some more cash and XP, and three looks.
 export function showReward(track, tier, season) {
   const set = showSetOf(season), i = (tier - 1) % 5, r = {};
@@ -971,6 +995,7 @@ export function showReward(track, tier, season) {
     r.coins = i === 4 ? 12 : 8;
     if (i === 1) r.cash = 20 + 2 * tier;
     if (i === 2) r.xp = 100 + 10 * tier;
+    if (tier % SHOW.treatEvery === 0) r.treats = SHOW.treatEach;   // Mysterious Pet Treats: a paid pass reward only
     const it = set.paid.find((x) => x[0] === tier);
     if (it) r.item = [it[1], it[2]];
   }

@@ -4,7 +4,7 @@ import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, curr
 import { gameNames } from './names.js';
 import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
-  keepPets, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
+  keepPets, isMythical, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
 } from './state.js';
 import { BREED_IDS, breedInfo } from './data.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, drawPetAt, ico } from './sprites.js';
@@ -86,7 +86,7 @@ function updatePet(dt) {
 function drawWanderingPet() {
   if (!G.s.look.pet || G.s.look.pet === 'none' || (miniActive() && !G.visit)) return;
   const hop = pw.hop > 0 ? Math.max(0, Math.round(Math.sin((0.5 - pw.hop) * Math.PI * 2) * 3)) : 0;
-  drawPetAt(ctx, G.s.look.pet, pw.x, pw.y - hop, time * 1.6, pw.face, !pw.walk);
+  drawPetAt(ctx, G.s.look.pet, pw.x, pw.y - hop, time * 1.6, pw.face, !pw.walk, isMythical(G.s.look.pet));
 }
 let time = 0, crowT = 0, ambientT = 5;
 
