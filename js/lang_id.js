@@ -1031,7 +1031,7 @@ export const LANG_ID = {
   "Floppy Straw Hat": "Topi jerami lemas",
   "Hero Mask": "Topeng pahlawan",
   "Straw Tufts": "Jumbai jerami",
-  "Kitten Keeper": "Penjaga anak kucing",
+  "Hatchery Legend": "Legenda Penetasan",
   "Puppy Pal": "Sahabat anak anjing",
   "Full costumes": "Kostum lengkap",
   "Single pieces": "Satuan",

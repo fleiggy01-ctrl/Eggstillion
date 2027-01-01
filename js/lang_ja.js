@@ -1031,7 +1031,7 @@ export const LANG_JA = {
   "Floppy Straw Hat": "くたっとした麦わら帽子",
   "Hero Mask": "ヒーローマスク",
   "Straw Tufts": "わらの房",
-  "Kitten Keeper": "子猫のお世話係",
+  "Hatchery Legend": "ふ化場のレジェンド",
   "Puppy Pal": "子犬の友だち",
   "Full costumes": "衣装セット",
   "Single pieces": "単品",

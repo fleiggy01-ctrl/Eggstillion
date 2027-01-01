@@ -1031,7 +1031,7 @@ export const LANG_DE = {
   "Floppy Straw Hat": "Schlapper Strohhut",
   "Hero Mask": "Heldenmaske",
   "Straw Tufts": "Strohbüschel",
-  "Kitten Keeper": "Kätzchenhüter",
+  "Hatchery Legend": "Brüterei-Legende",
   "Puppy Pal": "Welpenfreund",
   "Full costumes": "Komplette Kostüme",
   "Single pieces": "Einzelteile",

@@ -1031,7 +1031,7 @@ export const LANG_HI = {
   "Floppy Straw Hat": "ढीली पुआल की टोपी",
   "Hero Mask": "हीरो मास्क",
   "Straw Tufts": "पुआल के गुच्छे",
-  "Kitten Keeper": "बिल्ली के बच्चे का रखवाला",
+  "Hatchery Legend": "हैचरी लेजेंड",
   "Puppy Pal": "पिल्ले का दोस्त",
   "Full costumes": "पूरी पोशाकें",
   "Single pieces": "अलग-अलग चीज़ें",

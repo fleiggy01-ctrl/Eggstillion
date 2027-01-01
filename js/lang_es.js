@@ -1031,7 +1031,7 @@ export const LANG_ES = {
   "Floppy Straw Hat": "Sombrero de paja caído",
   "Hero Mask": "Antifaz de héroe",
   "Straw Tufts": "Mechones de paja",
-  "Kitten Keeper": "Cuidador de gatitos",
+  "Hatchery Legend": "Leyenda del criadero",
   "Puppy Pal": "Amigo de los cachorros",
   "Full costumes": "Disfraces completos",
   "Single pieces": "Piezas sueltas",

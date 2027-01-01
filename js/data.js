@@ -533,7 +533,7 @@ export const ACHIEVEMENTS = [
   { id: 'hatch_50',  name: 'Proud Parent',     stat: 'hatched', goal: 50,    reward: { slot: 'hat', id: 'party' } },
   { id: 'hatch_500', name: 'Hatchery Hero',    stat: 'hatched', goal: 500,   reward: { slot: 'hat', id: 'beanie' } },
   { id: 'hatch_5k',  name: 'Flock Master',     stat: 'hatched', goal: 5e3,   reward: { slot: 'hat', id: 'cap' } },
-  { id: 'hatch_100k', name: 'Kitten Keeper',   stat: 'hatched', goal: 1e5,   reward: { coins: 40 } },   // the kitten itself now comes with farm 2
+  { id: 'hatch_100k', name: 'Hatchery Legend', stat: 'hatched', goal: 1e5,   reward: { coins: 40 } },   // the kitten itself now comes with farm 2
   { id: 'taps_20k', name: 'Puppy Pal',         stat: 'taps',    goal: 2e4,   reward: { slot: 'pet', id: 'puppy' } },
   { id: 'coops_3',   name: 'Growing Flock',    stat: 'maxCoops', goal: 3,    reward: { slot: 'costume', id: 'overalls' } },
   { id: 'coops_6',   name: 'Full House',       stat: 'maxCoops', goal: 6,    reward: { slot: 'costume', id: 'sweater' } },

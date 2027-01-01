@@ -1031,7 +1031,7 @@ export const LANG_ZH = {
   "Floppy Straw Hat": "软塌塌的草帽",
   "Hero Mask": "英雄面具",
   "Straw Tufts": "稻草簇",
-  "Kitten Keeper": "小猫看护人",
+  "Hatchery Legend": "孵化传奇",
   "Puppy Pal": "小狗的好朋友",
   "Full costumes": "整套服装",
   "Single pieces": "单件",

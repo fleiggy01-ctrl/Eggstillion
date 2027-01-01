@@ -1031,7 +1031,7 @@ export const LANG_RU = {
   "Floppy Straw Hat": "Мягкая соломенная шляпа",
   "Hero Mask": "Маска героя",
   "Straw Tufts": "Пучки соломы",
-  "Kitten Keeper": "Хранитель котят",
+  "Hatchery Legend": "Легенда инкубатора",
   "Puppy Pal": "Друг щенков",
   "Full costumes": "Полные костюмы",
   "Single pieces": "Отдельные вещи",

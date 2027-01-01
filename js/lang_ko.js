@@ -1031,7 +1031,7 @@ export const LANG_KO = {
   "Floppy Straw Hat": "축 처진 밀짚모자",
   "Hero Mask": "히어로 가면",
   "Straw Tufts": "지푸라기 다발",
-  "Kitten Keeper": "고양이 돌보미",
+  "Hatchery Legend": "부화장 전설",
   "Puppy Pal": "강아지 친구",
   "Full costumes": "의상 세트",
   "Single pieces": "단품",
