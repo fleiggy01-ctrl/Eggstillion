@@ -1,0 +1,10 @@
+== port 8124 (main-cb06126)
+FAIL  visibility: 2 h hidden then shown: one Welcome back for about 2h  (0 popups: )
+FAIL  visibility: the farm was paid for the time away  (total 50000 -> 50008)
+PASS  visibility: no page errors
+1/3 passed
+== port 8123 (branch)
+PASS  visibility: 2 h hidden then shown: one Welcome back for about 2h  (1 popups: Welcome back! You were away 2h 0m. Your hens laid 3.60K eggs)
+PASS  visibility: the farm was paid for the time away  (total 50000 -> 53608)
+PASS  visibility: no page errors
+3/3 passed

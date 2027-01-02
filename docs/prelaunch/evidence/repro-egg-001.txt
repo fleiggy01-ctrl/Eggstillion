@@ -1,0 +1,17 @@
+$ node tools/build-www.mjs   # what android.yml runs on the signed path
+wrote www/
+exit=0
+15:export const REVENUECAT_API_KEY = '';   // Android (goog_...). Empty until the app is configured: the Store then stays read-only
+21:export const ADS_TESTING = true;
+
+$ RELEASE=1 RELEASE_PLATFORM=android node tools/build-www.mjs
+RELEASE=1: refusing to build:
+  - ADS_TESTING is true in js/shop.js (Google test ads)
+  - REVENUECAT_API_KEY is empty in js/shop.js
+  - ADMOB_REWARDED_UNIT is empty in js/shop.js
+exit=1
+
+$ RELEASE=1 node tools/build-www.mjs  (no platform)
+RELEASE=1: refusing to build:
+  - ADS_TESTING is true in js/shop.js (Google test ads)
+exit=1

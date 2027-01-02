@@ -1,0 +1,138 @@
+{
+ "viewport": "390x844 CSS px (headless Chromium); targets measured by bounding box, not by device",
+ "screens": [
+  "farm",
+  "coops",
+  "house",
+  "skills",
+  "farms",
+  "daily",
+  "ranks",
+  "me",
+  "settings"
+ ],
+ "controls": 104,
+ "below48": 87,
+ "below44": 57,
+ "below24": 6,
+ "smallest10": [
+  {
+   "screen": "settings",
+   "tag": "input",
+   "w": 190,
+   "h": 16,
+   "name": "Master",
+   "hasName": true
+  },
+  {
+   "screen": "settings",
+   "tag": "input",
+   "w": 190,
+   "h": 16,
+   "name": "Music",
+   "hasName": true
+  },
+  {
+   "screen": "settings",
+   "tag": "input",
+   "w": 190,
+   "h": 16,
+   "name": "Effects",
+   "hasName": true
+  },
+  {
+   "screen": "settings",
+   "tag": "a",
+   "w": 75.9,
+   "h": 17,
+   "name": "Privacy policy",
+   "hasName": true
+  },
+  {
+   "screen": "coops",
+   "tag": "button",
+   "w": 103.8,
+   "h": 22.3,
+   "name": "Chickens go here",
+   "hasName": true
+  },
+  {
+   "screen": "coops",
+   "tag": "button",
+   "w": 116.4,
+   "h": 22.3,
+   "name": "Send chickens here",
+   "hasName": true
+  },
+  {
+   "screen": "farm",
+   "tag": "button#store",
+   "w": 24,
+   "h": 24,
+   "name": "Open the Store",
+   "hasName": true
+  },
+  {
+   "screen": "farm",
+   "tag": "button#cobtn",
+   "w": 34,
+   "h": 26,
+   "name": "Collective",
+   "hasName": true
+  },
+  {
+   "screen": "farm",
+   "tag": "button#petbtn",
+   "w": 34,
+   "h": 26,
+   "name": "Pets",
+   "hasName": true
+  },
+  {
+   "screen": "farm",
+   "tag": "button",
+   "w": 26,
+   "h": 26,
+   "name": "Close message",
+   "hasName": true
+  }
+ ],
+ "noAccessibleName": [
+  {
+   "screen": "me",
+   "tag": "input",
+   "w": 374,
+   "h": 38.2,
+   "name": "Tester",
+   "hasName": false
+  }
+ ],
+ "canvases": [
+  {
+   "id": "labels",
+   "aria": null,
+   "hidden": "true",
+   "role": null
+  },
+  {
+   "id": "game",
+   "aria": "Your farm. Tap the farmhouse to hatch chickens, and tap a coop to collect its eggs.",
+   "hidden": null,
+   "role": "img"
+  },
+  {
+   "id": "",
+   "aria": null,
+   "hidden": null,
+   "role": null
+  },
+  {
+   "id": "titlescene",
+   "aria": null,
+   "hidden": "true",
+   "role": null
+  }
+ ],
+ "reducedMotionCss": 7,
+ "settingsText": 0
+}

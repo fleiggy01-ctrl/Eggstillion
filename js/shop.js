@@ -46,13 +46,13 @@ export function purchaseErrorMessage(e) {
   switch (errCode(e)) {
     case ERR.CANCELLED: return null;   // the player backed out: say nothing
     case ERR.PENDING: return isIOS() ? 'Payment pending. Your item arrives as soon as the App Store confirms it.' : 'Payment pending. Your item arrives as soon as Google Play confirms it.';
-    case ERR.NETWORK: return 'No connection. Check your internet and try again.';
+    case ERR.NETWORK: return 'No connection. If you were charged, your purchase arrives when you are back online. Tap Restore purchases to check.';
     case ERR.NOT_ALLOWED: return 'Purchases are turned off on this device or account.';
     case ERR.UNAVAILABLE: return 'That item is not available right now.';
     case ERR.ALREADY_OWNED: return 'You already own this. Tap Restore purchases to bring it back.';
     case ERR.STORE_PROBLEM: return isIOS() ? 'The App Store had a problem. Please try again in a moment.' : 'Google Play had a problem. Please try again in a moment.';
     case ERR.CONFIG: return 'The Store is not set up yet.';
-    default: return 'Something went wrong. You have not been charged.';
+    default: return 'Something went wrong. If you were charged, your purchase arrives soon. Tap Restore purchases to check.';
   }
 }
 
@@ -124,7 +124,7 @@ export async function buy(thing) {
     const txId = res.transaction && res.transaction.transactionIdentifier;
     if (PACK_IDS.includes(id)) { if (txId) creditCoinPack(id, txId); }
     else if (id === JAR.id) { if (txId) res.jarCoins = creditJar(txId); }
-    else if (id === SHOW.passId) { if (txId) creditShowPass(txId); }
+    else if (id === SHOW.passId) { if (txId) creditShowPass(txId, Date.parse(res.transaction.purchaseDate) || Date.now()); }   // the store's purchase time, as in a restore, so a purchase around the season change counts for the same season either way
     else if (id === STARTER.id) grantStarter();
     else if (id === PRO.id) grantPro();
     else grantProduct(id);

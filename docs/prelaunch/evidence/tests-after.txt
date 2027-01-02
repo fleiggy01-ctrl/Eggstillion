@@ -1,0 +1,76 @@
+commit 9582ee2 2027-01-02T09:12:58Z node v24.24.0
+== node test/chorus-test.mjs
+chorus OK
+== node test/cloud-test.mjs
+cloud OK
+== node test/collective-test.mjs
+collective OK
+== node test/egg-test.mjs
+egg OK
+== node test/generation-test.mjs
+generation OK
+== node test/lifecycle-test.mjs
+offline: 8h pays 72000 = 1.0000 x cashRate x cap; 30-day call 0.08 ms (Node)
+lifecycle OK
+== node test/names-test.mjs
+names OK (53 friendly, 53 blocked)
+== node test/orders-test.mjs
+orders and milestones OK
+== node test/pets-test.mjs
+pets OK
+== node test/purchase-test.mjs
+purchases OK
+== node test/release-guard-test.mjs
+release guard OK
+== node test/review-test.mjs
+review-test OK
+== node test/roadmap-test.mjs
+roadmap OK
+== node test/save-test.mjs
+save size: 91.2 KB with 3000 credited orders; 5 copies = 456 KB
+save OK
+== node test/show-test.mjs
+show OK
+== node test/treat-test.mjs
+treat OK
+treat max-level rule OK
+treat saved points OK
+== node test/sim.mjs 5
+rules OK
+0m cash 0 eggs 0.00e+0 farms 0 skills 0 coins 0 chickens 1/0/0/0/0/0 $/s 0.3
+== node test/sim.mjs 30
+rules OK
+0m cash 0 eggs 0.00e+0 farms 0 skills 0 coins 0 chickens 1/0/0/0/0/0 $/s 0.3
+0.3h NEW FARM 1
+== node tools/build.mjs
+wrote dist/eggstillion.html 1734753 bytes
+check-lang de: OK: 1551 keys
+check-lang es: OK: 1551 keys
+check-lang pt: OK: 1551 keys
+check-lang id: OK: 1551 keys
+check-lang ru: OK: 1551 keys
+check-lang hi: OK: 1551 keys
+check-lang ja: OK: 1551 keys
+check-lang ko: OK: 1551 keys
+check-lang zh: OK: 1551 keys
+== node test/egg-sim.mjs 60
+casual  score  1221  caught 43.3  missed 1.0  rotten caught 0.4  x1.5 (915 points) 97%  x2 25%  failed 0%
+good    score  1287  caught 43.7  missed 0.5  rotten caught 0.3  x1.5 (915 points) 98%  x2 47%  failed 0%
+expert  score  1422  caught 44.5  missed 0.1  rotten caught 0.0  x1.5 (915 points) 100%  x2 93%  failed 0%
+casual score: 1221 (MINIS.egg.casual is 1220; greatScore should be 916)
+== node test/fox-sim.mjs 60
+good    x1.5 XP (1250 points) in 100% of games, x2 XP (perfect) in 87%, failed 0%
+expert  x1.5 XP (1250 points) in 100% of games, x2 XP (perfect) in 98%, failed 0%
+casual, one coop: score 1546, failed 0%
+casual score: 1684 (MINIS.fox.casual is 1670)
+== node test/chorus-sim.mjs 60
+casual  score  1185  rounds 5.5  mistakes 0.8  x1.5 (865 points) 98%  x2 38%  failed 2%
+good    score  1632  rounds 6.5  mistakes 0.5  x1.5 (865 points) 100%  x2 58%  failed 0%
+expert  score  1978  rounds 6.9  mistakes 0.2  x1.5 (865 points) 100%  x2 80%  failed 0%
+casual score: 1185 (MINIS.chorus.casual is 1154; greatScore should be 888)
+== collective-sim
+casual-cheapest        skills  68  week eggs   6.99e+8  level  10  by day: 0.065 0.133 0.340 0.456 0.764 1.000  levels: 2 3 5 6 8 10
+idler                  skills  12  week eggs   3.08e+7  level   2  by day: 0.000 0.000 0.000 1.000 1.000 1.000  levels: 1 1 1 2 2 2
+idler-pro              skills  15  week eggs   9.29e+7  level   2  by day: 0.000 0.000 0.000 1.000 1.000 1.000  levels: 1 1 1 2 2 2
+target 3.15e+9: 4 casual 0%, 5 casual 1%, 6 casual 1%
+sensible casual (cheapest buys): 4 players 89%, 5 players 111%, 6 players 133% of the target

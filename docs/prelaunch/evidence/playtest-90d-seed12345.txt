@@ -1,0 +1,198 @@
+
+=== casual: 3 sessions/day, 12 min/day, random buyer ===
+  first skill    0.8 min played
+  coop 2         1.5 min played
+  first pet (kitten) 3.9 min played
+  Auto Hatchery  4.5 min played
+  Egg Collector  6.8 min played
+  all 6 coops    12.8 min played
+  farm 2         22.8 min played
+  farm 3         42.0 min played
+  farm 4         52.5 min played
+  farm 6         1.5 h played
+  farm 11        2.4 h played
+  farm 21        4.3 h played
+  farm 31        6.5 h played
+  day  farm  eggs collected  cash/s     skill lvls  coins  hours played
+    1     1          60,260      1,099           8      1    0.2
+    2     2         1.06e+6          8          19      0    0.4
+    3     2         1.39e+6        350          24      2    0.6
+    5     4         2.63e+6        543          37      4    1.0
+    7     5         4.28e+6        773          49      0    1.4
+   10     9         6.48e+6      1,912          59     19    2.0
+   14    12         1.06e+7        126          75     12    2.8
+   21    20         1.81e+7    371,947         110     42    4.2
+   30    29         3.91e+7    5.18e+6         131     27    6.0
+   90    50         8.67e+8   1.51e+10         187    161   18.0
+  generations (the day and hours played when farm 100 was reached, the longest wait in that run, Golden Feathers earned by the end of it):
+    gen 1: unfinished, farm 50 after 90 days (18.0 h played this run), longest wait so far 3.0 min
+  Generation tree: hatchery 0/2, land 0/10, coops 0/5, yolk 0/10, fox 0/5, show 0/5, gild 0/1; feathers unspent 0
+  skill tree: 187/376 levels; achievements 31/47
+  Legend levels: 0/0/0/0; Cash Rushes used: 0; Pro: no
+  coop taps: 37,537; golden egg chance at the end 1.5%
+  coins: 1420 from golden eggs, 2270 from dailies. Time with the chosen coop full: 1051.6 min.
+  "Saving up?" hints shown: 0
+  Bakery orders: 87 claimed in 90 days = 0.97 a day (by day: 5 5 0 1 1 3 0 2 0 0 1 1 1 1 ...); play minutes from arrival to done: median 8.2, 10%-90% 5.0-10.8; size 1 orders median 7.2 (31); order coins 94; gone unseen 193; expired-unfinished waiting 3
+  Milestone farms (farm: day reached): 10: 11, 20: 21, 30: 31, 40: 51, 50: 87; egg value +5%
+  rebuild taps after buying a farm (coops 2 taps each, automation 1 + House tab): farms 2-14: 13 farms, median 6, max 10; from farm 15: 36 farms, median 0, max 0
+  farming story (minutes played): {"tut":0,"upgrade":1.5,"pet":3.9,"auto":4.5,"mini":7,"season":7,"farm2":22.8,"farm5":70}; returns 270, offline claims 269
+  longest wait with nothing to buy: 3.0 min (day 73, 20:00 session, farm 47). Offline cash: 6.72e+15
+  Heritage Breeds: 8/24 at the end; 1 by day 11 (farm 10), 6 by day 59; hatched 10,909; breed bonuses: value +16.0%, lay +1.5%, gold +3.0%, farm +2.0%
+  County Show: d7: s1 tier 5 (1,184) | d14: s1 tier 11 (2,218) | d21: s1 tier 15 (3,162) | d28: s1 tier 20 (4,161) | d90: s4 tier 4 (837)
+  County Show: tier 30 not reached; season 1 ends with tier 20
+
+=== regular: 4 sessions/day, 55 min/day, cheapest buyer ===
+  first skill    0.3 min played
+  first pet (kitten) 2.1 min played
+  coop 2         3.3 min played
+  Egg Collector  6.7 min played
+  Auto Hatchery  7.3 min played
+  all 6 coops    10.3 min played
+  farm 2         24.7 min played
+  farm 3         35.7 min played
+  farm 4         50.0 min played
+  farm 6         1.1 h played
+  farm 11        1.8 h played
+  farm 21        2.4 h played
+  farm 31        2.8 h played
+  farm 51        4.5 h played
+  day  farm  eggs collected  cash/s     skill lvls  coins  hours played
+    1     4         2.85e+7    584,353          22      4    0.9
+    2    11         1.64e+8    3.29e+7          45     11    1.8
+    3    29         4.72e+8    6.66e+9          95     31    2.8
+    5    51         1.48e+9   8.16e+11         148     41    4.6
+    7    57         2.69e+9   4.64e+12         176     92    6.4
+   10    63         4.65e+9   2.02e+13         190     68    9.2
+   14    70         7.34e+9   1.22e+14         206     76   12.8
+   21    76        1.24e+10   5.44e+14         224     76   19.2
+   30    85        1.94e+10   4.65e+15         243     68   27.5
+   90    92        7.92e+10   1.39e+17         332    127   82.5  gen 5
+  generations (the day and hours played when farm 100 was reached, the longest wait in that run, Golden Feathers earned by the end of it):
+    gen 1: farm 100 on day 44 (39.8 h played in all; this run 39.8 h = 100% of run 1), longest wait 20.0 min, feathers 8
+    gen 2: farm 100 on day 63 (57.0 h played in all; this run 17.2 h = 43% of run 1), longest wait 19.7 min, feathers 31
+    gen 3: farm 100 on day 75 (68.2 h played in all; this run 11.2 h = 28% of run 1), longest wait 14.7 min, feathers 35
+    gen 4: farm 100 on day 84 (76.5 h played in all; this run 8.3 h = 21% of run 1), longest wait 8.0 min, feathers 39
+    gen 5: unfinished, farm 92 after 90 days (6.0 h played this run), longest wait so far 8.0 min
+  Generation tree: hatchery 2/2, land 8/10, coops 3/5, yolk 5/10, fox 0/5, show 0/5, gild 0/1; feathers unspent 6
+  skill tree: 332/376 levels; achievements 47/47
+  Legend levels: 0/0/0/0; Cash Rushes used: 0; Pro: no
+  coop taps: 270,867; golden egg chance at the end 2.3%
+  coins: 1802 from golden eggs, 2764 from dailies. Time with the chosen coop full: 4643.9 min.
+  "Saving up?" hints shown: 155
+  Bakery orders: 540 claimed in 90 days = 6.00 a day (by day: 3 8 6 7 7 5 6 7 6 6 6 6 6 6 ...); play minutes from arrival to done: median 16.8, 10%-90% 10.0-29.9; size 1 orders median 9.9 (91); order coins 875; gone unseen 0; expired-unfinished waiting 1
+  Milestone farms (farm: day reached): 10: 2, 20: 3, 30: 4, 40: 4, 50: 5, 60: 9, 70: 14, 80: 25, 90: 35, 100: 44; egg value +10%
+  rebuild taps after buying a farm (coops 2 taps each, automation 1 + House tab): farms 2-14: 13 farms, median 10, max 10; from farm 15: 86 farms, median 0, max 0
+  farming story (minutes played): {"tut":0,"upgrade":0.7,"pet":2.1,"auto":6.7,"mini":10,"season":10,"farm2":24.7,"farm5":56,"gen":2389.3}; returns 360, offline claims 359
+  longest wait with nothing to buy: 20.0 min (day 16, 21:00 session, farm 71). Offline cash: 1.97e+23
+  Heritage Breeds: 24/24 at the end; 1 by day 2 (farm 11), 6 by day 5, 12 by day 27, 18 by day 44, 24 by day 56; hatched 1.65e+6; breed bonuses: value +16.0%, lay +12.0%, hatch +12.0%, gold +24.0%, cap +12.0%, farm +8.0%
+  County Show: d7: s1 tier 12 (2,430) | d14: s1 tier 23 (4,755) | d21: s1 tier 30 (7,100) | d28: s1 tier 30 (9,445) | d90: s4 tier 10 (2,080)
+  County Show: tier 30 reached on day 18; season 1 ends with tier 30
+
+=== hardcore: 6 sessions/day, 149 min/day, smart buyer ===
+  first skill    0.1 min played
+  coop 2         0.5 min played
+  first pet (kitten) 1.6 min played
+  Egg Collector  3.3 min played
+  Auto Hatchery  3.5 min played
+  all 6 coops    5.8 min played
+  farm 2         29.5 min played
+  farm 3         43.6 min played
+  farm 4         54.8 min played
+  farm 6         1.4 h played
+  farm 11        1.8 h played
+  farm 21        2.5 h played
+  farm 31        3.3 h played
+  farm 51        5.9 h played
+  day  farm  eggs collected  cash/s     skill lvls  coins  hours played
+    1    20         6.60e+7    2.63e+6          66     11    2.5
+    2    44         4.42e+8    2.91e+7         131     35    5.0
+    3    56         9.27e+8   3.23e+12         159     44    7.5
+    5    65         2.22e+9   3.04e+13         181      3   12.4
+    7    71         3.62e+9   1.53e+14         206     65   17.4
+   10    78         5.91e+9   8.37e+14         220     88   24.8
+   14    91         9.09e+9   1.49e+14         245    111   34.8
+   21    71        1.50e+10   3.72e+14         275    107   52.2  gen 2
+   30    80        2.38e+10   4.43e+15         292    163   74.5  gen 3
+   90    66        9.24e+10   2.37e+17         432    620  223.5  gen 24
+  generations (the day and hours played when farm 100 was reached, the longest wait in that run, Golden Feathers earned by the end of it):
+    gen 1: farm 100 on day 18 (44.2 h played in all; this run 44.2 h = 100% of run 1), longest wait 41.3 min, feathers 8
+    gen 2: farm 100 on day 27 (65.1 h played in all; this run 20.8 h = 47% of run 1), longest wait 17.6 min, feathers 31
+    gen 3: farm 100 on day 33 (80.4 h played in all; this run 15.3 h = 35% of run 1), longest wait 10.5 min, feathers 35
+    gen 4: farm 100 on day 37 (91.4 h played in all; this run 11.0 h = 25% of run 1), longest wait 6.7 min, feathers 39
+    gen 5: farm 100 on day 41 (100.7 h played in all; this run 9.3 h = 21% of run 1), longest wait 3.7 min, feathers 43
+    gen 6: farm 100 on day 45 (110.0 h played in all; this run 9.3 h = 21% of run 1), longest wait 3.6 min, feathers 47
+    gen 7: farm 100 on day 48 (118.4 h played in all; this run 8.4 h = 19% of run 1), longest wait 1.8 min, feathers 51
+    gen 8: farm 100 on day 51 (125.7 h played in all; this run 7.3 h = 17% of run 1), longest wait 1.9 min, feathers 55
+    gen 9: farm 100 on day 54 (132.6 h played in all; this run 6.9 h = 16% of run 1), longest wait 0.9 min, feathers 59
+    gen 10: farm 100 on day 57 (139.5 h played in all; this run 7.0 h = 16% of run 1), longest wait 0.9 min, feathers 63
+    gen 11: farm 100 on day 59 (146.1 h played in all; this run 6.5 h = 15% of run 1), longest wait 0.9 min, feathers 67
+    gen 12: farm 100 on day 62 (152.7 h played in all; this run 6.7 h = 15% of run 1), longest wait 0.9 min, feathers 71
+    gen 13: farm 100 on day 65 (159.2 h played in all; this run 6.5 h = 15% of run 1), longest wait 0.9 min, feathers 75
+    gen 14: farm 100 on day 67 (165.7 h played in all; this run 6.5 h = 15% of run 1), longest wait 0.9 min, feathers 79
+    gen 15: farm 100 on day 70 (171.9 h played in all; this run 6.2 h = 14% of run 1), longest wait 0.9 min, feathers 83
+    gen 16: farm 100 on day 72 (178.1 h played in all; this run 6.3 h = 14% of run 1), longest wait 0.9 min, feathers 87
+    gen 17: farm 100 on day 75 (184.5 h played in all; this run 6.4 h = 14% of run 1), longest wait 0.9 min, feathers 91
+    gen 18: farm 100 on day 77 (190.5 h played in all; this run 6.1 h = 14% of run 1), longest wait 0.9 min, feathers 95
+    gen 19: farm 100 on day 80 (196.3 h played in all; this run 5.8 h = 13% of run 1), longest wait 0.9 min, feathers 99
+    gen 20: farm 100 on day 82 (202.2 h played in all; this run 5.9 h = 13% of run 1), longest wait 0.9 min, feathers 103
+    gen 21: farm 100 on day 84 (208.1 h played in all; this run 5.8 h = 13% of run 1), longest wait 0.9 min, feathers 107
+    gen 22: farm 100 on day 87 (213.8 h played in all; this run 5.8 h = 13% of run 1), longest wait 0.9 min, feathers 111
+    gen 23: farm 100 on day 89 (219.6 h played in all; this run 5.8 h = 13% of run 1), longest wait 0.9 min, feathers 115
+    gen 24: unfinished, farm 66 after 90 days (3.9 h played this run), longest wait so far 0.9 min
+  Generation tree: hatchery 2/2, land 10/10, coops 5/5, yolk 10/10, fox 5/5, show 5/5, gild 1/1; feathers unspent 1223
+  skill tree: 432/376 levels; achievements 47/47
+  Legend levels: 4/4/0/0; Cash Rushes used: 0; Pro: no
+  coop taps: 1.56e+6; golden egg chance at the end 2.8%
+  coins: 1820 from golden eggs, 3213 from dailies. Time with the chosen coop full: 7116.3 min.
+  "Saving up?" hints shown: 0
+  Bakery orders: 677 claimed in 90 days = 7.52 a day (by day: 6 8 7 8 8 7 8 8 8 7 8 8 7 7 ...); play minutes from arrival to done: median 17.7, 10%-90% 10.1-29.0; size 1 orders median 10.0 (113); order coins 892; gone unseen 0; expired-unfinished waiting 1
+  Milestone farms (farm: day reached): 10: 1, 20: 1, 30: 2, 40: 2, 50: 3, 60: 4, 70: 7, 80: 11, 90: 14, 100: 18; egg value +10%
+  rebuild taps after buying a farm (coops 2 taps each, automation 1 + House tab): farms 2-14: 13 farms, median 10, max 10; from farm 15: 86 farms, median 0, max 0
+  farming story (minutes played): {"tut":0,"upgrade":0.4,"pet":1.6,"auto":3.3,"farm2":29.5,"mini":30,"season":30,"farm5":74.8,"gen":2654.5}; returns 540, offline claims 539
+  longest wait with nothing to buy: 41.3 min (day 16, 19:00 session, farm 94). Offline cash: 4.52e+25
+  Heritage Breeds: 24/24 at the end; 1 by day 1 (farm 20), 6 by day 3, 12 by day 13, 18 by day 24, 24 by day 33; hatched 7.97e+6; breed bonuses: value +16.0%, lay +12.0%, hatch +12.0%, gold +24.0%, cap +12.0%, farm +8.0%
+  County Show: d7: s1 tier 16 (3,290) | d14: s1 tier 30 (6,505) | d21: s1 tier 30 (9,720) | d28: s1 tier 30 (12,935) | d90: s4 tier 15 (3,075)
+  County Show: tier 30 reached on day 13; season 1 ends with tier 30
+
+=== casual-sensible: 3 sessions/day, 12 min/day, cheapest buyer ===
+  first skill    0.8 min played
+  first pet (kitten) 2.5 min played
+  coop 2         3.8 min played
+  Auto Hatchery  6.0 min played
+  Egg Collector  6.0 min played
+  all 6 coops    7.8 min played
+  farm 2         13.5 min played
+  farm 3         25.5 min played
+  farm 4         32.5 min played
+  farm 6         49.5 min played
+  farm 11        1.4 h played
+  farm 21        2.1 h played
+  farm 31        2.8 h played
+  farm 51        4.1 h played
+  day  farm  eggs collected  cash/s     skill lvls  coins  hours played
+    1     1         2.18e+6    419,008          12      1    0.2
+    2     2         5.84e+7    3.79e+6          19      6    0.4
+    3     4         1.70e+8        918          28      0    0.6
+    5     7         3.49e+8    272,702          39      9    1.0
+    7    10         6.47e+8    4.38e+6          59      1    1.4
+   10    18         1.24e+9    1.81e+8          79      0    2.0
+   14    31         2.62e+9    1.32e+8         116     27    2.8
+   21    51         5.82e+9   8.50e+11         166     38    4.2
+   30    62        1.15e+10   1.65e+13         197     47    6.0
+   90    99        5.52e+10   1.52e+17         283    108   18.0
+  generations (the day and hours played when farm 100 was reached, the longest wait in that run, Golden Feathers earned by the end of it):
+    gen 1: unfinished, farm 99 after 90 days (18.0 h played this run), longest wait so far 4.5 min
+  Generation tree: hatchery 0/2, land 0/10, coops 0/5, yolk 0/10, fox 0/5, show 0/5, gild 0/1; feathers unspent 0
+  skill tree: 283/376 levels; achievements 43/47
+  Legend levels: 0/0/0/0; Cash Rushes used: 0; Pro: no
+  coop taps: 35,580; golden egg chance at the end 1.6%
+  coins: 1533 from golden eggs, 2397 from dailies. Time with the chosen coop full: 994.8 min.
+  "Saving up?" hints shown: 42
+  Bakery orders: 76 claimed in 90 days = 0.84 a day (by day: 6 3 0 2 0 3 1 2 0 2 1 1 1 1 ...); play minutes from arrival to done: median 10.3, 10%-90% 6.4-11.3; size 1 orders median 10.2 (46); order coins 57; gone unseen 195; expired-unfinished waiting 3
+  Milestone farms (farm: day reached): 10: 7, 20: 11, 30: 14, 40: 17, 50: 21, 60: 28, 70: 40, 80: 57, 90: 75; egg value +9%
+  rebuild taps after buying a farm (coops 2 taps each, automation 1 + House tab): farms 2-14: 13 farms, median 10, max 10; from farm 15: 85 farms, median 0, max 0
+  farming story (minutes played): {"tut":0,"upgrade":0.8,"pet":2.5,"mini":3,"auto":6,"season":7,"farm2":13.5,"farm5":40.5}; returns 270, offline claims 269
+  longest wait with nothing to buy: 4.5 min (day 42, 20:00 session, farm 71). Offline cash: 7.02e+22
+  Heritage Breeds: 12/24 at the end; 1 by day 7 (farm 10), 6 by day 19, 12 by day 83; hatched 306,285; breed bonuses: value +6.0%, lay +4.5%, hatch +3.0%, gold +6.0%, cap +1.5%, farm +1.0%
+  County Show: d7: s1 tier 5 (1,199) | d14: s1 tier 11 (2,253) | d21: s1 tier 16 (3,227) | d28: s1 tier 21 (4,276) | d90: s4 tier 4 (807)
+  County Show: tier 30 not reached; season 1 ends with tier 21
