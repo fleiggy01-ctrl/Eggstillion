@@ -2,9 +2,9 @@
 // and the three pet games drawn over the farm: Fox Watch, Egg Drop and Rooster Chorus.
 // Rules live in state.js (levels, XP, pet skills, names) and foxgame.js, eggdrop.js and chorus.js (the games themselves, no DOM);
 // this file is the runner they share: HUD, Stop button, countdown, results popup, and the drawing of Fox Watch.
-import { MINI, MINIS, MINI_IDS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, TREAT_COST, PET_IDS, LEGEND_PETS, MAX_COOPS, W, HOME, slot, petXpFor, itemOf, ACHIEVEMENTS } from './data.js';
+import { MINI, MINIS, MINI_IDS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, TREAT_COST, nextRarity, PET_IDS, LEGEND_PETS, MAX_COOPS, W, HOME, slot, petXpFor, itemOf, ACHIEVEMENTS } from './data.js';
 import {
-  G, save, recalc, owns, petInfo, isMythical, treatsLeft, upgradeState, upgradePet, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, petBest, xpForResult, awardPetXp, legendProgress,
+  G, save, recalc, owns, petInfo, isMythical, treatsLeft, upgradeState, upgradePet, petMaxed, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, petBest, xpForResult, awardPetXp, legendProgress,
 } from './state.js';
 import { newGame as foxNew, step as foxStep, tapAt as foxTap, foxAt, timeLeft } from './foxgame.js';
 import { newGame as eggNew, step as eggStep, moveTo as eggMove, CATCH_Y } from './eggdrop.js';
@@ -134,6 +134,8 @@ function panelPets() {
     if (id) {
       const info = petInfo(id), p = petRecord(id), pts = petPoints(id);
       root.appendChild(el('div', 'branch', `${ico('star')} Pet skills: ${pts} point${pts === 1 ? '' : 's'} to spend`));
+      // a maxed pet keeps its points: they wait for its next rarity (Mysterious Pet Treat), when new skills open up
+      if (pts > 0 && petMaxed(id).done && nextRarity(petInfo(id).rarity)) root.appendChild(el('div', 'note', `Every skill is maxed. This pet saves its ${pts} point${pts === 1 ? '' : 's'} for the new skills its next rarity brings.`));
       const cap = PET_RARITY[info.rarity].max, myth = cap === Infinity;
       root.appendChild(el('div', 'note', myth
         ? `${rarityName(id)} pets learn ${PET_RARITY[info.rarity].skills} skills. Every level gives 1 skill point, up to level ${PET_SKILL_MAX}. Past that, each level costs 1 Treat. The skills work while your rooster wears this pet.`
@@ -241,7 +243,7 @@ export function togglePets(force) {
 }
 // the button shows a dot when the worn pet has skill points to spend
 function updatePetBadge() {
-  const b = $('petbtn'), val = wornPet(), on = !!val && petPoints(val) > 0 && !open;
+  const b = $('petbtn'), val = wornPet(), on = !!val && petPoints(val) > 0 && !petMaxed(val).done && !open;   // saved points on a maxed pet are not a reminder
   b.classList.toggle('codot', on);
   b.setAttribute('aria-label', on ? 'Pets (skill points to spend)' : 'Pets');
 }

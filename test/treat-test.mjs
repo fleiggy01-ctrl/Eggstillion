@@ -279,3 +279,17 @@ console.log('treat OK');
   assert.equal(S.upgradePet('puppy'), false, 'not again until it is maxed too');
   console.log('treat max-level rule OK');
 }
+
+// ---- unused points stay with the pet and are there for the new skills after an upgrade ----
+{
+  G.s.owned['pet:parrot'] = 1;
+  const r = S.petRecord('parrot'); delete r.rarity; r.renames = 0;
+  const sk0 = S.petInfo('parrot').skills; r.sk = Object.fromEntries(sk0.map((k) => [k, 10])); r.lvl = 1 + 10 * sk0.length + 7;
+  assert.equal(S.petPoints('parrot'), 7, 'a maxed pet keeps its points');
+  G.s.treats.got = G.s.treats.used + S.upgradeState('parrot').cost; assert.equal(S.upgradePet('parrot'), true);
+  const fresh = S.petInfo('parrot').skills[sk0.length];
+  assert.equal(S.petPoints('parrot'), 7, 'the saved points are still there after the upgrade');
+  G.s.look.pet = 'parrot'; for (let i = 0; i < 7; i++) assert.ok(S.buyPetSkill('parrot', fresh));
+  assert.equal(S.petPoints('parrot'), 0, 'spent on the new skill');
+  console.log('treat saved points OK');
+}
