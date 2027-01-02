@@ -41,7 +41,7 @@ function skip() { G.s.tut = 99; save(); if (el) el.remove(); el = null; }
 // openTab: the tab whose panel is open (or null). Call a few times a second.
 export function tickTutorial(openTab) {
   if (!tutorialActive()) {
-    if (G.s.tut < 99) { G.s.tut = 99; save(); }   // finished by playing (or saved that way by an older build): 99 is what the rest of the game checks
+    if (G.s.tut < 99) { G.s.tut = 99; if (!('tut' in G.s.journey.at)) G.s.journey.at.tut = -1; save(); }   // (finished before the farming story existed: no time to record)   // finished by playing (or saved that way by an older build): 99 is what the rest of the game checks
     if (el) { el.remove(); el = null; }
     return;
   }

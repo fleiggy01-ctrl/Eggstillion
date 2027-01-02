@@ -102,7 +102,7 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] On Monday a fresh Collective farm opens.
 
 ## More looks (1 Jan)
-- [ ] Me → Rooster: a Pets row. The Kitten comes with 100K chickens hatched, the Puppy with 20K coop taps; the pet sits by the rooster's feet on the farm.
+- [ ] Me → Rooster: a Pets row. The Kitten comes with 500 eggs collected (the Kitten Pal goal, since 3 Jan), the Puppy with 20K coop taps; the pet sits by the rooster's feet on the farm.
 - [ ] Store → Costumes: four full costumes at A$4.99 (Astronaut, Superhero, Firefighter, Scarecrow). Buying one gives every piece; "Wear all" puts them on.
 - [ ] Store: single looks A$1.49, four pets A$1.49 in the Pets tab.
 
@@ -149,3 +149,31 @@ For iPhone, see the test list at the end of `IOS.md` (it cannot be tested until 
 - [ ] Wearing a Mythical pet: everything the farm earns is 5% higher on your own farm; on the Collective farm it adds 5% to the team instead of 3%.
 - [ ] Reset all progress, Replant and New Generation keep your Treats and pet rarities.
 - [ ] Fox Watch: x1.5 XP now needs 1250 points.
+
+## First return, automation and first pet (retention roadmap P1 and P2, 3 Jan, sw v55)
+- [ ] Close the app fully (swipe it away), wait 10 minutes or more, open it and press Play: a Welcome-back popup shows the time away and what the hens laid (it waits until the daily gift popup is closed). Before this build a cold start paid nothing at all.
+- [ ] Without the Egg Collector, let the nests of Coop 1 fill, then stay away over 5 minutes: the popup still shows and says "Your coops were full. The Egg Collector collects while you're away." With no chickens at all it says the coops were empty and to tap the farmhouse. Under 5 minutes with nothing earned: no popup.
+- [ ] Open a panel (Coops) and switch apps for a few minutes, then come back: the Welcome-back popup waits until the panel is closed. Come back twice before closing it: only one popup, with both times added up.
+- [ ] New player: after the guided start the goal bar reads "Next goal: Collect 100 eggs", then "Collect 500 eggs" with "Reward: your first pet!" under it. At 500 eggs a trophy says "Kitten Pal · New pet: Kitten!" (no second "New pet" message), and the paw button's Pets menu has the kitten; the pet games open. Buying farm 2 no longer gives a pet.
+- [ ] An older save that got the kitten with farm 2 still has it, with its level and name, and sees no "Kitten Pal" trophy for a pet it already owns.
+- [ ] Buy a farm after buying the Auto Hatchery and the Egg Collector: the confirm popup and the "Welcome to ..." popup both say they come with you, and House shows both as Active on the new farm. A New Generation and Reset all progress still clear them.
+- [ ] From farm 15 (with 6 coops on the farm you leave) the new farm starts with 6 coops built, at base levels, empty. Farm 14: still one coop. The confirm popup says how many coops you start with.
+- [ ] Generation tree (after farm 100): Heirloom Hatchery now says "Every farm starts with Warm Incubator and Faster Collector already upgraded" and Farmhands "Every coop a farm starts with has extra Coop Space and Laying Speed levels"; buy a level of each and check a new farm.
+- [ ] Me > Breeds: the first set (Fluffballs) says "Starter set: found from farm 10". Reaching farm 10 brings one of its four breeds with the next hatch; only those four can turn up before farm 30.
+- [ ] County Show: the free row has a season Comb at tier 5 (the rooster preview wears it), as well as the Feathers at 15 and the Scarf at 30. Claim it and wear it in Me > Rooster.
+- [ ] Me > Rooster > My stats: a "Your farming story" list under the stats, with the play time at the guided start, first upgrade, first automation, first pet, farms 2 and 5, generation 2, the first pet game and the first County Show reward, plus how often you came back. An older save shows "Earlier" for what it did before this build.
+- [ ] Settings > Send feedback: the email body ends with a line "Farming story (minutes played): tut 1, upgrade 1, ...". Nothing is sent unless you press Send.
+- [ ] Switch to German and Japanese: all of the above is translated (the Welcome-back reasons, the goal reward line, the farm popups, Breeds, My stats).
+
+## Bakery orders, milestone farms and practice labels (retention roadmap P3 and P4, sw v56)
+- [ ] After the guided start, Daily shows two buttons: Daily and Bakery orders. The first order is already waiting (a few dozen eggs). Another arrives every 2 hours while there is a free place (3 at most); the button gets a red dot when an order is ready to claim, and a toast says "A Bakery order is ready!" (held while a panel is open, shown once).
+- [ ] Collect eggs: the bars of every waiting order fill. At the goal the row gets a green outline, "Ready! Claim it any time." and the Claim button lights up. Claim: cash (minutes of earnings), 2 to 5 skill coins or a 15 minute x2 boost, with a toast. Close the game for 3 hours: eggs made while away do not count, and orders that arrived meanwhile are waiting.
+- [ ] Leave an unfinished order for over 24 hours (or set the clock forward a day): it disappears and the board says "An order ran out of time. No problem, a new one will come." A finished order never runs out. Ignoring orders costs nothing.
+- [ ] Coin orders stop giving coins after 10 coins a day from orders (the order then pays 10 minutes of earnings and the toast says so). The first 3 claims of a day give 5 Rosettes each in the County Show; the 4th gives none.
+- [ ] On the Collective farm the board says "Orders wait for your own farm", the Claim buttons are grey and eggs there do not count.
+- [ ] Reset all progress clears the orders. Cloud save: install on a second phone, the newer orders win.
+- [ ] Buy farm 10: a "Milestone farm 10!" banner with confetti, the farm popup says "+15 coins and +1% egg value", and a gold trophy card follows. Me > Achievements has a "Milestone farms" list (10, 20 ... 100) with a tick for each earned one and the text "+1% egg value on your own farm" at the top.
+- [ ] New Generation after farm 100: the trophies and the bonus stay; reaching farm 10 again in generation 2 pays nothing again and shows the normal new farm popup. An older save that is already past farm 10 or 20 gets one popup "You had already reached 2 milestone farms" and the coins, once. Reset all progress clears the trophies and the bonus.
+- [ ] Ranks: under "You are ranked..." a line says "Practice rivals: computer farmers on your phone". Collective members and the member you visit carry a small "Practice" tag; your own row does not.
+- [ ] Switch to German and Japanese: everything above is translated and fits at 320 px wide.
+

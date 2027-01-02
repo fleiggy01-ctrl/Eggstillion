@@ -6,7 +6,7 @@ import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
   keepPets, isMythical, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
 } from './state.js';
-import { BREED_IDS, breedInfo } from './data.js';
+import { BREED_IDS, breedInfo, HOUSE_UPG, MILESTONES, milestoneCoins } from './data.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, drawPetAt, ico } from './sprites.js';
 import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice, techOf, techLvlOf } from './ui.js';
 import { initCloud, uploadNow } from './cloud.js';
@@ -226,13 +226,17 @@ on((type, d) => {
     flocks.forEach((f) => { f.length = 0; });
     sfx.unlock(); save();
     // confetti and a banner first, then the details
-    celebrate('big', 'New farm!');
-    setTimeout(() => modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
+    const mile = d.mile && d.mile.first ? d.mile : null;   // a milestone farm reached for the first time: a bigger celebration and a trophy
+    celebrate('big', mile ? `Milestone farm ${mile.farm}!` : 'New farm!');
+    setTimeout(() => modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>${d.coops > 1 ? `You bought farm #${d.farms + 1}. You start over with ${d.coops} coops already built.` : `You bought farm #${d.farms + 1}. You start over with one coop.`}</p>` +
+      (d.auto && d.auto.length ? `<p>${d.auto.length > 1 ? `Your ${itemName('autohatch')} and ${itemName('autocollect')} came with you.` : `Your ${itemName(d.auto[0])} came with you.`}</p>` : '') +
       `<p>Every egg pays <b>x${G.st.farmMult.toFixed(2)}</b> now, and you earned <b>+${d.coins} coins</b>.</p>` +
+      (mile ? `<p>${ico('ranks')} <b>Milestone farm ${mile.farm}!</b> You earned <b>+${mile.coins} coins</b> and <b>+${MILESTONES.value * 100}% egg value</b> for good.</p>` : '') +
       (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : '') +
       (d.feathers ? `<p>You also found ${ico('feather')} <b>${d.feathers}</b> Golden Feather${d.feathers === 1 ? '' : 's'}.</p>` : ''), 'Cluck yeah!',
       // a happy moment: reaching farm 3 or farm 10 may bring up Google Play's rating box (at most every 120 days)
       () => { if (d.farms === 2 || d.farms === 9) askForReview(); }), 1300);
+    if (mile) trophy(`Milestone farm ${mile.farm}`, `+${mile.coins} coins · +${MILESTONES.value * 100}% egg value`, () => openTab('me', { view: 'ach' }));
   } else if (type === 'newgen') {
     walkers.length = 0;
     flocks.forEach((f) => { f.length = 0; });
@@ -245,12 +249,19 @@ on((type, d) => {
     sfx.unlock(); save();
     // a gold trophy card slides down from the top; tap it to see the achievements
     const r = d.a.reward;
+    if (r.slot === 'pet' && (G.s.petsKept || []).includes(r.id)) return;   // a pet the player already had (the kitten came with farm 2 before): no trophy for a pet they own
+    if (r.slot === 'pet') petTold.add(r.id);   // the trophy says it, so the "New pet" message below is not shown as well
     const what = [r.coins ? `+${r.coins} coins` : '', r.slot === 'pet' ? `New pet: ${itemOf(r.slot, r.id).name}! Tap the paw button to meet it.` : r.slot ? `New look: ${itemOf(r.slot, r.id).name}` : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(d.a))}` : ''].filter(Boolean).join(' · ');
     trophy(d.a.name, what, () => openTab('me', { view: r.tech ? 'coops' : 'ach' }));
+  } else if (type === 'orderready') {
+    toast('A Bakery order is ready! Claim it in the Daily tab.', 'star');   // (held while a panel is open, and never shown twice)
   } else if (type === 'daily') {
     if (!tutorialActive() && G.s.hatched > 0) toast('New daily challenges are ready!'); // not on a brand-new farm
   }
 });
+
+const petTold = new Set();   // pets an achievement trophy has announced (keepPets would announce them again)
+const itemName = (id) => HOUSE_UPG.find((u) => u.id === id).name;   // 'autohatch' -> Auto Hatchery
 
 // ---------- rendering ----------
 // Visiting a Collective member: their farm is drawn instead (read-only), then the player's own comes back.
@@ -634,6 +645,12 @@ function startGame() {
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
   if (G.saveLost) modal(`<h3>New farm started</h3><p>${isIOS() ? 'Your save could not be read and there was no backup to go back to, so a new farm has started.' : 'Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.'}</p>`, 'OK');
   whatsNew();
+  // milestone farms the save had already passed when they were added: earned on load, told once
+  if (G.milesLate && G.milesLate.length) {
+    const n = G.milesLate.length, coins = G.milesLate.reduce((a, f) => a + milestoneCoins(f), 0);
+    G.milesLate = []; save();
+    modal(`<h3>${ico('ranks')} Milestone farms</h3><p>${n === 1 ? 'You had already reached a milestone farm.' : `You had already reached ${n} milestone farms.`} You earned <b>+${coins} coins</b> and <b>+${+(n * MILESTONES.value * 100).toFixed(0)}% egg value</b> for good. The trophies are in Me > Achievements.</p>`, 'Great!');
+  }
   // daily gift: offer it once a day, but not during the guided start
   if (calReady() && !tutorialActive() && G.s.giftOffered !== today()) {
     G.s.giftOffered = today(); save();
@@ -667,13 +684,14 @@ function boot() {
   applyContrast();
   applyTextSize();
   const off = had ? applyOffline() : null;
+  if (off) queueBack(off);
   ensureDaily();
   initTabs();
   initCollective();
   initPets();
   initShow();
   // pets stay unlocked for good once unlocked; a newly earned legendary pet is announced
-  setInterval(() => { for (const id of keepPets()) { toast(`New pet: ${itemOf('pet', id).name}! Tap the paw button to meet it.`); sfx.unlock(); save(); } }, 1000);
+  setInterval(() => { for (const id of keepPets()) { if (!petTold.delete(id)) { toast(`New pet: ${itemOf('pet', id).name}! Tap the paw button to meet it.`); sfx.unlock(); } save(); } }, 1000);
   coTick();
   setInterval(() => { if (titleEl.classList.contains('hide')) { coTick(); showTick(); } }, 5000);
   initShop();
@@ -711,9 +729,6 @@ function boot() {
       buildIntro(() => { G.s.seenIntro = true; save(); $('title').classList.add('hide'); stopTitle(); startGame(); });
     } else {
       startGame();
-      if (off) {
-        welcomeBack(off);
-      }
     }
   };
 }
@@ -733,7 +748,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { save(); return; }
   // back from the background without a reload: pay out the time away
   const back = applyOffline();
-  if (back) welcomeBack(back);
+  if (back) queueBack(back);
 });
 // Android app: the back button closes the open popup, then the open panel, then leaves the game
 // (it stays in the background); the game saves when the app goes to the background.
@@ -753,7 +768,7 @@ initNative({
     cancelReminders();
     resumeAudio();
     const back = applyOffline();
-    if (back) welcomeBack(back);
+    if (back) queueBack(back);
   },
 });
 
@@ -779,17 +794,38 @@ function remind() {
   scheduleReminders(list);
 }
 
-// Back after a while away: what the hens did, with the numbers counting up.
+// Back after a while away. The popup waits until the title screen, every panel and the pet games are closed, and two returns before it
+// shows make one popup (their numbers add up).
+let pendingBack = null;
+function queueBack(off) {
+  const p = pendingBack;
+  pendingBack = p ? { ...off, elapsed: p.elapsed + off.elapsed, away: p.away + off.away, eggs: p.eggs + off.eggs, cash: p.cash + off.cash, reason: p.eggs + off.eggs >= 1 ? null : off.reason } : off;
+  showBackWhenFree();
+}
+const panelOpen = () => !!openTabName() || petPanelOpen() || showPanelOpen() || coPanelOpen() || miniActive() || !!G.visit || !!document.querySelector('.fullscreen');
+function showBackWhenFree() {
+  if (!pendingBack || !titleEl.classList.contains('hide') || panelOpen()) return;
+  const off = pendingBack;
+  pendingBack = null;
+  welcomeBack(off);
+}
+setInterval(showBackWhenFree, 500);
+
+// What the hens did, with the numbers counting up. After a real absence it shows even when nothing was earned: then it says why.
 function welcomeBack(off) {
+  const earned = off.eggs >= 1;
+  const why = off.reason === 'full' ? `Your coops were full. The ${itemName('autocollect')} collects while you're away.`
+    : off.reason === 'empty' ? `Your coops were empty. Tap the farmhouse to hatch chickens: they lay eggs while you're away.` : '';
   const html = `<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p>`
-    + `<p>Your hens laid <b class="wb-eggs">${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b class="wb-cash">${fmt(off.cash)}</b> cash` : '. They are waiting in the nests: tap a coop to collect'}.</p>`;
+    + (earned ? `<p>Your hens laid <b class="wb-eggs">${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b class="wb-cash">${fmt(off.cash)}</b> cash` : '. They are waiting in the nests: tap a coop to collect'}.</p>` : why ? `<p>${why}</p>` : '');
   // an ad (only if the player taps it) doubles the cash earned while away
-  if (off.collected && off.cash > 0 && adsEnabled() && adsLeftToday() > 0) {
+  if (earned && off.collected && off.cash > 0 && adsEnabled() && adsLeftToday() > 0) {
     choice(html, [
       { text: `Watch an ad: double it (+${fmt(off.cash)})`, onClick: async () => { const r = await watchAd('double', off); if (r.ok) { sfx.golden(); toast(`+${fmt(r.got)} cash!`, 'cash'); save(); } else if (r.message) toast(r.message); } },
       { text: 'Great', alt: true, cancel: true, onClick: () => {} },
     ]);
   } else modal(html, 'Great');
+  if (!earned) return;
   setTimeout(() => {
     countUp(document.querySelector('#modalinner .wb-eggs'), Math.floor(off.eggs), (v) => fmt(Math.floor(v)));
     if (off.collected) countUp(document.querySelector('#modalinner .wb-cash'), off.cash, fmt);

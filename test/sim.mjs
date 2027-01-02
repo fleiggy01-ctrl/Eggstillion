@@ -155,9 +155,9 @@ assert.equal(D.FARM_REWARDS.length, 99);
 assert.equal(new Set(D.FARM_REWARDS.map((r) => `${r.slot}:${r.id}`)).size, 99, 'rewards are all different');
 for (let k = 1; k <= 99; k++) { const r = D.FARM_REWARDS[k - 1], it = D.itemOf(r.slot, r.id); assert.ok(it && it.src === 'farm' && it.farm === k, `farm ${k} reward`); }
 assert.equal(Object.entries(D.ITEMS).filter(([sl]) => sl !== 'pet').flatMap(([, l]) => l).filter((i) => i.src === 'farm').length, 99, 'exactly 99 farm looks');
-assert.deepEqual(D.ITEMS.pet.filter((i) => i.src === 'farm').map((i) => [i.id, i.farm]), [['kitten', 1]], 'the kitten comes with farm 2');
+assert.deepEqual(D.ITEMS.pet.filter((i) => i.src === 'farm').map((i) => [i.id, i.farm]), [], 'no pet comes with a farm any more: the kitten is the reward of the Kitten Pal goal (test/roadmap-test.mjs)');
 fresh(); G.s.cash = 1e12; const fr1 = D.FARM_REWARDS[0], fr2 = D.FARM_REWARDS[1];
-assert.equal(owns(fr1.slot, fr1.id), false); assert.equal(owns('pet', 'kitten'), false, 'no kitten on farm 1'); assert.ok(buyFarm()); assert.ok(owns('pet', 'kitten'), 'kitten on farm 2'); assert.ok(owns(fr1.slot, fr1.id) && !owns(fr2.slot, fr2.id), 'farm 1 unlocks reward 1 only');
+assert.equal(owns(fr1.slot, fr1.id), false); assert.equal(owns('pet', 'kitten'), false, 'no kitten on farm 1'); assert.ok(buyFarm()); assert.equal(owns('pet', 'kitten'), false, 'farm 2 does not give the kitten'); assert.ok(owns(fr1.slot, fr1.id) && !owns(fr2.slot, fr2.id), 'farm 1 unlocks reward 1 only');
 G.s.cash = 1e15; assert.ok(buyFarm()); assert.ok(owns(fr2.slot, fr2.id));
 for (const it of Object.values(D.ITEMS).flat()) assert.ok(it.name && it.id, 'item has a name');
 { const names = Object.values(D.ITEMS).flat().map((i) => i.name); assert.equal(new Set(names).size, names.length, 'item names are unique'); }

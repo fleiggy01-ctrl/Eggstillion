@@ -18,6 +18,8 @@ import { sfx, unlockAudio } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+// the small tag on every other member (P4-1): they are practice farmers run by the game, not real players
+const practiceTag = () => el('span', 'ptag', 'Practice');
 const name = (txt) => { const s = el('span', 'who', ''); s.textContent = txt; s.setAttribute('data-noi18n', ''); return s; };
 let open = false, built = '', touching = false, sig = '';
 
@@ -215,7 +217,7 @@ function memberView(p, now) {
     row.lastChild.className = 'pv';
     const info = el('div', 'info');
     const nb = el('b', '');
-    nb.append(name(memberName(m)));
+    nb.append(name(memberName(m)), ' ', practiceTag());
     info.append(nb, el('small', '', `Farm ${m.level} · ${ico('egg')} ${fmt(counted(memberEggs(m, now)))} this week`));
     const pn = memberPetName(m);
     if (pn) { const ps = el('small', 'petname', `${ico('paw')} `); ps.append(m.pet && m.pet.name && !isReported(m) ? name(pn) : el('span', '', pn)); info.append(ps); }   // a typed pet name stays as it is; a pet's kind is translated
@@ -338,7 +340,7 @@ function startVisit(m) {
   bar.innerHTML = '';
   const t = el('span', '', 'Visiting ');
   t.append(name(memberName(m)));
-  t.append(` · Farm ${m.level}`);
+  t.append(` · Farm ${m.level} `, practiceTag());
   const back = el('button', '', 'Back');
   back.onclick = endVisit;
   bar.append(t, back);
