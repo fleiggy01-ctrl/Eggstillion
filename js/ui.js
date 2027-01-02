@@ -24,7 +24,7 @@ import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js';
 import { notifyAvailable, askPermission, cancelReminders } from './notify.js';
 import { deleteAccount, frenzyLeft } from './collective.js';
 import { onCoFarm, mainFarms } from './state.js';
-import { CO, LEGEND_PETS, SHOW, SHOW_ITEMS, seasonOf, showSetOf, BREEDS, BREED_IDS, BREED_SET_IDS, BREED_TABLE, breedInfo } from './data.js';
+import { CO, LEGEND_PETS, treatsPerSeason, SHOW, SHOW_ITEMS, seasonOf, showSetOf, BREEDS, BREED_IDS, BREED_SET_IDS, BREED_TABLE, breedInfo } from './data.js';
 import { ownsPass, breedOwned, breedsOwned, breedsOn } from './state.js';
 import { setName } from './state.js';
 import { NAME_MAX, NAME_WHY } from './namecheck.js';
@@ -877,7 +877,7 @@ function seasonRows(list, sets, draw) {
   const on = SEASON_PACKS.filter((p) => seasonOnSale(p) || ownsSet(p));
   if (!on.length) return;
   list.appendChild(el('div', 'branch', 'Seasonal packs'));
-  list.appendChild(el('div', 'note', 'A farm theme, an outfit and a legendary pet, only around the holiday.'));
+  list.appendChild(el('div', 'note', 'A farm theme, an outfit and a mythical pet, only around the holiday.'));
   on.forEach((set) => { const r = setRow(set, () => { draw(); }); sets.push({ set, ...r }); list.appendChild(r.row); });
 }
 function setRow(set, refresh) {
@@ -893,7 +893,7 @@ function setRow(set, refresh) {
     if (ownsSet(set)) { wear(); sfx.cluck(); save(); refresh(); return; }
     if (!shop.available) { toast(storeOnlyInApp()); return; }
     const r = await buyProduct(set);
-    if (r.ok) { wear(); sfx.unlock(); toast(pack ? 'Your seasonal pack is ready: the theme, the outfit and a legendary pet!' : 'Your new costume is ready to wear!'); save(); refresh(); }
+    if (r.ok) { wear(); sfx.unlock(); toast(pack ? 'Your seasonal pack is ready: the theme, the outfit and a mythical pet!' : 'Your new costume is ready to wear!'); save(); refresh(); }
     else if (r.message) toast(r.message);
   };
   return { row, btn, st: row.querySelector('.st') };
@@ -1099,7 +1099,7 @@ function passRow(refresh) {
   };
   const update = () => {
     const own = ownsPass();
-    info.querySelector('small').textContent = `The paid track of this season's County Show: extra skill coins on every tier and 3 looks only this season brings. It lasts one 4-week season, and the free track is complete without it.`;
+    info.querySelector('small').textContent = `The paid track of this season's County Show: extra skill coins on every tier, 3 looks only this season brings and ${treatsPerSeason()} Mysterious Pet Treats. It lasts one 4-week season, and the free track is complete without it.`;
     btn.className = 'buy' + (own ? ' owned' : ' coin') + (!own && !shop.available ? ' no' : '');
     btn.innerHTML = own ? `${ico('check')} Owned` : `Buy<small>${priceOf({ id: SHOW.passId, price: SHOW.passPrice })}</small>`;
   };
@@ -1346,7 +1346,7 @@ export function buildCustomiser({ first = false, onDone, doneText, only = null }
       const own = owns(sl.id, it.id);
       if (!own && first) return;
       const legend = sl.id === 'pet' && LEGEND_PETS.some((lp) => lp.id === it.id);
-      const how = legend ? 'Legendary pet' : it.src === 'season' ? 'Seasonal pack' : it.src === 'co' ? `${it.wins} Collective wins` : it.src === 'set' ? 'Full costume' : it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
+      const how = legend ? 'Mythical pet' : it.src === 'season' ? 'Seasonal pack' : it.src === 'co' ? `${it.wins} Collective wins` : it.src === 'set' ? 'Full costume' : it.src === 'iap' ? priceText(it.price) : it.src === 'daily' ? 'Daily shop' : it.src === 'farm' ? `Farm ${it.farm + 1}` : it.src === 'starter' ? 'Starter Pack' : 'Achievement';
       const b = el('button', 'chip' + (own ? '' : ' locked'), own ? it.name : `${it.name}<small>${how}</small>`);
       if (own) {
         b.onclick = () => { equip(sl.id, it.id); btns.forEach((x) => x.b.classList.toggle('on', G.s.look[sl.id] === x.it.id)); redraw(); save(); };
@@ -1614,7 +1614,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice('<h3>Reset all progress?</h3><p>This starts your farm over. It can\'t be undone.</p>'
-      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points and names) and best pet game scores, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
+      + '<p><b>You keep:</b> things bought in the Store (looks, full costumes, seasonal packs, the Starter Pack, Pro Farmer), your Egg Jar and its level, achievements and their rewards, your pets (levels, skill points, names and rarities), your Mysterious Pet Treats and best pet game scores, your Collective, DNA Boosts and Collective wins, your County Show progress, Show Pass and season looks, your rooster\'s name and your settings.<br><b>You lose:</b> cash, coins, coops, upgrades, skills, farms, generations, Golden Feathers, Heritage Breeds and the looks those farms and generations unlocked.</p>' + (cloud.signedIn ? '<p>Your cloud save is replaced too.</p>' : ''),
     [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
       // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
       resetSave(); G.s.resetAt = Date.now(); save();

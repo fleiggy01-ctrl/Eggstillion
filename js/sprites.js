@@ -174,26 +174,28 @@ const PET_ART = {
   unicorn: { g: ['.............Y..', '...........EY...', '..........MEE...', '.........RHHHH..', '.........MHKGHH.', '........RMHHHHHN', '........MHHH.HH.', '.T.....RHHH.....', 'TR....MBBBB.....', 'R..BBBBBBBB.....', 'T.BBBBBBBBB.....', '..BBBBBBBBB.....', '..L.L....L.L....', '..Y.Y....Y.Y....'], pal: {Y: '#ffd84a', E: '#ffe0f0', M: '#ff8ad0', R: '#b08aff', H: '#ffffff', B: '#fff4fa', T: '#ff8ad0', K: '#2a1a3a', G: '#ffffff', N: '#ffc0d8', L: '#f8e8f4'}, legend: true },
 };
 // x, y: top-left of the 16x14 pet; it hops a little unless still.
-function drawPet(c, id, x, y, t, still = false) {
+function drawPet(c, id, x, y, t, still = false, myth) {
   const art = PET_ART[id];
   if (!art) return;
+  if (myth === undefined) myth = !!art.legend;   // the four pets that start mythical
   const hop = still ? 0 : Math.round(Math.max(0, Math.sin(t * 5)) * 2), on = (xx, yy) => yy >= 0 && yy < 14 && xx >= 0 && xx < 16 && art.g[yy][xx] !== '.';
   R(c, x + 2, y + 14, 12, 1, 'rgba(0,0,0,.22)');
-  for (let yy = -1; yy <= 14; yy++) for (let xx = -1; xx <= 16; xx++) if (!on(xx, yy) && (on(xx - 1, yy) || on(xx + 1, yy) || on(xx, yy - 1) || on(xx, yy + 1))) R(c, x + xx, y + yy - hop, 1, 1, '#2a1a10');
+  for (let yy = -1; yy <= 14; yy++) for (let xx = -1; xx <= 16; xx++) if (!on(xx, yy) && (on(xx - 1, yy) || on(xx + 1, yy) || on(xx, yy - 1) || on(xx, yy + 1))) R(c, x + xx, y + yy - hop, 1, 1, myth ? (((xx + yy) & 1) ? '#7a3ab8' : '#e8b830') : '#2a1a10');   // a mythical pet has a purple and gold outline
   art.g.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch !== '.') R(c, x + xx, y + yy - hop, 1, 1, art.pal[ch] || '#000'); }));
-  if (art.legend) {
+  if (myth) {
     const k = Math.floor(t * 3) % 4, sx = x + [1, 14, 5, 16][k], sy = y - 2 - hop + [0, 3, -1, 7][k];
     R(c, sx, sy, 1, 1, '#fff6b0');
     if (Math.floor(t * 6) % 2) { R(c, sx - 1, sy, 1, 1, 'rgba(255,246,176,.6)'); R(c, sx + 1, sy, 1, 1, 'rgba(255,246,176,.6)'); R(c, sx, sy - 1, 1, 1, 'rgba(255,246,176,.6)'); R(c, sx, sy + 1, 1, 1, 'rgba(255,246,176,.6)'); }
   }
 }
 // A pet on its own (the farm, the Pets menu, Fox Watch). x, y: the middle of its feet; facing 1 right, -1 left.
-export function drawPetAt(c, id, x, y, t = 0, facing = 1, still = false) {
+// myth: draw the purple and gold mythical look (an upgraded pet); left out, only the pets that start mythical have it
+export function drawPetAt(c, id, x, y, t = 0, facing = 1, still = false, myth) {
   if (!PET_ART[id]) return;
   c.save();
   c.translate(Math.round(x) - 8, Math.round(y) - 14);
   if (facing < 0) { c.translate(16, 0); c.scale(-1, 1); }
-  drawPet(c, id, 0, 0, t, still);
+  drawPet(c, id, 0, 0, t, still, myth);
   c.restore();
 }
 // ---------- Fox Watch: a fox running along the paths (14x9, facing right) ----------
@@ -601,7 +603,7 @@ export function drawSheep(c, x, y, o = {}) {
 }
 
 // ---------- pixel icons (no emoji fonts needed) ----------
-const PAL = { S: '#8a8a8a', t: '#d8d8d8', q: '#6ab8f0', r: '#d0301f', R: '#a02218', o: '#f0a020', y: '#ffd84a', Y: '#d8a010', w: '#fff3dc', s: '#d8c8a8', k: '#2e1c12', b: '#8a5a34', B: '#6a4020', l: '#c89a5a', g: '#4a9a38', G: '#2e7a2c', n: '#3b6fb5', e: '#9aa4b0', E: '#6c7480', p: '#f08aa0', c: '#c0562e', C: '#8a3a1e' };
+const PAL = { S: '#8a8a8a', t: '#d8d8d8', q: '#6ab8f0', r: '#d0301f', R: '#a02218', o: '#f0a020', y: '#ffd84a', Y: '#d8a010', w: '#fff3dc', s: '#d8c8a8', k: '#2e1c12', b: '#8a5a34', B: '#6a4020', l: '#c89a5a', g: '#4a9a38', G: '#2e7a2c', n: '#3b6fb5', e: '#9aa4b0', E: '#6c7480', p: '#f08aa0', c: '#c0562e', C: '#8a3a1e', u: '#8a3ad0', U: '#d0a0ff' };
 const ICONS = {
   sound: ['.....S......', '....SS...q..', 'SSSSSS.q..q.', 'SSSSSS..q.q.', 'SSSSSS..q.q.', 'SSSSSS.q..q.', '....SS...q..', '.....S......'],
   muted: ['.....S......', '....SS......', 'SSSSSS.r..r.', 'SSSSSS..rr..', 'SSSSSS..rr..', 'SSSSSS.r..r.', '....SS......', '.....S......'],
@@ -629,6 +631,8 @@ const ICONS = {
   flag: ['S.........', 'Srrrrrr...', 'Srrrrrrr..', 'Srrrrrr...', 'Srrrrr....', 'S.........', 'S.........', 'S.........', 'S.........'],
   pencil: ['......rr', '.....ryr', '....yyy.', '...yyy..', '..yyy...', '.syy....', '.ks.....', 'k.......'],
   feather: ['.......yy', '......yyY', '.....yyyY', '....yyyyY', '...yyywYY', '..yyywYY.', '.yyywYY..', 'yyywYY...', 'yywYY....', 'ywYY.....', 'kk.......'],
+  // Mysterious Pet Treat: a glowing purple and gold bone biscuit with a sparkle
+  treat: ['.uu..y...uu.', 'uUUuyyy.uUUu', '.uUuuyuuuUu.', '..uUyyUUUu..', '.uuuuuuuuuu.', 'uUUu....uUUu', '.uu......uu.'],
   hen: ['...rr.....', '..wwwwr...', '..wkwwoo..', 'sswwwww...', 'swwwwwww..', 'swwwwwww..', '.wwwwww...', '..wwwws...', '...o.o....', '...o.o....'],
 };
 const iconCache = {};

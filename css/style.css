@@ -496,6 +496,15 @@ canvas.preview.house { width: 228px; height: 198px; image-rendering: pixelated; 
 small.rarity { font-weight: bold; }
 small.rarity.rare { color: #8ac0ff !important; }
 small.rarity.legendary { color: var(--accent) !important; }
+small.rarity.mythical { color: #d6a8ff !important; text-shadow: 0 0 6px #8a3ad0; }
+/* Mysterious Pet Treats (upgrade row in the Pets menu, the Treats count on the pet card) */
+.treatline { display: block; margin-top: 4px; font-weight: bold; color: #d6a8ff; }
+.treatline .pi { width: 16px; height: 16px; }
+.treatrow { border-color: #7a5aa8; }
+.treatrow .info small + small { margin-top: 2px; }
+.treathow { color: var(--bad); font-weight: bold; }
+.nexttreat { display: block; color: #d6a8ff; font-weight: bold; }
+.linkbtn { background: none; border: 0; padding: 2px 0; margin-top: 2px; color: #8ac0ff; text-decoration: underline; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
 .note.bad { color: var(--bad); font-weight: bold; }
 .petpanel > .big { margin: 6px 0 4px; }
 .buy.poor { opacity: .6; }

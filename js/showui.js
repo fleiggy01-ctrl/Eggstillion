@@ -2,7 +2,7 @@
 // Pets menus; only one is open at a time). It shows this week's theme and tasks, the season's tier bar, the free and Show Pass
 // reward rows with claim buttons, the looks of the season and a clear (never pushy) Buy button that opens the Store.
 // Rules live in state.js (showSync, showClaim...), numbers in data.js (SHOW).
-import { SHOW, SHOW_TASKS, SHOW_ITEMS, seasonOf, seasonEnd, showSetOf, showThemeOf, weekInSeason, showReward, showActive, itemOf, DEFAULT_LOOK, themeDef } from './data.js';
+import { SHOW, treatsPerSeason, SHOW_TASKS, SHOW_ITEMS, seasonOf, seasonEnd, showSetOf, showThemeOf, weekInSeason, showReward, showActive, itemOf, DEFAULT_LOOK, themeDef } from './data.js';
 import { G, save, showTier, showClaim, showClaimAll, showClaimable, showSync, ownsPass, takeShowSummary, seenNow } from './state.js';
 import { toast, modal, closeSheet, openStore, coHooks, petHooks, showHooks, roosterCanvas, inMiniGameNow } from './ui.js';
 import { ico } from './sprites.js';
@@ -24,6 +24,7 @@ function rewardHTML(r) {
   if (r.xp) out.push(`${ico('paw')}${r.xp}`);
   if (r.rush) out.push(`${ico('cash')}x3`);
   if (r.warp) out.push(`${ico('star')}+2h`);
+  if (r.treats) out.push(`${ico('treat')}${r.treats}`);
   return out.map((x) => `<span>${x}</span>`).join('');
 }
 export const lookPreview = (slot, id, scale = 2) => {
@@ -58,6 +59,7 @@ function gotText(g) {
   if (g.xp) parts.push(t(`${g.xp} pet XP`));
   if (g.rush) parts.push(t(`${g.rush} Cash Rush`));
   if (g.warp) parts.push(t(`${g.warp} Time Warp`));
+  if (g.treats) parts.push(t(`${g.treats} Mysterious Pet Treat${g.treats === 1 ? '' : 's'}`));
   for (const it of g.items) parts.push(t(itemName(it)));
   return parts.join(', ');
 }
@@ -132,7 +134,7 @@ function render(force) {
   p.append(el('div', 'note', 'Season looks can only be earned in their season. Each one comes round again a year later.'));
   // the pass: one clear button, nothing louder
   const box = el('div', 'row passbox');
-  box.append(el('div', 'ic', ico('ribbon')), el('div', 'info', pass ? '<b>Show Pass</b><small>You have this season\'s pass. Its row is open.</small>' : '<b>Show Pass</b><small>Optional. Opens the second row for this season: extra skill coins and 3 looks. The free row is complete without it.</small>'));
+  box.append(el('div', 'ic', ico('ribbon')), el('div', 'info', pass ? '<b>Show Pass</b><small>You have this season\'s pass. Its row is open.</small>' : `<b>Show Pass</b><small>Optional. Opens the second row for this season: extra skill coins, 3 looks and ${treatsPerSeason()} Mysterious Pet Treats. The free row is complete without it.</small>`));
   const b = el('button', pass ? 'buy owned' : 'buy coin', pass ? `${ico('check')} Owned` : 'Buy<small>Open Store</small>');
   b.onclick = () => { if (pass) return; toggleShow(false); openStore('coins'); };
   box.append(b);
@@ -174,6 +176,7 @@ export function showTick() {
   if (sum.xp) lines.push(`<p>${ico('paw')} ${sum.xp} pet XP</p>`);
   if (sum.rush) lines.push(`<p>${ico('cash')} ${sum.rush} Cash Rush</p>`);
   if (sum.warp) lines.push(`<p>${ico('star')} ${sum.warp} Time Warp</p>`);
+  if (sum.treats) lines.push(`<p>${ico('treat')} ${sum.treats} Mysterious Pet Treat${sum.treats === 1 ? '' : 's'}</p>`);
   const items = sum.items.map((it) => itemName(it)).filter(Boolean);
   const set = showSetOf(sum.season);
   save();

@@ -2,7 +2,7 @@
 // tools/play-products.mjs (creates the products in Google Play).
 // type: 'consumable' (coin packs, Egg Jar: can be bought again) or 'non-consumable' (kept forever).
 // title is at most 55 characters and description at most 200 (Google Play's limits).
-import { PRODUCTS, COSTUME_SETS, SEASON_PACKS, COIN_PACKS, firstId, itemOf, STARTER, JAR, SLOTS, PRO, SHOW } from '../js/data.js';
+import { treatsPerSeason, PRODUCTS, COSTUME_SETS, SEASON_PACKS, COIN_PACKS, firstId, itemOf, STARTER, JAR, SLOTS, PRO, SHOW } from '../js/data.js';
 
 const slotLabel = (slot) => ({ feather: 'Feathers', comb: 'Comb', hat: 'Hat', costume: 'Costume', acc: 'Accessory', pet: 'Pet', theme: 'Farm theme' }[slot] || (SLOTS.find((s) => s.id === slot) || {}).label || slot);
 
@@ -23,15 +23,15 @@ export function catalogue() {
     description: 'Ad rewards straight away without watching the ad (the same daily limit), and time away earns double. One-time purchase.',
     gives: 'Pro Farmer: ad rewards without the ads, double earnings while away' });
   out.push({ id: SHOW.passId, type: 'consumable', cents: SHOW.passPrice, title: 'Show Pass',
-    description: 'The paid track of this season\'s County Show: extra skill coins on every tier and 3 exclusive looks. Lasts one 4-week season. Optional.',
-    gives: 'Show Pass: the paid County Show track for the current 4-week season (extra skill coins and 3 season looks)' });
+    description: `The paid track of this season's County Show: extra skill coins on every tier, 3 exclusive looks and ${treatsPerSeason()} Mysterious Pet Treats. Lasts one 4-week season. Optional.`,
+    gives: `Show Pass: the paid County Show track for the current 4-week season (extra skill coins, 3 season looks and ${treatsPerSeason()} Mysterious Pet Treats)` });
   for (const set of COSTUME_SETS) {
     const parts = set.grants.map(([slot, id]) => itemOf(slot, id).name);
     out.push({ id: set.id, type: 'non-consumable', cents: set.price, title: `${set.name} costume`, description: `Full ${set.name} costume for your rooster: ${parts.join(', ')}. Wear the pieces together or on their own.`, gives: `${set.name} costume: ${parts.join(', ')}` });
   }
   for (const set of SEASON_PACKS) {
     const parts = set.grants.map(([slot, id]) => itemOf(slot, id).name);
-    out.push({ id: set.id, type: 'non-consumable', cents: set.price, title: `${set.name} pack`, description: `${set.name} pack: ${parts.join(', ')} (a legendary pet). On sale around the holiday each year.`, gives: `${set.name} pack: ${parts.join(', ')}` });
+    out.push({ id: set.id, type: 'non-consumable', cents: set.price, title: `${set.name} pack`, description: `${set.name} pack: ${parts.join(', ')} (a mythical pet). On sale around the holiday each year.`, gives: `${set.name} pack: ${parts.join(', ')}` });
   }
   for (const p of PRODUCTS) {
     const name = itemOf(p.slot, p.item).name;
