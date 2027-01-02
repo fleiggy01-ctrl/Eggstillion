@@ -42,3 +42,6 @@ The game now lets players pick the name others see, and name their pets. Both go
 - Update the Data safety form with the Collectives rows already in `store/PLAY-FORMS.md`, and add the account deletion web link.
 - The privacy policy already describes Collectives and Firebase (in this repo and on the website). Check it again against the final build.
 - Test with 6 phones or emulators: joining, a full week, votes, deleting an account partway through the week, and going offline.
+
+## After this: real boards, friends and farm visits
+The design for weekly leaderboards, friend codes, visiting farms, community objectives and personal-best competitions (data, rules, cheating checks, moderation, privacy, costs and build order) is in `MULTIPLAYER.md`. It reuses the project, sign-in, name filter and account deletion described here. Until it is built, the Top 100 and the Collective members are marked "Practice".

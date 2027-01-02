@@ -87,10 +87,10 @@ Complexity: S = under a day, M = 1–3 days, L = a week or more. Everything exce
 | P2-1 | Season: a free look at tier 5; keep the rest | both | S | – | Slight pass value shift | Casual sees a season cosmetic in week 1. **Eggstillion: done** (tier 5 on day 7) |
 | P2-2 | Starter set of heirlooms/breeds earlier (Spudillion farm ~10 or first Replant; Eggstillion farm 10 as built), rare ones stay late | both | M | – | Bonuses stack earlier, so retune them | Casual finds ≥ 1 by day 14; hardcore completion date moves ≤ 10%. **Eggstillion: done, casual day 14 only for half the seeds** (see 9) |
 | P2-3 | Fewer rebuild taps: new farms start with the coops already bought from the last farm, up to n | Egg | M | P1-3 | Faster late game | Rebuild ≤ 5 taps from farm 15; generation timing within ±10%. **Done** |
-| P3-1 | Optional delivery orders (shared engine, themed per game) | both | L | P1 done | New economy source; Fair/Show points | Optional; measurable completion in sims |
+| P3-1 | Optional delivery orders (shared engine, themed per game) | both | L | P1 done | New economy source; Fair/Show points | Optional; measurable completion in sims. **Eggstillion: done** (Bakery orders, see 10) |
 | P3-2 | Australian humour text pass (Spudillion tools, merchant, achievements) | Spud | M | Translations | Jokes must translate well | Owner approves the text |
-| P3-3 | More farm milestones in Eggstillion | Egg | M | – | – | – |
-| P4 | Real leaderboards, friend codes, farm visits | both | L | D-U-N-S, Firebase | Moderation, cost, cheating | Real and simulated rivals clearly labelled |
+| P3-3 | More farm milestones in Eggstillion | Egg | M | – | – | – **Done** (farms 10, 20 ... 100, see 10) |
+| P4 | Real leaderboards, friend codes, farm visits | both | L | D-U-N-S, Firebase | Moderation, cost, cheating | Real and simulated rivals clearly labelled. **Eggstillion: P4-1 labels done, P4-2 design in `MULTIPLAYER.md`** (no backend code; see 10) |
 
 **Shared between the games, with each its own flavour:** the Welcome-back and first-return rules (P1-1), the journey log (P1-5), the early season look (P2-1), the starter collections (P2-2) and delivery orders (P3-1) can use one design each, themed differently: potatoes and exploration in Spudillion, hens and collecting in Eggstillion.
 
@@ -132,4 +132,52 @@ For the owner:
 - Starter breeds: now from farm 10 (`BREEDS.starterFarms` 9), so most casual players meet "found one by day 14".
 - The cold-start offline bug affected every player since the County Show build; players will now see much bigger first returns.
 - This file is shared with Spudillion: its copy needs this section too.
+
+## 10. Eggstillion: P3-1, P3-3 and P4 built (same branch, sw v56)
+
+Measured like section 9 (`test/playtest.mjs`, 30 days `aligned`, seed 12345; the 120-day runs use seeds 12345, 1, 2, 3). "Before" is the commit with the starter breeds at farm 10, "milestones only" is this branch with the bots ignoring orders (`NOORDERS=1`), "+ orders" has every bot claim a finished order at once. Raw output and scripts: `/projects/sandbox/qa/review-dave/egg-p3/`.
+
+**Starter breeds (P2-2 follow-up, your call of 3 Jan):** `BREEDS.starterFarms` is 9, so the first set can be found from farm 10 ("Starter set: found from farm 10" comes from the same number). Day-30 farms did not change.
+
+**Bakery orders (P3-1).** Daily now has two buttons, Daily and Bakery orders (a red dot shows when one is ready).
+- Up to 3 orders wait at once. A new one arrives every 2 hours while there is a free place (the clock does not bank while all 3 are taken). An order that is not finished 24 hours after it arrived goes away, with a note that says so and that nothing is lost. A finished order waits until it is claimed. The first order comes when the guided start is done.
+- Customers come in turn: Village Bakery, Corner Café and County Fair, each with a line of text. Goal: the eggs the player collects in 10 minutes of play (a slow average of the eggs collected each minute on the own farm, `orders.pace`) times a size of 1 to 3, so 10 to 30 minutes. Fixed on arrival, two significant digits.
+- Rewards (`ORDERS.list`): 5 or 10 minutes of earnings, a 15 minute x2 boost, or 2, 3 or 5 skill coins (at most 10 coins a day from orders; after that the order pays 10 minutes of earnings instead, and says so). Each of the first 3 claims of a day also gives 5 Rosettes. Never Treats, ads or purchase prompts.
+- Counting: every eggs collected on the player's own farm counts for every waiting order, from the moment it arrived. **Decision:** the Collective farm does not count (its eggs are already the group's goal, and its farm levels are not the player's), the board waits there with a note, and claiming is switched off there. Eggs made while the game is closed do not count either; orders that arrived meanwhile are waiting when the game opens.
+- Save: `orders` (list, pace, counters) is sanitized on load; the cloud merge keeps the newer `orders` (by `upd`) and the higher of the day's coin and Rosette counts (`orderDay`); Reset all progress clears the orders but keeps `orderDay`, so the daily limits cannot be got round.
+- **Reward size was tuned down.** With 10 and 20 minutes of earnings and a 1 hour boost, the bots finished a hardcore first run 13% faster than before (8 seeds, 4 each way). The final rewards are smaller.
+- Bots (claim at once, 30 days): orders claimed a day and play minutes from arrival to done, median (size 1 order in brackets):
+
+| Profile | Orders a day | Play minutes to finish |
+|---|---|---|
+| casual (random buyer) | 1.1 | 7.9 (8.6) |
+| casual-sensible | 1.2 | 9.9 (9.9) |
+| regular | 6.0 | 16.5 (9.9) |
+| hardcore | 7.5 | 17.9 (10.0) |
+| idler | 0.4 | 1.7 (1.5) |
+
+**Milestone farms (P3-3).** Farms 10, 20 ... 100 (10 in all).
+- The first time a player's own farm reaches one: a bigger celebration ("Milestone farm 10!" banner and confetti, a line in the farm popup, a gold trophy card), a trophy row in Me > Achievements, coins that grow with the farm (15 at farm 10, 60 at farm 100, 375 in all) and +1% egg value for good (up to +10%, on the own farm only; the Collective farm stays on equal terms).
+- **Decision: once per save.** A New Generation keeps the trophies and the bonus and pays nothing again when it walks past the same farms (the generation's own Golden Feathers and coin share are untouched). So the bonus is a one-time +10% that is in place from the start of generation 2, not something that stacks with each generation. A save that is already past some milestone farms gets them on load (one popup, once); Reset all progress clears them; the cloud merge keeps the union.
+- Effect on generations (120 days, seeds 12345, 1, 2, 3, hours of play per run, base -> milestones only -> milestones and orders):
+
+| | gen 1 | gen 2 | gen 3 | gen 4 |
+|---|---|---|---|---|
+| regular | 44.6 -> 41.9 (-6%) -> 39.4 (-12%) | 17.9 -> 16.4 (-8%) -> 15.9 (-11%) | 12.6 -> 11.6 (-8%) -> 11.0 (-13%) | 9.7 -> 8.8 (-9%) -> 8.9 (-8%) |
+| hardcore | 51.5 -> 47.3 (-8%) -> 44.7 (-13%) | 21.0 -> 19.9 (-5%) -> 20.1 (-4%) | 15.6 -> 15.3 (-2%) -> 14.5 (-7%) | 11.6 -> 11.7 (+1%) -> 11.2 (-3%) |
+
+  The milestone bonus alone is inside the ±10% band on average (single seeds reach -14%); with orders claimed at once gen 1 is about 12% shorter. Later generations stay 0 to 10% shorter. Generations still work (every run reaches gen 8 or more in 120 days as before).
+- 30-day farm on day 1/7/14/30 (gen in brackets where a New Generation has begun): casual 1/5/9/27 -> 1/5/9/27 -> 1/5/12/29; casual-sensible 1/10/31/61 -> 1/10/31/62 -> 1/10/31/62; regular 4/56/67/82 -> 4/56/68/83 -> 4/57/70/85; hardcore 20/69/87/farm 52 (gen 3) -> 20/70/88/68 (gen 3) -> 20/71/91/80 (gen 3); idler 1/4/11/41 -> 1/4/11/41 -> 1/6/13/44; regular-pro 4/57/71/91 -> 4/57/71/92 -> 4/59/74/95. Orders move day 30 by 0 to +4 farms (about +3% for the regular and idler bots).
+
+**Practice labels (P4-1).** The Top 100 says "Practice rivals: computer farmers on your phone" under your rank, and every Collective member (and the member you visit) has a small "Practice" tag. It applies to the computer players only; your own row has none.
+
+**Design for real multiplayer (P4-2):** `MULTIPLAYER.md` (weekly leaderboards, friend codes, visiting farms, community objectives, personal-best competitions: data, security rules, cheating checks, moderation, privacy and Data safety, Firebase cost at 1,000, 10,000 and 100,000 players, build order). No backend code.
+
+**Tests:** new `test/orders-test.mjs` (arrival, clock, catch-up, expiry, progress, Collective farm, rewards and caps, Rosettes, save, Reset, cloud merge, milestone farms, generations, old saves); `test/generation-test.mjs` now starts generation 2 with the milestones earned (they pay once per save); `test/playtest.mjs` claims orders and reports orders a day, minutes to finish and the milestone days. All other tests pass.
+
+For the owner:
+- The tuning knobs are in `js/data.js` `ORDERS` (rewards, `minutes`, `paceWeight`, caps) and `MILESTONES`. Smaller order rewards bring generation 1 closer to the old timings (at a quarter of the first tried rewards the hardcore bot was 7% faster with orders alone).
+- A player who collects fewer eggs than the game expects (few taps, no Egg Collector) gets smaller orders, because the goal follows their own pace.
+- No "What's new" entry was added for orders and milestones (it would need 10 more translations); say if you want one.
+- The privacy policy now lists Bakery orders and milestone farms as saved on the phone and cleared by Reset (Eggstillion only; the website copy is updated, not committed).
 

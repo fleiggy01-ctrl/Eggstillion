@@ -114,7 +114,7 @@ Regenerate this table with `node tools/products.mjs`.
 - **Starter Pack** (`starter_pack`, non-consumable): egg cash x2 forever, plus the Golden Straw Hat, which can't be got
   any other way. Restore purchases brings it back.
 - **Egg Jar** (`egg_jar`, consumable): fills with 1 skill coin for every skill coin earned while playing (golden eggs,
-  daily challenges, achievements, new farms, daily gifts, the balloon), never from purchases or ads. It can be bought
+  daily challenges, achievements, new farms, milestone farms, Bakery orders, daily gifts, the balloon), never from purchases or ads. It can be bought
   once it holds 60; it pays out what's inside plus 10% per earlier opening, and each opening makes the next jar 50 bigger
   (300 to start). Each Google transaction pays out once.
 - **Pro Farmer** (`pro_farmer`, non-consumable, A$7.99): ad rewards straight away without watching the ad (the same
@@ -186,3 +186,8 @@ consent form shows where the law requires it. No Eggstillion ad unit exists yet,
 
 ## Seasonal packs (2 Jan)
 Four packs at A$8.99, like Spudillion's: each is a farm theme, a hat, a costume, an accessory and a mythical pet (A$2.99 alone). The theme and pieces only come in the pack. A pack is on sale (AEST) from 14 days before its holiday until the end of the day after it, every year (`SEASON_PACKS` and `seasonWindow` in `js/data.js`); the Store shows it in Today and Costumes, with a countdown. Bought packs stay wearable all year. Keep the products active all year; the game decides what shows.
+
+## Free rewards added in January 2027 (nothing sold)
+- **Bakery orders** (Daily > Bakery orders): up to 3 optional deliveries, a new one every 2 hours. Rewards: 5 or 10 minutes of earnings, a 15 minute x2 boost, or 2 to 5 skill coins (10 coins a day at most from orders, then cash), and 5 Rosettes on the first 3 claims of a day. No Mysterious Pet Treats, no ads, no purchase prompts.
+- **Milestone farms** (10, 20 ... 100): 15 to 60 skill coins once (375 in all) and +1% egg value each (up to +10%), once per save; a New Generation does not pay them again.
+

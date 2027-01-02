@@ -165,3 +165,15 @@ For iPhone, see the test list at the end of `IOS.md` (it cannot be tested until 
 - [ ] Settings > Send feedback: the email body ends with a line "Farming story (minutes played): tut 1, upgrade 1, ...". Nothing is sent unless you press Send.
 - [ ] Switch to German and Japanese: all of the above is translated (the Welcome-back reasons, the goal reward line, the farm popups, Breeds, My stats).
 
+## Bakery orders, milestone farms and practice labels (retention roadmap P3 and P4, sw v56)
+- [ ] After the guided start, Daily shows two buttons: Daily and Bakery orders. The first order is already waiting (a few dozen eggs). Another arrives every 2 hours while there is a free place (3 at most); the button gets a red dot when an order is ready to claim, and a toast says "A Bakery order is ready!" (held while a panel is open, shown once).
+- [ ] Collect eggs: the bars of every waiting order fill. At the goal the row gets a green outline, "Ready! Claim it any time." and the Claim button lights up. Claim: cash (minutes of earnings), 2 to 5 skill coins or a 15 minute x2 boost, with a toast. Close the game for 3 hours: eggs made while away do not count, and orders that arrived meanwhile are waiting.
+- [ ] Leave an unfinished order for over 24 hours (or set the clock forward a day): it disappears and the board says "An order ran out of time. No problem, a new one will come." A finished order never runs out. Ignoring orders costs nothing.
+- [ ] Coin orders stop giving coins after 10 coins a day from orders (the order then pays 10 minutes of earnings and the toast says so). The first 3 claims of a day give 5 Rosettes each in the County Show; the 4th gives none.
+- [ ] On the Collective farm the board says "Orders wait for your own farm", the Claim buttons are grey and eggs there do not count.
+- [ ] Reset all progress clears the orders. Cloud save: install on a second phone, the newer orders win.
+- [ ] Buy farm 10: a "Milestone farm 10!" banner with confetti, the farm popup says "+15 coins and +1% egg value", and a gold trophy card follows. Me > Achievements has a "Milestone farms" list (10, 20 ... 100) with a tick for each earned one and the text "+1% egg value on your own farm" at the top.
+- [ ] New Generation after farm 100: the trophies and the bonus stay; reaching farm 10 again in generation 2 pays nothing again and shows the normal new farm popup. An older save that is already past farm 10 or 20 gets one popup "You had already reached 2 milestone farms" and the coins, once. Reset all progress clears the trophies and the bonus.
+- [ ] Ranks: under "You are ranked..." a line says "Practice rivals: computer farmers on your phone". Collective members and the member you visit carry a small "Practice" tag; your own row does not.
+- [ ] Switch to German and Japanese: everything above is translated and fits at 320 px wide.
+
