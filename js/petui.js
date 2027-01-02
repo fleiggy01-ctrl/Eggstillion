@@ -60,7 +60,8 @@ function upgradeRow(id, redraw) {
     return row;
   }
   const to = PET_RARITY[u.to].name;
-  row.appendChild(el('div', 'info', `<b>Mysterious Pet Treat</b><small>Lifts this pet to its next rarity for good.</small>${u.ok ? '' : '<small class="treathow">From the Show Pass</small>'}`));
+  const need = !u.maxed ? `<small class="treathow">Max every skill first: ${u.at} of ${u.of} at level ${PET_SKILL_MAX}.</small>` : u.ok ? '' : '<small class="treathow">From the Show Pass</small>';
+  row.appendChild(el('div', 'info', `<b>Mysterious Pet Treat</b><small>Lifts this pet to its next rarity for good.</small>${need}`));
   const b = el('button', 'buy', `Upgrade to ${to}<small>${treatsText(u.cost)}</small>`);
   b.classList.toggle('poor', !u.ok);
   b.disabled = !u.ok;
@@ -77,7 +78,7 @@ function upgradeRow(id, redraw) {
     ]);
   };
   row.appendChild(b);
-  if (!u.ok) {
+  if (u.maxed && !u.enough) {
     const more = el('button', 'linkbtn', 'Open the Show');
     more.type = 'button';
     more.onclick = () => { togglePets(false); showHooks.open(); };

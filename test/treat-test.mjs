@@ -16,6 +16,10 @@ const { G } = S;
 const aest = (y, m, d, h = 0) => RealDate.UTC(y, m - 1, d, h - 10);
 const fresh = (at = aest(2027, 1, 5, 12)) => { now = at; G.s = S.newState(); G.s.maxNow = 0; S.recalc(); S.ensureDaily(); S.showSync(at); return G.s; };
 const give = (n) => { G.s.treats.got += n; };
+// the owner's rule (2 Jan): a pet must be at its max level (every skill at level 10) before a Treat can lift its rarity.
+// Most tests here are about Treats, so up() maxes the pet's skills first; the rule itself is tested just below.
+const maxAll = (id) => { const r = S.petRecord(id); if (r) for (const k of S.petInfo(id).skills) { const add = Math.max(0, 10 - (r.sk[k] || 0)); r.sk[k] = (r.sk[k] || 0) + add; r.lvl += add; } };   // levels rise with the skills, so free points stay the same
+const up = (id) => { maxAll(id); return S.upgradePet(id); };
 const own = (id) => { G.s.owned[`pet:${id}`] = 1; };
 
 // ---------- the numbers ----------
@@ -89,26 +93,26 @@ assert.deepEqual(JSON.parse(JSON.stringify(D.PET_ORDER)), D.PET_ORDER, 'determin
 // ---------- upgrades ----------
 {
   fresh(); own('kitten'); own('dragon');
-  assert.equal(S.upgradePet('kitten'), false, 'no Treats');
-  assert.deepEqual(S.upgradeState('kitten'), { to: 'rare', cost: 2, have: 0, ok: false });
-  give(1); assert.equal(S.upgradePet('kitten'), false, '1 Treat is not enough'); assert.equal(G.s.treats.used, 0);
+  assert.equal(up('kitten'), false, 'no Treats');
+  { const u = S.upgradeState('kitten'); assert.deepEqual({ to: u.to, cost: u.cost, have: u.have, ok: u.ok }, { to: 'rare', cost: 2, have: 0, ok: false }); }
+  give(1); assert.equal(up('kitten'), false, '1 Treat is not enough'); assert.equal(G.s.treats.used, 0);
   give(1); assert.equal(S.upgradeState('kitten').ok, true);
-  assert.equal(S.upgradePet('kitten'), true);
+  assert.equal(up('kitten'), true);
   assert.equal(S.petInfo('kitten').rarity, 'rare'); assert.equal(G.s.pets.kitten.rarity, 'rare'); assert.equal(G.s.treats.used, 2); assert.equal(S.treatsLeft(), 0);
   assert.equal(S.petInfo('kitten').skills.length, 3, 'a new skill slot');
   const third = S.petInfo('kitten').skills[2];
   assert.equal(G.s.pets.kitten.sk[third], undefined, 'the new skill starts at level 0');
   give(5); assert.equal(S.upgradeState('kitten').cost, 5);
-  assert.equal(S.upgradePet('kitten'), true); assert.equal(S.petInfo('kitten').rarity, 'legendary'); assert.equal(S.petInfo('kitten').skills.length, 4);
+  assert.equal(up('kitten'), true); assert.equal(S.petInfo('kitten').rarity, 'legendary'); assert.equal(S.petInfo('kitten').skills.length, 4);
   assert.equal(D.petInfo('kitten').rarity, 'normal', 'the base table is not changed');
-  give(9); assert.equal(S.upgradePet('kitten'), false, '9 is not 10'); assert.equal(S.upgradeState('kitten').cost, 10);
-  give(1); assert.equal(S.upgradePet('kitten'), true); assert.equal(S.petInfo('kitten').rarity, 'mythical'); assert.equal(S.treatsLeft(), 0);
+  give(9); assert.equal(up('kitten'), false, '9 is not 10'); assert.equal(S.upgradeState('kitten').cost, 10);
+  give(1); assert.equal(up('kitten'), true); assert.equal(S.petInfo('kitten').rarity, 'mythical'); assert.equal(S.treatsLeft(), 0);
   give(50); assert.equal(S.upgradeState('kitten'), null, 'Mythical is the top');
-  assert.equal(S.upgradePet('kitten'), false); assert.equal(S.treatsLeft(), 50);
+  assert.equal(up('kitten'), false); assert.equal(S.treatsLeft(), 50);
   assert.equal(S.upgradeState('dragon'), null, 'Dragon starts at the top');
-  assert.equal(S.upgradePet('dragon'), false);
+  assert.equal(up('dragon'), false);
   // a pet you do not own cannot be upgraded
-  assert.equal(S.upgradePet('parrot'), false);
+  assert.equal(up('parrot'), false);
   // from a Treat-less state the totals add up: Normal to Mythical is 2 + 5 + 10 = 17
   assert.equal(D.TREAT_COST.rare + D.TREAT_COST.legendary + D.TREAT_COST.mythical, 17);
 }
@@ -120,8 +124,8 @@ assert.deepEqual(JSON.parse(JSON.stringify(D.PET_ORDER)), D.PET_ORDER, 'determin
   G.s.look.pet = 'dragon'; S.recalc();
   assert.equal(G.st.petOwn, 1.05); assert.ok(Math.abs(G.st.valueMult / v0 - 1.05 * (1 + G.st.pet.charm)) < 1e-9, 'own farm +5% (and the Charmer skill, 0 here)');
   G.s.look.pet = 'kitten'; S.recalc(); assert.equal(G.st.petOwn, 1, 'only while a Mythical pet is worn'); assert.equal(G.st.valueMult, v0);
-  give(17); S.upgradePet('kitten'); S.upgradePet('kitten'); S.upgradePet('kitten');
-  S.recalc(); assert.equal(G.st.petOwn, 1.05, 'an upgraded pet gives it too'); assert.ok(Math.abs(G.st.valueMult / v0 - 1.05) < 1e-9);
+  give(17); up('kitten'); up('kitten'); maxAll('kitten'); S.recalc(); const v1 = G.st.valueMult; up('kitten');
+  S.recalc(); assert.equal(G.st.petOwn, 1.05, 'an upgraded pet gives it too'); assert.ok(Math.abs(G.st.valueMult / v1 - 1.05) < 1e-9, 'Legendary to Mythical adds the +5%');
   G.s.look.pet = 'none'; S.recalc(); assert.equal(G.st.petOwn, 1);
   // the Mythical +5% applies to money earned, and to offline earnings, through valueMult
   G.s.coops[0].chickens = 5; G.s.look.pet = 'dragon'; S.recalc(); const rate = G.st.cashRate; G.s.look.pet = 'none'; S.recalc(); assert.ok(rate > G.st.cashRate * 1.049);
@@ -165,7 +169,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(D.PET_ORDER)), D.PET_ORDER, 'determin
   for (let k = 0; k < 12; k++) S.buyPetSkill('parrot', psk);
   assert.equal(G.s.pets.parrot.sk[psk], 10, 'a Rare pet has a level limit'); assert.equal(S.treatsLeft(), left);
   // a skill from a new slot can be learned after an upgrade
-  G.s.treats.got += 7; assert.ok(S.upgradePet('parrot')); assert.equal(S.petInfo('parrot').rarity, 'legendary');
+  G.s.treats.got += 7; assert.ok(up('parrot')); assert.equal(S.petInfo('parrot').rarity, 'legendary');
   const fourth = S.petInfo('parrot').skills[3]; assert.ok(S.buyPetSkill('parrot', fourth)); assert.equal(G.s.pets.parrot.sk[fourth], 1);
 }
 
@@ -239,7 +243,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(D.PET_ORDER)), D.PET_ORDER, 'determin
 
 // ---------- kept through Reset, Replant and New Generation ----------
 {
-  const setup = () => { fresh(); own('kitten'); own('dragon'); G.s.treats = { got: 30, used: 0 }; G.s.pets.kitten = { xp: 5, lvl: 3, sk: {}, name: 'Whiskers', renames: 0 }; give(0); S.upgradePet('kitten'); S.upgradePet('kitten'); G.s.treats.got += 10; };
+  const setup = () => { fresh(); own('kitten'); own('dragon'); G.s.treats = { got: 30, used: 0 }; G.s.pets.kitten = { xp: 5, lvl: 3, sk: {}, name: 'Whiskers', renames: 0 }; give(0); up('kitten'); up('kitten'); G.s.treats.got += 10; };
   const check = (msg) => { assert.equal(G.s.pets.kitten.rarity, 'legendary', `${msg}: rarity`); assert.equal(S.petInfo('kitten').rarity, 'legendary'); assert.equal(G.s.treats.got, 40, `${msg}: got`); assert.equal(G.s.treats.used, 7, `${msg}: used`); assert.equal(S.treatsLeft(), 33); };
   setup(); assert.equal(G.s.treats.used, 7);
   // Reset all progress
@@ -251,7 +255,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(D.PET_ORDER)), D.PET_ORDER, 'determin
   // New Generation
   setup(); G.s.farms = D.BUYABLE_FARMS; assert.ok(S.genReady()); assert.ok(S.startGeneration()); check('New Generation');
   // a mythical rarity upgrade and skill levels past 10 survive them too
-  setup(); S.upgradePet('kitten'); G.s.treats.got += 20; const sk = S.petInfo('kitten').skills[0]; G.s.pets.kitten.lvl = 30;
+  setup(); up('kitten'); G.s.treats.got += 20; const sk = S.petInfo('kitten').skills[0]; G.s.pets.kitten.lvl = 30;
   for (let k = 0; k < 12; k++) S.buyPetSkill('kitten', sk);
   const lv = G.s.pets.kitten.sk[sk], used = G.s.treats.used; assert.ok(lv > 10);
   S.save(); S.resetSave(); assert.equal(S.petInfo('kitten').rarity, 'mythical'); assert.equal(G.s.pets.kitten.sk[sk], lv); assert.equal(G.s.treats.used, used);
@@ -259,3 +263,19 @@ assert.deepEqual(JSON.parse(JSON.stringify(D.PET_ORDER)), D.PET_ORDER, 'determin
 }
 
 console.log('treat OK');
+
+// ---- a pet must be at its max level before a Treat upgrade ----
+{
+  G.s.owned['pet:puppy'] = 1;
+  const r = S.petRecord('puppy'); delete r.rarity; r.sk = { [S.petInfo('puppy').skills[0]]: 10 };
+  G.s.treats.got = G.s.treats.used + 20;
+  const before = S.treatsLeft();
+  const u = S.upgradeState('puppy');
+  assert.equal(u.maxed, false); assert.equal(u.at, 1); assert.equal(u.of, 2); assert.equal(u.ok, false, 'enough Treats but not maxed');
+  assert.equal(S.upgradePet('puppy'), false); assert.equal(S.treatsLeft(), before, 'no Treats used');
+  r.sk[S.petInfo('puppy').skills[1]] = 10;
+  assert.equal(S.upgradeState('puppy').ok, true); assert.equal(S.upgradePet('puppy'), true, 'maxed: upgrades');
+  assert.equal(S.upgradeState('puppy').maxed, false, 'the new skill starts at 0');
+  assert.equal(S.upgradePet('puppy'), false, 'not again until it is maxed too');
+  console.log('treat max-level rule OK');
+}

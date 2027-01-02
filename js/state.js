@@ -579,12 +579,20 @@ export function buyPetSkill(id, skill) {
 }
 // ---------- Mysterious Pet Treats (a Show Pass reward) ----------
 export const treatsLeft = () => Math.max(0, (G.s.treats ? G.s.treats.got - G.s.treats.used : 0));
-// What upgrading this pet costs: { to, cost, have, ok } or null at the top rarity
+// A pet is at its max level when every skill it has is at PET_SKILL_MAX. Only then can a Treat lift its rarity
+// (the owner's rule, 2 Jan).
+export function petMaxed(id) {
+  const info = petInfo(id), sk = peekPet(id).sk || {};
+  if (!info) return { at: 0, of: 0, done: false };
+  const at = info.skills.filter((k) => (sk[k] || 0) >= PET_SKILL_MAX).length;
+  return { at, of: info.skills.length, done: info.skills.length > 0 && at === info.skills.length };
+}
+// What upgrading this pet costs: { to, cost, have, enough, maxed, ok } or null at the top rarity
 export function upgradeState(id) {
   const info = petInfo(id), to = info && nextRarity(info.rarity);
   if (!to) return null;
-  const cost = TREAT_COST[to];
-  return { to, cost, have: treatsLeft(), ok: treatsLeft() >= cost };
+  const cost = TREAT_COST[to], m = petMaxed(id), enough = treatsLeft() >= cost;
+  return { to, cost, have: treatsLeft(), enough, maxed: m.done, at: m.at, of: m.of, ok: enough && m.done };
 }
 // Lifts an owned pet to its next rarity for good. The new skills start at level 0 (in the pet's fixed order, data.js PET_ORDER).
 export function upgradePet(id) {
