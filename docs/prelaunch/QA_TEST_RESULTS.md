@@ -8,7 +8,7 @@ Raw output and scripts are in `docs/prelaunch/evidence/` (`tests-after.txt` is t
 |---|---|---|
 | chorus, cloud, collective, egg, generation, names, orders, pets, review, roadmap, show, treat (12 files) | PASSED | PASSED |
 | `release-guard-test.mjs` (new) | n/a | PASSED |
-| `save-test.mjs` (new) | n/a | PASSED (fails on baseline `js/`, 1 of several cases shown in evidence/defects-before-fix.txt) |
+| `save-test.mjs` (new) | n/a | PASSED (fails on baseline `js/`: first failing case in evidence/defects-before-fix.txt) |
 | `purchase-test.mjs` (new) | n/a | PASSED (fails on baseline) |
 | `lifecycle-test.mjs` (new) | n/a | PASSED |
 | `node test/sim.mjs 5` | PASSED ("rules OK") | PASSED |
@@ -16,7 +16,7 @@ Raw output and scripts are in `docs/prelaunch/evidence/` (`tests-after.txt` is t
 | `node tools/build.mjs` | PASSED (dist 1,730,516 bytes) | PASSED (1,734,753 bytes) |
 | `tools/check-lang.mjs` for de es pt id ru hi ja ko zh | OK, 1551 keys each | OK, 1551 keys each |
 
-Test counts: 16 `*-test.mjs` files, all passed, 0 failed. (The existing files hold many assertions each; the new ones hold about 150.)
+Test counts: 16 `*-test.mjs` files, all passed, 0 failed.
 Other simulators run for the record (S): `egg-sim`, `fox-sim`, `chorus-sim` at 60 and `collective-sim` ran without error; their printed "casual score" lines are design notes from the existing tools, not failures.
 
 Commands:
