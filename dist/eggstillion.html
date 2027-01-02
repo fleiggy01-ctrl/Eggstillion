@@ -16287,6 +16287,11 @@ function buySkill(id) {
 
 // ---------- achievements ----------
 const statValue = (stat) => (stat === 'skills' ? skillLevels() : stat === 'farms' ? mainFarms() : stat === 'gen' ? G.s.gen : G.s[stat] || 0);
+// How far along an achievement is, 0..1. The generation counter starts at 1, so "Reach generation 2" starts at 0, not halfway.
+const achProgress = (a) => {
+  const v = a.stat === 'gen' ? Math.max(0, statValue('gen') - 1) / Math.max(1, a.goal - 1) : statValue(a.stat) / a.goal;
+  return Math.max(0, Math.min(1, v));
+};
 function checkAchievements() {
   const s = G.s, fresh = [];
   for (const a of ACHIEVEMENTS) {
@@ -16855,6 +16860,27 @@ function boostShare(from, to, boosts) {
   for (let k = 0; k + 1 < cuts.length; k++) sum += (cuts[k + 1] - cuts[k]) * boosts.reduce((m, [u, x]) => (u > cuts[k] ? m * x : m), 1);
   return sum / (to - from);
 }
+// The Auto Hatchery while you are away: it hatches every hatch time (counted in away time), fills the coop it is on, then moves
+// to the next coop with room, exactly as tick() does. Returns each coop's chicken-seconds over the away time (what its hens
+// lay from) and leaves the coops with the chickens hatched. Twins are an average (carried over), and breed finds, dailies
+// and the farmhouse crow do not happen away: hatched counts, nothing else.
+function awayHatch(teff) {
+  const s = G.s, st = G.st, cs = s.coops.map(() => 0);
+  const per = Math.max(1, st.batch + st.twin), gap = Math.max(0.25, st.hatchTime * st.autoMul);
+  let t = 0, carry = 0;
+  while (t < teff) {
+    if (coopFull(s.sel)) { const nx = nextOpenCoop(s.sel); if (nx < 0) break; s.sel = nx; }   // full: on to the next coop with room (every coop full: done)
+    carry += per;
+    const c = s.coops[s.sel], n = Math.min(Math.floor(carry), st.coop[s.sel].cap - c.chickens);
+    carry -= Math.floor(carry);
+    c.chickens += n; s.hatched += n;
+    const step = Math.min(gap, teff - t);
+    s.coops.forEach((k, i) => { if (k.own) cs[i] += k.chickens * step; });
+    t += step;
+  }
+  s.coops.forEach((k, i) => { if (k.own) cs[i] += k.chickens * (teff - t); });   // nothing left to hatch: the rest of the time
+  return cs;
+}
 // Hens keep laying while you are away. With the Egg Collector the cash comes in at half rate; without it,
 // eggs wait in the nests until they are full. Timed boosts only count for the part of the time away
 // they were still running, and the time away is paid once (lastSeen moves on).
@@ -16873,11 +16899,15 @@ function applyOffline(now = Date.now(), since = null) {
   const valueShare = boostShare(from, to, [[keep[0] || 0, BOOST.mult], [keep[1] || 0, COIN_BOOSTS[0].mult]]);
   const laying = onCoFarm() ? boostShare(from, to, [[keep[2] || 0, CO_BOOSTS[0].mult]]) : 1;
   let eggs = 0, cash = 0;
-  if (elapsed >= 60 && G.st.cashRate > 0) {
+  if (elapsed >= 60 && (G.st.cashRate > 0 || G.st.autoHatch)) {
+    // time away counts at the away rate (Pro Farmer: double). The Auto Hatchery keeps filling coops for that long, so
+    // each coop lays for chicken-seconds that grow as it hatches; without it the hens in the coops now are all there is.
+    const teff = elapsed * G.st.offlineEff * (ownsPro() ? PRO.awayMult : 1);
+    const chickSec = G.st.autoHatch ? awayHatch(teff) : s.coops.map((c) => (c.own ? c.chickens * teff : 0));
     s.coops.forEach((c, i) => {
       const q = G.st.coop[i];
-      if (!c.own || q.eggRate <= 0) return;
-      const made = q.eggRate * laying * elapsed * G.st.offlineEff * (ownsPro() ? PRO.awayMult : 1);   // Pro Farmer: time away counts double
+      if (!c.own || !(chickSec[i] > 0)) return;
+      const made = chickSec[i] / q.interval * laying;
       if (G.st.autoCollect) { eggs += made; cash += made * q.value * valueShare; s.total += made; if (onCoFarm()) s.co.eggs += made; }
       else { const add = Math.min(q.eggCap - c.eggs, made); if (add > 0) { c.eggs += add; eggs += add; } }
     });
@@ -17119,7 +17149,7 @@ function resetSave() {
   sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newTreats,newShow,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,genPerk,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoinsLeft,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,genReady,nextGenFeathers,nextGenMult,grantGenRewards,startGeneration,genPerkState,buyGenPerk,skillState,buySkill,statValue,checkAchievements,owns,legendProgress,legendEarned,keepPets,petInfo,petRecord,petLevel,bestPetLevel,petPoints,isMythical,wornPet,petFx,buyPetSkill,treatsLeft,petMaxed,upgradeState,upgradePet,namePet,petShownName,petGamesLeft,xpForResult,petBest,awardPetXp,customName,setName,treatsSpent,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,passKey,ownsPass,creditShowPass,showTier,showPoints,showTask,showSync,showLeft,showClaim,showClaimable,showClaimAll,takeShowSummary,breedsOn,breedOwned,breedsOwned,breedFx,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newTreats,newShow,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,genPerk,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoinsLeft,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,genReady,nextGenFeathers,nextGenMult,grantGenRewards,startGeneration,genPerkState,buyGenPerk,skillState,buySkill,statValue,achProgress,checkAchievements,owns,legendProgress,legendEarned,keepPets,petInfo,petRecord,petLevel,bestPetLevel,petPoints,isMythical,wornPet,petFx,buyPetSkill,treatsLeft,petMaxed,upgradeState,upgradePet,namePet,petShownName,petGamesLeft,xpForResult,petBest,awardPetXp,customName,setName,treatsSpent,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,passKey,ownsPass,creditShowPass,showTier,showPoints,showTask,showSync,showLeft,showClaim,showClaimable,showClaimAll,takeShowSummary,breedsOn,breedOwned,breedsOwned,breedFx,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
 })();
 const M_collective = (() => {
 // Collectives: 4 to 6 players share a weekly egg goal. Each plays a Collective farm that starts at level 1
@@ -18441,10 +18471,15 @@ function skip() { G.s.tut = 99; save(); if (el) el.remove(); el = null; }
 
 // openTab: the tab whose panel is open (or null). Call a few times a second.
 function tickTutorial(openTab) {
-  if (!tutorialActive()) { if (el) { el.remove(); el = null; } return; }
+  if (!tutorialActive()) {
+    if (G.s.tut < 99) { G.s.tut = 99; save(); }   // finished by playing (or saved that way by an older build): 99 is what the rest of the game checks
+    if (el) { el.remove(); el = null; }
+    return;
+  }
   const step = STEPS[G.s.tut];
   if (step.done(G.s, openTab)) {
     G.s.tut++;
+    if (!tutorialActive()) G.s.tut = 99;
     save();
     if (!tutorialActive()) { if (el) el.remove(); el = null; if (finished) finished(); return; }
     return tickTutorial(openTab);
@@ -19690,7 +19725,7 @@ const M_ui = (() => {
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, SEASON_PACKS, seasonOnSale, seasonWindow, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, GEN, GEN_PERKS, GEN_ITEMS, GEN_LOOKS, genMult, genFeathers, farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS: REWARDS, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex, coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro, genReady, startGeneration, genPerk, genPerkState, buyGenPerk, nextGenFeathers, } = M_state;
+const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, achProgress, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex, coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro, genReady, startGeneration, genPerk, genPerkState, buyGenPerk, nextGenFeathers, } = M_state;
 
 const { fmt, fmtTime, setNumberStyle } = M_util;
 
@@ -21392,7 +21427,7 @@ function nextGoal() {
   let best = null;
   for (const a of ACHIEVEMENTS) {
     if (G.s.ach[a.id]) continue;
-    const v = Math.min(a.goal, statValue(a.stat)), f = v / a.goal;
+    const v = Math.min(a.goal, statValue(a.stat)), f = achProgress(a);
     if (!best || f > best.f) best = { a, v, f };
   }
   return best;
@@ -21423,7 +21458,7 @@ function panelAchievements() {
     rows.push(() => {
       const v = Math.min(a.goal, statValue(a.stat)), done = !!G.s.ach[a.id];
       row.classList.toggle('done', done);
-      row.querySelector('i').style.width = (v / a.goal) * 100 + '%';
+      row.querySelector('i').style.width = achProgress(a) * 100 + '%';
       row.querySelector('em').textContent = `${fmt(Math.floor(v))} / ${fmt(a.goal)}`;
       tag.innerHTML = done ? `${ico('check')} Done` : '';
     });
