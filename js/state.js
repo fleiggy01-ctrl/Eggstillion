@@ -4,7 +4,7 @@ import {
   coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost,
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_RANKS, TREAT_COST, nextRarity, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo as basePetInfo, petXpFor, MINI, MINIS, MINI_IDS, LEGEND_PETS,
-  GEN, GEN_FX, GEN_PERKS, GEN_LOOKS, GEN_THEME, genMult, genFeathers, genPerkCost, isGenKey,
+  JOURNEY_STEPS, GEN, GEN_FX, GEN_HEIRLOOM, GEN_FARMHANDS, REBUILD, AWAY, GEN_PERKS, GEN_LOOKS, GEN_THEME, genMult, genFeathers, genPerkCost, isGenKey,
   SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS,
 } from './data.js';
 import { checkName } from './namecheck.js';
@@ -17,6 +17,10 @@ const blankCoop = (own = false) => ({ own, chickens: 0, eggs: 0, acc: 0, cap: 0,
 const freshCoops = () => Array.from({ length: MAX_COOPS }, (_, i) => blankCoop(i === 0));
 
 export const newTreats = () => ({ got: 0, used: 0 });
+// The farming story (P1-5): at = { step id: seconds of play when it first happened (-1: before the game kept this log) }, returns = times the
+// player came back after more than 5 minutes away, offline = of those, how many had eggs or cash waiting. Stays on this phone: the only way it
+// leaves is the text of an email the player sends with Settings > Send feedback.
+export const newJourney = () => ({ at: {}, returns: 0, offline: 0 });
 export const newShow = () => ({ season: 0, points: 0, claimedFree: [], claimedPaid: [], week: 0, tasks: [], playDay: '', playPts: 0, playAcc: 0, pending: null });
 export function newState() {
   return {
@@ -74,6 +78,7 @@ export function newState() {
     breeds: {},               // Heritage Breeds found: { silkie: 2 } (times found; 1 means owned)
     breedClock: { day: 0, sec: 0 },   // seconds of play counted towards the hourly share today
     breedMeter: 0,            // the hourly share of the next find (1 = a breed hatches with the next chicken)
+    journey: newJourney(),    // Me > My stats > Your farming story: play time at each first, and how often the player came back (this phone only)
   };
 }
 
@@ -296,14 +301,15 @@ export function tick(dt) {
     if (G.collectT >= G.st.collectEvery) { G.collectT = 0; collectAll(); }
   }
   G.achT += dt;
-  if (G.achT >= 1) { G.achT = 0; checkAchievements(); showSync(); }
+  if (G.achT >= 1) { G.achT = 0; checkAchievements(); showSync(); journeyNote(); }
   showPlay(dt);
-  if (s.farms >= BREEDS.startFarms && !onCoFarm()) {   // the hourly share of finds, for up to dayCapHours of play a day
+  const share = breedShare();
+  if (share > 0) {   // the hourly share of finds, for up to dayCapHours of play a day
     const day = Math.floor(seenNow() / 86400e3);
     if (s.breedClock.day !== day) s.breedClock = { day, sec: 0 };
     const use = Math.min(dt, Math.max(0, BREEDS.dayCapHours * 3600 - s.breedClock.sec));
     s.breedClock.sec += use;
-    s.breedMeter = Math.min(3, (s.breedMeter || 0) + (use / 3600) * BREEDS.perHour);
+    s.breedMeter = Math.min(3, (s.breedMeter || 0) + (use / 3600) * share);
   }
   if (G.st.autoHatch) autoAdvance();
   if (G.st.autoHatch && G.hatchCd <= 0) hatch(false);
@@ -410,31 +416,42 @@ export function buyFarm() {
     return true;
   }
   const gain = farmCoinsAt(s.farms) * (eventNow() && eventNow().id === 'farms' ? 2 : 1);
+  const from = { coops: ownedCount(), hu: s.hu };   // the farm being left: its automation and coops can come along
   s.farms++;
   s.bestFarms = Math.max(s.bestFarms || 0, s.farms);   // the Dragon stays earned after Reset all progress
   s.coins += gain;
   fillJar(gain);
-  startHomeFarm();
+  startHomeFarm(from);
   recalc();
   const rewards = grantFarmRewards();
   // later generations: the look is already owned, so every few farms pay a Golden Feather instead
+  if (s.farms === BREEDS.starterFarms && !breedsOwned().length) s.breedMeter = Math.max(s.breedMeter || 0, 1);   // farm 12: the next hatch brings the first starter breed
   const feathers = s.gen > 1 && s.farms % GEN.repeatEvery === 0 ? GEN.repeatFeathers : 0;
   s.feathers += feathers;
-  emit('newfarm', { farms: s.farms, coins: gain, feathers, reward: rewards[rewards.length - 1] || null });
+  emit('newfarm', { farms: s.farms, coins: gain, feathers, reward: rewards[rewards.length - 1] || null, coops: ownedCount(), auto: ['autohatch', 'autocollect'].filter((k) => s.hu[k] > 0) });
   return true;
 }
-// A fresh home farm (a new farm or a new generation): starting cash, one coop plus the Farmhands, and the Heirloom Hatchery's automation.
-function startHomeFarm() {
-  const s = G.s, extra = genPerk('coops');
+// What a new farm starts with (the player's own farm): the coops built for them from farm 15 (the last farm's coops minus the first, up to
+// REBUILD.maxExtra more) and the automation that stays. `from` is the farm being left: { coops: built coops, hu }. Nothing carries over
+// after a New Generation (from = null).
+export function farmStart(from, farms) {
+  const built = from && farms + 1 >= REBUILD.fromFarm ? Math.max(0, Math.min(REBUILD.maxExtra, MAX_COOPS - 1, from.coops - 1)) : 0;
+  const auto = from ? ['autohatch', 'autocollect'].filter((k) => (from.hu[k] || 0) > 0) : [];
+  return { coops: 1 + built, auto };
+}
+// A fresh home farm (a new farm or a new generation): starting cash, the coops it starts with (with the Farmhands levels) and the
+// automation that comes along, and the Heirloom Hatchery's farmhouse levels.
+function startHomeFarm(from = null) {
+  const s = G.s, start = farmStart(from, s.farms), fh = genPerk('coops') * GEN_FARMHANDS.perLevel;
   s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
   s.coops = freshCoops();
-  for (let i = 1; i <= extra && i < MAX_COOPS; i++) s.coops[i].own = true;
-  s.coops.forEach((c) => { if (c.own) techStart(c); });
-  s.maxCoops = Math.max(s.maxCoops || 1, 1 + extra);
+  for (let i = 1; i < start.coops; i++) s.coops[i].own = true;
+  s.coops.forEach((c) => { if (c.own) { c.cap = Math.min(COOP_UPG[0].max, fh); c.speed = Math.min(COOP_UPG[1].max, fh); techStart(c); } });
+  s.maxCoops = Math.max(s.maxCoops || 1, start.coops);
   s.hu = {};
-  const h = genPerk('hatchery');
-  if (h >= 1) s.hu.autohatch = 1;
-  if (h >= 2) s.hu.autocollect = 1;
+  for (const k of start.auto) s.hu[k] = 1;
+  const h = genPerk('hatchery') * GEN_HEIRLOOM.perLevel;
+  if (h) for (const id of GEN_HEIRLOOM.ids) s.hu[id] = Math.min(HOUSE_UPG.find((u) => u.id === id).max, h);
   s.sel = 0;
   G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
 }
@@ -498,6 +515,39 @@ export function buySkill(id) {
   recalc();
   checkAchievements();
   return true;
+}
+
+// ---------- the farming story (P1-5) ----------
+// What the player has done so far, worked out from the save, so no game rule needs a hook. Each step is recorded once.
+function journeyDone(id) {
+  const s = G.s, home = onCoFarm() ? s.co.other : s;   // the player's own farm, also while on the Collective farm
+  switch (id) {
+    case 'tut': return s.tut >= 99;
+    case 'upgrade': return s.upgrades >= 1;
+    case 'auto': return (home.hu.autohatch || 0) > 0 || (home.hu.autocollect || 0) > 0;
+    case 'pet': return PET_IDS.some((p) => owns('pet', p));
+    case 'farm2': return mainFarms() >= 1;
+    case 'farm5': return mainFarms() >= 4;
+    case 'gen': return s.gen >= 2;
+    case 'mini': return Object.keys(s.petBest || {}).length > 0;
+    case 'season': return (s.show.claimedFree || []).length + (s.show.claimedPaid || []).length > 0;
+    default: return false;
+  }
+}
+// Called once a second. mark: the seconds to record (-1 for a step done before the log existed).
+export function journeyNote(mark = Math.round(G.s.playTime || 0)) {
+  const j = G.s.journey;
+  for (const st of JOURNEY_STEPS) if (!(st.id in j.at) && journeyDone(st.id)) j.at[st.id] = mark;
+}
+function noteReturn(back, earned) {
+  const j = G.s.journey;
+  if (back) j.returns++;
+  if (earned) j.offline++;
+}
+// The one-line summary for the feedback email: minutes of play at each step ("-" not yet, "?" before the log), then the counts
+export function journeyLine() {
+  const j = G.s.journey, m = (v) => (v === undefined ? '-' : v < 0 ? '?' : String(Math.max(0, Math.round(v / 60))));
+  return `Farming story (minutes played): ${JOURNEY_STEPS.map((st) => `${st.id} ${m(j.at[st.id])}`).join(', ')}; returns ${j.returns}, offline claims ${j.offline}`;
 }
 
 // ---------- achievements ----------
@@ -1025,6 +1075,11 @@ export function takeShowSummary() { const p = G.s.show.pending; G.s.show.pending
 
 // ---------- Heritage Breeds ----------
 export const breedsOn = () => !onCoFarm() && G.s.farms >= BREEDS.startFarms;
+// the starter set: its 4 breeds, found from farm 12 until the player has them all (or from farm 30 with the rest)
+export const STARTER_IDS = () => BREED_SET_IDS[BREEDS.starterSet];
+export const starterOn = () => !onCoFarm() && G.s.farms >= BREEDS.starterFarms && G.s.farms < BREEDS.startFarms && STARTER_IDS().some((id) => !breedOwned(id));
+// finds an hour of play right now: the full rate from farm 30, the starter rate from farm 12 while starter breeds are missing, else none
+const breedShare = () => (breedsOn() ? BREEDS.perHour : starterOn() ? BREEDS.starterPerHour : 0);
 export const breedOwned = (id) => ((G.s.breeds || {})[id] || 0) > 0;
 export const breedsOwned = () => BREED_IDS.filter(breedOwned);
 export function breedFx(breeds) {
@@ -1036,6 +1091,7 @@ export function breedFx(breeds) {
   });
   return out;
 }
+const pickStarter = () => { const left = STARTER_IDS().filter((id) => !breedOwned(id)); return left.length ? left[Math.floor(Math.random() * left.length)] : null; };
 const BREED_W = BREED_IDS.map((id) => BREEDS.sets[BREED_TABLE[id].set].w);
 function pickBreed() {
   const fresh = BREED_IDS.filter((id) => !breedOwned(id));
@@ -1048,14 +1104,17 @@ function pickBreed() {
 // Each chicken hatched on the player's own farm (from farm 30) has a small chance to be a rare breed. A breed found again
 // turns into skill coins.
 function rollBreeds(n) {
-  if (!breedsOn() || !(n > 0)) return [];
-  const e = n * BREEDS.chance;
+  const full = breedsOn();
+  if ((!full && !starterOn()) || !(n > 0)) return [];
+  const e = full ? n * BREEDS.chance : 0;   // (before farm 30 only the hourly share finds a starter breed)
   let f = Math.floor(e);
   if (Math.random() < e - f) f++;
   if (G.s.breedMeter >= 1) { G.s.breedMeter -= 1; f++; }   // the hourly share: the next hatch brings it
   const out = [];
   for (let k = 0; k < f; k++) {
-    const id = pickBreed(), dup = breedOwned(id), coins = dup ? BREEDS.dupCoins : 0;
+    const id = full ? pickBreed() : pickStarter();
+    if (!id) break;   // every starter breed is found
+    const dup = breedOwned(id), coins = dup ? BREEDS.dupCoins : 0;
     G.s.breeds[id] = (G.s.breeds[id] || 0) + 1;
     if (coins) { G.s.coins += coins; fillJar(coins); }
     out.push({ id, dup, coins });
@@ -1100,12 +1159,17 @@ function awayHatch(teff) {
 // eggs wait in the nests until they are full. Timed boosts only count for the part of the time away
 // they were still running, and the time away is paid once (lastSeen moves on).
 // since: when the time away started (the Collective swap passes the other farm's own time).
+// The latest time the save had seen when it was loaded: load() itself moves the phone clock record on (showSync, today()), so the
+// first payout after opening the game must start from what the save held, not from now (before Jan 2027 a cold start paid nothing).
+let seenAtLoad = null;   // { s: the save it was read from, t }
 export function applyOffline(now = Date.now(), since = null) {
-  const s = G.s, from = since !== null ? since : Math.max(Number(s.lastSeen) || now, s.maxNow || 0);
+  const s = G.s, from = since !== null ? since : Math.max(Number(s.lastSeen) || now, seenAtLoad && seenAtLoad.s === s ? seenAtLoad.t : s.maxNow || 0);
+  if (since === null) seenAtLoad = null;
   s.lastSeen = now;
   // on the Collective farm, time away only counts until farming ends on Saturday night
   const coEnd = onCoFarm() ? farmEnd(s.co.week) : Infinity;
-  const elapsed = Math.max(0, Math.min((Math.min(now, coEnd) - from) / 1000, G.st.awayCap || OFFLINE_CAP_SEC));
+  const away = Math.max(0, (Math.min(now, coEnd) - from) / 1000);   // the real time away; elapsed is what gets paid (capped)
+  const elapsed = Math.max(0, Math.min(away, G.st.awayCap || OFFLINE_CAP_SEC));
   // the farm at its normal rates: the multipliers in G.st may belong to boosts that ended while away
   const keep = [s.boostUntil, s.rushUntil, s.co && s.co.frenzyUntil];
   s.boostUntil = 0; s.rushUntil = 0; if (s.co) s.co.frenzyUntil = 0;
@@ -1130,8 +1194,13 @@ export function applyOffline(now = Date.now(), since = null) {
   s.boostUntil = keep[0]; s.rushUntil = keep[1]; if (s.co) s.co.frenzyUntil = keep[2];
   recalc();
   s.cash += cash;
-  if (eggs < 1) return null;
-  return { elapsed, eggs, cash, collected: G.st.autoCollect };
+  // a real return (the game opened again, not a Collective swap): the Welcome-back popup always shows after more than 5 minutes away,
+  // and when nothing was earned it says why (nests already full, or no hens) so the player has one next step
+  const back = since === null && away > AWAY.popupMin;
+  if (since === null && (back || eggs >= 1)) noteReturn(back, eggs >= 1);
+  if (eggs < 1 && !back) return null;
+  const reason = eggs >= 1 ? null : elapsed < 60 ? 'none' : totalChickens() > 0 ? 'full' : 'empty';   // full: the nests were full and there is no Egg Collector; empty: no hens at work
+  return { elapsed, away, eggs, cash, collected: G.st.autoCollect, reason };
 }
 
 // ---------- save / load ----------
@@ -1199,6 +1268,7 @@ export function load() {
   try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
   const base = newState();
   G.s = base;
+  let legacy = false;   // a save from before the farming story existed: what it has already done has no time
   if (raw) {
     let p = asSave(raw);
     if (!p) {
@@ -1210,6 +1280,7 @@ export function load() {
     }
     if (p) {
       if (p.tut === undefined && Number(p.hatched) > 0) p.tut = 99; // existing players skip the guided start
+      legacy = p.journey === undefined;
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
       G.s.coops = base.coops.map((b, i) => ({ ...b, ...(p.coops && p.coops[i]) }));
       if (!G.s.coops[0].own) G.s.coops[0].own = true;
@@ -1217,6 +1288,7 @@ export function load() {
     }
   }
   sanitizeNumbers();
+  seenAtLoad = raw ? { s: G.s, t: Math.max(G.s.lastSeen || 0, G.s.maxNow || 0) } : null;   // (see applyOffline) taken before anything reads the clock
   sanitizeCo();
   sanitizeShow();
   for (const k of purchasedKeys(G.s.purchases)) G.s.owned[k] = 1;   // heal: a bought bundle always has all its pieces
@@ -1234,7 +1306,15 @@ export function load() {
   // against the real sizes only now (checking earlier cut the extra chickens and eggs on every start).
   G.s.coops.forEach((c, i) => { const q = G.st.coop[i]; c.chickens = Math.min(c.chickens, q.cap); c.eggs = Math.min(c.eggs, q.eggCap); });
   G.alerted = coopFull(G.s.sel) ? G.s.sel : -1;
+  sanitizeJourney(legacy);
   return !!raw;
+}
+function sanitizeJourney(legacy) {
+  const s = G.s, j = s.journey && typeof s.journey === 'object' ? s.journey : {}, n = (v) => Math.floor(Math.min(1e9, Math.max(0, Number.isFinite(+v) ? +v : 0)));
+  const at = {};
+  for (const st of JOURNEY_STEPS) { const v = j.at && j.at[st.id]; if (typeof v === 'number' && isFinite(v)) at[st.id] = v < 0 ? -1 : Math.min(1e9, Math.round(v)); }
+  s.journey = { at, returns: n(j.returns), offline: n(j.offline) };
+  if (legacy) journeyNote(-1);
 }
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
@@ -1344,7 +1424,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide', 'show'];   // (Heritage Breeds are farm progress: Reset clears them)
+export const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide', 'show', 'journey'];   // (the farming story is the player's, not the farm's; Heritage Breeds are farm progress: Reset clears them)
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

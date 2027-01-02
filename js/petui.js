@@ -111,7 +111,7 @@ function panelPets() {
       meta.appendChild(el('small', 'treatline', `${ico('treat')} Treats: ${treatsLeft()}`));
       card.appendChild(meta);
     } else {
-      card.appendChild(el('div', 'note', 'No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and mythical pets are in the Store.'));
+      card.appendChild(el('div', 'note', 'No pet yet. Collect 500 eggs to get the kitten. The puppy comes with an achievement, and rare and mythical pets are in the Store.'));
     }
     root.appendChild(card);
     if (id) root.appendChild(upgradeRow(id, draw));

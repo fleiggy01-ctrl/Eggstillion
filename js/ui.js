@@ -1,6 +1,6 @@
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
 import {
-  MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, SEASON_PACKS, seasonOnSale, seasonWindow, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, GEN, GEN_PERKS, GEN_ITEMS, GEN_LOOKS, genMult, genFeathers,
+  MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, SEASON_PACKS, seasonOnSale, seasonWindow, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, GEN, GEN_PERKS, GEN_HEIRLOOM, GEN_FARMHANDS, REBUILD, FIRST_GOALS, JOURNEY_STEPS, GEN_ITEMS, GEN_LOOKS, genMult, genFeathers,
   farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS as REWARDS,
 } from './data.js';
 import {
@@ -10,7 +10,7 @@ import {
   autosaves, exportCode, readCode, replaceSave, saveSummary, recalc,
   boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex,
   coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro,
-  genReady, startGeneration, genPerk, genPerkState, buyGenPerk, nextGenFeathers,
+  genReady, startGeneration, genPerk, genPerkState, buyGenPerk, nextGenFeathers, farmStart, journeyLine,
 } from './state.js';
 import { fmt, fmtTime, setNumberStyle } from './util.js';
 import { drawRooster, drawHouse, drawCoop, drawPetAt, drawHen, ico } from './sprites.js';
@@ -24,7 +24,7 @@ import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js';
 import { notifyAvailable, askPermission, cancelReminders } from './notify.js';
 import { deleteAccount, frenzyLeft } from './collective.js';
 import { onCoFarm, mainFarms } from './state.js';
-import { CO, LEGEND_PETS, treatsPerSeason, SHOW, SHOW_ITEMS, seasonOf, showSetOf, BREEDS, BREED_IDS, BREED_SET_IDS, BREED_TABLE, breedInfo } from './data.js';
+import { PET_IDS, CO, LEGEND_PETS, treatsPerSeason, SHOW, SHOW_ITEMS, seasonOf, showSetOf, BREEDS, BREED_IDS, BREED_SET_IDS, BREED_TABLE, breedInfo } from './data.js';
 import { ownsPass, breedOwned, breedsOwned, breedsOn } from './state.js';
 import { setName } from './state.js';
 import { NAME_MAX, NAME_WHY } from './namecheck.js';
@@ -435,7 +435,8 @@ export function updateHud() {
       // nothing urgent: show the nearest achievement to work towards
       a.className = 'goal';
       // separate pieces, so the achievement's own (already translated) text is reused
-      txt.innerHTML = `Next goal: <span>${achText(goal.a)}</span> (${fmt(Math.floor(goal.v))}/${fmt(goal.a.goal)})`;
+      txt.innerHTML = `Next goal: <span>${achText(goal.a)}</span> (${fmt(Math.floor(goal.v))}/${fmt(goal.a.goal)})`
+        + (goal.a.reward.slot === 'pet' && !PET_IDS.some((p) => owns('pet', p)) ? '<div class="reward">Reward: your first pet!</div>' : '');   // a reward preview for the first pet
       if (tutDone) {
         const b = el('button', '', 'Goals');
         b.onclick = () => openTab('me', { view: 'ach' });
@@ -656,7 +657,9 @@ function panelFarms() {
     const n = G.s.farms + j;
     if (j > 0) { toast('Buy the farm before this one first.'); return; }
     if (!canBuyFarm()) { toast('You need more cash for a new farm.'); return; }
-    confirmBox(`<h3>Buy ${farmName(n + 1)}?</h3><p>You start over on a fresh farm with one coop. Your skills, coins, cosmetics and daily streak stay.</p>` +
+    const keep = farmStart({ coops: ownedCount(), hu: G.s.hu }, n + 1);   // what comes along to the new farm
+    confirmBox(`<h3>Buy ${farmName(n + 1)}?</h3><p>You start over on a fresh farm with ${keep.coops > 1 ? `${keep.coops} coops already built` : 'one coop'}. Your skills, coins, cosmetics and daily streak stay.</p>` +
+      (keep.auto.length ? `<p>${keep.auto.length > 1 ? 'Your Auto Hatchery and Egg Collector come with you.' : `Your ${keep.auto[0] === 'autohatch' ? 'Auto Hatchery' : 'Egg Collector'} comes with you.`}</p>` : '') +
       `<p>Eggs will pay <b>x${(1 + FARM_BONUS).toFixed(2)}</b> more for each farm you own, you get ${ico('coin')} <b>${farmCoinsAt(n)}</b>, and you unlock <b>${itemOf(FARM_REWARDS[n].slot, FARM_REWARDS[n].id).name}</b>.</p>`,
       `Buy for ${ico('cash')} ${fmt(farmCostAt(n))}`, () => { buyFarm(); closeSheet(); });
   };
@@ -689,7 +692,7 @@ function panelFarms() {
     const first = list.querySelector('button[data-j="0"]');
     if (first) afford(first, G.s.cash, nextFarmCost(), allFarmsOwned());
     list.querySelectorAll('button:not([data-j="0"])').forEach((b) => b.classList.add('no'));
-    info.textContent = 'Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.';
+    info.textContent = `Buying a farm resets your cash, coops and farmhouse upgrades, but the Auto Hatchery and Egg Collector stay, and from farm ${REBUILD.fromFarm} your coops come back already built. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.`;
     // all 100 farms owned: the New Generation card
     genCard.hidden = !genReady();
     if (genReady()) {
@@ -726,8 +729,8 @@ function askGeneration() {
 // "Now: ..." for a Generation tree perk at level l
 function perkNow(p, l) {
   if (!l) return '';
-  if (p.id === 'hatchery') return l >= 2 ? 'Now: Auto Hatchery and Egg Collector' : 'Now: Auto Hatchery';
-  if (p.id === 'coops') return `Now: ${l} more coop${l === 1 ? '' : 's'}`;
+  if (p.id === 'hatchery') return `Now: Warm Incubator and Faster Collector at level ${l * GEN_HEIRLOOM.perLevel}`;
+  if (p.id === 'coops') return `Now: Coop Space and Laying Speed +${l * GEN_FARMHANDS.perLevel}`;
   if (p.id === 'gild') return 'Unlocked';
   const v = Object.values(p.fx)[0] * l;
   return `Now: ${p.id === 'land' ? '-' : '+'}${Math.round(v * 100)}%`;
@@ -1429,7 +1432,7 @@ function phoneModel() {
 function feedbackLink() {
   const a = el('a', 'chip feedback', `${ico('hen')} Send feedback`);
   const refresh = () => {
-    const body = [t('Write your message here:'), '', '', '', '---', `${GAME.name} v${GAME.version} (build ${BUILD})`, `${t('Phone')}: ${phoneModel()}`, `${t('Language')}: ${currentLang()}`].join('\n');
+    const body = [t('Write your message here:'), '', '', '', '---', `${GAME.name} v${GAME.version} (build ${BUILD})`, `${t('Phone')}: ${phoneModel()}`, `${t('Language')}: ${currentLang()}`, journeyLine()].join('\n');
     a.href = `mailto:${SUPPORT}?subject=${encodeURIComponent(`${GAME.name} feedback`)}&body=${encodeURIComponent(body)}`;
   };
   refresh();
@@ -1487,7 +1490,11 @@ function myStats() {
     ['daily', 'Daily challenges claimed', fmt(s.claims)],
     ['ranks', 'Achievements earned', `${Object.keys(s.ach).length}/${ACHIEVEMENTS.length}`],
   ];
-  modal(`<h3>${ico('ranks')} My stats</h3><p class="note">Playing on ${farmName(s.farms)}</p><div class="statgrid">${rows.map(([ic, label, v]) => `<div class="statrow">${ico(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`, 'Close');
+  // Your farming story: the play time at each first (this phone only)
+  const j = s.journey, when = (v) => (v === undefined ? '–' : v < 0 ? 'Earlier' : fmtTime(v));
+  const story = [...JOURNEY_STEPS.map((st) => [st.icon, st.text, when(j.at[st.id])]), ['daily', 'Times you came back', fmt(j.returns)], ['cash', 'Offline earnings collected', fmt(j.offline)]];
+  const grid = (list) => `<div class="statgrid">${list.map(([ic, label, v]) => `<div class="statrow">${ico(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`;
+  modal(`<h3>${ico('ranks')} My stats</h3><p class="note">Playing on ${farmName(s.farms)}</p>${grid(rows)}<div class="branch">Your farming story</div><p class="note">Time played at each first. It stays on this phone.</p>${grid(story)}`, 'Close');
 }
 
 // Text size (Settings): panels, popups and messages grow; the farm and top bar stay the same
@@ -1693,6 +1700,11 @@ function confirmReplace(p) {
 
 // The achievement closest to done (by share of its goal), for the "Next goal" line.
 function nextGoal() {
+  // the first goals come in order (see FIRST_GOALS): the first pet is the second one a new player sees
+  for (const id of FIRST_GOALS) {
+    const a = ACHIEVEMENTS.find((x) => x.id === id);
+    if (a && !G.s.ach[id]) return { a, v: Math.min(a.goal, statValue(a.stat)), f: achProgress(a) };
+  }
   let best = null;
   for (const a of ACHIEVEMENTS) {
     if (G.s.ach[a.id]) continue;
@@ -1808,6 +1820,7 @@ function panelBreeds() {
       box.appendChild(h);
       // one piece per line, so each sentence has its own translation
       const fxline = (lead, v) => { const d = el('div', 'note'); d.append(el('b', '', lead), document.createTextNode(' ')); d.append(el('span', '', set.text.replace('{0}', pctText(v)))); return d; };
+      if (si === BREEDS.starterSet) box.appendChild(el('div', 'note starter', `Starter set: found from farm ${BREEDS.starterFarms + 1}`));
       box.append(fxline('Each breed:', set.per), fxline('Whole set:', set.bonus));
       if (full) box.appendChild(el('div', 'note', 'Set complete!'));
       const grid = el('div', 'breedgrid');
@@ -1829,8 +1842,8 @@ function panelBreeds() {
     sig = k;
     head.innerHTML = `<b>${n} of ${BREED_IDS.length} breeds found</b>`;
     intro.textContent = breedsOn() || n > 0
-      ? `Rare hens sometimes hatch on your own farm, from farm ${BREEDS.startFarms + 1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives ${BREEDS.dupCoins} skill coins.`
-      : `Rare hens start to hatch on your own farm from farm ${BREEDS.startFarms + 1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.`;
+      ? `Rare hens sometimes hatch on your own farm: the starter set from farm ${BREEDS.starterFarms + 1}, all the others from farm ${BREEDS.startFarms + 1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives ${BREEDS.dupCoins} skill coins.`
+      : `Rare hens start to hatch on your own farm: the starter set from farm ${BREEDS.starterFarms + 1}, all the others from farm ${BREEDS.startFarms + 1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.`;
     draw();
   };
   return { el: root, update };

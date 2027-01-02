@@ -154,6 +154,12 @@ export const farmCost = (n) => Math.round(FARM_PRICES[Math.min(n, 99)]);
 export const FARM_BONUS = 0.25;                 // every farm owned multiplies egg cash by 1.25 (compounding)
 export const farmCoins = (n) => 5 + 3 * n;      // skill coins for starting farm number n + 2
 export const farmStartCash = (n) => Math.round(50 * n * n * Math.pow(1.12, n));
+// New farms (P1-3, P2-3 of the retention roadmap, Jan 2027): the Auto Hatchery and Egg Collector, once bought, come along to every new farm
+// (a New Generation and Reset all progress still clear them). From farm 15 on, a new farm also starts with the coops the last farm had built,
+// minus the first one, up to maxExtra more (so up to all 6), at base levels: the starting cash already paid for them by then.
+export const REBUILD = { fromFarm: 15, maxExtra: 5 };   // fromFarm is the farm number shown to the player (farm 15 = 14 farms bought)
+// Coming back: the Welcome-back popup always shows after this many seconds away, even when nothing was earned
+export const AWAY = { popupMin: 300 };
 export const FARM_ADJ = ['Sunny', 'Cozy', 'Lucky', 'Happy', 'Golden', 'Misty', 'Merry', 'Breezy', 'Clover', 'Maple', 'Windy', 'Plucky'];
 export const FARM_NOUN = ['Meadow', 'Acres', 'Roost', 'Hollow', 'Barnyard', 'Hills', 'Pastures', 'Glen', 'Corner', 'Ridge', 'Valley', 'Grove'];
 // Every name is different for the first 144 farms: the adjective cycles, the noun steps along as it wraps.
@@ -185,18 +191,22 @@ export const GEN = {
 export const genMult = (g) => Math.pow(GEN.mult, Math.max(0, g - 1));
 export const genFeathers = (g) => GEN.feathersBase + GEN.feathersStep * (Math.max(1, g) - 1);
 // The Generation tree, paid with Golden Feathers. cost(l) is the price of level l + 1. fx: the effect of ONE level.
-//  coops: extra coops already built when a farm starts      hatchery: 1 = Auto Hatchery, 2 = Auto Hatchery + Egg Collector
+//  coops (Farmhands): every coop a farm starts with begins with extra Coop Space and Laying Speed levels (GEN_FARMHANDS)
+//  hatchery (Heirloom Hatchery): every farm starts with Warm Incubator and Faster Collector already upgraded (GEN_HEIRLOOM)
+//  (the Auto Hatchery and Egg Collector now stay through new farms on their own, see startHomeFarm; 3 Jan 2027)
 //  land: cheaper new farms (on top of Land Deal)            cash: egg cash        fox: XP from all three pet games
 //  show: County Show Rosettes from weekly tasks              gild: the Golden Meadow farm theme (cosmetic)
 export const GEN_PERKS = [
-  { id: 'hatchery', name: 'Heirloom Hatchery', desc: 'Every farm starts with the Auto Hatchery, then the Egg Collector', max: 2, base: 4, growth: 2.5 },
+  { id: 'hatchery', name: 'Heirloom Hatchery', desc: 'Every farm starts with Warm Incubator and Faster Collector already upgraded', max: 2, base: 4, growth: 2.5 },
   { id: 'land', name: 'Family Land', desc: '-2% on the price of new farms', max: 10, base: 3, growth: 1.22, fx: { farmdisc: 0.02 } },
-  { id: 'coops', name: 'Farmhands', desc: 'Every farm starts with 1 more coop built', max: 5, base: 3, growth: 1.6 },
+  { id: 'coops', name: 'Farmhands', desc: 'Every coop a farm starts with has extra Coop Space and Laying Speed levels', max: 5, base: 3, growth: 1.6 },
   { id: 'yolk', name: 'Golden Yolks', desc: '+5% egg cash', max: 10, base: 4, growth: 1.3, fx: { value: 0.05 } },
   { id: 'fox', name: 'Fox Friends', desc: '+10% XP from pet games', max: 5, base: 3, growth: 1.4, fx: { petxp: 0.1 } },
   { id: 'show', name: 'Blue Ribbons', desc: '+10% Rosettes from County Show tasks', max: 5, base: 3, growth: 1.4, fx: { rosette: 0.1 } },
   { id: 'gild', name: 'Gilded Meadow', desc: 'Unlocks the Golden Meadow farm theme', max: 1, base: 6, growth: 1 },
 ];
+export const GEN_HEIRLOOM = { ids: ['hatch', 'collector'], perLevel: 1 };   // Heirloom Hatchery: each level starts Warm Incubator and Faster Collector one level up on every farm. Bigger Clutch levels made hardcore generation runs 15-30% faster (test/playtest.mjs); these stay within 10%
+export const GEN_FARMHANDS = { perLevel: 1 };                          // Farmhands: each level gives every starting coop 1 more level of Coop Space and of Laying Speed (up to 5). With the coops built for free from farm 15 (REBUILD), more would be worth millions on a late farm
 export const GEN_FX = Object.assign({}, ...GEN_PERKS.filter((p) => p.fx).map((p) => p.fx));   // the effect of one level of each perk, by name
 export const genPerkCost = (p, l) => Math.ceil(p.base * Math.pow(p.growth, l));
 
@@ -276,11 +286,11 @@ export const ACCS = [
   { id: 'heromask', name: 'Hero Mask',     icon: '' },
   { id: 'strawtuft', name: 'Straw Tufts',  icon: '' },
 ];
-// Pets sit beside the rooster. The kitten comes with farm 2 (the first farm bought), the puppy with an achievement;
-// the others are in the Store.
+// Pets sit beside the rooster. The kitten is the reward for collecting 500 eggs (about minute 3-5; it used to come with farm 2, and players
+// who already have it keep it), the puppy comes with an achievement; the others are in the Store.
 export const PETS = [
   { id: 'none',     name: 'No pet',   icon: '' },
-  { id: 'kitten',   name: 'Kitten',   icon: '', src: 'farm', farm: 1 },   // farm 2 (2 Jan)
+  { id: 'kitten',   name: 'Kitten',   icon: '' },
   { id: 'puppy',    name: 'Puppy',    icon: '' },
   { id: 'parrot',   name: 'Parrot',   icon: '' },
   { id: 'bunny',    name: 'Bunny',    icon: '' },
@@ -503,7 +513,7 @@ const SRC = {
   'hat:pirate': 149, 'hat:tophat': 149, 'hat:wizard': 149, 'hat:viking': 149, 'hat:crown': 149,
   'costume:tuxedo': 149, 'costume:cape': 149, 'costume:pirate': 149, 'costume:armor': 149,
   'acc:monocle': 149, 'acc:phones': 149, 'acc:medal': 149,
-  'pet:none': 'free', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
+  'pet:none': 'free', 'pet:kitten': 'eggs_500', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
   'pet:dragon': 299, 'pet:phoenix': 299, 'pet:pegasus': 299, 'pet:unicorn': 299,   // mythical: also earned late in the game (LEGEND_PETS)
   'hat:spacehelm': 'set', 'costume:spacesuit': 'set', 'costume:herosuit': 'set', 'acc:heromask': 'set', 'hat:firehelm': 'set', 'costume:firecoat': 'set', 'hat:strawfloppy': 'set', 'costume:burlap': 'set', 'acc:strawtuft': 'set',
   'hat:golden_straw': 'starter', 'hat:heirloom_crown': 'gen_2',
@@ -607,6 +617,7 @@ export const themeDef = (id) => THEMES.find((t) => t.id === id) || SHOW_ITEMS.th
 // stat: which counter is checked. reward: { slot, id } for a cosmetic, or { coins }.
 export const ACHIEVEMENTS = [
   { id: 'eggs_100',  name: 'First Basket',     stat: 'total',   goal: 100,   reward: { slot: 'hat', id: 'straw' } },
+  { id: 'eggs_500',  name: 'Kitten Pal',       stat: 'total',   goal: 500,   reward: { slot: 'pet', id: 'kitten' } },   // the first pet: an easy early goal (minute 3-5 of play), shown right after the tutorial (FIRST_GOALS)
   { id: 'eggs_1k',   name: 'Egg Collector',    stat: 'total',   goal: 1e3,   reward: { slot: 'acc', id: 'glasses' } },
   { id: 'eggs_10k',  name: 'Egg Hoarder',      stat: 'total',   goal: 1e4,   reward: { slot: 'feather', id: 'sunny' } },
   { id: 'eggs_100k', name: 'Egg Baron',        stat: 'total',   goal: 1e5,   reward: { slot: 'feather', id: 'midnight' } },
@@ -616,7 +627,7 @@ export const ACHIEVEMENTS = [
   { id: 'hatch_50',  name: 'Proud Parent',     stat: 'hatched', goal: 50,    reward: { slot: 'hat', id: 'party' } },
   { id: 'hatch_500', name: 'Hatchery Hero',    stat: 'hatched', goal: 500,   reward: { slot: 'hat', id: 'beanie' } },
   { id: 'hatch_5k',  name: 'Flock Master',     stat: 'hatched', goal: 5e3,   reward: { slot: 'hat', id: 'cap' } },
-  { id: 'hatch_100k', name: 'Hatchery Legend', stat: 'hatched', goal: 1e5,   reward: { coins: 40 } },   // the kitten itself now comes with farm 2
+  { id: 'hatch_100k', name: 'Hatchery Legend', stat: 'hatched', goal: 1e5,   reward: { coins: 40 } },
   { id: 'taps_20k', name: 'Puppy Pal',         stat: 'taps',    goal: 2e4,   reward: { slot: 'pet', id: 'puppy' } },
   { id: 'coops_3',   name: 'Growing Flock',    stat: 'maxCoops', goal: 3,    reward: { slot: 'costume', id: 'overalls' } },
   { id: 'coops_6',   name: 'Full House',       stat: 'maxCoops', goal: 6,    reward: { slot: 'costume', id: 'sweater' } },
@@ -653,6 +664,21 @@ export const ACHIEVEMENTS = [
   { id: 'skill_25',  name: 'Quick Learner',    stat: 'skills',  goal: 25,    reward: { coins: 25 } },
   { id: 'skill_100', name: 'Wise Old Rooster', stat: 'skills',  goal: 100,   reward: { coins: 60 } },
 ];
+// The farming story (Me > My stats > Your farming story): the steps whose play time is kept in the save, once each (state.js journeyNote).
+// Only on this phone; the only way it leaves is the one line in the email of Settings > Send feedback, which the player sends themselves.
+export const JOURNEY_STEPS = [
+  { id: 'tut', text: 'Guided start done', icon: 'check' },
+  { id: 'upgrade', text: 'First upgrade', icon: 'plus' },
+  { id: 'auto', text: 'First automation', icon: 'house' },
+  { id: 'pet', text: 'First pet', icon: 'paw' },
+  { id: 'farm2', text: 'Farm 2', icon: 'farm' },
+  { id: 'farm5', text: 'Farm 5', icon: 'farm' },
+  { id: 'gen', text: 'Generation 2 reached', icon: 'feather' },
+  { id: 'mini', text: 'First pet game', icon: 'paw' },
+  { id: 'season', text: 'First County Show reward', icon: 'ribbon' },
+];
+// The first goals the "Next goal" bar shows, in order, before it goes back to whichever goal is closest to done.
+export const FIRST_GOALS = ['eggs_100', 'eggs_500'];
 // ---- Coop tech: every 5 farms bought unlocks a gadget for every coop (an achievement reward) ----
 // Ten gadgets; the second time one comes up (farms 55-99) it becomes Mk II: twice the effect and a golden finish.
 // fx: lay (hens lay faster), value (eggs worth more), nest (nests hold more), disc (coop upgrades cheaper),
@@ -936,7 +962,7 @@ export const showActive = (now = Date.now()) => seasonOf(now) >= 1;
 export const tierOf = (points) => Math.max(0, Math.min(SHOW.tiers, Math.floor(points / SHOW.perTier)));
 
 // Season looks: 13 sets, one for each season of the year (season number modulo 13). Colour and pattern variants of the
-// existing drawings, like the daily shop looks. Free: Feathers (tier 15) and a Scarf (tier 30). Pass: Hat (10), Farm (20), Outfit (30).
+// existing drawings, like the daily shop looks. Free: a Comb (tier 5), Feathers (tier 15) and a Scarf (tier 30). Pass: Hat (10), Farm (20), Outfit (30).
 export const SHOW_SETS = [
   ['Sunny', 48, 'day', 'none'], ['Coral', 8, 'day', 'none'], ['Harvest', 35, 'dusk', 'leaves'], ['Maple', 14, 'day', 'leaves'],
   ['Amber', 40, 'dusk', 'none'], ['Lantern', 25, 'night', 'stars'], ['Frost', 195, 'grey', 'snow'], ['Starlight', 250, 'night', 'stars'],
@@ -949,10 +975,12 @@ export const SHOW_LOOKS = SHOW_SETS.map(([name, h, mood, fx], i) => {
   const acc = { id: slug(`${name} Scarf`), name: `${name} Scarf`, kind: 'scarf', tint: { a: hex(h, 72, 52), b: hex(h + 40, 55, 86) }, icon: '' };
   const hat = { id: slug(`${name} Hat`), name: `${name} Hat`, kind: SHOW_HAT_KINDS[i], tint: { a: hex(h, 70, 50), b: hex(h + 35, 70, 78) }, icon: '' };
   const costume = { id: slug(`${name} Outfit`), name: `${name} Outfit`, kind: SHOW_COSTUME_KINDS[i], tint: { a: hex(h, 62, 46) }, icon: '' };
+  // the tier 5 look (Jan 2027): a coloured comb, so a casual player has a season look in the first week. Appended after the others, so ids and order of the older looks stay.
+  const comb = { id: slug(`${name} Comb`), name: `${name} Comb`, kind: ['single', 'rose', 'spiky'][i % 3], tint: { a: hex(h + 20, 80, 52) }, icon: '' };
   const theme = makeTheme(`${name} Farm`, h, mood, fx);
-  const items = { feather, acc, hat, costume, theme };
+  const items = { feather, acc, hat, costume, theme, comb };
   for (const [slotId, it] of Object.entries(items)) { it.src = 'show'; it.showSet = i; SHOW_ITEMS[slotId].push(it); }
-  return { name: `${name} Show`, free: [[15, 'feather', feather.id], [30, 'acc', acc.id]], paid: [[10, 'hat', hat.id], [20, 'theme', theme.id], [30, 'costume', costume.id]] };
+  return { name: `${name} Show`, free: [[5, 'comb', comb.id], [15, 'feather', feather.id], [30, 'acc', acc.id]], paid: [[10, 'hat', hat.id], [20, 'theme', theme.id], [30, 'costume', costume.id]] };
 });
 {
   const seen = new Set();
@@ -1002,12 +1030,17 @@ export function showReward(track, tier, season) {
   return r;
 }
 
-// ---- Heritage Breeds (from farm 30) ----
+// ---- Heritage Breeds (the starter set from farm 12, the rest from farm 30) ----
 // Rare hens now and then hatch. 24 breeds in 6 sets of 4, each a recolour or pattern of the hen drawing (look: see drawBreed in
 // sprites.js). Each breed gives a small lasting bonus of its set's kind; a whole set gives a bigger one. Kept through new farms
 // and Replant-style restarts; Reset all progress clears them. A breed found again is turned into skill coins.
 export const BREEDS = {
   startFarms: 29,         // farm 30 = 29 farms bought
+  // The starter set (Jan 2027): the first set of 4 can be found earlier, so a casual player has a collecting goal long before farm 30. Only its 4 breeds
+  // can turn up before farm 30, at starterPerHour finds an hour of play (and the first one on the first hatch at farm 12). The other 20 start at farm 30.
+  starterFarms: 11,       // farm 12 = 11 farms bought
+  starterSet: 0,          // index of the starter set in `sets` (Fluffballs)
+  starterPerHour: 1.5,
   chance: 0.00001,        // per chicken hatched: a small share (the farms hatch about the same number of chickens whoever plays)
   perHour: 0.36,          // and this many finds for every hour the game is open on farm 30 or later, up to dayCapHours a day, so players who play more find more, but not without end
   dayCapHours: 1.5,

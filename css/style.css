@@ -431,6 +431,7 @@ a.chip { display: block; box-sizing: border-box; color: var(--ink); text-decorat
 /* the alert bar's "Next goal" line when nothing needs doing */
 #alert.goal { border-color: var(--accent); }
 #alert.goal button { border-color: #8a6a10; background: #c49a14; }
+#alert .reward { margin-top: 2px; font-size: 11px; color: #ffd84a; }   /* what the goal pays (the first pet) */
 
 /* ---------- Me tab: sub-pages and the farmhouse picker ---------- */
 .seg.metabs { flex-wrap: wrap; }
