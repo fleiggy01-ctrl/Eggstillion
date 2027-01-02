@@ -17,6 +17,23 @@ const fresh = () => { store = {}; failOn = null; writes = []; G.saveFails = 0; G
 fresh(); S.load(); G.s.coins = 77; G.s.name = 'Clucky'; S.save();
 S.load(); assert.equal(G.s.coins, 77); assert.equal(G.s.name, 'Clucky');
 
+// ---- EGG-005a: a main save cut off to nothing (or a missing key) while autosaves exist is not "no save": the autosaves are the farm ----
+for (const [label, value] of [['an empty string', ''], ['invalid JSON', '{"coops":[{"own":tr'], ['whitespace only', '  ']]) {
+  fresh(); S.load(); G.s.coins = 4242; G.s.name = 'Clucky'; G.s.total = 9e6; S.save();   // writes the autosave too
+  assert.ok(S.autosaves().length > 0);
+  store[SAVE_KEY] = value;
+  const had = S.load();
+  assert.equal(G.s.coins, 4242, `${label}: the farm comes back from the autosave`); assert.equal(G.s.name, 'Clucky');
+  assert.ok(G.restoredFrom, `${label}: the player is told (Farm restored)`); assert.ok(!G.saveLost); assert.equal(had, true, `${label}: counts as an existing save (no first-run intro)`);
+  if (value) assert.equal(store[SAVE_KEY + '_bak'], value, `${label}: the damaged text is kept as _bak`);
+}
+fresh(); S.load(); G.s.coins = 99; S.save(); delete store[SAVE_KEY];
+assert.equal(S.load(), true); assert.equal(G.s.coins, 99, 'a missing main key with autosaves restores the farm'); assert.ok(G.restoredFrom);
+// nothing readable anywhere: a new farm starts and says so (empty save, no autosaves)
+fresh(); store[SAVE_KEY] = ''; S.load(); assert.ok(G.saveLost, 'an empty save with no autosaves is reported, not silent'); assert.equal(G.s.coins, 0);
+// a genuinely new player (no key, no autosaves) is unchanged: no warning
+fresh(); assert.equal(S.load(), false); assert.ok(!G.saveLost && !G.restoredFrom);
+
 // ---- crash window 1: the process dies after the main save but before the autosave copy: the main save is complete ----
 fresh(); S.load(); G.s.coins = 10; S.save();
 failOn = (k) => k === AUTO; G.s.coins = 99; S.save(); failOn = null;

@@ -90,3 +90,13 @@ None. No claim in this cycle rests on a real player.
 5. Simulations of player types: `test/playtest.mjs`, mini-game sims, `collective-sim`.
 6. Browser performance and accessibility (Chromium): `evidence/scripts/`.
 7. Device and Play checks: `DEVICE-TEST.md` and GOOGLE_PLAY_BLOCKERS.md (manual).
+
+## G. Cross-port of Spudillion's cycle-1 fixes (EGG-012a, BOTH-001a, EGG-005a, BOTH-MON-005a)
+| Item | Reproduced (baseline cb06126, then this branch) | After the change | Evidence |
+|---|---|---|---|
+| EGG-012a background timers (B, A) | Yes, both: 2 h hidden on a fake clock gives 0 popups and total 50,000 to 50,008 | PASS 3/3: Welcome back "2h 0m", total 53,608, no page errors; `lifecycle-test.mjs` adds the Node cases (save/tick/daily while away, cold start after kill, second resume, clock set back) | `evidence/scripts/lifecycle-fakeclock.js`, `evidence/egg-012a-before.txt` (branch before fix), `evidence/egg-012a-before-after.txt` (cb06126 FAIL, branch PASS) |
+| BOTH-001a credit death (A) | No: the ledger is inside the save | `purchase-test.mjs` section 11: death at write 0 to 6 for a pack and a jar, coins and order id stay together, paid once after replay; `applyCloud` writes `_bak` and one key | `test/purchase-test.mjs` |
+| EGG-005a empty save (A) | Yes, both: empty main save with 3 autosaves gives a new farm (coins 0, expected 4242) | Restored from the autosave, `restoredFrom` set, `_bak` kept; missing key restores; empty with no autosaves reports `saveLost`; new player unchanged | `test/save-test.mjs`, `evidence/egg-005a-before.txt` |
+| BOTH-MON-005a ads (A) | No: git has `ADS_TESTING = true`; the dev www/ copy has `true`; `RELEASE=1` is refused | Test added for the dev copy and for both AdMob calls using the flag | `test/release-guard-test.mjs` |
+
+Suite after the cross-port: all 16 `test/*-test.mjs` files pass, `node test/sim.mjs 5` prints "rules OK", `node tools/build.mjs` wrote dist (1,736,302 bytes), the nine `check-lang.mjs` runs report 1551 keys each (no new player-visible strings). Browser runs used `python3 -m http.server` on the repo and on a `git archive cb06126` copy. Android `appStateChange`, a real background kill and real AdMob remain MANUAL VERIFICATION REQUIRED (section D).

@@ -68,3 +68,17 @@ Duplicated with Spudillion, kept in step by hand: js/shop.js, cloud.js, native.j
 
 ## 9. Launch assessment
 **Not ready to publish, and the gaps are mostly outside the code.** Code-side P0 risks found in this cycle are fixed and tested, with the CI and Gradle pieces still to be run. Before any upload: production keys and the real AdMob app id; the first CI release run; store text edits (F11 to F14); the Play account and licence-test purchases; a device pass for performance, lifecycle, storage and touch targets. Owner decisions waiting: identity (BOTH-008), refund policy, consent/age (BOTH-MON-004), analytics, Store layout, listing edits.
+
+## 10. Cross-port of Spudillion's cycle-1 P0 fixes (same branch, after the first cycle)
+Spudillion's agent found four defects (commits f0b37db, b0a427a, cde4452, 375b959, 305afbb, c439922 in that repo). Each was reproduced here first on `main` cb06126, then on this branch.
+
+| # | Spudillion defect | Reproduced here | Result | Sub-ID |
+|---|---|---|---|---|
+| F19 | Timers that run while the game is hidden (10 s save, tick, daily check) move `lastSeen` and `maxNow` to now, so no Welcome back and no payout after 2 h in the background | Yes, on cb06126 and on this branch: Chromium fake clock, hide, +2 h, show: 0 popups, total +8 | Fixed: `markAway()` freezes the game clock while hidden or paused (js/state.js, js/main.js). Browser script 3/3 after; the Android `appStateChange` path uses the same two calls | EGG-012a |
+| F20 | Death between the two writes of a coin or jar credit (ledger in a second key); `applyCloud` writing the save before the ledger | No. The ledger is `G.s.credited`, inside the save: one write carries coins and order id; `applyCloud` writes `_bak` and one save key | Already safe. Regression test sweeps a death at every write point | BOTH-001a |
+| F21 | A main save cut to an empty string (or a missing key) starts a new farm silently while autosaves exist | Yes, on cb06126 and on this branch: empty string gives a new farm (coins 0 instead of 4242). Invalid JSON was already restored | Fixed in `load()` (js/state.js); existing "Farm restored" and "New farm started" popups are used, no new strings | EGG-005a |
+| F22 | Debug and CI builds using real ads | No. `ADS_TESTING = true` is the value in git, so debug, CI and PWA builds use Google test ads (and no ads with an empty unit). Release: the guard refuses anything but `false`, the workflow re-checks the bundle | Already safe. Test added. Side note: a debug build made after the owner flips the flag by hand for a release would use real ads (Spudillion's override was not ported) | BOTH-MON-005a |
+
+Eggstillion's own fixes checked against Spudillion's list: ledger cap (F10: 2000 orders through `markCredited`, covers the Egg Jar), purchase error messages (F8: no "You have not been charged" left in js/shop.js), pass season clock (F9, EGG-007), full-storage retry (F6: autosave copies and `_bak` give way, then the save is retried). All four are present and tested. The Spudillion guard items (fail-closed guard, workflow RELEASE=1, gradle unsigned-release refusal) were already ported in EGG-001 to EGG-003.
+
+`sw.js` cache is now `eggstillion-v58`.

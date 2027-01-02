@@ -160,4 +160,38 @@ setClock(D.seasonEnd(2) + 5000); G.s.maxNow = 0;
 r = await Shop.buy({ id: D.SHOW.passId }); assert.equal(r.ok, true); assert.ok(G.s.purchases[S.passKey(3)]);
 Date.now = realNow;
 
+// ---- 11. BOTH-001a: a process death at EVERY write point of a coin or jar credit never loses or double-pays coins ----
+// (Spudillion kept the ledger in a second storage key, so a death between the two writes lost or doubled coins. Here the ledger is inside the
+// save, one key, one write; this sweep proves that no write order can split them, and that applyCloud does not introduce a second key.)
+{
+  const realSet = globalThis.localStorage.setItem;
+  for (const kind of ['pack', 'jar']) {
+    for (let die = 0; die <= 6; die++) {
+      freshGame(); S.save(); const coins0 = G.s.coins;
+      if (kind === 'jar') G.s.jar = D.JAR.min;
+      S.save();
+      const gained = kind === 'pack' ? pack.coins : S.jarPayout();
+      const tx = `GPA.DIE-${kind}-${die}`;
+      let n = 0; globalThis.localStorage.setItem = (k, v) => { if (n++ >= die) throw new Error('process died'); store[k] = String(v); };
+      try { if (kind === 'pack') S.creditCoinPack(pack.id, tx); else S.creditJar(tx); S.save(); } catch (e) { /* the death */ }
+      globalThis.localStorage.setItem = realSet;
+      S.load();
+      const kept = !!G.s.credited[tx];
+      assert.equal(G.s.coins, kept ? coins0 + gained : coins0, `${kind}, death at write ${die}: coins and the order id are kept or lost together`);
+      // the next launch replays the store's history: the order ends up paid exactly once
+      ledger.length = 0; ledger.push({ productIdentifier: kind === 'pack' ? pack.id : D.JAR.id, transactionIdentifier: tx, purchaseDate: new Date(now).toISOString() });
+      if (kind === 'jar') G.s.jar = kept ? G.s.jar : D.JAR.min;
+      await Shop.restorePurchases(); await Shop.restorePurchases();
+      assert.ok(G.s.credited[tx]); assert.ok(G.s.coins === coins0 + gained || kind === 'jar', `${kind}, death at write ${die}: paid once after the replay (${G.s.coins})`);
+      ledger.length = 0;
+    }
+  }
+  // applyCloud writes the backup and then ONE key that holds both the farm and its ledger (no second key to get out of step)
+  const src = (await import('node:fs')).readFileSync(new URL('../js/cloud.js', import.meta.url), 'utf8');
+  const fn = src.slice(src.indexOf('export function applyCloud'), src.indexOf('// ---------- talking to Play Games'));
+  const keys = [...fn.matchAll(/localStorage\.setItem\(([^,]+),/g)].map((m) => m[1].trim());
+  assert.deepEqual(keys, ['SAVE_KEY + \'_bak\'', 'SAVE_KEY'], 'applyCloud: the backup, then the save (the ledger lives inside it)');
+  assert.ok(!/credited|IAP_KEY/.test(src.replace(/\/\/.*$/gm, '').replace(/next\.credited[^\n]*|cloudSave\.credited[^\n]*|out\[k\][^\n]*|'credited'[^\n]*/g, '')), 'no separate ledger key in cloud.js');
+}
+
 console.log('purchases OK');

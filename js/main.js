@@ -4,7 +4,7 @@ import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, curr
 import { gameNames } from './names.js';
 import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
-  keepPets, isMythical, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
+  keepPets, isMythical, ensureDaily, today, applyOffline, markAway, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
 } from './state.js';
 import { BREED_IDS, breedInfo, HOUSE_UPG, MILESTONES, milestoneCoins } from './data.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, drawPetAt, ico } from './sprites.js';
@@ -745,7 +745,7 @@ setInterval(() => {
   toast(`${ev.name}! ${ev.desc}`, 'star', { tip: true });
 }, 3000);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { save(); return; }
+  if (document.hidden) { save(); markAway(); return; }
   // back from the background without a reload: pay out the time away
   const back = applyOffline();
   if (back) queueBack(back);
@@ -763,7 +763,7 @@ initNative({
     if (showPanelOpen()) { toggleShow(false); return true; }
     return backPressed();
   },
-  onPause: () => { save(); uploadNow(); suspendAudio(); remind(); },
+  onPause: () => { save(); markAway(); uploadNow(); suspendAudio(); remind(); },
   onResume: () => {
     cancelReminders();
     resumeAudio();

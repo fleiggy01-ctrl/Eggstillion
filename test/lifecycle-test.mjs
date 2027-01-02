@@ -57,6 +57,34 @@ try {
   const d2 = G.s.daily.day; fake -= 4 * DAY; S.ensureDaily(); assert.equal(G.s.daily.day, d2, 'setting the clock back does not bring yesterday back');
 } finally { Date.now = realNow; }
 
+// ---- EGG-012a: timers that keep running while the game is in the background must not swallow the time away ----
+// (the 10 s save, tick and the daily check fire while hidden, or when the phone wakes the page before the resume event; Spudillion lost a 2 h payout this way)
+{
+  reset(); G.s.coops[0].chickens = 10; G.s.hu.autocollect = 1; S.recalc();
+  const realNow2 = Date.now; let clock = realNow2(); Date.now = () => clock;
+  try {
+    G.s.lastSeen = clock; G.s.maxNow = 0; S.seenNow(clock); S.save();
+    const away = () => { S.markAway(); };   // what the visibilitychange (hidden) and the Android onPause handlers do, after their save()
+    S.save(); away();
+    clock += 2 * 3600e3;                     // two hours in the background; the timers fire once each
+    S.save(); S.tick(0.05); S.ensureDaily();
+    assert.ok(G.s.lastSeen <= clock - 2 * 3600e3 + 1, 'a save while in the background keeps lastSeen at the time it went away');
+    assert.ok(G.s.maxNow <= clock - 2 * 3600e3 + 1, 'and so does the clock record (maxNow)');
+    const c1 = G.s.cash, r = S.applyOffline();
+    assert.ok(r && r.away > 2 * 3600 - 5 && r.away < 2 * 3600 + 5, `Welcome back pays the 2 h away (${r && r.away})`);
+    assert.ok(G.s.cash > c1 && r.cash > 0, 'and the time is paid');
+    assert.equal(G.seenAtAway, undefined, 'the frozen time is used once');
+    assert.equal(S.applyOffline(), null, 'a second resume event pays nothing');
+    S.save(); assert.ok(G.s.lastSeen >= clock, 'after the return the clock runs again');
+    // killed while in the background: the next cold start still pays (the saved lastSeen is the time it went away)
+    clock += 1000; S.save(); away(); clock += 3 * 3600e3; S.save(); S.ensureDaily();
+    const saved = JSON.parse(store.eggstillion_save_v1); assert.ok(saved.lastSeen <= clock - 3 * 3600e3 + 1, 'saved lastSeen is when it went away');
+    S.load(); const cold = S.applyOffline(); assert.ok(cold && cold.away > 3 * 3600 - 5, 'a cold start after a background kill pays the time away');
+    // a clock set back while away still pays nothing and does not go negative
+    S.save(); away(); clock -= 2 * DAY; S.save(); const back = S.applyOffline(); assert.ok(!back || back.cash === 0, 'clock set back while away pays nothing');
+  } finally { Date.now = realNow2; }
+}
+
 // ---- RET-001: a fresh player clears the tutorial, the game is closed and reopened, and normal progression carries on ----
 reset();
 assert.equal(G.s.tut, 0); assert.ok(T.tutorialActive());

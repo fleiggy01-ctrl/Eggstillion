@@ -3,7 +3,7 @@
 Authoritative record for pre-launch cycle 1 (brief phases 1 and 2). Project: Eggstillion. Branch `prelaunch/cycle-1`, created from `main`, not pushed.
 
 **Baseline commit:** `cb0612675e29844362003e9148490ed2a7a3f29a` (main, Merge pull request #55, service-worker cache `eggstillion-v56`). Baseline tests and simulations are in QA_TEST_RESULTS.md.
-**Last updated:** 2 Jan 2027. Every test status below names its method: automated (Node), browser (headless Chromium), simulation (bots), physical device (none available), real player (none).
+**Last updated:** 2 Jan 2027 (cross-port of Spudillion's cycle-1 P0 fixes added: sub-IDs EGG-012a, BOTH-001a, EGG-005a, BOTH-MON-005a). Every test status below names its method: automated (Node), browser (headless Chromium), simulation (bots), physical device (none available), real player (none).
 
 ## Register
 | ID | Project | Action | Priority | Status | Progress | Next action | Evidence |
@@ -39,6 +39,14 @@ Authoritative record for pre-launch cycle 1 (brief phases 1 and 2). Project: Egg
 | BOTH-ANA-001 | Eggstillion | Analytics with consent | P2 | REVIEW REQUIRED | 30% | Owner decision. | docs/RETENTION-REVIEW.md section 5 |
 | BOTH-QA-001 | Eggstillion | Test categories and the sideloadable APK | P2 | COMPLETED | 100% | None. | GitHub Actions run on main cb06126 (success): artifact eggstillion-debug-apk (17,084,683 bytes, not expired) |
 
+### Sub-items added by the Spudillion cross-port (same action IDs)
+| ID | Project | Action | Priority | Status | Progress | Next action | Evidence |
+|---|---|---|---|---|---|---|---|
+| EGG-012a | Eggstillion | Lifecycle: timers running in the background swallow the time away (cross-port from Spudillion 305afbb) | P0 | COMPLETED | 100% | Device run of the same case on a phone (DEVICE-TEST.md). | test/lifecycle-test.mjs (EGG-012a block); docs/prelaunch/evidence/scripts/lifecycle-fakeclock.js; docs/prelaunch/evidence/egg-012a-before.txt, egg-012a-before-after.txt |
+| BOTH-001a | Eggstillion | Coin/jar credit: death between two writes (cross-port from Spudillion cde4452) | P0 | ALREADY IMPLEMENTED | 100% | None. | test/purchase-test.mjs section 11 (write-point sweep); js/state.js:765-780, 888-894 |
+| EGG-005a | Eggstillion | Empty or invalid main save silently starts a new farm while autosaves exist (cross-port from Spudillion b0a427a) | P0 | COMPLETED | 100% | None. | test/save-test.mjs (EGG-005a block); docs/prelaunch/evidence/egg-005a-before.txt |
+| BOTH-MON-005a | Eggstillion | Debug/CI builds on real ads (cross-port from Spudillion c439922) | P0 | ALREADY IMPLEMENTED | 100% | Optional: owner decision in BOTH-004 on where ADS_TESTING lives. | test/release-guard-test.mjs (BOTH-MON-005a block); js/shop.js:21 |
+
 ## Progress summary
 
 Counts by status (all 30 applicable actions; a BOTH row counts once per game):
@@ -58,7 +66,8 @@ Counts by status (all 30 applicable actions; a BOTH row counts once per game):
 | DEFERRED | 1 |
 | REJECTED | 0 |
 
-- **Verified completion** = (COMPLETED + ALREADY IMPLEMENTED) / all applicable actions = (6 + 3) / 30 = 9/30 = 30%. Blocked and deferred actions stay in the denominator.
+- **Sub-items (EGG-012a, BOTH-001a, EGG-005a, BOTH-MON-005a):** 2 COMPLETED (EGG-012a, EGG-005a), 2 ALREADY IMPLEMENTED (BOTH-001a, BOTH-MON-005a), 0 open. They refine existing actions, so the 30-action table above and the parent statuses are unchanged (the parents still wait on device and account work).
+- **Verified completion** = (COMPLETED + ALREADY IMPLEMENTED) / all applicable actions = (6 + 3) / 30 = 9/30 = 30%. Counting the four sub-items as actions of their own: (8 + 5) / 34 = 13/34 = 38%. Blocked and deferred actions stay in the denominator.
 - **Pre-account verified completion** (actions that can be done without the Play account; BOTH-003 and BOTH-CLD-001 removed) = 9/28 = 32%.
 - Among the P0 rows only EGG-007 and EGG-010 are COMPLETED. The release-safeguard items (EGG-001 to EGG-003) are TESTING because the Gradle and GitHub workflow changes could not be executed in this sandbox. Statuses were not rounded up.
 
@@ -169,6 +178,26 @@ Counts by status (all 30 applicable actions; a BOTH row counts once per game):
 - **Next action:** Add a real-device check of WebView storage quota and Android Auto Backup behaviour (see DEVICE-TEST.md). Decide whether to add a save checksum.
 - **Status history:** 2027-01-02 identified, audited, status set to PARTIALLY COMPLETED.
 
+### EGG-005a: An empty or invalid main save silently starts a new farm while autosaves exist (cross-port of Spudillion b0a427a)
+
+- **Project:** Eggstillion. **Category:** Reliability. **Priority:** P0
+- **Status:** COMPLETED. **Completion:** 100% (Node)
+- **Dates:** identified 2027-01-02 (Spudillion finding); reproduced and fixed 2027-01-02
+- **Issue or opportunity:** REPRODUCED YES, on `main` cb06126 and on this branch before the fix (`docs/prelaunch/evidence/egg-005a-before.txt`). `load()` only looked at the autosaves `if (raw)`. A main save truncated to an empty string is falsy, so the game started a new farm with no "Farm restored" or "New farm started" message, the first save then overwrote the farm's key, and the three autosaves rolled out within 30 minutes. A missing main key with autosaves present behaved the same. Invalid JSON (for example a torn write) was already handled (restored from the newest autosave, damaged text kept in `_bak`) and is now covered by the same test.
+- **Proposed solution:** In js/state.js `load()`: an empty or whitespace-only value is a damaged save; a missing value with autosaves present is restored from them; only a missing value with no autosaves is a new player. `load()` returns true for a restored farm (no first-run screens). The `_newer` copy and `seenAtLoad` now also work for a restored save. No new player-visible string: the existing "Farm restored" and "New farm started" popups show.
+- **Acceptance criteria:**
+  - [x] Empty string, invalid JSON, whitespace: farm restored from the newest autosave, player told, damaged text kept as `_bak`
+  - [x] Missing main key with autosaves restores
+  - [x] Empty save with no autosaves: "New farm started" is reported, not silent
+  - [x] A brand-new player is unchanged
+- **Implementation details and files modified:** js/state.js (load), test/save-test.mjs
+- **Commit or PR reference:** see the cross-port commit on `prelaunch/cycle-1` (not pushed)
+- **Tests performed and evidence:** `node test/save-test.mjs` PASSED; fails on cb06126 `js/` ("an empty string: the farm comes back from the autosave: 0 !== 4242").
+- **Outstanding risks and external dependencies:** Whether Android WebView can actually produce an empty value is not known; the fix is cheap and safe either way.
+- **Owner approval needed:** None.
+- **Next action:** None.
+- **Status history:** 2027-01-02 identified, reproduced, fixed, status set to COMPLETED.
+
 ### BOTH-001: Purchase recovery and idempotency (EGG-006)
 
 - **Project:** Eggstillion. **Category:** Purchase reliability. **Priority:** P0
@@ -192,6 +221,24 @@ Counts by status (all 30 applicable actions; a BOTH row counts once per game):
 - **Owner approval needed:** Owner: refund policy (keep, as now, or revoke).
 - **Next action:** Licence-tester run of the scenarios in GOOGLE_PLAY_BLOCKERS.md once the Play account exists. Add a test of initShop with an injectable key if wanted.
 - **Status history:** 2027-01-02 identified, audited, status set to PARTIALLY COMPLETED.
+
+### BOTH-001a: A death between the two writes of a coin or jar credit (cross-port of Spudillion cde4452)
+
+- **Project:** Eggstillion. **Category:** Purchases. **Priority:** P0
+- **Status:** ALREADY IMPLEMENTED. **Completion:** 100% (Node, mocked store)
+- **Dates:** identified 2027-01-02 (Spudillion finding); checked 2027-01-02
+- **Issue or opportunity:** REPRODUCED NO. Spudillion keeps the credited-order ledger in a second storage key (`IAP_KEY`), so a death between the ledger write and the save write lost or doubled coins, and `applyCloud` wrote the save before the ledger. Eggstillion has no second key: the ledger is `G.s.credited`, inside the save, and `creditCoinPack`, `creditJar` and `creditShowPass` change coins and ledger in memory together, so one `localStorage.setItem` carries both. `applyCloud` writes `_bak` and then the one save key (js/cloud.js). A death before the write loses coins and order id together and the store's order history pays the order once at the next start (purchase-test section 3, already present). The ledger cap of 2000 (`CREDITED_KEEP`, Spudillion's 500 to 2000 fix) is already in and covers the Egg Jar path.
+- **Proposed solution:** No code change. Regression test added so the design cannot drift into two keys.
+- **Acceptance criteria:**
+  - [x] Death at every write point (0 to 6 writes) of a pack credit and of a jar credit: coins and order id are kept or lost together, and the order is paid exactly once after the history replay
+  - [x] `applyCloud` writes only `_bak` and the save key; `cloud.js` has no separate ledger key
+- **Implementation details and files modified:** test/purchase-test.mjs (section 11)
+- **Commit or PR reference:** see the cross-port commit on `prelaunch/cycle-1` (not pushed)
+- **Tests performed and evidence:** `node test/purchase-test.mjs` PASSED.
+- **Outstanding risks and external dependencies:** `markCredited` trims with `Object.keys` order; purely numeric order ids (Apple) sort ascending, which is also oldest-first, so the trim is still correct. A death after the store charges but before the coins are saved depends on the store replaying its history (RevenueCat does; checked only against the mock).
+- **Owner approval needed:** None.
+- **Next action:** None.
+- **Status history:** 2027-01-02 identified, checked, status set to ALREADY IMPLEMENTED.
 
 ### EGG-007: Season pass purchase date at rollover (Show Pass)
 
@@ -313,8 +360,8 @@ Counts by status (all 30 applicable actions; a BOTH row counts once per game):
 - **Project:** Eggstillion. **Category:** Reliability. **Priority:** P0
 - **Status:** PARTIALLY COMPLETED. **Completion:** 70% (estimated; verified only where the status is COMPLETED or ALREADY IMPLEMENTED)
 - **Dates:** identified 2027-01-02; commenced 2027-01-02; last updated 2027-01-02; completed not yet
-- **Issue or opportunity:** No defect found. Cold launch with 3 hours pending pays once and shows What's new, Daily gift, Welcome back in turn (one modal at a time). Five visibility cycles do nothing. Three resume events after 2 hours away pay once. A clock set back 5 days pays nothing and does not bring yesterday's daily back. Offline is capped at 8 hours (30 days pays the same as 8 hours).
-- **Proposed solution:** None needed.
+- **Issue or opportunity:** One defect found later in the cycle, see EGG-012a below (timers running while hidden). Cold launch with 3 hours pending pays once and shows What's new, Daily gift, Welcome back in turn (one modal at a time). Five visibility cycles do nothing. Three resume events after 2 hours away pay once. A clock set back 5 days pays nothing and does not bring yesterday's daily back. Offline is capped at 8 hours (30 days pays the same as 8 hours).
+- **Proposed solution:** None needed for the cases above; EGG-012a fixes the background-timer case.
 - **Acceptance criteria:**
   - [x] pause/resume, visibility (Chromium, events simulated)
   - [x] cold launch with pending payout
@@ -328,6 +375,27 @@ Counts by status (all 30 applicable actions; a BOTH row counts once per game):
 - **Owner approval needed:** None.
 - **Next action:** Device run: background/foreground, notifications, date change on a phone.
 - **Status history:** 2027-01-02 identified, audited, status set to PARTIALLY COMPLETED.
+
+### EGG-012a: Timers that keep running in the background swallow the time away (cross-port of Spudillion 305afbb)
+
+- **Project:** Eggstillion. **Category:** Reliability. **Priority:** P0
+- **Status:** COMPLETED. **Completion:** 100% (browser and Node; phone not tested)
+- **Dates:** identified 2027-01-02 (Spudillion finding); reproduced and fixed 2027-01-02
+- **Issue or opportunity:** REPRODUCED YES, on `main` cb06126 and on this branch before the fix. Headless Chromium on a fake clock (Playwright `page.clock`): hide the page, advance the clock 2 h (the 10 s `save`, the 30 s `ensureDaily` and the tick each fire once while hidden), show the page. Result: no Welcome back popup and the total moved 50,000 to 50,008 (about 2 h of 12 hens unpaid). Cause: `save()` and `tick()` set `lastSeen = Date.now()` and `seenNow()` moves `maxNow` up to now, and `applyOffline()` starts from `max(lastSeen, maxNow)`. The same happens through Android's `appStateChange` path when the phone wakes the page before the resume event, and after a background kill the last save would carry the wrong `lastSeen`. The earlier EGG-012 browser run dispatched visibility events with no time passing between them, which is why it did not see this.
+- **Proposed solution:** `markAway()` (js/state.js, after `seenAtLoad`) freezes the game clock in `G.seenAtAway` when the page is hidden (js/main.js visibilitychange) or Android pauses (`onPause`), after the normal save. While it is set, `save()`, `tick()` and `seenNow()` do not move `lastSeen` or `maxNow` past it. `applyOffline()` starts from it once and clears it; `load()` clears it. Cold-launch handling (`seenAtLoad`) and the Collective swap (`since`) are unchanged.
+- **Acceptance criteria:**
+  - [x] 2 h hidden, then shown: one Welcome back for 2h 0m, farm paid (browser: total 50,000 to 53,608)
+  - [x] A save, tick and daily check while away keep `lastSeen` and `maxNow` at the time it went away (Node)
+  - [x] A cold start after a background kill pays the time away (Node)
+  - [x] A second resume pays nothing; a clock set back while away pays nothing (Node)
+  - [ ] Real Android background/foreground: MANUAL VERIFICATION REQUIRED
+- **Implementation details and files modified:** js/state.js (markAway, save, tick, seenNow, applyOffline, load), js/main.js (visibilitychange, onPause), test/lifecycle-test.mjs, docs/prelaunch/evidence/scripts/lifecycle-fakeclock.js, sw.js (v58)
+- **Commit or PR reference:** see the cross-port commit on `prelaunch/cycle-1` (not pushed)
+- **Tests performed and evidence:** `node test/lifecycle-test.mjs` PASSED (fails on the old code: `S.markAway is not a function`; the browser script is the real before/after). Browser script: main cb06126 FAIL 1/3, this branch after the fix PASS 3/3 (`docs/prelaunch/evidence/egg-012a-before-after.txt`; `egg-012a-before.txt` is the branch before the fix).
+- **Outstanding risks and external dependencies:** The `appStateChange` handler calls the same two functions but was not run on Android.
+- **Owner approval needed:** None.
+- **Next action:** Device run of the same case (DEVICE-TEST.md).
+- **Status history:** 2027-01-02 identified, reproduced, fixed, status set to COMPLETED.
 
 ### EGG-RET-001: Regression: tutorial completion
 
@@ -509,6 +577,25 @@ Counts by status (all 30 applicable actions; a BOTH row counts once per game):
 - **Next action:** None.
 - **Status history:** 2027-01-02 identified, audited, status set to COMPLETED.
 
+### BOTH-MON-005a: Development and CI debug builds using real ads (cross-port of Spudillion c439922)
+
+- **Project:** Eggstillion. **Category:** Monetisation. **Priority:** P0
+- **Status:** ALREADY IMPLEMENTED. **Completion:** 100% (Node)
+- **Dates:** identified 2027-01-02 (Spudillion finding); checked 2027-01-02
+- **Issue or opportunity:** REPRODUCED NO. Spudillion keeps `ADS_TESTING = false` in git, so its debug APK used real ads. Eggstillion keeps `export const ADS_TESTING = true;` (js/shop.js:21). What each build uses: **debug/dev** (`npm run android:debug`, `sync`, the CI debug APK, the PWA): the file is copied unchanged (`tools/build-www.mjs`), so `initializeForTesting` and `isTesting` are true and Google's test ads are used (and with an empty ad unit, ads are off). **Release** (`RELEASE=1`, tag or manual workflow run, `android:release`, `ios:release`): `tools/release-guard.mjs` refuses unless the line is exactly `= false`, and the workflow checks the built bundle for `ADS_TESTING = false` and the sample AdMob id. Checked by running `node tools/build-www.mjs` (www/ has `true`) and `RELEASE=1 RELEASE_PLATFORM=android node tools/build-www.mjs` (refused, 4 problems).
+- **Proposed solution:** No code change. One consequence to know: the owner flips the line to `false` by hand before a release; a debug build made after that flip would show real ads (Spudillion's `SPUD_ADS_TESTING` override would prevent that; not ported, because it would be new behaviour and the owner has not decided between the two designs, see BOTH-004).
+- **Acceptance criteria:**
+  - [x] Source is in test-ads mode; both AdMob calls use only `ADS_TESTING`
+  - [x] A development build's www/ copy has test ads
+  - [x] A release build is refused while the flag is not `false` (existing guard tests)
+- **Implementation details and files modified:** test/release-guard-test.mjs
+- **Commit or PR reference:** see the cross-port commit on `prelaunch/cycle-1` (not pushed)
+- **Tests performed and evidence:** `node test/release-guard-test.mjs` PASSED.
+- **Outstanding risks and external dependencies:** Real AdMob behaviour untested (no account).
+- **Owner approval needed:** Optional (BOTH-004).
+- **Next action:** None.
+- **Status history:** 2027-01-02 identified, checked, status set to ALREADY IMPLEMENTED.
+
 ### BOTH-A11Y-001: Accessibility audit
 
 - **Project:** Eggstillion. **Category:** Accessibility. **Priority:** P2
@@ -653,6 +740,11 @@ Methods: A = automated (Node), B = browser (headless Chromium), S = simulation (
 | T-14 | BOTH-A11Y-001 | touch target measurement, 104 controls | B | 48 px | 87 under 48 px | FAILED (as a finding, not a code test) |
 | T-15 | BOTH-QA-001 | CI debug APK artifact exists | CI (API) | artifact present | 17.1 MB, run on cb06126 | PASSED |
 | T-16 | all | full suite, sims, build, 9 language checks | A, S | pass | all passed | PASSED |
+| T-17 | EGG-012a | test/lifecycle-test.mjs (background timers, cold start after kill, clock set back) | A | time away kept and paid once | "lifecycle OK"; old code has no markAway | PASSED |
+| T-18 | EGG-012a | evidence/scripts/lifecycle-fakeclock.js: 2 h hidden on a fake clock | B | one Welcome back, farm paid | main cb06126 and branch before the fix: FAIL (0 popups, +8); after: PASS 3/3 (Welcome back 2h 0m, +3,608) | PASSED |
+| T-19 | BOTH-001a | test/purchase-test.mjs section 11: death at every write point of a credit; applyCloud keys | A | coins and order id kept or lost together | "purchases OK"; single-key design, not reproducible | PASSED |
+| T-20 | EGG-005a | test/save-test.mjs: empty, invalid, whitespace main save; missing key; no autosaves; new player | A | farm restored from autosave | fails on cb06126 (0 !== 4242); after: "save OK" | PASSED |
+| T-21 | BOTH-MON-005a | test/release-guard-test.mjs: debug build copy has test ads; release refused | A | test ads in dev, refused in release | "release guard OK" | PASSED |
 
 ## Blocked register
 | ID | Blocked by | Work done | Next step when unblocked |
@@ -661,7 +753,7 @@ Methods: A = automated (Node), B = browser (headless Chromium), S = simulation (
 | BOTH-CLD-001 | D-U-N-S, Firebase project | designs exist (FIREBASE.md, MULTIPLAYER.md) | build Stage 2 |
 | BOTH-008 | owner decision | current behaviour documented | decide identity option |
 | EGG-001/002/003 (partly) | no Gradle, SDK or CI access here | code and tests done | run the workflow and a local bundleRelease |
-| EGG-011, EGG-012, EGG-005 (partly) | no physical device | Chromium and Node results | DEVICE-TEST.md |
+| EGG-011, EGG-012 and EGG-012a, EGG-005 (partly) | no physical device | Chromium and Node results | DEVICE-TEST.md |
 
 Full detail: GOOGLE_PLAY_BLOCKERS.md.
 

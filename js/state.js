@@ -325,7 +325,7 @@ export function tick(dt) {
   if (G.st.autoHatch && G.hatchCd <= 0) hatch(false);
   // Warn once when the selected coop is full, so the player can send chickens to the next one.
   if (coopFull(s.sel) && G.alerted !== s.sel) { G.alerted = s.sel; emit('coopfull', { coop: s.sel }); }
-  s.lastSeen = Date.now(); seenNow(s.lastSeen);
+  s.lastSeen = G.seenAtAway !== undefined ? G.seenAtAway : Date.now(); seenNow(s.lastSeen);
 }
 
 // ---------- purchases ----------
@@ -783,6 +783,7 @@ export function creditCoinPack(productId, txId) {
 // (A clock that was more than 30 days ahead is taken as a mistake that has been fixed.)
 export function seenNow(now = Date.now()) {
   const s = G.s;
+  if (G.seenAtAway !== undefined) now = Math.min(now, G.seenAtAway);   // the game clock stands still while the game is in the background (markAway)
   if (!(s.maxNow > now) || s.maxNow - now > 30 * 86400e3) s.maxNow = now;
   return s.maxNow;
 }
@@ -1278,9 +1279,14 @@ function awayHatch(teff) {
 // The latest time the save had seen when it was loaded: load() itself moves the phone clock record on (showSync, today()), so the
 // first payout after opening the game must start from what the save held, not from now (before Jan 2027 a cold start paid nothing).
 let seenAtLoad = null;   // { s: the save it was read from, t }
+// The game went to the background (hidden page or Android pause): freeze the game clock at how far it had got. The 10 s save, the tick and the
+// daily check keep running (or fire when the phone wakes the page before the resume event) and would move lastSeen and maxNow up to now and
+// swallow the time away. applyOffline uses this value once, on return.
+export function markAway() { if (G.seenAtAway === undefined) G.seenAtAway = Math.max(Number(G.s.maxNow) || 0, Number(G.s.lastSeen) || 0); }
 export function applyOffline(now = Date.now(), since = null) {
-  const s = G.s, from = since !== null ? since : Math.max(Number(s.lastSeen) || now, seenAtLoad && seenAtLoad.s === s ? seenAtLoad.t : s.maxNow || 0);
-  if (since === null) seenAtLoad = null;
+  const s = G.s, away0 = G.seenAtAway;
+  const from = since !== null ? since : Math.max(Number(s.lastSeen) || now, seenAtLoad && seenAtLoad.s === s ? seenAtLoad.t : away0 !== undefined ? away0 : s.maxNow || 0);
+  if (since === null) { seenAtLoad = null; G.seenAtAway = undefined; }
   s.lastSeen = now;
   // on the Collective farm, time away only counts until farming ends on Saturday night
   const coEnd = onCoFarm() ? farmEnd(s.co.week) : Infinity;
@@ -1324,7 +1330,8 @@ let saving = true; // false once another tab took over, or a save is being repla
 export function save() {
   if (!saving) return;
   try {
-    G.s.lastSeen = Date.now(); seenNow(G.s.lastSeen);
+    G.s.lastSeen = G.seenAtAway !== undefined ? G.seenAtAway : Date.now();   // (a save from a timer while in the background must not swallow the time away)
+    seenNow(G.s.lastSeen);
     const json = JSON.stringify(G.s);
     try { localStorage.setItem(SAVE_KEY, json); }
     catch (e) {
@@ -1389,22 +1396,24 @@ export function load() {
   try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
   const base = newState();
   G.s = base;
-  G.newerSave = false;
+  G.newerSave = false; G.seenAtAway = undefined;
   let legacy = false;   // a save from before the farming story existed: what it has already done has no time
-  if (raw) {
-    let p = asSave(raw);
-    if (!p) {
-      // damaged: keep it as _bak, and start from the newest autosave that still reads
-      try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
-      const list = autosaves();
-      for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
-      if (!p) G.saveLost = true;   // nothing readable: a new farm starts, and main.js says so
-    }
+  // An empty value is a save that was cut off completely, not "no save". A missing value with autosaves still there means the
+  // farm's main key went missing: the autosaves are the farm. (Only a key that was never written, with no autosaves, is a new player.)
+  let p = raw === null || raw.trim() === '' ? null : asSave(raw);
+  if (!p && (raw !== null || autosaves().length)) {
+    // damaged: keep it as _bak, and start from the newest autosave that still reads
+    if (raw) { try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ } }
+    const list = autosaves();
+    for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
+    if (!p) G.saveLost = true;   // nothing readable: a new farm starts, and main.js says so
+  }
+  {
     if (p && Number(p.seenBuild) > BUILD) {
       // written by a newer build (a phone that updated, a restored cloud save): this build keeps what it does not know, and an
       // untouched copy is kept too, because this build's own save (which sets seenBuild back) is the first to overwrite it
       G.newerSave = true;
-      try { localStorage.setItem(SAVE_KEY + '_newer', raw); } catch (e) { /* no room: the save itself matters more */ }
+      try { localStorage.setItem(SAVE_KEY + '_newer', G.restoredFrom ? JSON.stringify(p) : raw); } catch (e) { /* no room: the save itself matters more */ }
     }
     if (p) {
       if (p.tut === undefined && Number(p.hatched) > 0) p.tut = 99; // existing players skip the guided start
@@ -1416,7 +1425,7 @@ export function load() {
     }
   }
   sanitizeNumbers();
-  seenAtLoad = raw ? { s: G.s, t: Math.max(G.s.lastSeen || 0, G.s.maxNow || 0) } : null;   // (see applyOffline) taken before anything reads the clock
+  seenAtLoad = p ? { s: G.s, t: Math.max(G.s.lastSeen || 0, G.s.maxNow || 0) } : null;   // (see applyOffline) taken before anything reads the clock
   sanitizeCo();
   sanitizeShow();
   for (const k of purchasedKeys(G.s.purchases)) G.s.owned[k] = 1;   // heal: a bought bundle always has all its pieces
@@ -1438,7 +1447,7 @@ export function load() {
   G.s.coops.forEach((c, i) => { const q = G.st.coop[i]; c.chickens = Math.min(c.chickens, q.cap); c.eggs = Math.min(c.eggs, q.eggCap); });
   G.alerted = coopFull(G.s.sel) ? G.s.sel : -1;
   sanitizeJourney(legacy);
-  return !!raw;
+  return raw !== null || !!G.restoredFrom;   // (an empty or damaged save is still a save: the first-run screens are for new players)
 }
 function sanitizeJourney(legacy) {
   const s = G.s, j = s.journey && typeof s.journey === 'object' ? s.journey : {}, n = (v) => Math.floor(Math.min(1e9, Math.max(0, Number.isFinite(+v) ? +v : 0)));

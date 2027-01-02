@@ -1,0 +1,23 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: an empty string: the farm comes back from the autosave
+
+0 !== 4242
+
+    at file:///projects/sandbox/Eggstillion/test/save-test.mjs:26:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 4242,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+baseline cb06126 (same test, first failing assertion):
+AssertionError [ERR_ASSERTION]: an empty string: the farm comes back from the autosave
+
+0 !== 4242
+

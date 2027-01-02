@@ -128,4 +128,18 @@ assert.match(pkg.scripts['android:release'], /^RELEASE=1 RELEASE_PLATFORM=androi
 assert.match(pkg.scripts['ios:release'], /^RELEASE=1 RELEASE_PLATFORM=ios /);
 for (const k of ['android:debug', 'sync', 'ios:sync']) assert.doesNotMatch(pkg.scripts[k], /RELEASE=1/, `${k} is a development script and must keep working`);
 
+// ---- BOTH-MON-005a: which ads each build uses ----
+// Development and CI debug builds copy js/shop.js as it is in git, where ADS_TESTING is true: Google's test ads. A release refuses anything
+// but `= false` (guard above), and the same flag is the only thing that switches test mode, in both AdMob calls. (Spudillion keeps `false` in git and
+// needs an override for debug builds; Eggstillion does not.)
+{
+  const shopSrc = readFileSync(real + 'js/shop.js', 'utf8');
+  assert.match(shopSrc, /^export const ADS_TESTING = true;/m, 'the source is in test-ads mode: every development and CI debug build uses Google test ads');
+  assert.match(shopSrc, /initialize\(\{ initializeForTesting: ADS_TESTING \}\)/); assert.match(shopSrc, /prepareRewardVideoAd\(\{ adId: adUnit\(\), isTesting: ADS_TESTING,/);
+  assert.ok(!/isTesting: (true|false)/.test(shopSrc) && !/initializeForTesting: (true|false)/.test(shopSrc), 'no call hard-codes real or test ads');
+  const dbg = run('tools/build-www.mjs', {});
+  assert.equal(dbg.status, 0, dbg.stderr);
+  assert.match(readFileSync(real + 'www/js/shop.js', 'utf8'), /^export const ADS_TESTING = true;/m, 'the www/ copy of a development build has test ads');
+}
+
 console.log('release guard OK');
