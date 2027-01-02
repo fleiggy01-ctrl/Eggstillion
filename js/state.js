@@ -6,7 +6,7 @@ import {
   PET_RARITY, PET_RANKS, TREAT_COST, nextRarity, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo as basePetInfo, petXpFor, MINI, MINIS, MINI_IDS, LEGEND_PETS,
   JOURNEY_STEPS, GEN, GEN_FX, GEN_HEIRLOOM, GEN_FARMHANDS, REBUILD, AWAY, GEN_PERKS, GEN_LOOKS, GEN_THEME, genMult, genFeathers, genPerkCost, isGenKey,
   ORDERS, ORDER_WHO, orderGoal, MILESTONES, MILESTONE_FARMS, milestoneCoins,
-  SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS,
+  BUILD, SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS,
 } from './data.js';
 import { checkName } from './namecheck.js';
 import { rng, dayKey, setNumberStyle } from './util.js';
@@ -761,12 +761,18 @@ function sanitizePets() {
 // Returns the coins added (0 if already paid or unknown).
 export const packOf = (productId) => COIN_PACKS.find((p) => p.id === productId || firstId(p.id) === productId);
 export const firstOfferAvailable = (pack) => !G.s.firstUsed[pack.id];
+// Store order ids already paid out. The store reports its whole order history again on every launch and restore, so an id that is
+// forgotten is paid a second time: the list keeps the newest 2000 (a player would need 2000 consumable orders to reach that).
+const CREDITED_KEEP = 2000;
+function markCredited(txId) {
+  G.s.credited[txId] = 1;
+  const ids = Object.keys(G.s.credited);
+  if (ids.length > CREDITED_KEEP) for (const k of ids.slice(0, ids.length - CREDITED_KEEP)) delete G.s.credited[k];
+}
 export function creditCoinPack(productId, txId) {
   const pack = packOf(productId);
   if (!pack || !txId || G.s.credited[txId]) return 0;
-  G.s.credited[txId] = 1;
-  const ids = Object.keys(G.s.credited);
-  if (ids.length > 300) for (const k of ids.slice(0, ids.length - 300)) delete G.s.credited[k];
+  markCredited(txId);
   G.s.firstUsed[pack.id] = 1;   // any purchase of a pack uses up its first-purchase discount
   G.s.coins += pack.coins;
   return pack.coins;
@@ -880,7 +886,7 @@ export function fillJar(n) { G.s.jar = Math.min(jarCap(), (G.s.jar || 0) + n); }
 // Egg Jar bought: pay out what's in it (with its level bonus), once per store transaction.
 export function creditJar(txId) {
   if (!txId || G.s.credited[txId]) return 0;
-  G.s.credited[txId] = 1;
+  markCredited(txId);
   const coins = jarPayout();
   G.s.coins += coins; G.s.jar = 0; G.s.jarLevel = (G.s.jarLevel || 0) + 1;
   return coins;
@@ -1070,9 +1076,7 @@ export function creditShowPass(txId, when = Date.now()) {
   if (!txId || G.s.credited[txId]) return 0;
   const season = seasonOf(when);
   if (season < 1) return 0;
-  G.s.credited[txId] = 1;
-  const ids = Object.keys(G.s.credited);
-  if (ids.length > 300) for (const k of ids.slice(0, ids.length - 300)) delete G.s.credited[k];
+  markCredited(txId);
   G.s.purchases[passKey(season)] = 1;
   return season;
 }
@@ -1322,7 +1326,12 @@ export function save() {
   try {
     G.s.lastSeen = Date.now(); seenNow(G.s.lastSeen);
     const json = JSON.stringify(G.s);
-    localStorage.setItem(SAVE_KEY, json);
+    try { localStorage.setItem(SAVE_KEY, json); }
+    catch (e) {
+      // no room: the autosave copies and the backup are the first to give way, because the save itself matters most
+      localStorage.removeItem(AUTO_KEY); localStorage.removeItem(SAVE_KEY + '_bak');
+      localStorage.setItem(SAVE_KEY, json);
+    }
     keepAutosave(json);
     G.saveFails = 0;
   } catch (e) {
@@ -1380,6 +1389,7 @@ export function load() {
   try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
   const base = newState();
   G.s = base;
+  G.newerSave = false;
   let legacy = false;   // a save from before the farming story existed: what it has already done has no time
   if (raw) {
     let p = asSave(raw);
@@ -1389,6 +1399,12 @@ export function load() {
       const list = autosaves();
       for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
       if (!p) G.saveLost = true;   // nothing readable: a new farm starts, and main.js says so
+    }
+    if (p && Number(p.seenBuild) > BUILD) {
+      // written by a newer build (a phone that updated, a restored cloud save): this build keeps what it does not know, and an
+      // untouched copy is kept too, because this build's own save (which sets seenBuild back) is the first to overwrite it
+      G.newerSave = true;
+      try { localStorage.setItem(SAVE_KEY + '_newer', raw); } catch (e) { /* no room: the save itself matters more */ }
     }
     if (p) {
       if (p.tut === undefined && Number(p.hatched) > 0) p.tut = 99; // existing players skip the guided start

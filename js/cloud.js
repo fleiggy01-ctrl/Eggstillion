@@ -157,9 +157,20 @@ export function decide(cloudSave, hadLocalSave) {
   return progressOf(cloudSave.save) > progressOf(G.s) ? 'ask' : 'keep';
 }
 
+// The save to write when the player takes the cloud save: the cloud save with this phone's purchases added. Skill coins paid out on this
+// phone (coin packs, the Egg Jar) live in this phone's progress, which the cloud save replaces, so the order ids of those payouts
+// are left out: the store reports the orders again at the next launch and each one pays out once more, into the save the player
+// chose. (Keeping the ids would hide the orders and the coins would be gone for good.) Orders the cloud save has already paid stay.
+export function savePickingCloud(cloudSave, device) {
+  const next = mergePurchases(cloudSave, device);
+  const cloudPaid = (cloudSave && cloudSave.credited && typeof cloudSave.credited === 'object') ? cloudSave.credited : {};
+  next.credited = { ...cloudPaid };
+  return next;
+}
+
 // Writes the cloud save over this phone's save (keeping this phone's purchases), then restarts on it.
 export function applyCloud(cloudSave) {
-  const next = mergePurchases(cloudSave.save, G.s);
+  const next = savePickingCloud(cloudSave.save, G.s);
   stopSaving();
   try {
     localStorage.setItem(SAVE_KEY + '_bak', JSON.stringify(G.s));
