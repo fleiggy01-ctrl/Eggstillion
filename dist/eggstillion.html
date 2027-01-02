@@ -442,6 +442,7 @@ a.chip { display: block; box-sizing: border-box; color: var(--ink); text-decorat
 /* the alert bar's "Next goal" line when nothing needs doing */
 #alert.goal { border-color: var(--accent); }
 #alert.goal button { border-color: #8a6a10; background: #c49a14; }
+#alert .reward { margin-top: 2px; font-size: 11px; color: #ffd84a; }   /* what the goal pays (the first pet) */
 
 /* ---------- Me tab: sub-pages and the farmhouse picker ---------- */
 .seg.metabs { flex-wrap: wrap; }
@@ -888,7 +889,6 @@ const LANG_ES = {
   "Buy {0} upgrades": "Compra {0} mejoras",
   "Buy {0} upgrades. Reward: {1} skill coins": "Compra {0} mejoras. Recompensa: {1} monedas de talento",
   "Buy {0}?": "¿Comprar {0}?",
-  "Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "Al comprar una granja se reinician tu dinero, tus corrales y las mejoras de la casa de campo. Tus talentos, monedas, logros y trajes se quedan, y cada granja multiplica el dinero de tus huevos.",
   "Cancel": "Cancelar",
   "Candy Land": "Tierra de dulces",
   "Cash": "Dinero",
@@ -2020,7 +2020,6 @@ const LANG_ES = {
   "New farms cost {0} less": "Las granjas nuevas cuestan {0} menos",
   "The farmhouse hatches {0} faster": "La casa de la granja incuba {0} más rápido",
   "Open Store": "Abrir la Tienda",
-  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "A veces nacen gallinas raras en tu propia granja, a partir de la granja {0}. Cada raza da un pequeño bono que se queda contigo en todas las granjas, y un set entero da uno mayor. Una raza que encuentras otra vez da {1} monedas de talento.",
   "Reach tier {0} first.": "Llega primero al nivel {0}.",
   "Season looks can only be earned in their season. Each one comes round again a year later.": "Los looks de temporada solo se consiguen en su temporada. Cada uno vuelve un año después.",
   "Season {0}": "Temporada {0}",
@@ -2186,13 +2185,8 @@ const LANG_ES = {
   "Blue Ribbons": "Lazos azules",
   "Gilded Meadow": "Prado dorado",
   "Golden Meadow": "Prado dorado",
-  "Every farm starts with the {0}, then the {1}": "Cada granja empieza con el {0} y luego el {1}",
-  "Every farm starts with {0} more coop built": "Cada granja empieza con {0} corral más construido",
   "{0} Rosettes from County Show tasks": "{0} de Escarapelas en las tareas de la Feria",
   "Unlocks the {0} farm theme": "Desbloquea el tema de granja {0}",
-  "Now: {0} and {1}": "Ahora: {0} y {1}",
-  "Now: {0} more coop": "Ahora: {0} corral más",
-  "Now: {0} more coops": "Ahora: {0} corrales más",
   "Unlocked": "Desbloqueado",
   "Not enough Golden Feathers yet": "Aún no tienes suficientes Plumas doradas",
   "Gen {0}": "Gen. {0}",
@@ -2294,7 +2288,6 @@ const LANG_ES = {
   "Normal pets learn {0} skills, rare pets {1}, legendary and mythical pets {2}. Every pet adds to your Collective: {3} for a normal pet, {4} for a rare one, {5} for a legendary one and {6} for a mythical one. Mysterious Pet Treats from the Show Pass lift a pet to its next rarity.": "Las mascotas normales aprenden {0} habilidades, las raras {1}, las legendarias y las míticas {2}. Cada mascota ayuda a tu colectivo: {3} una normal, {4} una rara, {5} una legendaria y {6} una mítica. Las golosinas misteriosas para mascotas del Pase de la Feria suben una mascota a la siguiente rareza.",
   "Mythical · Level {0}": "Mítica · Nivel {0}",
   "{0} · Mythical · Level {1}": "{0} · Mítica · Nivel {1}",
-  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and mythical pets are in the Store.": "Aún no tienes mascota. El gatito llega con la granja 2, el cachorro con un logro, y las mascotas raras y míticas están en la tienda.",
   "Four mythical pets to earn late in the game, or find in the Store.": "Cuatro mascotas míticas: gánalas al final del juego o búscalas en la tienda.",
   "Seasonal packs: a farm theme, an outfit and a mythical pet, around each holiday.": "Paquetes de temporada: un tema de granja, un atuendo y una mascota mítica, en cada fiesta.",
   "A farm theme, an outfit and a mythical pet, only around the holiday.": "Un tema de granja, un atuendo y una mascota mítica, solo en torno a la fiesta.",
@@ -2306,6 +2299,50 @@ const LANG_ES = {
   "Max every skill first: {0} of {1} at level {2}.": "Primero sube cada habilidad al máximo: {0} de {1} en el nivel {2}.",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "Todas las habilidades están al máximo. Esta mascota guarda su {0} punto para las habilidades nuevas de su próxima rareza.",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "Todas las habilidades están al máximo. Esta mascota guarda sus {0} puntos para las habilidades nuevas de su próxima rareza.",
+  "Your coops were full. The {0} collects while you're away.": "Tus corrales estaban llenos. El {0} recoge mientras estás fuera.",
+  "Your coops were empty. Tap the farmhouse to hatch chickens: they lay eggs while you're away.": "Tus corrales estaban vacíos. Toca la casa de campo para incubar pollos: ponen huevos mientras estás fuera.",
+  "You bought farm {0}. You start over with {1} coops already built.": "Compraste la granja {0}. Empiezas de nuevo con {1} corrales ya construidos.",
+  "Your {0} and {1} came with you.": "Tu {0} y tu {1} vinieron contigo.",
+  "Your {0} came with you.": "Tu {0} vino contigo.",
+  "You start over on a fresh farm with {0} coops already built. Your skills, coins, cosmetics and daily streak stay.": "Empiezas de nuevo en una granja nueva con {0} corrales ya construidos. Tus talentos, monedas, cosméticos y racha diaria se quedan.",
+  "Your {0} and {1} come with you.": "Tu {0} y tu {1} vienen contigo.",
+  "Your {0} comes with you.": "Tu {0} viene contigo.",
+  "Buying a farm resets your cash, coops and farmhouse upgrades, but the {0} and {1} stay, and from farm {2} your coops come back already built. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "Al comprar una granja se reinician tu dinero, tus corrales y las mejoras de la casa de campo, pero el {0} y el {1} se quedan, y desde la granja {2} tus corrales vuelven ya construidos. Tus talentos, monedas, logros y trajes se quedan, y cada granja multiplica el dinero de tus huevos.",
+  "Every farm starts with {0} and {1} already upgraded": "Cada granja empieza con {0} y {1} ya mejoradas",
+  "Every coop a farm starts with has extra {0} and {1} levels": "Cada corral con el que empieza una granja tiene niveles extra de {0} y {1}",
+  "Now: {0} and {1} at level {2}": "Ahora: {0} y {1} al nivel {2}",
+  "Now: {0} and {1} {2}": "Ahora: {0} y {1} {2}",
+  "Kitten Pal": "Amigo de los gatitos",
+  "Reward: your first pet!": "Recompensa: ¡tu primera mascota!",
+  "No pet yet. Collect 500 eggs to get the kitten. The puppy comes with an achievement, and rare and mythical pets are in the Store.": "Aún no tienes mascota. Recoge 500 huevos para conseguir el gatito. El cachorro llega con un logro, y las mascotas raras y míticas están en la tienda.",
+  "Your farming story": "Tu historia en la granja",
+  "Time played at each first. It stays on this phone.": "Tiempo de juego en cada primera vez. Se queda en este teléfono.",
+  "Guided start done": "Inicio guiado terminado",
+  "First upgrade": "Primera mejora",
+  "First automation": "Primera automatización",
+  "First pet": "Primera mascota",
+  "Generation {0} reached": "Generación {0} alcanzada",
+  "First pet game": "Primer juego de mascota",
+  "First County Show reward": "Primera recompensa de la Feria del Condado",
+  "Times you came back": "Veces que volviste",
+  "Offline earnings collected": "Ganancias sin conexión recogidas",
+  "Earlier": "Antes",
+  "Starter set: found from farm {0}": "Set inicial: se encuentra desde la granja {0}",
+  "Rare hens sometimes hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {2} skill coins.": "A veces nacen gallinas raras en tu propia granja: el set inicial desde la granja {0} y todas las demás desde la granja {1}. Cada raza da un pequeño bono que se queda contigo en todas las granjas, y un set entero da uno mayor. Una raza que encuentras otra vez da {2} monedas de talento.",
+  "Rare hens start to hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.": "Las gallinas raras empiezan a nacer en tu propia granja: el set inicial desde la granja {0} y todas las demás desde la granja {1}. Cada raza da un pequeño bono que se queda contigo en todas las granjas, y un set entero da uno mayor.",
+  "Sunny Comb": "Cresta Soleada",
+  "Coral Comb": "Cresta Coral",
+  "Harvest Comb": "Cresta Cosecha",
+  "Maple Comb": "Cresta Arce",
+  "Amber Comb": "Cresta Ámbar",
+  "Lantern Comb": "Cresta Farol",
+  "Frost Comb": "Cresta Escarcha",
+  "Starlight Comb": "Cresta Luz de estrellas",
+  "Lilac Comb": "Cresta Lila",
+  "Blossom Comb": "Cresta Flor",
+  "Mint Comb": "Cresta Menta",
+  "Meadow Comb": "Cresta Prado",
+  "Berry Comb": "Cresta Bayas",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -2406,7 +2443,6 @@ const LANG_PT = {
   "Buy {0} upgrades": "Compre {0} melhorias",
   "Buy {0} upgrades. Reward: {1} skill coins": "Compre {0} melhorias. Recompensa: {1} Moedas de Habilidade",
   "Buy {0}?": "Comprar {0}?",
-  "Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "Comprar uma fazenda zera seu dinheiro, galinheiros e melhorias da casa da fazenda. Talentos, moedas, conquistas e roupas continuam, e cada fazenda multiplica o dinheiro dos seus ovos.",
   "Cancel": "Cancelar",
   "Candy Land": "Terra dos Doces",
   "Cash": "Dinheiro",
@@ -3538,7 +3574,6 @@ const LANG_PT = {
   "New farms cost {0} less": "Fazendas novas custam {0} a menos",
   "The farmhouse hatches {0} faster": "A casa da fazenda choca {0} mais rápido",
   "Open Store": "Abrir a Loja",
-  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "Às vezes nascem galinhas raras na sua própria fazenda, a partir da fazenda {0}. Cada raça dá um bônus pequeno que fica com você em todas as fazendas, e um conjunto inteiro dá um maior. Uma raça que você encontra de novo dá {1} moedas de habilidade.",
   "Reach tier {0} first.": "Chegue primeiro ao nível {0}.",
   "Season looks can only be earned in their season. Each one comes round again a year later.": "Os looks de temporada só podem ser ganhos na própria temporada. Cada um volta um ano depois.",
   "Season {0}": "Temporada {0}",
@@ -3704,13 +3739,8 @@ const LANG_PT = {
   "Blue Ribbons": "Fitas Azuis",
   "Gilded Meadow": "Campo Dourado",
   "Golden Meadow": "Campo Dourado",
-  "Every farm starts with the {0}, then the {1}": "Toda fazenda começa com a {0} e depois o {1}",
-  "Every farm starts with {0} more coop built": "Toda fazenda começa com {0} galinheiro a mais já construído",
   "{0} Rosettes from County Show tasks": "{0} de Rosetas nas tarefas da Feira",
   "Unlocks the {0} farm theme": "Libera o tema de fazenda {0}",
-  "Now: {0} and {1}": "Agora: {0} e {1}",
-  "Now: {0} more coop": "Agora: {0} galinheiro a mais",
-  "Now: {0} more coops": "Agora: {0} galinheiros a mais",
   "Unlocked": "Liberado",
   "Not enough Golden Feathers yet": "Ainda faltam Penas Douradas",
   "Gen {0}": "Ger. {0}",
@@ -3812,7 +3842,6 @@ const LANG_PT = {
   "Normal pets learn {0} skills, rare pets {1}, legendary and mythical pets {2}. Every pet adds to your Collective: {3} for a normal pet, {4} for a rare one, {5} for a legendary one and {6} for a mythical one. Mysterious Pet Treats from the Show Pass lift a pet to its next rarity.": "Bichinhos normais aprendem {0} habilidades, os raros {1}, os lendários e os míticos {2}. Cada bichinho ajuda seu coletivo: {3} um normal, {4} um raro, {5} um lendário e {6} um mítico. Os Petiscos Misteriosos do Passe da Feira levam um bichinho à próxima raridade.",
   "Mythical · Level {0}": "Mítico · Nível {0}",
   "{0} · Mythical · Level {1}": "{0} · Mítico · Nível {1}",
-  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and mythical pets are in the Store.": "Nenhum bichinho ainda. O gatinho vem com a fazenda 2, o filhote com uma conquista, e os raros e míticos estão na loja.",
   "Four mythical pets to earn late in the game, or find in the Store.": "Quatro bichinhos míticos: ganhe no fim do jogo ou encontre na loja.",
   "Seasonal packs: a farm theme, an outfit and a mythical pet, around each holiday.": "Pacotes sazonais: um tema de fazenda, uma roupa e um bichinho mítico, perto de cada feriado.",
   "A farm theme, an outfit and a mythical pet, only around the holiday.": "Um tema de fazenda, uma roupa e um bichinho mítico, só perto do feriado.",
@@ -3824,6 +3853,50 @@ const LANG_PT = {
   "Max every skill first: {0} of {1} at level {2}.": "Primeiro leve cada habilidade ao máximo: {0} de {1} no nível {2}.",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "Todas as habilidades estão no máximo. Este bichinho guarda seu {0} ponto para as novas habilidades da próxima raridade.",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "Todas as habilidades estão no máximo. Este bichinho guarda seus {0} pontos para as novas habilidades da próxima raridade.",
+  "Your coops were full. The {0} collects while you're away.": "Seus galinheiros estavam cheios. O {0} coleta enquanto você está fora.",
+  "Your coops were empty. Tap the farmhouse to hatch chickens: they lay eggs while you're away.": "Seus galinheiros estavam vazios. Toque na casa da fazenda para chocar galinhas: elas botam ovos enquanto você está fora.",
+  "You bought farm {0}. You start over with {1} coops already built.": "Você comprou a fazenda {0}. Você recomeça com {1} galinheiros já construídos.",
+  "Your {0} and {1} came with you.": "{0} e {1} vieram com você.",
+  "Your {0} came with you.": "{0} veio com você.",
+  "You start over on a fresh farm with {0} coops already built. Your skills, coins, cosmetics and daily streak stay.": "Você recomeça em uma fazenda nova com {0} galinheiros já construídos. Seus talentos, moedas, visuais e sequência diária continuam.",
+  "Your {0} and {1} come with you.": "{0} e {1} vêm com você.",
+  "Your {0} comes with you.": "{0} vem com você.",
+  "Buying a farm resets your cash, coops and farmhouse upgrades, but the {0} and {1} stay, and from farm {2} your coops come back already built. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "Comprar uma fazenda zera seu dinheiro, galinheiros e melhorias da casa da fazenda, mas {0} e {1} continuam, e a partir da fazenda {2} seus galinheiros voltam já construídos. Talentos, moedas, conquistas e roupas continuam, e cada fazenda multiplica o dinheiro dos seus ovos.",
+  "Every farm starts with {0} and {1} already upgraded": "Toda fazenda começa com {0} e {1} já melhoradas",
+  "Every coop a farm starts with has extra {0} and {1} levels": "Cada galinheiro com que uma fazenda começa tem níveis extras de {0} e {1}",
+  "Now: {0} and {1} at level {2}": "Agora: {0} e {1} no nível {2}",
+  "Now: {0} and {1} {2}": "Agora: {0} e {1} {2}",
+  "Kitten Pal": "Amigo dos gatinhos",
+  "Reward: your first pet!": "Recompensa: seu primeiro bichinho!",
+  "No pet yet. Collect 500 eggs to get the kitten. The puppy comes with an achievement, and rare and mythical pets are in the Store.": "Nenhum bichinho ainda. Colete 500 ovos para ganhar o gatinho. O filhote vem com uma conquista, e os raros e míticos estão na loja.",
+  "Your farming story": "Sua história na fazenda",
+  "Time played at each first. It stays on this phone.": "Tempo de jogo em cada primeira vez. Fica neste celular.",
+  "Guided start done": "Início guiado concluído",
+  "First upgrade": "Primeira melhoria",
+  "First automation": "Primeira automação",
+  "First pet": "Primeiro bichinho",
+  "Generation {0} reached": "Geração {0} alcançada",
+  "First pet game": "Primeiro jogo de bichinho",
+  "First County Show reward": "Primeira recompensa da Feira do Condado",
+  "Times you came back": "Vezes que você voltou",
+  "Offline earnings collected": "Ganhos offline coletados",
+  "Earlier": "Antes",
+  "Starter set: found from farm {0}": "Conjunto inicial: disponível a partir da fazenda {0}",
+  "Rare hens sometimes hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {2} skill coins.": "Às vezes nascem galinhas raras na sua própria fazenda: o conjunto inicial a partir da fazenda {0} e todas as outras a partir da fazenda {1}. Cada raça dá um bônus pequeno que fica com você em todas as fazendas, e um conjunto inteiro dá um maior. Uma raça que você encontra de novo dá {2} moedas de habilidade.",
+  "Rare hens start to hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.": "Galinhas raras começam a nascer na sua própria fazenda: o conjunto inicial a partir da fazenda {0} e todas as outras a partir da fazenda {1}. Cada raça dá um bônus pequeno que fica com você em todas as fazendas, e um conjunto inteiro dá um maior.",
+  "Sunny Comb": "Crista Ensolarada",
+  "Coral Comb": "Crista Coral",
+  "Harvest Comb": "Crista Colheita",
+  "Maple Comb": "Crista Bordo",
+  "Amber Comb": "Crista Âmbar",
+  "Lantern Comb": "Crista Lanterna",
+  "Frost Comb": "Crista Geada",
+  "Starlight Comb": "Crista Luz das Estrelas",
+  "Lilac Comb": "Crista Lilás",
+  "Blossom Comb": "Crista Flor",
+  "Mint Comb": "Crista Hortelã",
+  "Meadow Comb": "Crista Campina",
+  "Berry Comb": "Crista Frutas Vermelhas",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -3914,7 +3987,6 @@ const LANG_DE = {
   "Buy {0} upgrades": "Kaufe {0} Upgrades",
   "Buy {0} upgrades. Reward: {1} skill coins": "Kaufe {0} Upgrades. Belohnung: {1} Skill-Münzen",
   "Buy {0}?": "{0} kaufen?",
-  "Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "Wenn du einen Hof kaufst, werden Geld, Ställe und Bauernhaus-Upgrades zurückgesetzt. Skills, Münzen, Erfolge und Outfits bleiben, und jeder Hof vervielfacht dein Eiergeld.",
   "Cancel": "Abbrechen",
   "Candy Land": "Süßigkeitenland",
   "Charcoal Hoodie": "Anthrazit-Hoodie",
@@ -5057,7 +5129,6 @@ const LANG_DE = {
   "New farms cost {0} less": "Neue Höfe kosten {0} weniger",
   "The farmhouse hatches {0} faster": "Das Farmhaus brütet {0} schneller",
   "Open Store": "Shop öffnen",
-  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "Seltene Hühner schlüpfen manchmal auf deinem eigenen Hof, ab Hof {0}. Jede Rasse gibt einen kleinen Bonus, der dir auf jedem Hof bleibt, und ein ganzes Set gibt einen größeren. Eine Rasse, die du nochmal findest, bringt {1} Skill-Münzen.",
   "Reach tier {0} first.": "Erreiche erst Stufe {0}.",
   "Season looks can only be earned in their season. Each one comes round again a year later.": "Saison-Looks gibt es nur in ihrer Saison. Jeder kommt ein Jahr später wieder.",
   "Season {0}": "Saison {0}",
@@ -5223,13 +5294,8 @@ const LANG_DE = {
   "Blue Ribbons": "Blaue Bänder",
   "Gilded Meadow": "Vergoldete Wiese",
   "Golden Meadow": "Goldene Wiese",
-  "Every farm starts with the {0}, then the {1}": "Jeder Hof startet mit der {0} und dann dem {1}",
-  "Every farm starts with {0} more coop built": "Jeder Hof startet mit {0} Stall mehr",
   "{0} Rosettes from County Show tasks": "{0} Rosetten aus Landschau-Aufgaben",
   "Unlocks the {0} farm theme": "Schaltet das Hof-Thema {0} frei",
-  "Now: {0} and {1}": "Jetzt: {0} und {1}",
-  "Now: {0} more coop": "Jetzt: {0} Stall mehr",
-  "Now: {0} more coops": "Jetzt: {0} Ställe mehr",
   "Unlocked": "Freigeschaltet",
   "Not enough Golden Feathers yet": "Noch nicht genug Goldene Federn",
   "Gen {0}": "Gen. {0}",
@@ -5331,7 +5397,6 @@ const LANG_DE = {
   "Normal pets learn {0} skills, rare pets {1}, legendary and mythical pets {2}. Every pet adds to your Collective: {3} for a normal pet, {4} for a rare one, {5} for a legendary one and {6} for a mythical one. Mysterious Pet Treats from the Show Pass lift a pet to its next rarity.": "Normale Haustiere lernen {0} Fähigkeiten, seltene {1}, legendäre und mythische {2}. Jedes Haustier hilft deinem Kollektiv: {3} ein normales, {4} ein seltenes, {5} ein legendäres und {6} ein mythisches. Geheimnisvolle Haustier-Leckerlis aus dem Show-Pass heben ein Haustier auf die nächste Seltenheit.",
   "Mythical · Level {0}": "Mythisch · Stufe {0}",
   "{0} · Mythical · Level {1}": "{0} · Mythisch · Stufe {1}",
-  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and mythical pets are in the Store.": "Noch kein Haustier. Das Kätzchen kommt mit Hof 2, der Welpe mit einem Erfolg, und seltene und mythische Haustiere gibt es im Shop.",
   "Four mythical pets to earn late in the game, or find in the Store.": "Vier mythische Haustiere: spät im Spiel zu verdienen oder im Shop.",
   "Seasonal packs: a farm theme, an outfit and a mythical pet, around each holiday.": "Saisonpakete: ein Hof-Thema, ein Outfit und ein mythisches Haustier, rund um jeden Feiertag.",
   "A farm theme, an outfit and a mythical pet, only around the holiday.": "Ein Hof-Thema, ein Outfit und ein mythisches Haustier, nur rund um den Feiertag.",
@@ -5343,6 +5408,50 @@ const LANG_DE = {
   "Max every skill first: {0} of {1} at level {2}.": "Bring erst jede Fähigkeit auf das Maximum: {0} von {1} auf Stufe {2}.",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "Jede Fähigkeit ist auf dem Maximum. Dieses Haustier spart seinen {0} Punkt für die neuen Fähigkeiten seiner nächsten Seltenheit.",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "Jede Fähigkeit ist auf dem Maximum. Dieses Haustier spart seine {0} Punkte für die neuen Fähigkeiten seiner nächsten Seltenheit.",
+  "Your coops were full. The {0} collects while you're away.": "Deine Ställe waren voll. Der {0} sammelt, während du weg bist.",
+  "Your coops were empty. Tap the farmhouse to hatch chickens: they lay eggs while you're away.": "Deine Ställe waren leer. Tipp aufs Bauernhaus, um Hühner auszubrüten: Sie legen Eier, während du weg bist.",
+  "You bought farm {0}. You start over with {1} coops already built.": "Du hast Hof {0} gekauft. Du fängst mit {1} schon gebauten Ställen neu an.",
+  "Your {0} and {1} came with you.": "{0} und {1} sind mitgekommen.",
+  "Your {0} came with you.": "{0} ist mitgekommen.",
+  "You start over on a fresh farm with {0} coops already built. Your skills, coins, cosmetics and daily streak stay.": "Du fängst auf einem frischen Hof mit {0} schon gebauten Ställen neu an. Deine Skills, Münzen, Looks und deine Tagesserie bleiben.",
+  "Your {0} and {1} come with you.": "{0} und {1} kommen mit.",
+  "Your {0} comes with you.": "{0} kommt mit.",
+  "Buying a farm resets your cash, coops and farmhouse upgrades, but the {0} and {1} stay, and from farm {2} your coops come back already built. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "Wenn du einen Hof kaufst, werden Geld, Ställe und Bauernhaus-Upgrades zurückgesetzt, aber {0} und {1} bleiben, und ab Hof {2} sind deine Ställe gleich wieder gebaut. Skills, Münzen, Erfolge und Outfits bleiben, und jeder Hof vervielfacht dein Eiergeld.",
+  "Every farm starts with {0} and {1} already upgraded": "Jeder Hof startet mit {0} und {1} schon auf höherer Stufe",
+  "Every coop a farm starts with has extra {0} and {1} levels": "Jeder Stall, mit dem ein Hof startet, hat zusätzliche Stufen bei {0} und {1}",
+  "Now: {0} and {1} at level {2}": "Jetzt: {0} und {1} auf Stufe {2}",
+  "Now: {0} and {1} {2}": "Jetzt: {0} und {1} {2}",
+  "Kitten Pal": "Kätzchenfreund",
+  "Reward: your first pet!": "Belohnung: dein erstes Haustier!",
+  "No pet yet. Collect 500 eggs to get the kitten. The puppy comes with an achievement, and rare and mythical pets are in the Store.": "Noch kein Haustier. Sammle 500 Eier, um das Kätzchen zu bekommen. Der Welpe kommt mit einem Erfolg, und seltene und mythische Haustiere gibt es im Shop.",
+  "Your farming story": "Deine Hofgeschichte",
+  "Time played at each first. It stays on this phone.": "Spielzeit bei jedem ersten Mal. Bleibt auf diesem Handy.",
+  "Guided start done": "Einführung geschafft",
+  "First upgrade": "Erstes Upgrade",
+  "First automation": "Erste Automatisierung",
+  "First pet": "Erstes Haustier",
+  "Generation {0} reached": "Generation {0} erreicht",
+  "First pet game": "Erstes Haustier-Spiel",
+  "First County Show reward": "Erste Landschau-Belohnung",
+  "Times you came back": "Wie oft du zurückgekommen bist",
+  "Offline earnings collected": "Abgeholte Offline-Einnahmen",
+  "Earlier": "Früher",
+  "Starter set: found from farm {0}": "Starter-Set: ab Hof {0} zu finden",
+  "Rare hens sometimes hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {2} skill coins.": "Seltene Hühner schlüpfen manchmal auf deinem eigenen Hof: das Starter-Set ab Hof {0}, alle anderen ab Hof {1}. Jede Rasse gibt einen kleinen Bonus, der dir auf jedem Hof bleibt, und ein ganzes Set gibt einen größeren. Eine Rasse, die du nochmal findest, bringt {2} Skill-Münzen.",
+  "Rare hens start to hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.": "Seltene Hühner fangen an, auf deinem eigenen Hof zu schlüpfen: das Starter-Set ab Hof {0}, alle anderen ab Hof {1}. Jede Rasse gibt einen kleinen Bonus, der dir auf jedem Hof bleibt, und ein ganzes Set gibt einen größeren.",
+  "Sunny Comb": "Sonnige-Kamm",
+  "Coral Comb": "Korallen-Kamm",
+  "Harvest Comb": "Ernte-Kamm",
+  "Maple Comb": "Ahorn-Kamm",
+  "Amber Comb": "Bernstein-Kamm",
+  "Lantern Comb": "Laternen-Kamm",
+  "Frost Comb": "Frost-Kamm",
+  "Starlight Comb": "Sternenlicht-Kamm",
+  "Lilac Comb": "Flieder-Kamm",
+  "Blossom Comb": "Blüten-Kamm",
+  "Mint Comb": "Minze-Kamm",
+  "Meadow Comb": "Wiesen-Kamm",
+  "Berry Comb": "Beeren-Kamm",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -5428,7 +5537,6 @@ const LANG_ID = {
   "Buy {0} upgrades": "Beli {0} upgrade",
   "Buy {0} upgrades. Reward: {1} skill coins": "Beli {0} upgrade. Hadiah: {1} Koin Skill",
   "Buy {0}?": "Beli {0}?",
-  "Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "Membeli ladang mengatur ulang uang, kandang, dan upgrade rumah ladangmu. Skill, koin, pencapaian, dan kostum tetap ada, dan setiap ladang melipatgandakan uang telurmu.",
   "Cancel": "Batal",
   "Candy Land": "Negeri Permen",
   "Cash": "Uang",
@@ -6560,7 +6668,6 @@ const LANG_ID = {
   "New farms cost {0} less": "Ladang baru {0} lebih murah",
   "The farmhouse hatches {0} faster": "Rumah ladang menetaskan {0} lebih cepat",
   "Open Store": "Buka Toko",
-  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "Kadang ayam langka menetas di ladangmu sendiri, mulai ladang {0}. Setiap ras memberi bonus kecil yang tetap bersamamu di setiap ladang, dan satu set penuh memberi bonus lebih besar. Ras yang kamu temukan lagi memberi {1} koin skill.",
   "Reach tier {0} first.": "Capai tingkat {0} dulu.",
   "Season looks can only be earned in their season. Each one comes round again a year later.": "Gaya musiman hanya bisa didapat pada musimnya. Masing-masing kembali setahun kemudian.",
   "Season {0}": "Musim {0}",
@@ -6726,13 +6833,8 @@ const LANG_ID = {
   "Blue Ribbons": "Pita Biru",
   "Gilded Meadow": "Padang Berlapis Emas",
   "Golden Meadow": "Padang Emas",
-  "Every farm starts with the {0}, then the {1}": "Setiap ladang mulai dengan {0}, lalu {1}",
-  "Every farm starts with {0} more coop built": "Setiap ladang mulai dengan {0} kandang lagi yang sudah dibangun",
   "{0} Rosettes from County Show tasks": "{0} Roset dari tugas Pameran Kabupaten",
   "Unlocks the {0} farm theme": "Membuka tema ladang {0}",
-  "Now: {0} and {1}": "Sekarang: {0} dan {1}",
-  "Now: {0} more coop": "Sekarang: {0} kandang lagi",
-  "Now: {0} more coops": "Sekarang: {0} kandang lagi",
   "Unlocked": "Terbuka",
   "Not enough Golden Feathers yet": "Bulu Emas belum cukup",
   "Gen {0}": "Gen {0}",
@@ -6834,7 +6936,6 @@ const LANG_ID = {
   "Normal pets learn {0} skills, rare pets {1}, legendary and mythical pets {2}. Every pet adds to your Collective: {3} for a normal pet, {4} for a rare one, {5} for a legendary one and {6} for a mythical one. Mysterious Pet Treats from the Show Pass lift a pet to its next rarity.": "Peliharaan biasa mempelajari {0} keahlian, yang langka {1}, yang legendaris dan mitos {2}. Setiap peliharaan membantu Kolektif-mu: {3} untuk yang biasa, {4} untuk yang langka, {5} untuk yang legendaris, dan {6} untuk yang mitos. Camilan Misterius Peliharaan dari Tiket Pameran menaikkan peliharaan ke kelangkaan berikutnya.",
   "Mythical · Level {0}": "Mitos · Level {0}",
   "{0} · Mythical · Level {1}": "{0} · Mitos · Level {1}",
-  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and mythical pets are in the Store.": "Belum ada peliharaan. Anak kucing didapat di kebun 2, anak anjing dari pencapaian, dan peliharaan langka serta mitos ada di Toko.",
   "Four mythical pets to earn late in the game, or find in the Store.": "Empat peliharaan mitos: dapatkan di akhir permainan, atau temukan di Toko.",
   "Seasonal packs: a farm theme, an outfit and a mythical pet, around each holiday.": "Paket musiman: tema ladang, pakaian, dan peliharaan mitos, di setiap hari raya.",
   "A farm theme, an outfit and a mythical pet, only around the holiday.": "Tema ladang, pakaian, dan peliharaan mitos, hanya di sekitar hari raya.",
@@ -6846,6 +6947,50 @@ const LANG_ID = {
   "Max every skill first: {0} of {1} at level {2}.": "Maksimalkan setiap keahlian dulu: {0} dari {1} di level {2}.",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "Semua keahlian sudah maksimal. Hewan ini menyimpan {0} poinnya untuk keahlian baru di kelangkaan berikutnya.",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "Semua keahlian sudah maksimal. Hewan ini menyimpan {0} poinnya untuk keahlian baru di kelangkaan berikutnya.",
+  "Your coops were full. The {0} collects while you're away.": "Kandangmu penuh. {0} mengumpulkan telur selama kamu pergi.",
+  "Your coops were empty. Tap the farmhouse to hatch chickens: they lay eggs while you're away.": "Kandangmu kosong. Ketuk rumah ladang untuk menetaskan ayam: mereka bertelur selama kamu pergi.",
+  "You bought farm {0}. You start over with {1} coops already built.": "Kamu membeli ladang {0}. Kamu mulai lagi dengan {1} kandang yang sudah dibangun.",
+  "Your {0} and {1} came with you.": "{0} dan {1} ikut bersamamu.",
+  "Your {0} came with you.": "{0} ikut bersamamu.",
+  "You start over on a fresh farm with {0} coops already built. Your skills, coins, cosmetics and daily streak stay.": "Kamu mulai lagi di ladang baru dengan {0} kandang yang sudah dibangun. Skill, koin, kosmetik, dan rentetan harianmu tetap ada.",
+  "Your {0} and {1} come with you.": "{0} dan {1} ikut bersamamu.",
+  "Your {0} comes with you.": "{0} ikut bersamamu.",
+  "Buying a farm resets your cash, coops and farmhouse upgrades, but the {0} and {1} stay, and from farm {2} your coops come back already built. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "Membeli ladang mengatur ulang uang, kandang, dan upgrade rumah ladangmu, tetapi {0} dan {1} tetap ada, dan mulai ladang {2} kandangmu kembali sudah terbangun. Skill, koin, pencapaian, dan kostum tetap ada, dan setiap ladang melipatgandakan uang telurmu.",
+  "Every farm starts with {0} and {1} already upgraded": "Setiap ladang mulai dengan {0} dan {1} yang sudah ditingkatkan",
+  "Every coop a farm starts with has extra {0} and {1} levels": "Setiap kandang di awal ladang punya level ekstra {0} dan {1}",
+  "Now: {0} and {1} at level {2}": "Sekarang: {0} dan {1} di level {2}",
+  "Now: {0} and {1} {2}": "Sekarang: {0} dan {1} {2}",
+  "Kitten Pal": "Sahabat anak kucing",
+  "Reward: your first pet!": "Hadiah: peliharaan pertamamu!",
+  "No pet yet. Collect 500 eggs to get the kitten. The puppy comes with an achievement, and rare and mythical pets are in the Store.": "Belum ada peliharaan. Kumpulkan 500 telur untuk mendapatkan anak kucing. Anak anjing didapat dari pencapaian, dan peliharaan langka serta mitos ada di Toko.",
+  "Your farming story": "Kisah bertanimu",
+  "Time played at each first. It stays on this phone.": "Waktu bermain di setiap pertama kali. Tetap di ponsel ini.",
+  "Guided start done": "Panduan awal selesai",
+  "First upgrade": "Upgrade pertama",
+  "First automation": "Otomatisasi pertama",
+  "First pet": "Peliharaan pertama",
+  "Generation {0} reached": "Generasi {0} tercapai",
+  "First pet game": "Game peliharaan pertama",
+  "First County Show reward": "Hadiah Pameran Kabupaten pertama",
+  "Times you came back": "Berapa kali kamu kembali",
+  "Offline earnings collected": "Penghasilan offline terkumpul",
+  "Earlier": "Sebelumnya",
+  "Starter set: found from farm {0}": "Set pemula: bisa ditemukan mulai ladang {0}",
+  "Rare hens sometimes hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {2} skill coins.": "Kadang ayam langka menetas di ladangmu sendiri: set pemula mulai ladang {0}, semua yang lain mulai ladang {1}. Setiap ras memberi bonus kecil yang tetap bersamamu di setiap ladang, dan satu set penuh memberi bonus lebih besar. Ras yang kamu temukan lagi memberi {2} koin skill.",
+  "Rare hens start to hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.": "Ayam langka mulai menetas di ladangmu sendiri: set pemula mulai ladang {0}, semua yang lain mulai ladang {1}. Setiap ras memberi bonus kecil yang tetap bersamamu di setiap ladang, dan satu set penuh memberi bonus lebih besar.",
+  "Sunny Comb": "Jengger Cerah",
+  "Coral Comb": "Jengger Karang",
+  "Harvest Comb": "Jengger Panen",
+  "Maple Comb": "Jengger Maple",
+  "Amber Comb": "Jengger Ambar",
+  "Lantern Comb": "Jengger Lentera",
+  "Frost Comb": "Jengger Embun Beku",
+  "Starlight Comb": "Jengger Cahaya Bintang",
+  "Lilac Comb": "Jengger Lilac",
+  "Blossom Comb": "Jengger Bunga",
+  "Mint Comb": "Jengger Mint",
+  "Meadow Comb": "Jengger Padang",
+  "Berry Comb": "Jengger Beri",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -6936,7 +7081,6 @@ const LANG_RU = {
   "Buy {0} upgrades": "Купи улучшений: {0}",
   "Buy {0} upgrades. Reward: {1} skill coins": "Купи улучшений: {0}. Награда: монет навыков: {1}",
   "Buy {0}?": "Купить: {0}?",
-  "Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "Покупка фермы сбрасывает деньги, курятники и улучшения дома. Навыки, монеты, достижения и наряды остаются, а каждая ферма умножает деньги за яйца.",
   "Cancel": "Отмена",
   "Candy Land": "Конфетная страна",
   "Cash": "Деньги",
@@ -8068,7 +8212,6 @@ const LANG_RU = {
   "New farms cost {0} less": "Новые фермы дешевле на {0}",
   "The farmhouse hatches {0} faster": "Ферма-дом выводит цыплят на {0} быстрее",
   "Open Store": "Открыть магазин",
-  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "Иногда на твоей собственной ферме вылупляются редкие куры, начиная с фермы {0}. Каждая порода даёт небольшой бонус, который остаётся на всех фермах, а целый набор даёт бонус побольше. Порода, найденная снова, даёт монет навыков: {1}.",
   "Reach tier {0} first.": "Сначала достигни уровня {0}.",
   "Season looks can only be earned in their season. Each one comes round again a year later.": "Сезонные образы можно получить только в свой сезон. Каждый вернётся через год.",
   "Season {0}": "Сезон {0}",
@@ -8234,13 +8377,8 @@ const LANG_RU = {
   "Blue Ribbons": "Синие ленты",
   "Gilded Meadow": "Позолоченный луг",
   "Golden Meadow": "Золотой луг",
-  "Every farm starts with the {0}, then the {1}": "Каждая ферма начинается с {0}, а затем {1}",
-  "Every farm starts with {0} more coop built": "Каждая ферма начинается с ещё {0} построенным курятником",
   "{0} Rosettes from County Show tasks": "{0} розеток за задания Ярмарки",
   "Unlocks the {0} farm theme": "Открывает тему фермы {0}",
-  "Now: {0} and {1}": "Сейчас: {0} и {1}",
-  "Now: {0} more coop": "Сейчас: ещё {0} курятник",
-  "Now: {0} more coops": "Сейчас: ещё {0} курятников",
   "Unlocked": "Открыто",
   "Not enough Golden Feathers yet": "Золотых перьев пока мало",
   "Gen {0}": "Пок. {0}",
@@ -8342,7 +8480,6 @@ const LANG_RU = {
   "Normal pets learn {0} skills, rare pets {1}, legendary and mythical pets {2}. Every pet adds to your Collective: {3} for a normal pet, {4} for a rare one, {5} for a legendary one and {6} for a mythical one. Mysterious Pet Treats from the Show Pass lift a pet to its next rarity.": "Обычные питомцы изучают {0} навыка, редкие — {1}, легендарные и мифические — {2}. Каждый питомец помогает Коллективу: обычный на {3}, редкий на {4}, легендарный на {5}, мифический на {6}. Загадочные лакомства для питомцев из пропуска ярмарки поднимают питомца до следующей редкости.",
   "Mythical · Level {0}": "Мифический · Уровень {0}",
   "{0} · Mythical · Level {1}": "{0} · Мифический · Уровень {1}",
-  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and mythical pets are in the Store.": "Питомца пока нет. Котёнок появится на ферме 2, щенок — за достижение, а редкие и мифические — в магазине.",
   "Four mythical pets to earn late in the game, or find in the Store.": "Четыре мифических питомца: заслужи их в конце игры или найди в магазине.",
   "Seasonal packs: a farm theme, an outfit and a mythical pet, around each holiday.": "Сезонные наборы: тема фермы, наряд и мифический питомец — к каждому празднику.",
   "A farm theme, an outfit and a mythical pet, only around the holiday.": "Тема фермы, наряд и мифический питомец — только к празднику.",
@@ -8354,6 +8491,50 @@ const LANG_RU = {
   "Max every skill first: {0} of {1} at level {2}.": "Сначала прокачай каждый навык до максимума: {0} из {1} на уровне {2}.",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "Все навыки на максимуме. Питомец копит {0} очко для новых навыков следующей редкости.",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "Все навыки на максимуме. Питомец копит очки ({0}) для новых навыков следующей редкости.",
+  "Your coops were full. The {0} collects while you're away.": "Твои курятники были полны. {0} собирает яйца, пока тебя нет.",
+  "Your coops were empty. Tap the farmhouse to hatch chickens: they lay eggs while you're away.": "Твои курятники были пусты. Тапни по дому фермера, чтобы вывести кур: они несут яйца, пока тебя нет.",
+  "You bought farm {0}. You start over with {1} coops already built.": "Ты купил ферму {0}. Начинаешь заново с {1} уже построенными курятниками.",
+  "Your {0} and {1} came with you.": "{0} и {1} остались с тобой.",
+  "Your {0} came with you.": "{0} остался с тобой.",
+  "You start over on a fresh farm with {0} coops already built. Your skills, coins, cosmetics and daily streak stay.": "Ты начнёшь заново на новой ферме с {0} уже построенными курятниками. Навыки, монеты, наряды и серия дней останутся.",
+  "Your {0} and {1} come with you.": "{0} и {1} остаются с тобой.",
+  "Your {0} comes with you.": "{0} остаётся с тобой.",
+  "Buying a farm resets your cash, coops and farmhouse upgrades, but the {0} and {1} stay, and from farm {2} your coops come back already built. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "Покупка фермы сбрасывает деньги, курятники и улучшения дома, но {0} и {1} остаются, а с фермы {2} курятники возвращаются уже построенными. Навыки, монеты, достижения и наряды остаются, а каждая ферма умножает деньги за яйца.",
+  "Every farm starts with {0} and {1} already upgraded": "Каждая ферма начинается с улучшений: {0} и {1}",
+  "Every coop a farm starts with has extra {0} and {1} levels": "У каждого курятника на старте фермы есть дополнительные уровни: {0} и {1}",
+  "Now: {0} and {1} at level {2}": "Сейчас: {0} и {1}, уровень {2}",
+  "Now: {0} and {1} {2}": "Сейчас: {0} и {1} {2}",
+  "Kitten Pal": "Друг котят",
+  "Reward: your first pet!": "Награда: твой первый питомец!",
+  "No pet yet. Collect 500 eggs to get the kitten. The puppy comes with an achievement, and rare and mythical pets are in the Store.": "Питомца пока нет. Собери 500 яиц, чтобы получить котёнка. Щенок даётся за достижение, а редкие и мифические питомцы — в магазине.",
+  "Your farming story": "Твоя история фермера",
+  "Time played at each first. It stays on this phone.": "Время в игре при каждом первом событии. Остаётся на этом телефоне.",
+  "Guided start done": "Обучение пройдено",
+  "First upgrade": "Первое улучшение",
+  "First automation": "Первая автоматизация",
+  "First pet": "Первый питомец",
+  "Generation {0} reached": "Достигнуто поколение {0}",
+  "First pet game": "Первая игра с питомцем",
+  "First County Show reward": "Первая награда окружной ярмарки",
+  "Times you came back": "Сколько раз ты возвращался",
+  "Offline earnings collected": "Получено за время отсутствия",
+  "Earlier": "Раньше",
+  "Starter set: found from farm {0}": "Стартовый набор: доступен с фермы {0}",
+  "Rare hens sometimes hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {2} skill coins.": "Иногда на твоей собственной ферме вылупляются редкие куры: стартовый набор — с фермы {0}, все остальные — с фермы {1}. Каждая порода даёт небольшой бонус, который остаётся на всех фермах, а целый набор даёт бонус побольше. Порода, найденная снова, даёт монет навыков: {2}.",
+  "Rare hens start to hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.": "Редкие куры начинают вылупляться на твоей собственной ферме: стартовый набор — с фермы {0}, все остальные — с фермы {1}. Каждая порода даёт небольшой бонус, который остаётся на всех фермах, а целый набор даёт бонус побольше.",
+  "Sunny Comb": "Солнечный гребень",
+  "Coral Comb": "Коралловый гребень",
+  "Harvest Comb": "Урожайный гребень",
+  "Maple Comb": "Кленовый гребень",
+  "Amber Comb": "Янтарный гребень",
+  "Lantern Comb": "Фонарный гребень",
+  "Frost Comb": "Морозный гребень",
+  "Starlight Comb": "Звёздный гребень",
+  "Lilac Comb": "Сиреневый гребень",
+  "Blossom Comb": "Цветочный гребень",
+  "Mint Comb": "Мятный гребень",
+  "Meadow Comb": "Луговой гребень",
+  "Berry Comb": "Ягодный гребень",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -8464,7 +8645,6 @@ const LANG_HI = {
   "Buy {0} upgrades": "{0} अपग्रेड खरीदें",
   "Buy {0} upgrades. Reward: {1} skill coins": "{0} अपग्रेड खरीदें। इनाम: {1} हुनर सिक्के",
   "Buy {0}?": "{0} खरीदें?",
-  "Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "नया फ़ार्म खरीदने पर आपका कैश, दड़बे और फ़ार्महाउस अपग्रेड रीसेट हो जाते हैं। हुनर, सिक्के, उपलब्धियाँ और पोशाकें बनी रहती हैं, और हर फ़ार्म आपके अंडों की कमाई बढ़ाता है।",
   "Cancel": "रद्द करें",
   "Candy Land": "कैंडी लैंड",
   "Cash": "कैश",
@@ -9596,7 +9776,6 @@ const LANG_HI = {
   "New farms cost {0} less": "नए फ़ार्म {0} सस्ते",
   "The farmhouse hatches {0} faster": "फ़ार्महाउस {0} तेज़ हैच करता है",
   "Open Store": "स्टोर खोलें",
-  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "कभी-कभी आपके अपने फ़ार्म पर दुर्लभ मुर्गियाँ निकलती हैं, फ़ार्म {0} से। हर नस्ल एक छोटा बोनस देती है जो हर फ़ार्म पर आपके साथ रहता है, और पूरा सेट बड़ा बोनस देता है। दोबारा मिली नस्ल से {1} हुनर सिक्के मिलते हैं।",
   "Reach tier {0} first.": "पहले स्तर {0} तक पहुँचें।",
   "Season looks can only be earned in their season. Each one comes round again a year later.": "मौसमी लुक सिर्फ़ अपने सीज़न में मिलते हैं। हर एक एक साल बाद फिर आता है।",
   "Season {0}": "सीज़न {0}",
@@ -9762,13 +9941,8 @@ const LANG_HI = {
   "Blue Ribbons": "नीले रिबन",
   "Gilded Meadow": "सुनहरा मैदान",
   "Golden Meadow": "सुनहरा मैदान",
-  "Every farm starts with the {0}, then the {1}": "हर फ़ार्म {0} के साथ शुरू होता है, फिर {1}",
-  "Every farm starts with {0} more coop built": "हर फ़ार्म {0} और दड़बा बना हुआ लेकर शुरू होता है",
   "{0} Rosettes from County Show tasks": "काउंटी शो के कामों से {0} रोज़ेट",
   "Unlocks the {0} farm theme": "{0} फ़ार्म थीम खोलता है",
-  "Now: {0} and {1}": "अभी: {0} और {1}",
-  "Now: {0} more coop": "अभी: {0} और दड़बा",
-  "Now: {0} more coops": "अभी: {0} और दड़बे",
   "Unlocked": "खुल गया",
   "Not enough Golden Feathers yet": "सुनहरे पंख अभी कम हैं",
   "Gen {0}": "पीढ़ी {0}",
@@ -9870,7 +10044,6 @@ const LANG_HI = {
   "Normal pets learn {0} skills, rare pets {1}, legendary and mythical pets {2}. Every pet adds to your Collective: {3} for a normal pet, {4} for a rare one, {5} for a legendary one and {6} for a mythical one. Mysterious Pet Treats from the Show Pass lift a pet to its next rarity.": "सामान्य पालतू {0} कौशल सीखते हैं, दुर्लभ {1}, और पौराणिक व मिथकीय {2}। हर पालतू आपके कलेक्टिव को बढ़ाता है: सामान्य {3}, दुर्लभ {4}, पौराणिक {5} और मिथकीय {6}। शो पास के रहस्यमयी पालतू ट्रीट पालतू को अगली दुर्लभता पर ले जाते हैं।",
   "Mythical · Level {0}": "मिथकीय · स्तर {0}",
   "{0} · Mythical · Level {1}": "{0} · मिथकीय · स्तर {1}",
-  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and mythical pets are in the Store.": "अभी कोई पालतू नहीं। बिल्ली का बच्चा खेत 2 पर मिलता है, पिल्ला एक उपलब्धि से, और दुर्लभ व मिथकीय पालतू स्टोर में हैं।",
   "Four mythical pets to earn late in the game, or find in the Store.": "चार मिथकीय पालतू: खेल के आख़िर में कमाएँ, या स्टोर में पाएँ।",
   "Seasonal packs: a farm theme, an outfit and a mythical pet, around each holiday.": "मौसमी पैक: हर त्योहार के आसपास एक फ़ार्म थीम, एक पोशाक और एक मिथकीय पालतू।",
   "A farm theme, an outfit and a mythical pet, only around the holiday.": "एक फ़ार्म थीम, एक पोशाक और एक मिथकीय पालतू, सिर्फ़ त्योहार के आसपास।",
@@ -9882,6 +10055,50 @@ const LANG_HI = {
   "Max every skill first: {0} of {1} at level {2}.": "पहले हर कौशल को अधिकतम करें: {1} में से {0} स्तर {2} पर।",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "हर कौशल अधिकतम है। यह पालतू अपना {0} अंक अगली दुर्लभता के नए कौशलों के लिए बचाकर रखता है।",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "हर कौशल अधिकतम है। यह पालतू अपने {0} अंक अगली दुर्लभता के नए कौशलों के लिए बचाकर रखता है।",
+  "Your coops were full. The {0} collects while you're away.": "आपके दड़बे भरे थे। आपके दूर रहने पर {0} अंडे इकट्ठा करता है।",
+  "Your coops were empty. Tap the farmhouse to hatch chickens: they lay eggs while you're away.": "आपके दड़बे खाली थे। मुर्गियाँ हैच करने के लिए फ़ार्महाउस पर टैप करें: वे आपके दूर रहने पर अंडे देती हैं।",
+  "You bought farm {0}. You start over with {1} coops already built.": "आपने फ़ार्म {0} खरीदा। आप {1} पहले से बने दड़बों के साथ फिर शुरू करते हैं।",
+  "Your {0} and {1} came with you.": "आप {0} और {1} को साथ ले जाते हैं।",
+  "Your {0} came with you.": "आप {0} को साथ ले जाते हैं।",
+  "You start over on a fresh farm with {0} coops already built. Your skills, coins, cosmetics and daily streak stay.": "आप {0} पहले से बने दड़बों के साथ नए फ़ार्म पर फिर शुरू करते हैं। आपके हुनर, सिक्के, कॉस्मेटिक और रोज़ की लकीर बनी रहती हैं।",
+  "Your {0} and {1} come with you.": "आप {0} और {1} को साथ ले जाते हैं।",
+  "Your {0} comes with you.": "आप {0} को साथ ले जाते हैं।",
+  "Buying a farm resets your cash, coops and farmhouse upgrades, but the {0} and {1} stay, and from farm {2} your coops come back already built. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "नया फ़ार्म खरीदने पर आपका कैश, दड़बे और फ़ार्महाउस अपग्रेड रीसेट हो जाते हैं, पर {0} और {1} बने रहते हैं, और फ़ार्म {2} से आपके दड़बे पहले से बने मिलते हैं। हुनर, सिक्के, उपलब्धियाँ और पोशाकें बनी रहती हैं, और हर फ़ार्म आपके अंडों की कमाई बढ़ाता है।",
+  "Every farm starts with {0} and {1} already upgraded": "हर फ़ार्म {0} और {1} पहले से अपग्रेड होकर शुरू होता है",
+  "Every coop a farm starts with has extra {0} and {1} levels": "फ़ार्म की शुरुआत के हर दड़बे में {0} और {1} के अतिरिक्त स्तर होते हैं",
+  "Now: {0} and {1} at level {2}": "अभी: {0} और {1} स्तर {2} पर",
+  "Now: {0} and {1} {2}": "अभी: {0} और {1} {2}",
+  "Kitten Pal": "बिल्ली के बच्चे का दोस्त",
+  "Reward: your first pet!": "इनाम: आपका पहला पालतू!",
+  "No pet yet. Collect 500 eggs to get the kitten. The puppy comes with an achievement, and rare and mythical pets are in the Store.": "अभी कोई पालतू नहीं। बिल्ली का बच्चा पाने के लिए 500 अंडे इकट्ठा करें। पिल्ला एक उपलब्धि से मिलता है, और दुर्लभ व मिथकीय पालतू स्टोर में हैं।",
+  "Your farming story": "आपकी खेती की कहानी",
+  "Time played at each first. It stays on this phone.": "हर पहली बार पर खेलने का समय। यह इसी फ़ोन पर रहता है।",
+  "Guided start done": "गाइडेड शुरुआत पूरी",
+  "First upgrade": "पहला अपग्रेड",
+  "First automation": "पहला ऑटोमेशन",
+  "First pet": "पहला पालतू",
+  "Generation {0} reached": "पीढ़ी {0} तक पहुँचे",
+  "First pet game": "पहला पालतू खेल",
+  "First County Show reward": "काउंटी शो का पहला इनाम",
+  "Times you came back": "आप कितनी बार लौटे",
+  "Offline earnings collected": "ऑफ़लाइन कमाई ली गई",
+  "Earlier": "पहले",
+  "Starter set: found from farm {0}": "स्टार्टर सेट: फ़ार्म {0} से मिलता है",
+  "Rare hens sometimes hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {2} skill coins.": "कभी-कभी आपके अपने फ़ार्म पर दुर्लभ मुर्गियाँ निकलती हैं: स्टार्टर सेट फ़ार्म {0} से, बाकी सब फ़ार्म {1} से। हर नस्ल एक छोटा बोनस देती है जो हर फ़ार्म पर आपके साथ रहता है, और पूरा सेट बड़ा बोनस देता है। दोबारा मिली नस्ल से {2} हुनर सिक्के मिलते हैं।",
+  "Rare hens start to hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.": "आपके अपने फ़ार्म पर दुर्लभ मुर्गियाँ निकलने लगती हैं: स्टार्टर सेट फ़ार्म {0} से, बाकी सब फ़ार्म {1} से। हर नस्ल एक छोटा बोनस देती है जो हर फ़ार्म पर आपके साथ रहता है, और पूरा सेट बड़ा बोनस देता है।",
+  "Sunny Comb": "धूप कलगी",
+  "Coral Comb": "मूंगा कलगी",
+  "Harvest Comb": "फ़सल कलगी",
+  "Maple Comb": "मेपल कलगी",
+  "Amber Comb": "एम्बर कलगी",
+  "Lantern Comb": "लालटेन कलगी",
+  "Frost Comb": "पाला कलगी",
+  "Starlight Comb": "तारों की रोशनी कलगी",
+  "Lilac Comb": "लाइलैक कलगी",
+  "Blossom Comb": "फूल कलगी",
+  "Mint Comb": "पुदीना कलगी",
+  "Meadow Comb": "हरा मैदान कलगी",
+  "Berry Comb": "बेरी कलगी",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -9991,7 +10208,6 @@ const LANG_JA = {
   "Buy {0} upgrades": "アップグレードを {0} 回買う",
   "Buy {0} upgrades. Reward: {1} skill coins": "アップグレードを {0} 回買う。ごほうび: スキルコイン {1}",
   "Buy {0}?": "{0} を買いますか?",
-  "Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "農場を買うと、現金、小屋、農家のアップグレードがリセットされます。スキル、コイン、実績、衣装は残り、農場が増えるたびにたまごの現金が増えます。",
   "Cancel": "キャンセル",
   "Candy Land": "キャンディランド",
   "Cash": "現金",
@@ -11123,7 +11339,6 @@ const LANG_JA = {
   "New farms cost {0} less": "新しい農場が {0} 安くなる",
   "The farmhouse hatches {0} faster": "農家の家が {0} 速くふ化する",
   "Open Store": "ストアを開く",
-  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "あなたの農場{0}から、ときどきめずらしいニワトリが生まれます。品種ごとに小さなボーナスがつき、どの農場でもずっと続きます。セットがそろうともっと大きなボーナスです。もう一度見つけた品種はスキルコイン {1} になります。",
   "Reach tier {0} first.": "まずティア {0} に到達してね。",
   "Season looks can only be earned in their season. Each one comes round again a year later.": "季節の見た目は、そのシーズンだけもらえます。1年後にまた登場します。",
   "Season {0}": "シーズン {0}",
@@ -11289,13 +11504,8 @@ const LANG_JA = {
   "Blue Ribbons": "青いリボン",
   "Gilded Meadow": "金色の草原",
   "Golden Meadow": "黄金の草原",
-  "Every farm starts with the {0}, then the {1}": "どの農場も {0} で始まり、そのあと {1} がつきます",
-  "Every farm starts with {0} more coop built": "どの農場も小屋が {0} 棟ふえた状態で始まります",
   "{0} Rosettes from County Show tasks": "郡のショーのミッションのロゼット {0}",
   "Unlocks the {0} farm theme": "農場テーマ「{0}」を解放します",
-  "Now: {0} and {1}": "いま: {0} と {1}",
-  "Now: {0} more coop": "いま: 小屋 {0} 棟ふえる",
-  "Now: {0} more coops": "いま: 小屋 {0} 棟ふえる",
   "Unlocked": "解放ずみ",
   "Not enough Golden Feathers yet": "金のはねがまだ足りません",
   "Gen {0}": "{0}世代",
@@ -11397,7 +11607,6 @@ const LANG_JA = {
   "Normal pets learn {0} skills, rare pets {1}, legendary and mythical pets {2}. Every pet adds to your Collective: {3} for a normal pet, {4} for a rare one, {5} for a legendary one and {6} for a mythical one. Mysterious Pet Treats from the Show Pass lift a pet to its next rarity.": "ノーマルペットはスキルを{0}つ、レアは{1}つ、レジェンドと神話は{2}つ覚えます。どのペットもコレクティブを助けます: ノーマル{3}、レア{4}、レジェンド{5}、神話{6}。ショーパスのふしぎなペットおやつで、ペットを次のレア度にできます。",
   "Mythical · Level {0}": "神話 · レベル {0}",
   "{0} · Mythical · Level {1}": "{0} · 神話 · レベル {1}",
-  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and mythical pets are in the Store.": "まだペットがいません。子ネコは農場2で、子イヌは実績でもらえます。レアと神話のペットはストアにいます。",
   "Four mythical pets to earn late in the game, or find in the Store.": "神話ペットが4匹: ゲームの終盤で手に入るほか、ストアにもいます。",
   "Seasonal packs: a farm theme, an outfit and a mythical pet, around each holiday.": "季節パック: お祝いの時期ごとに、農場テーマ、衣装、神話ペット。",
   "A farm theme, an outfit and a mythical pet, only around the holiday.": "農場テーマ、衣装、神話ペットのセット。お祝いの時期だけ。",
@@ -11409,6 +11618,50 @@ const LANG_JA = {
   "Max every skill first: {0} of {1} at level {2}.": "まずすべてのスキルを最大にしよう: {1}個中{0}個がレベル{2}。",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "すべてのスキルが最大です。このペットは{0}ポイントを、次のレア度で増える新しいスキルのためにためておきます。",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "すべてのスキルが最大です。このペットは{0}ポイントを、次のレア度で増える新しいスキルのためにためておきます。",
+  "Your coops were full. The {0} collects while you're away.": "小屋がいっぱいでした。留守のあいだは{0}がたまごをあつめてくれます。",
+  "Your coops were empty. Tap the farmhouse to hatch chickens: they lay eggs while you're away.": "小屋は空っぽでした。農家をタップしてニワトリをふ化させよう。留守のあいだもたまごを産みます。",
+  "You bought farm {0}. You start over with {1} coops already built.": "農場{0}を買いました。すでに建った小屋{1}つから出直しです。",
+  "Your {0} and {1} came with you.": "{0}と{1}も一緒に引きつがれました。",
+  "Your {0} came with you.": "{0}も一緒に引きつがれました。",
+  "You start over on a fresh farm with {0} coops already built. Your skills, coins, cosmetics and daily streak stay.": "すでに建った小屋{0}つの新しい農場から出直します。スキル、コイン、着せ替え、毎日の連続記録は残ります。",
+  "Your {0} and {1} come with you.": "{0}と{1}は引きつがれます。",
+  "Your {0} comes with you.": "{0}は引きつがれます。",
+  "Buying a farm resets your cash, coops and farmhouse upgrades, but the {0} and {1} stay, and from farm {2} your coops come back already built. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "農場を買うと、現金、小屋、農家のアップグレードがリセットされますが、{0}と{1}は残り、農場{2}からは小屋も建った状態で始まります。スキル、コイン、実績、衣装は残り、農場が増えるたびにたまごの現金が増えます。",
+  "Every farm starts with {0} and {1} already upgraded": "どの農場も {0} と {1} がレベルアップした状態で始まります",
+  "Every coop a farm starts with has extra {0} and {1} levels": "農場のはじめの小屋には、{0}と{1}のレベルがおまけでついています",
+  "Now: {0} and {1} at level {2}": "いま: {0}と{1}がレベル{2}",
+  "Now: {0} and {1} {2}": "いま: {0}と{1} {2}",
+  "Kitten Pal": "子猫の友だち",
+  "Reward: your first pet!": "ごほうび: はじめてのペット!",
+  "No pet yet. Collect 500 eggs to get the kitten. The puppy comes with an achievement, and rare and mythical pets are in the Store.": "まだペットがいません。たまごを500個あつめると子ネコがもらえます。子イヌは実績でもらえます。レアと神話のペットはストアにいます。",
+  "Your farming story": "あなたの農場ものがたり",
+  "Time played at each first. It stays on this phone.": "はじめて達成したときのプレイ時間です。この端末の中だけに残ります。",
+  "Guided start done": "はじめのガイド完了",
+  "First upgrade": "はじめてのアップグレード",
+  "First automation": "はじめての自動化",
+  "First pet": "はじめてのペット",
+  "Generation {0} reached": "世代{0}に到達",
+  "First pet game": "はじめてのペットゲーム",
+  "First County Show reward": "郡のショーのはじめてのごほうび",
+  "Times you came back": "もどってきた回数",
+  "Offline earnings collected": "留守中のかせぎを受け取った回数",
+  "Earlier": "以前",
+  "Starter set: found from farm {0}": "スターターセット: 農場{0}から見つかる",
+  "Rare hens sometimes hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {2} skill coins.": "あなたの農場で、ときどきめずらしいニワトリが生まれます。スターターセットは農場{0}から、ほかはすべて農場{1}からです。品種ごとに小さなボーナスがつき、どの農場でもずっと続きます。セットがそろうともっと大きなボーナスです。もう一度見つけた品種はスキルコイン {2} になります。",
+  "Rare hens start to hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.": "あなたの農場でめずらしいニワトリが生まれはじめます。スターターセットは農場{0}から、ほかはすべて農場{1}からです。品種ごとに小さなボーナスがつき、どの農場でもずっと続きます。セットがそろうともっと大きなボーナスです。",
+  "Sunny Comb": "サニーのとさか",
+  "Coral Comb": "コーラルのとさか",
+  "Harvest Comb": "ハーベストのとさか",
+  "Maple Comb": "メープルのとさか",
+  "Amber Comb": "アンバーのとさか",
+  "Lantern Comb": "ランタンのとさか",
+  "Frost Comb": "フロストのとさか",
+  "Starlight Comb": "スターライトのとさか",
+  "Lilac Comb": "ライラックのとさか",
+  "Blossom Comb": "ブロッサムのとさか",
+  "Mint Comb": "ミントのとさか",
+  "Meadow Comb": "メドウのとさか",
+  "Berry Comb": "ベリーのとさか",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -11500,7 +11753,6 @@ const LANG_KO = {
   "Buy {0} upgrades": "업그레이드 {0}개 사기",
   "Buy {0} upgrades. Reward: {1} skill coins": "업그레이드 {0}개 사기. 보상: 스킬 코인 {1}개",
   "Buy {0}?": "{0} 구매할까요?",
-  "Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "농장을 사면 현금, 닭장, 농가 업그레이드가 초기화돼요. 스킬, 코인, 업적, 옷은 그대로 남고, 농장마다 알 현금이 늘어나요.",
   "Cancel": "취소",
   "Candy Land": "사탕 나라",
   "Cash": "현금",
@@ -12632,7 +12884,6 @@ const LANG_KO = {
   "New farms cost {0} less": "새 농장이 {0} 더 싸져요",
   "The farmhouse hatches {0} faster": "농가가 {0} 더 빨리 부화해요",
   "Open Store": "상점 열기",
-  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "농장 {0}부터 내 농장에서 가끔 희귀한 닭이 부화해요. 품종마다 작은 보너스가 있고 모든 농장에서 계속돼요. 세트를 다 모으면 더 큰 보너스를 줘요. 또 발견한 품종은 스킬 코인 {1}개가 돼요.",
   "Reach tier {0} first.": "먼저 {0}단계에 도달해요.",
   "Season looks can only be earned in their season. Each one comes round again a year later.": "시즌 룩은 그 시즌에만 얻을 수 있어요. 각각 1년 뒤에 다시 돌아와요.",
   "Season {0}": "시즌 {0}",
@@ -12798,13 +13049,8 @@ const LANG_KO = {
   "Blue Ribbons": "파란 리본",
   "Gilded Meadow": "황금빛 초원",
   "Golden Meadow": "황금 초원",
-  "Every farm starts with the {0}, then the {1}": "모든 농장이 {0}(으)로 시작하고, 그다음 {1}",
-  "Every farm starts with {0} more coop built": "모든 농장이 닭장 {0}개를 더 지은 채로 시작해요",
   "{0} Rosettes from County Show tasks": "카운티 쇼 과제 로제트 {0}",
   "Unlocks the {0} farm theme": "농장 테마 {0} 해금",
-  "Now: {0} and {1}": "지금: {0} 및 {1}",
-  "Now: {0} more coop": "지금: 닭장 {0}개 더",
-  "Now: {0} more coops": "지금: 닭장 {0}개 더",
   "Unlocked": "해금됨",
   "Not enough Golden Feathers yet": "황금 깃털이 아직 부족해요",
   "Gen {0}": "{0}세대",
@@ -12906,7 +13152,6 @@ const LANG_KO = {
   "Normal pets learn {0} skills, rare pets {1}, legendary and mythical pets {2}. Every pet adds to your Collective: {3} for a normal pet, {4} for a rare one, {5} for a legendary one and {6} for a mythical one. Mysterious Pet Treats from the Show Pass lift a pet to its next rarity.": "일반 펫은 스킬 {0}개, 희귀 펫은 {1}개, 전설과 신화 펫은 {2}개를 배워요. 모든 펫이 컬렉티브를 도와요: 일반 {3}, 희귀 {4}, 전설 {5}, 신화 {6}. 쇼 패스의 신비한 펫 간식으로 펫을 다음 등급으로 올릴 수 있어요.",
   "Mythical · Level {0}": "신화 · 레벨 {0}",
   "{0} · Mythical · Level {1}": "{0} · 신화 · 레벨 {1}",
-  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and mythical pets are in the Store.": "아직 펫이 없어요. 새끼 고양이는 농장 2에서, 강아지는 업적으로 얻고, 희귀·신화 펫은 상점에 있어요.",
   "Four mythical pets to earn late in the game, or find in the Store.": "신화 펫 4마리: 게임 후반에 얻거나 상점에서 찾아보세요.",
   "Seasonal packs: a farm theme, an outfit and a mythical pet, around each holiday.": "시즌 팩: 명절마다 농장 테마, 의상, 신화 펫.",
   "A farm theme, an outfit and a mythical pet, only around the holiday.": "농장 테마, 의상, 신화 펫. 명절 즈음에만 있어요.",
@@ -12918,6 +13163,50 @@ const LANG_KO = {
   "Max every skill first: {0} of {1} at level {2}.": "먼저 모든 스킬을 최대로 올리세요: {1}개 중 {0}개가 레벨 {2}.",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "모든 스킬이 최대예요. 이 펫은 {0}포인트를 다음 등급에서 열리는 새 스킬을 위해 모아 둬요.",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "모든 스킬이 최대예요. 이 펫은 {0}포인트를 다음 등급에서 열리는 새 스킬을 위해 모아 둬요.",
+  "Your coops were full. The {0} collects while you're away.": "닭장이 가득 찼어요. 자리를 비운 동안은 {0}이(가) 알을 모아요.",
+  "Your coops were empty. Tap the farmhouse to hatch chickens: they lay eggs while you're away.": "닭장이 비어 있었어요. 농가를 눌러 닭을 부화하세요. 자리를 비운 동안에도 알을 낳아요.",
+  "You bought farm {0}. You start over with {1} coops already built.": "농장 {0} 구매 완료! 이미 지어진 닭장 {1}개로 다시 시작해요.",
+  "Your {0} and {1} came with you.": "{0}, {1}도 함께 왔어요.",
+  "Your {0} came with you.": "{0}도 함께 왔어요.",
+  "You start over on a fresh farm with {0} coops already built. Your skills, coins, cosmetics and daily streak stay.": "이미 지어진 닭장 {0}개로 새 농장에서 다시 시작해요. 스킬, 코인, 꾸미기, 일일 연속 기록은 그대로예요.",
+  "Your {0} and {1} come with you.": "{0}, {1}도 함께 와요.",
+  "Your {0} comes with you.": "{0}도 함께 와요.",
+  "Buying a farm resets your cash, coops and farmhouse upgrades, but the {0} and {1} stay, and from farm {2} your coops come back already built. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "농장을 사면 현금, 닭장, 농가 업그레이드가 초기화되지만 {0}과(와) {1}은(는) 그대로 남고, 농장 {2}부터는 닭장도 이미 지어진 채로 시작해요. 스킬, 코인, 업적, 옷은 그대로 남고, 농장마다 알 현금이 늘어나요.",
+  "Every farm starts with {0} and {1} already upgraded": "모든 농장이 {0}과(와) {1}이(가) 이미 업그레이드된 채로 시작해요",
+  "Every coop a farm starts with has extra {0} and {1} levels": "농장을 시작할 때 모든 닭장은 {0}, {1} 레벨이 추가로 올라 있어요",
+  "Now: {0} and {1} at level {2}": "지금: {0}, {1} {2}레벨",
+  "Now: {0} and {1} {2}": "지금: {0}, {1} {2}",
+  "Kitten Pal": "새끼 고양이 친구",
+  "Reward: your first pet!": "보상: 첫 펫!",
+  "No pet yet. Collect 500 eggs to get the kitten. The puppy comes with an achievement, and rare and mythical pets are in the Store.": "아직 펫이 없어요. 알 500개를 모으면 새끼 고양이를 얻어요. 강아지는 업적으로 얻고, 희귀·신화 펫은 상점에 있어요.",
+  "Your farming story": "나의 농사 이야기",
+  "Time played at each first. It stays on this phone.": "처음 할 때마다의 플레이 시간이에요. 이 휴대폰에만 남아요.",
+  "Guided start done": "시작 안내 완료",
+  "First upgrade": "첫 업그레이드",
+  "First automation": "첫 자동화",
+  "First pet": "첫 펫",
+  "Generation {0} reached": "세대 {0} 도달",
+  "First pet game": "첫 펫 게임",
+  "First County Show reward": "첫 카운티 쇼 보상",
+  "Times you came back": "돌아온 횟수",
+  "Offline earnings collected": "자리 비운 사이 수익 수령",
+  "Earlier": "이전",
+  "Starter set: found from farm {0}": "스타터 세트: 농장 {0}부터 발견돼요",
+  "Rare hens sometimes hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {2} skill coins.": "내 농장에서 가끔 희귀한 닭이 부화해요. 스타터 세트는 농장 {0}부터, 나머지는 모두 농장 {1}부터예요. 품종마다 작은 보너스가 있고 모든 농장에서 계속돼요. 세트를 다 모으면 더 큰 보너스를 줘요. 또 발견한 품종은 스킬 코인 {2}개가 돼요.",
+  "Rare hens start to hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.": "내 농장에서 희귀한 닭이 부화하기 시작해요. 스타터 세트는 농장 {0}부터, 나머지는 모두 농장 {1}부터예요. 품종마다 작은 보너스가 있고 모든 농장에서 계속돼요. 세트를 다 모으면 더 큰 보너스를 줘요.",
+  "Sunny Comb": "해님 볏",
+  "Coral Comb": "산호 볏",
+  "Harvest Comb": "수확 볏",
+  "Maple Comb": "단풍 볏",
+  "Amber Comb": "호박색 볏",
+  "Lantern Comb": "등불 볏",
+  "Frost Comb": "서리 볏",
+  "Starlight Comb": "별빛 볏",
+  "Lilac Comb": "라일락 볏",
+  "Blossom Comb": "꽃 볏",
+  "Mint Comb": "민트 볏",
+  "Meadow Comb": "초원 볏",
+  "Berry Comb": "베리 볏",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -13001,7 +13290,6 @@ const LANG_ZH = {
   "Buy {0} upgrades": "购买 {0} 次升级",
   "Buy {0} upgrades. Reward: {1} skill coins": "购买 {0} 次升级。奖励：{1} 个技能币",
   "Buy {0}?": "买下{0}？",
-  "Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "买新农场会重置你的现金、鸡舍和农舍升级。技能、技能币、成就和服装都会保留，而且每个农场都会让蛋的收入成倍增长。",
   "Cancel": "取消",
   "Candy Land": "糖果乐园",
   "Cash": "现金",
@@ -14133,7 +14421,6 @@ const LANG_ZH = {
   "New farms cost {0} less": "新农场便宜 {0}",
   "The farmhouse hatches {0} faster": "农舍孵化快 {0}",
   "Open Store": "打开商店",
-  "Rare hens sometimes hatch on your own farm, from farm {0}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {1} skill coins.": "从第 {0} 个农场起，你自己的农场偶尔会孵出稀有的鸡。每个品种给一个小加成，在每个农场都有效，整套集齐给更大的加成。再次找到的品种会变成 {1} 个技能币。",
   "Reach tier {0} first.": "先达到第 {0} 级。",
   "Season looks can only be earned in their season. Each one comes round again a year later.": "赛季造型只能在对应赛季获得。每一套一年后会再回来。",
   "Season {0}": "第 {0} 赛季",
@@ -14299,13 +14586,8 @@ const LANG_ZH = {
   "Blue Ribbons": "蓝丝带",
   "Gilded Meadow": "镀金草地",
   "Golden Meadow": "金色草地",
-  "Every farm starts with the {0}, then the {1}": "每个农场都从{0}开始，然后是{1}",
-  "Every farm starts with {0} more coop built": "每个农场开局就多建好 {0} 个鸡舍",
   "{0} Rosettes from County Show tasks": "郡集任务花结 {0}",
   "Unlocks the {0} farm theme": "解锁农场主题{0}",
-  "Now: {0} and {1}": "现在：{0}和{1}",
-  "Now: {0} more coop": "现在：多 {0} 个鸡舍",
-  "Now: {0} more coops": "现在：多 {0} 个鸡舍",
   "Unlocked": "已解锁",
   "Not enough Golden Feathers yet": "金羽毛还不够",
   "Gen {0}": "第{0}代",
@@ -14407,7 +14689,6 @@ const LANG_ZH = {
   "Normal pets learn {0} skills, rare pets {1}, legendary and mythical pets {2}. Every pet adds to your Collective: {3} for a normal pet, {4} for a rare one, {5} for a legendary one and {6} for a mythical one. Mysterious Pet Treats from the Show Pass lift a pet to its next rarity.": "普通宠物学 {0} 个技能，稀有宠物 {1} 个，传说和神话宠物 {2} 个。每只宠物都会帮合作社：普通 {3}，稀有 {4}，传说 {5}，神话 {6}。展会通行证里的神秘宠物零食能把宠物提升到下一个稀有度。",
   "Mythical · Level {0}": "神话 · 等级 {0}",
   "{0} · Mythical · Level {1}": "{0} · 神话 · 等级 {1}",
-  "No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and mythical pets are in the Store.": "还没有宠物。小猫在第 2 座农场到来，小狗来自成就，稀有和神话宠物在商店里。",
   "Four mythical pets to earn late in the game, or find in the Store.": "四只神话宠物：游戏后期可获得，商店里也有。",
   "Seasonal packs: a farm theme, an outfit and a mythical pet, around each holiday.": "季节礼包：每个节日前后推出，含农场主题、服装和神话宠物。",
   "A farm theme, an outfit and a mythical pet, only around the holiday.": "农场主题、服装和神话宠物，只在节日前后出售。",
@@ -14419,6 +14700,50 @@ const LANG_ZH = {
   "Max every skill first: {0} of {1} at level {2}.": "先把每个技能升到满级：{1} 个中有 {0} 个达到 {2} 级。",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "所有技能都已满级。这只宠物会把 {0} 点留给下一个稀有度带来的新技能。",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "所有技能都已满级。这只宠物会把 {0} 点留给下一个稀有度带来的新技能。",
+  "Your coops were full. The {0} collects while you're away.": "你的鸡舍满了。你不在的时候，{0}会帮你收蛋。",
+  "Your coops were empty. Tap the farmhouse to hatch chickens: they lay eggs while you're away.": "你的鸡舍是空的。点一下农舍来孵化小鸡：你不在的时候它们也会下蛋。",
+  "You bought farm {0}. You start over with {1} coops already built.": "你买下了农场 {0}，从 {1} 个已建好的鸡舍重新开始。",
+  "Your {0} and {1} came with you.": "你的{0}和{1}也跟着来了。",
+  "Your {0} came with you.": "你的{0}也跟着来了。",
+  "You start over on a fresh farm with {0} coops already built. Your skills, coins, cosmetics and daily streak stay.": "你会在全新的农场里从 {0} 个已建好的鸡舍重新开始。技能、技能币、外观和每日连续记录都会保留。",
+  "Your {0} and {1} come with you.": "你的{0}和{1}会一起带过去。",
+  "Your {0} comes with you.": "你的{0}会一起带过去。",
+  "Buying a farm resets your cash, coops and farmhouse upgrades, but the {0} and {1} stay, and from farm {2} your coops come back already built. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.": "买新农场会重置你的现金、鸡舍和农舍升级，但{0}和{1}会保留，从农场 {2} 起鸡舍也会直接建好。技能、技能币、成就和服装都会保留，而且每个农场都会让蛋的收入成倍增长。",
+  "Every farm starts with {0} and {1} already upgraded": "每个农场开局，{0}和{1}就已升级",
+  "Every coop a farm starts with has extra {0} and {1} levels": "每个农场开局的鸡舍都带有额外的{0}和{1}等级",
+  "Now: {0} and {1} at level {2}": "现在：{0}和{1}为 {2} 级",
+  "Now: {0} and {1} {2}": "现在：{0}和{1} {2}",
+  "Kitten Pal": "小猫的好朋友",
+  "Reward: your first pet!": "奖励：你的第一只宠物！",
+  "No pet yet. Collect 500 eggs to get the kitten. The puppy comes with an achievement, and rare and mythical pets are in the Store.": "还没有宠物。收集 500 个蛋就能得到小猫。小狗来自成就，稀有和神话宠物在商店里。",
+  "Your farming story": "你的农场故事",
+  "Time played at each first. It stays on this phone.": "每个第一次发生时的游玩时间。只保存在这台手机上。",
+  "Guided start done": "新手引导完成",
+  "First upgrade": "第一次升级",
+  "First automation": "第一个自动化",
+  "First pet": "第一只宠物",
+  "Generation {0} reached": "到达第 {0} 世代",
+  "First pet game": "第一次宠物游戏",
+  "First County Show reward": "第一份郡集奖励",
+  "Times you came back": "回来的次数",
+  "Offline earnings collected": "领取的离线收益",
+  "Earlier": "更早",
+  "Starter set: found from farm {0}": "新手套装：从农场 {0} 起可找到",
+  "Rare hens sometimes hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives {2} skill coins.": "你自己的农场偶尔会孵出稀有的鸡：新手套装从农场 {0} 起，其他全部从农场 {1} 起。每个品种给一个小加成，在每个农场都有效，整套集齐给更大的加成。再次找到的品种会变成 {2} 个技能币。",
+  "Rare hens start to hatch on your own farm: the starter set from farm {0}, all the others from farm {1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.": "你自己的农场会开始孵出稀有的鸡：新手套装从农场 {0} 起，其他全部从农场 {1} 起。每个品种给一个小加成，在每个农场都有效，整套集齐给更大的加成。",
+  "Sunny Comb": "阳光鸡冠",
+  "Coral Comb": "珊瑚鸡冠",
+  "Harvest Comb": "丰收鸡冠",
+  "Maple Comb": "枫叶鸡冠",
+  "Amber Comb": "琥珀鸡冠",
+  "Lantern Comb": "灯笼鸡冠",
+  "Frost Comb": "霜冻鸡冠",
+  "Starlight Comb": "星光鸡冠",
+  "Lilac Comb": "丁香鸡冠",
+  "Blossom Comb": "花开鸡冠",
+  "Mint Comb": "薄荷鸡冠",
+  "Meadow Comb": "草地鸡冠",
+  "Berry Comb": "浆果鸡冠",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -14855,6 +15180,12 @@ const farmCost = (n) => Math.round(FARM_PRICES[Math.min(n, 99)]);
 const FARM_BONUS = 0.25;                 // every farm owned multiplies egg cash by 1.25 (compounding)
 const farmCoins = (n) => 5 + 3 * n;      // skill coins for starting farm number n + 2
 const farmStartCash = (n) => Math.round(50 * n * n * Math.pow(1.12, n));
+// New farms (P1-3, P2-3 of the retention roadmap, Jan 2027): the Auto Hatchery and Egg Collector, once bought, come along to every new farm
+// (a New Generation and Reset all progress still clear them). From farm 15 on, a new farm also starts with the coops the last farm had built,
+// minus the first one, up to maxExtra more (so up to all 6), at base levels: the starting cash already paid for them by then.
+const REBUILD = { fromFarm: 15, maxExtra: 5 };   // fromFarm is the farm number shown to the player (farm 15 = 14 farms bought)
+// Coming back: the Welcome-back popup always shows after this many seconds away, even when nothing was earned
+const AWAY = { popupMin: 300 };
 const FARM_ADJ = ['Sunny', 'Cozy', 'Lucky', 'Happy', 'Golden', 'Misty', 'Merry', 'Breezy', 'Clover', 'Maple', 'Windy', 'Plucky'];
 const FARM_NOUN = ['Meadow', 'Acres', 'Roost', 'Hollow', 'Barnyard', 'Hills', 'Pastures', 'Glen', 'Corner', 'Ridge', 'Valley', 'Grove'];
 // Every name is different for the first 144 farms: the adjective cycles, the noun steps along as it wraps.
@@ -14886,18 +15217,22 @@ const GEN = {
 const genMult = (g) => Math.pow(GEN.mult, Math.max(0, g - 1));
 const genFeathers = (g) => GEN.feathersBase + GEN.feathersStep * (Math.max(1, g) - 1);
 // The Generation tree, paid with Golden Feathers. cost(l) is the price of level l + 1. fx: the effect of ONE level.
-//  coops: extra coops already built when a farm starts      hatchery: 1 = Auto Hatchery, 2 = Auto Hatchery + Egg Collector
+//  coops (Farmhands): every coop a farm starts with begins with extra Coop Space and Laying Speed levels (GEN_FARMHANDS)
+//  hatchery (Heirloom Hatchery): every farm starts with Warm Incubator and Faster Collector already upgraded (GEN_HEIRLOOM)
+//  (the Auto Hatchery and Egg Collector now stay through new farms on their own, see startHomeFarm; 3 Jan 2027)
 //  land: cheaper new farms (on top of Land Deal)            cash: egg cash        fox: XP from all three pet games
 //  show: County Show Rosettes from weekly tasks              gild: the Golden Meadow farm theme (cosmetic)
 const GEN_PERKS = [
-  { id: 'hatchery', name: 'Heirloom Hatchery', desc: 'Every farm starts with the Auto Hatchery, then the Egg Collector', max: 2, base: 4, growth: 2.5 },
+  { id: 'hatchery', name: 'Heirloom Hatchery', desc: 'Every farm starts with Warm Incubator and Faster Collector already upgraded', max: 2, base: 4, growth: 2.5 },
   { id: 'land', name: 'Family Land', desc: '-2% on the price of new farms', max: 10, base: 3, growth: 1.22, fx: { farmdisc: 0.02 } },
-  { id: 'coops', name: 'Farmhands', desc: 'Every farm starts with 1 more coop built', max: 5, base: 3, growth: 1.6 },
+  { id: 'coops', name: 'Farmhands', desc: 'Every coop a farm starts with has extra Coop Space and Laying Speed levels', max: 5, base: 3, growth: 1.6 },
   { id: 'yolk', name: 'Golden Yolks', desc: '+5% egg cash', max: 10, base: 4, growth: 1.3, fx: { value: 0.05 } },
   { id: 'fox', name: 'Fox Friends', desc: '+10% XP from pet games', max: 5, base: 3, growth: 1.4, fx: { petxp: 0.1 } },
   { id: 'show', name: 'Blue Ribbons', desc: '+10% Rosettes from County Show tasks', max: 5, base: 3, growth: 1.4, fx: { rosette: 0.1 } },
   { id: 'gild', name: 'Gilded Meadow', desc: 'Unlocks the Golden Meadow farm theme', max: 1, base: 6, growth: 1 },
 ];
+const GEN_HEIRLOOM = { ids: ['hatch', 'collector'], perLevel: 1 };   // Heirloom Hatchery: each level starts Warm Incubator and Faster Collector one level up on every farm. Bigger Clutch levels made hardcore generation runs 15-30% faster (test/playtest.mjs); these stay within 10%
+const GEN_FARMHANDS = { perLevel: 1 };                          // Farmhands: each level gives every starting coop 1 more level of Coop Space and of Laying Speed (up to 5). With the coops built for free from farm 15 (REBUILD), more would be worth millions on a late farm
 const GEN_FX = Object.assign({}, ...GEN_PERKS.filter((p) => p.fx).map((p) => p.fx));   // the effect of one level of each perk, by name
 const genPerkCost = (p, l) => Math.ceil(p.base * Math.pow(p.growth, l));
 
@@ -14977,11 +15312,11 @@ const ACCS = [
   { id: 'heromask', name: 'Hero Mask',     icon: '' },
   { id: 'strawtuft', name: 'Straw Tufts',  icon: '' },
 ];
-// Pets sit beside the rooster. The kitten comes with farm 2 (the first farm bought), the puppy with an achievement;
-// the others are in the Store.
+// Pets sit beside the rooster. The kitten is the reward for collecting 500 eggs (about minute 3-5; it used to come with farm 2, and players
+// who already have it keep it), the puppy comes with an achievement; the others are in the Store.
 const PETS = [
   { id: 'none',     name: 'No pet',   icon: '' },
-  { id: 'kitten',   name: 'Kitten',   icon: '', src: 'farm', farm: 1 },   // farm 2 (2 Jan)
+  { id: 'kitten',   name: 'Kitten',   icon: '' },
   { id: 'puppy',    name: 'Puppy',    icon: '' },
   { id: 'parrot',   name: 'Parrot',   icon: '' },
   { id: 'bunny',    name: 'Bunny',    icon: '' },
@@ -15204,7 +15539,7 @@ const SRC = {
   'hat:pirate': 149, 'hat:tophat': 149, 'hat:wizard': 149, 'hat:viking': 149, 'hat:crown': 149,
   'costume:tuxedo': 149, 'costume:cape': 149, 'costume:pirate': 149, 'costume:armor': 149,
   'acc:monocle': 149, 'acc:phones': 149, 'acc:medal': 149,
-  'pet:none': 'free', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
+  'pet:none': 'free', 'pet:kitten': 'eggs_500', 'pet:puppy': 'taps_20k', 'pet:parrot': 149, 'pet:bunny': 149, 'pet:hedgehog': 149, 'pet:tortoise': 149,
   'pet:dragon': 299, 'pet:phoenix': 299, 'pet:pegasus': 299, 'pet:unicorn': 299,   // mythical: also earned late in the game (LEGEND_PETS)
   'hat:spacehelm': 'set', 'costume:spacesuit': 'set', 'costume:herosuit': 'set', 'acc:heromask': 'set', 'hat:firehelm': 'set', 'costume:firecoat': 'set', 'hat:strawfloppy': 'set', 'costume:burlap': 'set', 'acc:strawtuft': 'set',
   'hat:golden_straw': 'starter', 'hat:heirloom_crown': 'gen_2',
@@ -15308,6 +15643,7 @@ const themeDef = (id) => THEMES.find((t) => t.id === id) || SHOW_ITEMS.theme.fin
 // stat: which counter is checked. reward: { slot, id } for a cosmetic, or { coins }.
 const ACHIEVEMENTS = [
   { id: 'eggs_100',  name: 'First Basket',     stat: 'total',   goal: 100,   reward: { slot: 'hat', id: 'straw' } },
+  { id: 'eggs_500',  name: 'Kitten Pal',       stat: 'total',   goal: 500,   reward: { slot: 'pet', id: 'kitten' } },   // the first pet: an easy early goal (minute 3-5 of play), shown right after the tutorial (FIRST_GOALS)
   { id: 'eggs_1k',   name: 'Egg Collector',    stat: 'total',   goal: 1e3,   reward: { slot: 'acc', id: 'glasses' } },
   { id: 'eggs_10k',  name: 'Egg Hoarder',      stat: 'total',   goal: 1e4,   reward: { slot: 'feather', id: 'sunny' } },
   { id: 'eggs_100k', name: 'Egg Baron',        stat: 'total',   goal: 1e5,   reward: { slot: 'feather', id: 'midnight' } },
@@ -15317,7 +15653,7 @@ const ACHIEVEMENTS = [
   { id: 'hatch_50',  name: 'Proud Parent',     stat: 'hatched', goal: 50,    reward: { slot: 'hat', id: 'party' } },
   { id: 'hatch_500', name: 'Hatchery Hero',    stat: 'hatched', goal: 500,   reward: { slot: 'hat', id: 'beanie' } },
   { id: 'hatch_5k',  name: 'Flock Master',     stat: 'hatched', goal: 5e3,   reward: { slot: 'hat', id: 'cap' } },
-  { id: 'hatch_100k', name: 'Hatchery Legend', stat: 'hatched', goal: 1e5,   reward: { coins: 40 } },   // the kitten itself now comes with farm 2
+  { id: 'hatch_100k', name: 'Hatchery Legend', stat: 'hatched', goal: 1e5,   reward: { coins: 40 } },
   { id: 'taps_20k', name: 'Puppy Pal',         stat: 'taps',    goal: 2e4,   reward: { slot: 'pet', id: 'puppy' } },
   { id: 'coops_3',   name: 'Growing Flock',    stat: 'maxCoops', goal: 3,    reward: { slot: 'costume', id: 'overalls' } },
   { id: 'coops_6',   name: 'Full House',       stat: 'maxCoops', goal: 6,    reward: { slot: 'costume', id: 'sweater' } },
@@ -15354,6 +15690,21 @@ const ACHIEVEMENTS = [
   { id: 'skill_25',  name: 'Quick Learner',    stat: 'skills',  goal: 25,    reward: { coins: 25 } },
   { id: 'skill_100', name: 'Wise Old Rooster', stat: 'skills',  goal: 100,   reward: { coins: 60 } },
 ];
+// The farming story (Me > My stats > Your farming story): the steps whose play time is kept in the save, once each (state.js journeyNote).
+// Only on this phone; the only way it leaves is the one line in the email of Settings > Send feedback, which the player sends themselves.
+const JOURNEY_STEPS = [
+  { id: 'tut', text: 'Guided start done', icon: 'check' },
+  { id: 'upgrade', text: 'First upgrade', icon: 'plus' },
+  { id: 'auto', text: 'First automation', icon: 'house' },
+  { id: 'pet', text: 'First pet', icon: 'paw' },
+  { id: 'farm2', text: 'Farm 2', icon: 'farm' },
+  { id: 'farm5', text: 'Farm 5', icon: 'farm' },
+  { id: 'gen', text: 'Generation 2 reached', icon: 'feather' },
+  { id: 'mini', text: 'First pet game', icon: 'paw' },
+  { id: 'season', text: 'First County Show reward', icon: 'ribbon' },
+];
+// The first goals the "Next goal" bar shows, in order, before it goes back to whichever goal is closest to done.
+const FIRST_GOALS = ['eggs_100', 'eggs_500'];
 // ---- Coop tech: every 5 farms bought unlocks a gadget for every coop (an achievement reward) ----
 // Ten gadgets; the second time one comes up (farms 55-99) it becomes Mk II: twice the effect and a golden finish.
 // fx: lay (hens lay faster), value (eggs worth more), nest (nests hold more), disc (coop upgrades cheaper),
@@ -15637,7 +15988,7 @@ const showActive = (now = Date.now()) => seasonOf(now) >= 1;
 const tierOf = (points) => Math.max(0, Math.min(SHOW.tiers, Math.floor(points / SHOW.perTier)));
 
 // Season looks: 13 sets, one for each season of the year (season number modulo 13). Colour and pattern variants of the
-// existing drawings, like the daily shop looks. Free: Feathers (tier 15) and a Scarf (tier 30). Pass: Hat (10), Farm (20), Outfit (30).
+// existing drawings, like the daily shop looks. Free: a Comb (tier 5), Feathers (tier 15) and a Scarf (tier 30). Pass: Hat (10), Farm (20), Outfit (30).
 const SHOW_SETS = [
   ['Sunny', 48, 'day', 'none'], ['Coral', 8, 'day', 'none'], ['Harvest', 35, 'dusk', 'leaves'], ['Maple', 14, 'day', 'leaves'],
   ['Amber', 40, 'dusk', 'none'], ['Lantern', 25, 'night', 'stars'], ['Frost', 195, 'grey', 'snow'], ['Starlight', 250, 'night', 'stars'],
@@ -15650,10 +16001,12 @@ const SHOW_LOOKS = SHOW_SETS.map(([name, h, mood, fx], i) => {
   const acc = { id: slug(`${name} Scarf`), name: `${name} Scarf`, kind: 'scarf', tint: { a: hex(h, 72, 52), b: hex(h + 40, 55, 86) }, icon: '' };
   const hat = { id: slug(`${name} Hat`), name: `${name} Hat`, kind: SHOW_HAT_KINDS[i], tint: { a: hex(h, 70, 50), b: hex(h + 35, 70, 78) }, icon: '' };
   const costume = { id: slug(`${name} Outfit`), name: `${name} Outfit`, kind: SHOW_COSTUME_KINDS[i], tint: { a: hex(h, 62, 46) }, icon: '' };
+  // the tier 5 look (Jan 2027): a coloured comb, so a casual player has a season look in the first week. Appended after the others, so ids and order of the older looks stay.
+  const comb = { id: slug(`${name} Comb`), name: `${name} Comb`, kind: ['single', 'rose', 'spiky'][i % 3], tint: { a: hex(h + 20, 80, 52) }, icon: '' };
   const theme = makeTheme(`${name} Farm`, h, mood, fx);
-  const items = { feather, acc, hat, costume, theme };
+  const items = { feather, acc, hat, costume, theme, comb };
   for (const [slotId, it] of Object.entries(items)) { it.src = 'show'; it.showSet = i; SHOW_ITEMS[slotId].push(it); }
-  return { name: `${name} Show`, free: [[15, 'feather', feather.id], [30, 'acc', acc.id]], paid: [[10, 'hat', hat.id], [20, 'theme', theme.id], [30, 'costume', costume.id]] };
+  return { name: `${name} Show`, free: [[5, 'comb', comb.id], [15, 'feather', feather.id], [30, 'acc', acc.id]], paid: [[10, 'hat', hat.id], [20, 'theme', theme.id], [30, 'costume', costume.id]] };
 });
 {
   const seen = new Set();
@@ -15703,12 +16056,17 @@ function showReward(track, tier, season) {
   return r;
 }
 
-// ---- Heritage Breeds (from farm 30) ----
+// ---- Heritage Breeds (the starter set from farm 12, the rest from farm 30) ----
 // Rare hens now and then hatch. 24 breeds in 6 sets of 4, each a recolour or pattern of the hen drawing (look: see drawBreed in
 // sprites.js). Each breed gives a small lasting bonus of its set's kind; a whole set gives a bigger one. Kept through new farms
 // and Replant-style restarts; Reset all progress clears them. A breed found again is turned into skill coins.
 const BREEDS = {
   startFarms: 29,         // farm 30 = 29 farms bought
+  // The starter set (Jan 2027): the first set of 4 can be found earlier, so a casual player has a collecting goal long before farm 30. Only its 4 breeds
+  // can turn up before farm 30, at starterPerHour finds an hour of play (and the first one on the first hatch at farm 12). The other 20 start at farm 30.
+  starterFarms: 11,       // farm 12 = 11 farms bought
+  starterSet: 0,          // index of the starter set in `sets` (Fluffballs)
+  starterPerHour: 1.5,
   chance: 0.00001,        // per chicken hatched: a small share (the farms hatch about the same number of chickens whoever plays)
   perHour: 0.36,          // and this many finds for every hour the game is open on farm 30 or later, up to dayCapHours a day, so players who play more find more, but not without end
   dayCapHours: 1.5,
@@ -15758,7 +16116,7 @@ const breedInfo = (id) => BREED_TABLE[id] || null;
 const breedsOfSet = (i) => BREED_LIST.filter((b) => b[2] === i).map((b) => b[0]);
 const BREED_SET_IDS = BREEDS.sets.map((_, i) => breedsOfSet(i));
 
-return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,FARM_ADJ,FARM_NOUN,farmName,GEN,genMult,genFeathers,GEN_PERKS,GEN_FX,genPerkCost,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,PETS,LEGEND_PETS,PET_RARITY,PET_RANKS,TREAT_COST,nextRarity,PET_SKILL_MAX,PET_SKILLS,PET_IDS,PET_ORDER,petInfo,MINI,MINIS,MINI_IDS,petXpFor,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,SHOW_ITEMS,GEN_ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,COSTUME_SETS,SEASON_PACKS,seasonWindow,seasonOnSale,BUNDLES,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,purchasedKeys,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,farmEnd,CO_PROFILES,CO_CURVE,SHOW,treatsPerSeason,SHOW_BASE_KEYS,SHOW_TASKS,SHOW_WEEKS,showWeekNo,seasonOf,seasonStart,seasonEnd,weekInSeason,showThemeOf,showActive,tierOf,SHOW_SETS,SHOW_LOOKS,showSetOf,isShowKey,isGenKey,GEN_LOOKS,GEN_THEME,showReward,BREEDS,BREED_IDS,BREED_TABLE,breedInfo,breedsOfSet,BREED_SET_IDS};
+return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,REBUILD,AWAY,FARM_ADJ,FARM_NOUN,farmName,GEN,genMult,genFeathers,GEN_PERKS,GEN_HEIRLOOM,GEN_FARMHANDS,GEN_FX,genPerkCost,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,PETS,LEGEND_PETS,PET_RARITY,PET_RANKS,TREAT_COST,nextRarity,PET_SKILL_MAX,PET_SKILLS,PET_IDS,PET_ORDER,petInfo,MINI,MINIS,MINI_IDS,petXpFor,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,SHOW_ITEMS,GEN_ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,COSTUME_SETS,SEASON_PACKS,seasonWindow,seasonOnSale,BUNDLES,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,JOURNEY_STEPS,FIRST_GOALS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,purchasedKeys,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,farmEnd,CO_PROFILES,CO_CURVE,SHOW,treatsPerSeason,SHOW_BASE_KEYS,SHOW_TASKS,SHOW_WEEKS,showWeekNo,seasonOf,seasonStart,seasonEnd,weekInSeason,showThemeOf,showActive,tierOf,SHOW_SETS,SHOW_LOOKS,showSetOf,isShowKey,isGenKey,GEN_LOOKS,GEN_THEME,showReward,BREEDS,BREED_IDS,BREED_TABLE,breedInfo,breedsOfSet,BREED_SET_IDS};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences (upgrades, skills, achievements, looks, farms), so the
@@ -15788,7 +16146,7 @@ return {gameNames};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { BRANCHES, ITEMS, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, purchasedKeys, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_RANKS, TREAT_COST, nextRarity, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo: basePetInfo, petXpFor, MINI, MINIS, MINI_IDS, LEGEND_PETS, GEN, GEN_FX, GEN_PERKS, GEN_LOOKS, GEN_THEME, genMult, genFeathers, genPerkCost, isGenKey, SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS, } = M_data;
+const { BRANCHES, ITEMS, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, purchasedKeys, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_RANKS, TREAT_COST, nextRarity, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo: basePetInfo, petXpFor, MINI, MINIS, MINI_IDS, LEGEND_PETS, JOURNEY_STEPS, GEN, GEN_FX, GEN_HEIRLOOM, GEN_FARMHANDS, REBUILD, AWAY, GEN_PERKS, GEN_LOOKS, GEN_THEME, genMult, genFeathers, genPerkCost, isGenKey, SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS, } = M_data;
 
 const { checkName } = M_namecheck;
 
@@ -15802,6 +16160,10 @@ const blankCoop = (own = false) => ({ own, chickens: 0, eggs: 0, acc: 0, cap: 0,
 const freshCoops = () => Array.from({ length: MAX_COOPS }, (_, i) => blankCoop(i === 0));
 
 const newTreats = () => ({ got: 0, used: 0 });
+// The farming story (P1-5): at = { step id: seconds of play when it first happened (-1: before the game kept this log) }, returns = times the
+// player came back after more than 5 minutes away, offline = of those, how many had eggs or cash waiting. Stays on this phone: the only way it
+// leaves is the text of an email the player sends with Settings > Send feedback.
+const newJourney = () => ({ at: {}, returns: 0, offline: 0 });
 const newShow = () => ({ season: 0, points: 0, claimedFree: [], claimedPaid: [], week: 0, tasks: [], playDay: '', playPts: 0, playAcc: 0, pending: null });
 function newState() {
   return {
@@ -15859,6 +16221,7 @@ function newState() {
     breeds: {},               // Heritage Breeds found: { silkie: 2 } (times found; 1 means owned)
     breedClock: { day: 0, sec: 0 },   // seconds of play counted towards the hourly share today
     breedMeter: 0,            // the hourly share of the next find (1 = a breed hatches with the next chicken)
+    journey: newJourney(),    // Me > My stats > Your farming story: play time at each first, and how often the player came back (this phone only)
   };
 }
 
@@ -16081,14 +16444,15 @@ function tick(dt) {
     if (G.collectT >= G.st.collectEvery) { G.collectT = 0; collectAll(); }
   }
   G.achT += dt;
-  if (G.achT >= 1) { G.achT = 0; checkAchievements(); showSync(); }
+  if (G.achT >= 1) { G.achT = 0; checkAchievements(); showSync(); journeyNote(); }
   showPlay(dt);
-  if (s.farms >= BREEDS.startFarms && !onCoFarm()) {   // the hourly share of finds, for up to dayCapHours of play a day
+  const share = breedShare();
+  if (share > 0) {   // the hourly share of finds, for up to dayCapHours of play a day
     const day = Math.floor(seenNow() / 86400e3);
     if (s.breedClock.day !== day) s.breedClock = { day, sec: 0 };
     const use = Math.min(dt, Math.max(0, BREEDS.dayCapHours * 3600 - s.breedClock.sec));
     s.breedClock.sec += use;
-    s.breedMeter = Math.min(3, (s.breedMeter || 0) + (use / 3600) * BREEDS.perHour);
+    s.breedMeter = Math.min(3, (s.breedMeter || 0) + (use / 3600) * share);
   }
   if (G.st.autoHatch) autoAdvance();
   if (G.st.autoHatch && G.hatchCd <= 0) hatch(false);
@@ -16195,31 +16559,42 @@ function buyFarm() {
     return true;
   }
   const gain = farmCoinsAt(s.farms) * (eventNow() && eventNow().id === 'farms' ? 2 : 1);
+  const from = { coops: ownedCount(), hu: s.hu };   // the farm being left: its automation and coops can come along
   s.farms++;
   s.bestFarms = Math.max(s.bestFarms || 0, s.farms);   // the Dragon stays earned after Reset all progress
   s.coins += gain;
   fillJar(gain);
-  startHomeFarm();
+  startHomeFarm(from);
   recalc();
   const rewards = grantFarmRewards();
   // later generations: the look is already owned, so every few farms pay a Golden Feather instead
+  if (s.farms === BREEDS.starterFarms && !breedsOwned().length) s.breedMeter = Math.max(s.breedMeter || 0, 1);   // farm 12: the next hatch brings the first starter breed
   const feathers = s.gen > 1 && s.farms % GEN.repeatEvery === 0 ? GEN.repeatFeathers : 0;
   s.feathers += feathers;
-  emit('newfarm', { farms: s.farms, coins: gain, feathers, reward: rewards[rewards.length - 1] || null });
+  emit('newfarm', { farms: s.farms, coins: gain, feathers, reward: rewards[rewards.length - 1] || null, coops: ownedCount(), auto: ['autohatch', 'autocollect'].filter((k) => s.hu[k] > 0) });
   return true;
 }
-// A fresh home farm (a new farm or a new generation): starting cash, one coop plus the Farmhands, and the Heirloom Hatchery's automation.
-function startHomeFarm() {
-  const s = G.s, extra = genPerk('coops');
+// What a new farm starts with (the player's own farm): the coops built for them from farm 15 (the last farm's coops minus the first, up to
+// REBUILD.maxExtra more) and the automation that stays. `from` is the farm being left: { coops: built coops, hu }. Nothing carries over
+// after a New Generation (from = null).
+function farmStart(from, farms) {
+  const built = from && farms + 1 >= REBUILD.fromFarm ? Math.max(0, Math.min(REBUILD.maxExtra, MAX_COOPS - 1, from.coops - 1)) : 0;
+  const auto = from ? ['autohatch', 'autocollect'].filter((k) => (from.hu[k] || 0) > 0) : [];
+  return { coops: 1 + built, auto };
+}
+// A fresh home farm (a new farm or a new generation): starting cash, the coops it starts with (with the Farmhands levels) and the
+// automation that comes along, and the Heirloom Hatchery's farmhouse levels.
+function startHomeFarm(from = null) {
+  const s = G.s, start = farmStart(from, s.farms), fh = genPerk('coops') * GEN_FARMHANDS.perLevel;
   s.cash = Math.round(farmStartCash(s.farms) * (1 + (G.st.fx.add.start || 0)));
   s.coops = freshCoops();
-  for (let i = 1; i <= extra && i < MAX_COOPS; i++) s.coops[i].own = true;
-  s.coops.forEach((c) => { if (c.own) techStart(c); });
-  s.maxCoops = Math.max(s.maxCoops || 1, 1 + extra);
+  for (let i = 1; i < start.coops; i++) s.coops[i].own = true;
+  s.coops.forEach((c) => { if (c.own) { c.cap = Math.min(COOP_UPG[0].max, fh); c.speed = Math.min(COOP_UPG[1].max, fh); techStart(c); } });
+  s.maxCoops = Math.max(s.maxCoops || 1, start.coops);
   s.hu = {};
-  const h = genPerk('hatchery');
-  if (h >= 1) s.hu.autohatch = 1;
-  if (h >= 2) s.hu.autocollect = 1;
+  for (const k of start.auto) s.hu[k] = 1;
+  const h = genPerk('hatchery') * GEN_HEIRLOOM.perLevel;
+  if (h) for (const id of GEN_HEIRLOOM.ids) s.hu[id] = Math.min(HOUSE_UPG.find((u) => u.id === id).max, h);
   s.sel = 0;
   G.hatchCd = 0; G.collectT = 0; G.alerted = -1;
 }
@@ -16283,6 +16658,39 @@ function buySkill(id) {
   recalc();
   checkAchievements();
   return true;
+}
+
+// ---------- the farming story (P1-5) ----------
+// What the player has done so far, worked out from the save, so no game rule needs a hook. Each step is recorded once.
+function journeyDone(id) {
+  const s = G.s, home = onCoFarm() ? s.co.other : s;   // the player's own farm, also while on the Collective farm
+  switch (id) {
+    case 'tut': return s.tut >= 99;
+    case 'upgrade': return s.upgrades >= 1;
+    case 'auto': return (home.hu.autohatch || 0) > 0 || (home.hu.autocollect || 0) > 0;
+    case 'pet': return PET_IDS.some((p) => owns('pet', p));
+    case 'farm2': return mainFarms() >= 1;
+    case 'farm5': return mainFarms() >= 4;
+    case 'gen': return s.gen >= 2;
+    case 'mini': return Object.keys(s.petBest || {}).length > 0;
+    case 'season': return (s.show.claimedFree || []).length + (s.show.claimedPaid || []).length > 0;
+    default: return false;
+  }
+}
+// Called once a second. mark: the seconds to record (-1 for a step done before the log existed).
+function journeyNote(mark = Math.round(G.s.playTime || 0)) {
+  const j = G.s.journey;
+  for (const st of JOURNEY_STEPS) if (!(st.id in j.at) && journeyDone(st.id)) j.at[st.id] = mark;
+}
+function noteReturn(back, earned) {
+  const j = G.s.journey;
+  if (back) j.returns++;
+  if (earned) j.offline++;
+}
+// The one-line summary for the feedback email: minutes of play at each step ("-" not yet, "?" before the log), then the counts
+function journeyLine() {
+  const j = G.s.journey, m = (v) => (v === undefined ? '-' : v < 0 ? '?' : String(Math.max(0, Math.round(v / 60))));
+  return `Farming story (minutes played): ${JOURNEY_STEPS.map((st) => `${st.id} ${m(j.at[st.id])}`).join(', ')}; returns ${j.returns}, offline claims ${j.offline}`;
 }
 
 // ---------- achievements ----------
@@ -16810,6 +17218,11 @@ function takeShowSummary() { const p = G.s.show.pending; G.s.show.pending = null
 
 // ---------- Heritage Breeds ----------
 const breedsOn = () => !onCoFarm() && G.s.farms >= BREEDS.startFarms;
+// the starter set: its 4 breeds, found from farm 12 until the player has them all (or from farm 30 with the rest)
+const STARTER_IDS = () => BREED_SET_IDS[BREEDS.starterSet];
+const starterOn = () => !onCoFarm() && G.s.farms >= BREEDS.starterFarms && G.s.farms < BREEDS.startFarms && STARTER_IDS().some((id) => !breedOwned(id));
+// finds an hour of play right now: the full rate from farm 30, the starter rate from farm 12 while starter breeds are missing, else none
+const breedShare = () => (breedsOn() ? BREEDS.perHour : starterOn() ? BREEDS.starterPerHour : 0);
 const breedOwned = (id) => ((G.s.breeds || {})[id] || 0) > 0;
 const breedsOwned = () => BREED_IDS.filter(breedOwned);
 function breedFx(breeds) {
@@ -16821,6 +17234,7 @@ function breedFx(breeds) {
   });
   return out;
 }
+const pickStarter = () => { const left = STARTER_IDS().filter((id) => !breedOwned(id)); return left.length ? left[Math.floor(Math.random() * left.length)] : null; };
 const BREED_W = BREED_IDS.map((id) => BREEDS.sets[BREED_TABLE[id].set].w);
 function pickBreed() {
   const fresh = BREED_IDS.filter((id) => !breedOwned(id));
@@ -16833,14 +17247,17 @@ function pickBreed() {
 // Each chicken hatched on the player's own farm (from farm 30) has a small chance to be a rare breed. A breed found again
 // turns into skill coins.
 function rollBreeds(n) {
-  if (!breedsOn() || !(n > 0)) return [];
-  const e = n * BREEDS.chance;
+  const full = breedsOn();
+  if ((!full && !starterOn()) || !(n > 0)) return [];
+  const e = full ? n * BREEDS.chance : 0;   // (before farm 30 only the hourly share finds a starter breed)
   let f = Math.floor(e);
   if (Math.random() < e - f) f++;
   if (G.s.breedMeter >= 1) { G.s.breedMeter -= 1; f++; }   // the hourly share: the next hatch brings it
   const out = [];
   for (let k = 0; k < f; k++) {
-    const id = pickBreed(), dup = breedOwned(id), coins = dup ? BREEDS.dupCoins : 0;
+    const id = full ? pickBreed() : pickStarter();
+    if (!id) break;   // every starter breed is found
+    const dup = breedOwned(id), coins = dup ? BREEDS.dupCoins : 0;
     G.s.breeds[id] = (G.s.breeds[id] || 0) + 1;
     if (coins) { G.s.coins += coins; fillJar(coins); }
     out.push({ id, dup, coins });
@@ -16885,12 +17302,17 @@ function awayHatch(teff) {
 // eggs wait in the nests until they are full. Timed boosts only count for the part of the time away
 // they were still running, and the time away is paid once (lastSeen moves on).
 // since: when the time away started (the Collective swap passes the other farm's own time).
+// The latest time the save had seen when it was loaded: load() itself moves the phone clock record on (showSync, today()), so the
+// first payout after opening the game must start from what the save held, not from now (before Jan 2027 a cold start paid nothing).
+let seenAtLoad = null;   // { s: the save it was read from, t }
 function applyOffline(now = Date.now(), since = null) {
-  const s = G.s, from = since !== null ? since : Math.max(Number(s.lastSeen) || now, s.maxNow || 0);
+  const s = G.s, from = since !== null ? since : Math.max(Number(s.lastSeen) || now, seenAtLoad && seenAtLoad.s === s ? seenAtLoad.t : s.maxNow || 0);
+  if (since === null) seenAtLoad = null;
   s.lastSeen = now;
   // on the Collective farm, time away only counts until farming ends on Saturday night
   const coEnd = onCoFarm() ? farmEnd(s.co.week) : Infinity;
-  const elapsed = Math.max(0, Math.min((Math.min(now, coEnd) - from) / 1000, G.st.awayCap || OFFLINE_CAP_SEC));
+  const away = Math.max(0, (Math.min(now, coEnd) - from) / 1000);   // the real time away; elapsed is what gets paid (capped)
+  const elapsed = Math.max(0, Math.min(away, G.st.awayCap || OFFLINE_CAP_SEC));
   // the farm at its normal rates: the multipliers in G.st may belong to boosts that ended while away
   const keep = [s.boostUntil, s.rushUntil, s.co && s.co.frenzyUntil];
   s.boostUntil = 0; s.rushUntil = 0; if (s.co) s.co.frenzyUntil = 0;
@@ -16915,8 +17337,13 @@ function applyOffline(now = Date.now(), since = null) {
   s.boostUntil = keep[0]; s.rushUntil = keep[1]; if (s.co) s.co.frenzyUntil = keep[2];
   recalc();
   s.cash += cash;
-  if (eggs < 1) return null;
-  return { elapsed, eggs, cash, collected: G.st.autoCollect };
+  // a real return (the game opened again, not a Collective swap): the Welcome-back popup always shows after more than 5 minutes away,
+  // and when nothing was earned it says why (nests already full, or no hens) so the player has one next step
+  const back = since === null && away > AWAY.popupMin;
+  if (since === null && (back || eggs >= 1)) noteReturn(back, eggs >= 1);
+  if (eggs < 1 && !back) return null;
+  const reason = eggs >= 1 ? null : elapsed < 60 ? 'none' : totalChickens() > 0 ? 'full' : 'empty';   // full: the nests were full and there is no Egg Collector; empty: no hens at work
+  return { elapsed, away, eggs, cash, collected: G.st.autoCollect, reason };
 }
 
 // ---------- save / load ----------
@@ -16984,6 +17411,7 @@ function load() {
   try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
   const base = newState();
   G.s = base;
+  let legacy = false;   // a save from before the farming story existed: what it has already done has no time
   if (raw) {
     let p = asSave(raw);
     if (!p) {
@@ -16995,6 +17423,7 @@ function load() {
     }
     if (p) {
       if (p.tut === undefined && Number(p.hatched) > 0) p.tut = 99; // existing players skip the guided start
+      legacy = p.journey === undefined;
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
       G.s.coops = base.coops.map((b, i) => ({ ...b, ...(p.coops && p.coops[i]) }));
       if (!G.s.coops[0].own) G.s.coops[0].own = true;
@@ -17002,6 +17431,7 @@ function load() {
     }
   }
   sanitizeNumbers();
+  seenAtLoad = raw ? { s: G.s, t: Math.max(G.s.lastSeen || 0, G.s.maxNow || 0) } : null;   // (see applyOffline) taken before anything reads the clock
   sanitizeCo();
   sanitizeShow();
   for (const k of purchasedKeys(G.s.purchases)) G.s.owned[k] = 1;   // heal: a bought bundle always has all its pieces
@@ -17019,7 +17449,15 @@ function load() {
   // against the real sizes only now (checking earlier cut the extra chickens and eggs on every start).
   G.s.coops.forEach((c, i) => { const q = G.st.coop[i]; c.chickens = Math.min(c.chickens, q.cap); c.eggs = Math.min(c.eggs, q.eggCap); });
   G.alerted = coopFull(G.s.sel) ? G.s.sel : -1;
+  sanitizeJourney(legacy);
   return !!raw;
+}
+function sanitizeJourney(legacy) {
+  const s = G.s, j = s.journey && typeof s.journey === 'object' ? s.journey : {}, n = (v) => Math.floor(Math.min(1e9, Math.max(0, Number.isFinite(+v) ? +v : 0)));
+  const at = {};
+  for (const st of JOURNEY_STEPS) { const v = j.at && j.at[st.id]; if (typeof v === 'number' && isFinite(v)) at[st.id] = v < 0 ? -1 : Math.min(1e9, Math.round(v)); }
+  s.journey = { at, returns: n(j.returns), offline: n(j.offline) };
+  if (legacy) journeyNote(-1);
 }
 // A damaged or hand-edited save must never leave NaN or negative numbers in the game.
 function sanitizeNumbers() {
@@ -17129,7 +17567,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide', 'show'];   // (Heritage Breeds are farm progress: Reset clears them)
+const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide', 'show', 'journey'];   // (the farming story is the player's, not the farm's; Heritage Breeds are farm progress: Reset clears them)
 function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
@@ -17149,7 +17587,7 @@ function resetSave() {
   sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newTreats,newShow,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,genPerk,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoinsLeft,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,genReady,nextGenFeathers,nextGenMult,grantGenRewards,startGeneration,genPerkState,buyGenPerk,skillState,buySkill,statValue,achProgress,checkAchievements,owns,legendProgress,legendEarned,keepPets,petInfo,petRecord,petLevel,bestPetLevel,petPoints,isMythical,wornPet,petFx,buyPetSkill,treatsLeft,petMaxed,upgradeState,upgradePet,namePet,petShownName,petGamesLeft,xpForResult,petBest,awardPetXp,customName,setName,treatsSpent,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,passKey,ownsPass,creditShowPass,showTier,showPoints,showTask,showSync,showLeft,showClaim,showClaimable,showClaimAll,takeShowSummary,breedsOn,breedOwned,breedsOwned,breedFx,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newTreats,newJourney,newShow,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,genPerk,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoinsLeft,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,farmStart,genReady,nextGenFeathers,nextGenMult,grantGenRewards,startGeneration,genPerkState,buyGenPerk,skillState,buySkill,journeyNote,journeyLine,statValue,achProgress,checkAchievements,owns,legendProgress,legendEarned,keepPets,petInfo,petRecord,petLevel,bestPetLevel,petPoints,isMythical,wornPet,petFx,buyPetSkill,treatsLeft,petMaxed,upgradeState,upgradePet,namePet,petShownName,petGamesLeft,xpForResult,petBest,awardPetXp,customName,setName,treatsSpent,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,passKey,ownsPass,creditShowPass,showTier,showPoints,showTask,showSync,showLeft,showClaim,showClaimable,showClaimAll,takeShowSummary,breedsOn,STARTER_IDS,starterOn,breedOwned,breedsOwned,breedFx,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
 })();
 const M_collective = (() => {
 // Collectives: 4 to 6 players share a weekly egg goal. Each plays a Collective farm that starts at level 1
@@ -18472,7 +18910,7 @@ function skip() { G.s.tut = 99; save(); if (el) el.remove(); el = null; }
 // openTab: the tab whose panel is open (or null). Call a few times a second.
 function tickTutorial(openTab) {
   if (!tutorialActive()) {
-    if (G.s.tut < 99) { G.s.tut = 99; save(); }   // finished by playing (or saved that way by an older build): 99 is what the rest of the game checks
+    if (G.s.tut < 99) { G.s.tut = 99; if (!('tut' in G.s.journey.at)) G.s.journey.at.tut = -1; save(); }   // (finished before the farming story existed: no time to record)   // finished by playing (or saved that way by an older build): 99 is what the rest of the game checks
     if (el) { el.remove(); el = null; }
     return;
   }
@@ -19723,9 +20161,9 @@ return {REVENUECAT_API_KEY,REVENUECAT_API_KEY_IOS,ADMOB_REWARDED_UNIT,ADMOB_REWA
 })();
 const M_ui = (() => {
 // DOM side: HUD, coop selector, tabs, store, rooster customiser, modals.
-const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, SEASON_PACKS, seasonOnSale, seasonWindow, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, GEN, GEN_PERKS, GEN_ITEMS, GEN_LOOKS, genMult, genFeathers, farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS: REWARDS, } = M_data;
+const { MAX_COOPS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, COIN_PACKS, COSTUME_SETS, SEASON_PACKS, seasonOnSale, seasonWindow, ADS, COOP_UPG, HOUSE_UPG, SLOTS, ITEMS, THEMES, BRANCHES, SKILLS, ACHIEVEMENTS, STAT_TEXT, FARM_BONUS, GEN, GEN_PERKS, GEN_HEIRLOOM, GEN_FARMHANDS, REBUILD, FIRST_GOALS, JOURNEY_STEPS, GEN_ITEMS, GEN_LOOKS, genMult, genFeathers, farmName, farmStartCash, capAt, BUILD, HOUSE_PAIRS, HOUSE_SINGLES, HOUSE_BOX, housePartFarm, houseOpen, houseParts, houseTier, goldenValue, themeDef, itemOf, eggValue, COOP_TECH, TECH_ACH, techGoals, COIN_BOOSTS, PRO, PRODUCTS, dailyTheme, dailyItems, dailyEnds, techLevel, techName, techShown, coopTier, priceText, GAME, BOOST, STARTER, JAR, CALENDAR, eventNow, FARM_REWARDS: REWARDS, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, achProgress, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex, coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro, genReady, startGeneration, genPerk, genPerkState, buyGenPerk, nextGenFeathers, } = M_state;
+const { G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount, buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens, coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, achProgress, adsLeftToday, autosaves, exportCode, readCode, replaceSave, saveSummary, recalc, boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex, coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro, genReady, startGeneration, genPerk, genPerkState, buyGenPerk, nextGenFeathers, farmStart, journeyLine, } = M_state;
 
 const { fmt, fmtTime, setNumberStyle } = M_util;
 
@@ -19751,7 +20189,7 @@ const { deleteAccount, frenzyLeft } = M_collective;
 
 const { onCoFarm, mainFarms } = M_state;
 
-const { CO, LEGEND_PETS, treatsPerSeason, SHOW, SHOW_ITEMS, seasonOf, showSetOf, BREEDS, BREED_IDS, BREED_SET_IDS, BREED_TABLE, breedInfo } = M_data;
+const { PET_IDS, CO, LEGEND_PETS, treatsPerSeason, SHOW, SHOW_ITEMS, seasonOf, showSetOf, BREEDS, BREED_IDS, BREED_SET_IDS, BREED_TABLE, breedInfo } = M_data;
 
 const { ownsPass, breedOwned, breedsOwned, breedsOn } = M_state;
 
@@ -20166,7 +20604,8 @@ function updateHud() {
       // nothing urgent: show the nearest achievement to work towards
       a.className = 'goal';
       // separate pieces, so the achievement's own (already translated) text is reused
-      txt.innerHTML = `Next goal: <span>${achText(goal.a)}</span> (${fmt(Math.floor(goal.v))}/${fmt(goal.a.goal)})`;
+      txt.innerHTML = `Next goal: <span>${achText(goal.a)}</span> (${fmt(Math.floor(goal.v))}/${fmt(goal.a.goal)})`
+        + (goal.a.reward.slot === 'pet' && !PET_IDS.some((p) => owns('pet', p)) ? '<div class="reward">Reward: your first pet!</div>' : '');   // a reward preview for the first pet
       if (tutDone) {
         const b = el('button', '', 'Goals');
         b.onclick = () => openTab('me', { view: 'ach' });
@@ -20387,7 +20826,9 @@ function panelFarms() {
     const n = G.s.farms + j;
     if (j > 0) { toast('Buy the farm before this one first.'); return; }
     if (!canBuyFarm()) { toast('You need more cash for a new farm.'); return; }
-    confirmBox(`<h3>Buy ${farmName(n + 1)}?</h3><p>You start over on a fresh farm with one coop. Your skills, coins, cosmetics and daily streak stay.</p>` +
+    const keep = farmStart({ coops: ownedCount(), hu: G.s.hu }, n + 1);   // what comes along to the new farm
+    confirmBox(`<h3>Buy ${farmName(n + 1)}?</h3><p>You start over on a fresh farm with ${keep.coops > 1 ? `${keep.coops} coops already built` : 'one coop'}. Your skills, coins, cosmetics and daily streak stay.</p>` +
+      (keep.auto.length ? `<p>${keep.auto.length > 1 ? 'Your Auto Hatchery and Egg Collector come with you.' : `Your ${keep.auto[0] === 'autohatch' ? 'Auto Hatchery' : 'Egg Collector'} comes with you.`}</p>` : '') +
       `<p>Eggs will pay <b>x${(1 + FARM_BONUS).toFixed(2)}</b> more for each farm you own, you get ${ico('coin')} <b>${farmCoinsAt(n)}</b>, and you unlock <b>${itemOf(FARM_REWARDS[n].slot, FARM_REWARDS[n].id).name}</b>.</p>`,
       `Buy for ${ico('cash')} ${fmt(farmCostAt(n))}`, () => { buyFarm(); closeSheet(); });
   };
@@ -20420,7 +20861,7 @@ function panelFarms() {
     const first = list.querySelector('button[data-j="0"]');
     if (first) afford(first, G.s.cash, nextFarmCost(), allFarmsOwned());
     list.querySelectorAll('button:not([data-j="0"])').forEach((b) => b.classList.add('no'));
-    info.textContent = 'Buying a farm resets your cash, coops and farmhouse upgrades. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.';
+    info.textContent = `Buying a farm resets your cash, coops and farmhouse upgrades, but the Auto Hatchery and Egg Collector stay, and from farm ${REBUILD.fromFarm} your coops come back already built. Skills, coins, achievements and outfits stay, and every farm multiplies your egg cash.`;
     // all 100 farms owned: the New Generation card
     genCard.hidden = !genReady();
     if (genReady()) {
@@ -20457,8 +20898,8 @@ function askGeneration() {
 // "Now: ..." for a Generation tree perk at level l
 function perkNow(p, l) {
   if (!l) return '';
-  if (p.id === 'hatchery') return l >= 2 ? 'Now: Auto Hatchery and Egg Collector' : 'Now: Auto Hatchery';
-  if (p.id === 'coops') return `Now: ${l} more coop${l === 1 ? '' : 's'}`;
+  if (p.id === 'hatchery') return `Now: Warm Incubator and Faster Collector at level ${l * GEN_HEIRLOOM.perLevel}`;
+  if (p.id === 'coops') return `Now: Coop Space and Laying Speed +${l * GEN_FARMHANDS.perLevel}`;
   if (p.id === 'gild') return 'Unlocked';
   const v = Object.values(p.fx)[0] * l;
   return `Now: ${p.id === 'land' ? '-' : '+'}${Math.round(v * 100)}%`;
@@ -21160,7 +21601,7 @@ function phoneModel() {
 function feedbackLink() {
   const a = el('a', 'chip feedback', `${ico('hen')} Send feedback`);
   const refresh = () => {
-    const body = [t('Write your message here:'), '', '', '', '---', `${GAME.name} v${GAME.version} (build ${BUILD})`, `${t('Phone')}: ${phoneModel()}`, `${t('Language')}: ${currentLang()}`].join('\n');
+    const body = [t('Write your message here:'), '', '', '', '---', `${GAME.name} v${GAME.version} (build ${BUILD})`, `${t('Phone')}: ${phoneModel()}`, `${t('Language')}: ${currentLang()}`, journeyLine()].join('\n');
     a.href = `mailto:${SUPPORT}?subject=${encodeURIComponent(`${GAME.name} feedback`)}&body=${encodeURIComponent(body)}`;
   };
   refresh();
@@ -21218,7 +21659,11 @@ function myStats() {
     ['daily', 'Daily challenges claimed', fmt(s.claims)],
     ['ranks', 'Achievements earned', `${Object.keys(s.ach).length}/${ACHIEVEMENTS.length}`],
   ];
-  modal(`<h3>${ico('ranks')} My stats</h3><p class="note">Playing on ${farmName(s.farms)}</p><div class="statgrid">${rows.map(([ic, label, v]) => `<div class="statrow">${ico(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`, 'Close');
+  // Your farming story: the play time at each first (this phone only)
+  const j = s.journey, when = (v) => (v === undefined ? '–' : v < 0 ? 'Earlier' : fmtTime(v));
+  const story = [...JOURNEY_STEPS.map((st) => [st.icon, st.text, when(j.at[st.id])]), ['daily', 'Times you came back', fmt(j.returns)], ['cash', 'Offline earnings collected', fmt(j.offline)]];
+  const grid = (list) => `<div class="statgrid">${list.map(([ic, label, v]) => `<div class="statrow">${ico(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`;
+  modal(`<h3>${ico('ranks')} My stats</h3><p class="note">Playing on ${farmName(s.farms)}</p>${grid(rows)}<div class="branch">Your farming story</div><p class="note">Time played at each first. It stays on this phone.</p>${grid(story)}`, 'Close');
 }
 
 // Text size (Settings): panels, popups and messages grow; the farm and top bar stay the same
@@ -21424,6 +21869,11 @@ function confirmReplace(p) {
 
 // The achievement closest to done (by share of its goal), for the "Next goal" line.
 function nextGoal() {
+  // the first goals come in order (see FIRST_GOALS): the first pet is the second one a new player sees
+  for (const id of FIRST_GOALS) {
+    const a = ACHIEVEMENTS.find((x) => x.id === id);
+    if (a && !G.s.ach[id]) return { a, v: Math.min(a.goal, statValue(a.stat)), f: achProgress(a) };
+  }
   let best = null;
   for (const a of ACHIEVEMENTS) {
     if (G.s.ach[a.id]) continue;
@@ -21539,6 +21989,7 @@ function panelBreeds() {
       box.appendChild(h);
       // one piece per line, so each sentence has its own translation
       const fxline = (lead, v) => { const d = el('div', 'note'); d.append(el('b', '', lead), document.createTextNode(' ')); d.append(el('span', '', set.text.replace('{0}', pctText(v)))); return d; };
+      if (si === BREEDS.starterSet) box.appendChild(el('div', 'note starter', `Starter set: found from farm ${BREEDS.starterFarms + 1}`));
       box.append(fxline('Each breed:', set.per), fxline('Whole set:', set.bonus));
       if (full) box.appendChild(el('div', 'note', 'Set complete!'));
       const grid = el('div', 'breedgrid');
@@ -21560,8 +22011,8 @@ function panelBreeds() {
     sig = k;
     head.innerHTML = `<b>${n} of ${BREED_IDS.length} breeds found</b>`;
     intro.textContent = breedsOn() || n > 0
-      ? `Rare hens sometimes hatch on your own farm, from farm ${BREEDS.startFarms + 1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives ${BREEDS.dupCoins} skill coins.`
-      : `Rare hens start to hatch on your own farm from farm ${BREEDS.startFarms + 1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.`;
+      ? `Rare hens sometimes hatch on your own farm: the starter set from farm ${BREEDS.starterFarms + 1}, all the others from farm ${BREEDS.startFarms + 1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one. A breed you find again gives ${BREEDS.dupCoins} skill coins.`
+      : `Rare hens start to hatch on your own farm: the starter set from farm ${BREEDS.starterFarms + 1}, all the others from farm ${BREEDS.startFarms + 1}. Each breed adds a small bonus that stays with you on every farm, and a whole set adds a bigger one.`;
     draw();
   };
   return { el: root, update };
@@ -22740,7 +23191,7 @@ function panelPets() {
       meta.appendChild(el('small', 'treatline', `${ico('treat')} Treats: ${treatsLeft()}`));
       card.appendChild(meta);
     } else {
-      card.appendChild(el('div', 'note', 'No pet yet. The kitten comes with farm 2, the puppy with an achievement, and rare and mythical pets are in the Store.'));
+      card.appendChild(el('div', 'note', 'No pet yet. Collect 500 eggs to get the kitten. The puppy comes with an achievement, and rare and mythical pets are in the Store.'));
     }
     root.appendChild(card);
     if (id) root.appendChild(upgradeRow(id, draw));
@@ -23086,7 +23537,7 @@ const { gameNames } = M_names;
 
 const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, keepPets, isMythical, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC, } = M_state;
 
-const { BREED_IDS, breedInfo } = M_data;
+const { BREED_IDS, breedInfo, HOUSE_UPG } = M_data;
 
 const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, drawPetAt, ico } = M_sprites;
 
@@ -23326,7 +23777,8 @@ on((type, d) => {
     sfx.unlock(); save();
     // confetti and a banner first, then the details
     celebrate('big', 'New farm!');
-    setTimeout(() => modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>You bought farm #${d.farms + 1}. You start over with one coop.</p>` +
+    setTimeout(() => modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>${d.coops > 1 ? `You bought farm #${d.farms + 1}. You start over with ${d.coops} coops already built.` : `You bought farm #${d.farms + 1}. You start over with one coop.`}</p>` +
+      (d.auto && d.auto.length ? `<p>${d.auto.length > 1 ? `Your ${itemName('autohatch')} and ${itemName('autocollect')} came with you.` : `Your ${itemName(d.auto[0])} came with you.`}</p>` : '') +
       `<p>Every egg pays <b>x${G.st.farmMult.toFixed(2)}</b> now, and you earned <b>+${d.coins} coins</b>.</p>` +
       (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : '') +
       (d.feathers ? `<p>You also found ${ico('feather')} <b>${d.feathers}</b> Golden Feather${d.feathers === 1 ? '' : 's'}.</p>` : ''), 'Cluck yeah!',
@@ -23344,12 +23796,17 @@ on((type, d) => {
     sfx.unlock(); save();
     // a gold trophy card slides down from the top; tap it to see the achievements
     const r = d.a.reward;
+    if (r.slot === 'pet' && (G.s.petsKept || []).includes(r.id)) return;   // a pet the player already had (the kitten came with farm 2 before): no trophy for a pet they own
+    if (r.slot === 'pet') petTold.add(r.id);   // the trophy says it, so the "New pet" message below is not shown as well
     const what = [r.coins ? `+${r.coins} coins` : '', r.slot === 'pet' ? `New pet: ${itemOf(r.slot, r.id).name}! Tap the paw button to meet it.` : r.slot ? `New look: ${itemOf(r.slot, r.id).name}` : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(d.a))}` : ''].filter(Boolean).join(' · ');
     trophy(d.a.name, what, () => openTab('me', { view: r.tech ? 'coops' : 'ach' }));
   } else if (type === 'daily') {
     if (!tutorialActive() && G.s.hatched > 0) toast('New daily challenges are ready!'); // not on a brand-new farm
   }
 });
+
+const petTold = new Set();   // pets an achievement trophy has announced (keepPets would announce them again)
+const itemName = (id) => HOUSE_UPG.find((u) => u.id === id).name;   // 'autohatch' -> Auto Hatchery
 
 // ---------- rendering ----------
 // Visiting a Collective member: their farm is drawn instead (read-only), then the player's own comes back.
@@ -23766,13 +24223,14 @@ function boot() {
   applyContrast();
   applyTextSize();
   const off = had ? applyOffline() : null;
+  if (off) queueBack(off);
   ensureDaily();
   initTabs();
   initCollective();
   initPets();
   initShow();
   // pets stay unlocked for good once unlocked; a newly earned legendary pet is announced
-  setInterval(() => { for (const id of keepPets()) { toast(`New pet: ${itemOf('pet', id).name}! Tap the paw button to meet it.`); sfx.unlock(); save(); } }, 1000);
+  setInterval(() => { for (const id of keepPets()) { if (!petTold.delete(id)) { toast(`New pet: ${itemOf('pet', id).name}! Tap the paw button to meet it.`); sfx.unlock(); } save(); } }, 1000);
   coTick();
   setInterval(() => { if (titleEl.classList.contains('hide')) { coTick(); showTick(); } }, 5000);
   initShop();
@@ -23810,9 +24268,6 @@ function boot() {
       buildIntro(() => { G.s.seenIntro = true; save(); $('title').classList.add('hide'); stopTitle(); startGame(); });
     } else {
       startGame();
-      if (off) {
-        welcomeBack(off);
-      }
     }
   };
 }
@@ -23832,7 +24287,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { save(); return; }
   // back from the background without a reload: pay out the time away
   const back = applyOffline();
-  if (back) welcomeBack(back);
+  if (back) queueBack(back);
 });
 // Android app: the back button closes the open popup, then the open panel, then leaves the game
 // (it stays in the background); the game saves when the app goes to the background.
@@ -23852,7 +24307,7 @@ initNative({
     cancelReminders();
     resumeAudio();
     const back = applyOffline();
-    if (back) welcomeBack(back);
+    if (back) queueBack(back);
   },
 });
 
@@ -23878,17 +24333,38 @@ function remind() {
   scheduleReminders(list);
 }
 
-// Back after a while away: what the hens did, with the numbers counting up.
+// Back after a while away. The popup waits until the title screen, every panel and the pet games are closed, and two returns before it
+// shows make one popup (their numbers add up).
+let pendingBack = null;
+function queueBack(off) {
+  const p = pendingBack;
+  pendingBack = p ? { ...off, elapsed: p.elapsed + off.elapsed, away: p.away + off.away, eggs: p.eggs + off.eggs, cash: p.cash + off.cash, reason: p.eggs + off.eggs >= 1 ? null : off.reason } : off;
+  showBackWhenFree();
+}
+const panelOpen = () => !!openTabName() || petPanelOpen() || showPanelOpen() || coPanelOpen() || miniActive() || !!G.visit || !!document.querySelector('.fullscreen');
+function showBackWhenFree() {
+  if (!pendingBack || !titleEl.classList.contains('hide') || panelOpen()) return;
+  const off = pendingBack;
+  pendingBack = null;
+  welcomeBack(off);
+}
+setInterval(showBackWhenFree, 500);
+
+// What the hens did, with the numbers counting up. After a real absence it shows even when nothing was earned: then it says why.
 function welcomeBack(off) {
+  const earned = off.eggs >= 1;
+  const why = off.reason === 'full' ? `Your coops were full. The ${itemName('autocollect')} collects while you're away.`
+    : off.reason === 'empty' ? `Your coops were empty. Tap the farmhouse to hatch chickens: they lay eggs while you're away.` : '';
   const html = `<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p>`
-    + `<p>Your hens laid <b class="wb-eggs">${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b class="wb-cash">${fmt(off.cash)}</b> cash` : '. They are waiting in the nests: tap a coop to collect'}.</p>`;
+    + (earned ? `<p>Your hens laid <b class="wb-eggs">${fmt(Math.floor(off.eggs))}</b> eggs${off.collected ? ` and the Egg Collector earned <b class="wb-cash">${fmt(off.cash)}</b> cash` : '. They are waiting in the nests: tap a coop to collect'}.</p>` : why ? `<p>${why}</p>` : '');
   // an ad (only if the player taps it) doubles the cash earned while away
-  if (off.collected && off.cash > 0 && adsEnabled() && adsLeftToday() > 0) {
+  if (earned && off.collected && off.cash > 0 && adsEnabled() && adsLeftToday() > 0) {
     choice(html, [
       { text: `Watch an ad: double it (+${fmt(off.cash)})`, onClick: async () => { const r = await watchAd('double', off); if (r.ok) { sfx.golden(); toast(`+${fmt(r.got)} cash!`, 'cash'); save(); } else if (r.message) toast(r.message); } },
       { text: 'Great', alt: true, cancel: true, onClick: () => {} },
     ]);
   } else modal(html, 'Great');
+  if (!earned) return;
   setTimeout(() => {
     countUp(document.querySelector('#modalinner .wb-eggs'), Math.floor(off.eggs), (v) => fmt(Math.floor(v)));
     if (off.collected) countUp(document.querySelector('#modalinner .wb-cash'), off.cash, fmt);
