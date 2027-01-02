@@ -502,6 +502,11 @@ export function buySkill(id) {
 
 // ---------- achievements ----------
 export const statValue = (stat) => (stat === 'skills' ? skillLevels() : stat === 'farms' ? mainFarms() : stat === 'gen' ? G.s.gen : G.s[stat] || 0);
+// How far along an achievement is, 0..1. The generation counter starts at 1, so "Reach generation 2" starts at 0, not halfway.
+export const achProgress = (a) => {
+  const v = a.stat === 'gen' ? Math.max(0, statValue('gen') - 1) / Math.max(1, a.goal - 1) : statValue(a.stat) / a.goal;
+  return Math.max(0, Math.min(1, v));
+};
 export function checkAchievements() {
   const s = G.s, fresh = [];
   for (const a of ACHIEVEMENTS) {
@@ -1070,6 +1075,27 @@ export function boostShare(from, to, boosts) {
   for (let k = 0; k + 1 < cuts.length; k++) sum += (cuts[k + 1] - cuts[k]) * boosts.reduce((m, [u, x]) => (u > cuts[k] ? m * x : m), 1);
   return sum / (to - from);
 }
+// The Auto Hatchery while you are away: it hatches every hatch time (counted in away time), fills the coop it is on, then moves
+// to the next coop with room, exactly as tick() does. Returns each coop's chicken-seconds over the away time (what its hens
+// lay from) and leaves the coops with the chickens hatched. Twins are an average (carried over), and breed finds, dailies
+// and the farmhouse crow do not happen away: hatched counts, nothing else.
+function awayHatch(teff) {
+  const s = G.s, st = G.st, cs = s.coops.map(() => 0);
+  const per = Math.max(1, st.batch + st.twin), gap = Math.max(0.25, st.hatchTime * st.autoMul);
+  let t = 0, carry = 0;
+  while (t < teff) {
+    if (coopFull(s.sel)) { const nx = nextOpenCoop(s.sel); if (nx < 0) break; s.sel = nx; }   // full: on to the next coop with room (every coop full: done)
+    carry += per;
+    const c = s.coops[s.sel], n = Math.min(Math.floor(carry), st.coop[s.sel].cap - c.chickens);
+    carry -= Math.floor(carry);
+    c.chickens += n; s.hatched += n;
+    const step = Math.min(gap, teff - t);
+    s.coops.forEach((k, i) => { if (k.own) cs[i] += k.chickens * step; });
+    t += step;
+  }
+  s.coops.forEach((k, i) => { if (k.own) cs[i] += k.chickens * (teff - t); });   // nothing left to hatch: the rest of the time
+  return cs;
+}
 // Hens keep laying while you are away. With the Egg Collector the cash comes in at half rate; without it,
 // eggs wait in the nests until they are full. Timed boosts only count for the part of the time away
 // they were still running, and the time away is paid once (lastSeen moves on).
@@ -1088,11 +1114,15 @@ export function applyOffline(now = Date.now(), since = null) {
   const valueShare = boostShare(from, to, [[keep[0] || 0, BOOST.mult], [keep[1] || 0, COIN_BOOSTS[0].mult]]);
   const laying = onCoFarm() ? boostShare(from, to, [[keep[2] || 0, CO_BOOSTS[0].mult]]) : 1;
   let eggs = 0, cash = 0;
-  if (elapsed >= 60 && G.st.cashRate > 0) {
+  if (elapsed >= 60 && (G.st.cashRate > 0 || G.st.autoHatch)) {
+    // time away counts at the away rate (Pro Farmer: double). The Auto Hatchery keeps filling coops for that long, so
+    // each coop lays for chicken-seconds that grow as it hatches; without it the hens in the coops now are all there is.
+    const teff = elapsed * G.st.offlineEff * (ownsPro() ? PRO.awayMult : 1);
+    const chickSec = G.st.autoHatch ? awayHatch(teff) : s.coops.map((c) => (c.own ? c.chickens * teff : 0));
     s.coops.forEach((c, i) => {
       const q = G.st.coop[i];
-      if (!c.own || q.eggRate <= 0) return;
-      const made = q.eggRate * laying * elapsed * G.st.offlineEff * (ownsPro() ? PRO.awayMult : 1);   // Pro Farmer: time away counts double
+      if (!c.own || !(chickSec[i] > 0)) return;
+      const made = chickSec[i] / q.interval * laying;
       if (G.st.autoCollect) { eggs += made; cash += made * q.value * valueShare; s.total += made; if (onCoFarm()) s.co.eggs += made; }
       else { const add = Math.min(q.eggCap - c.eggs, made); if (add > 0) { c.eggs += add; eggs += add; } }
     });

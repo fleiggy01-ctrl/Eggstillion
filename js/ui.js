@@ -6,7 +6,7 @@ import {
 import {
   G, BUY_MODES, bulkCost, buyCoop, nextCoopCost, buyCoopUpgrade, buyHouseUpgrade, selectCoop, nextOpenCoop, coopFull, ownedCount,
   buyFarm, canBuyFarm, nextFarmCost, allFarmsOwned, farmCostAt, farmCoinsAt, equip, owns, claimDaily, dailyReward, resetSave, save, totalChickens,
-  coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, adsLeftToday,
+  coopUpgradeCost, houseUpgradeCost, buySkill, skillState, skillLevels, statValue, achProgress, adsLeftToday,
   autosaves, exportCode, readCode, replaceSave, saveSummary, recalc,
   boostLeft, canBoost, jarCap, jarReady, ownsStarter, claimCal, calReady, calIndex,
   coinBoost, buyCoinBoost, useCoinBoost, canUseCoinBoost, rushLeft, ownsPro,
@@ -1696,7 +1696,7 @@ function nextGoal() {
   let best = null;
   for (const a of ACHIEVEMENTS) {
     if (G.s.ach[a.id]) continue;
-    const v = Math.min(a.goal, statValue(a.stat)), f = v / a.goal;
+    const v = Math.min(a.goal, statValue(a.stat)), f = achProgress(a);
     if (!best || f > best.f) best = { a, v, f };
   }
   return best;
@@ -1727,7 +1727,7 @@ function panelAchievements() {
     rows.push(() => {
       const v = Math.min(a.goal, statValue(a.stat)), done = !!G.s.ach[a.id];
       row.classList.toggle('done', done);
-      row.querySelector('i').style.width = (v / a.goal) * 100 + '%';
+      row.querySelector('i').style.width = achProgress(a) * 100 + '%';
       row.querySelector('em').textContent = `${fmt(Math.floor(v))} / ${fmt(a.goal)}`;
       tag.innerHTML = done ? `${ico('check')} Done` : '';
     });

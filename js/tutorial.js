@@ -40,10 +40,15 @@ function skip() { G.s.tut = 99; save(); if (el) el.remove(); el = null; }
 
 // openTab: the tab whose panel is open (or null). Call a few times a second.
 export function tickTutorial(openTab) {
-  if (!tutorialActive()) { if (el) { el.remove(); el = null; } return; }
+  if (!tutorialActive()) {
+    if (G.s.tut < 99) { G.s.tut = 99; save(); }   // finished by playing (or saved that way by an older build): 99 is what the rest of the game checks
+    if (el) { el.remove(); el = null; }
+    return;
+  }
   const step = STEPS[G.s.tut];
   if (step.done(G.s, openTab)) {
     G.s.tut++;
+    if (!tutorialActive()) G.s.tut = 99;
     save();
     if (!tutorialActive()) { if (el) el.remove(); el = null; if (finished) finished(); return; }
     return tickTutorial(openTab);
