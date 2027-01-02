@@ -5,6 +5,7 @@ import {
   farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_RANKS, TREAT_COST, nextRarity, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo as basePetInfo, petXpFor, MINI, MINIS, MINI_IDS, LEGEND_PETS,
   JOURNEY_STEPS, GEN, GEN_FX, GEN_HEIRLOOM, GEN_FARMHANDS, REBUILD, AWAY, GEN_PERKS, GEN_LOOKS, GEN_THEME, genMult, genFeathers, genPerkCost, isGenKey,
+  ORDERS, ORDER_WHO, orderGoal, MILESTONES, MILESTONE_FARMS, milestoneCoins,
   SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS,
 } from './data.js';
 import { checkName } from './namecheck.js';
@@ -21,6 +22,9 @@ export const newTreats = () => ({ got: 0, used: 0 });
 // player came back after more than 5 minutes away, offline = of those, how many had eggs or cash waiting. Stays on this phone: the only way it
 // leaves is the text of an email the player sends with Settings > Send feedback.
 export const newJourney = () => ({ at: {}, returns: 0, offline: 0 });
+// Bakery orders (P3-1): n = orders made so far (picks the customer), next = when the next one arrives (0: at once), list = the waiting ones
+// { id, k: which customer, goal, prog, at }, done = orders claimed, gone = expired and not yet told to the player, upd = last change (cloud merge).
+export const newOrders = () => ({ n: 0, pace: 0, acc: 0, clock: 0, next: 0, list: [], done: 0, gone: 0, upd: 0 });
 export const newShow = () => ({ season: 0, points: 0, claimedFree: [], claimedPaid: [], week: 0, tasks: [], playDay: '', playPts: 0, playAcc: 0, pending: null });
 export function newState() {
   return {
@@ -78,6 +82,9 @@ export function newState() {
     breeds: {},               // Heritage Breeds found: { silkie: 2 } (times found; 1 means owned)
     breedClock: { day: 0, sec: 0 },   // seconds of play counted towards the hourly share today
     breedMeter: 0,            // the hourly share of the next find (1 = a breed hatches with the next chicken)
+    orders: newOrders(),      // Daily > Bakery orders (this farm: Reset all progress clears them)
+    orderDay: { day: '', coins: 0, pts: 0 },   // what orders gave today: skill coins and Rosette claims (kept by Reset, so it cannot be used to get round the daily limits)
+    miles: [],                // milestone farms reached (10, 20 ... 100), once per save: each gives +1% egg value for good
     journey: newJourney(),    // Me > My stats > Your farming story: play time at each first, and how often the player came back (this phone only)
   };
 }
@@ -135,6 +142,7 @@ export function recalc() {
   st.autoCollect = hu('autocollect') > 0;
   st.collectEvery = Math.max(0.5, COLLECT_BASE * Math.pow(0.85, hu('collector')) * M('collect') * (1 - pf.quick));
   st.farmMult = Math.pow(1 + FARM_BONUS + A('farmb'), s.farms);
+  st.mile = onCoFarm() ? 0 : MILESTONES.value * milesCount();   // milestone farms: +1% egg value each, on the player's own farm
   // New Generation: a lasting egg cash multiplier and the Generation tree. They belong to the player's own farm, so the
   // Collective farm (where every group plays on the same terms) does not get them.
   const gp = (id) => (onCoFarm() ? 0 : genPerk(id));
@@ -144,7 +152,7 @@ export function recalc() {
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
   const onCo = onCoFarm();
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Laying Frenzy sent by a Collective member
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.gen * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet * st.petOwn * (1 + bf.value);
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.gen * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet * st.petOwn * (1 + bf.value) * (1 + st.mile);
   st.tapBonus = (1 + A('tap') + pf.tapper) * M('tapx');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline')) * (1 + dnaBonus('away'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
@@ -247,6 +255,7 @@ function collect(i, manual = false) {
   G.s.total += n;
   if (onCoFarm() && Date.now() < farmEnd(G.s.co.week)) G.s.co.eggs += n;   // eggs on the Collective farm count toward the group's weekly goal (Monday to Saturday)
   dailyAdd('eggs', n);
+  orderAdd(n);
   return { n, cash };
 }
 // Skill Coins found by tapping today, up to TAP_COINS_PER_DAY. Returns how many of n may be given.
@@ -301,8 +310,9 @@ export function tick(dt) {
     if (G.collectT >= G.st.collectEvery) { G.collectT = 0; collectAll(); }
   }
   G.achT += dt;
-  if (G.achT >= 1) { G.achT = 0; checkAchievements(); showSync(); journeyNote(); }
+  if (G.achT >= 1) { G.achT = 0; checkAchievements(); showSync(); journeyNote(); ordersSync(); }
   showPlay(dt);
+  orderPace(dt);
   const share = breedShare();
   if (share > 0) {   // the hourly share of finds, for up to dayCapHours of play a day
     const day = Math.floor(seenNow() / 86400e3);
@@ -421,6 +431,7 @@ export function buyFarm() {
   s.bestFarms = Math.max(s.bestFarms || 0, s.farms);   // the Dragon stays earned after Reset all progress
   s.coins += gain;
   fillJar(gain);
+  const mile = milestoneReached(s.farms + 1);   // before recalc, so the +1% counts at once
   startHomeFarm(from);
   recalc();
   const rewards = grantFarmRewards();
@@ -428,7 +439,7 @@ export function buyFarm() {
   if (s.farms === BREEDS.starterFarms && !breedsOwned().length) s.breedMeter = Math.max(s.breedMeter || 0, 1);   // farm 10: the next hatch brings the first starter breed
   const feathers = s.gen > 1 && s.farms % GEN.repeatEvery === 0 ? GEN.repeatFeathers : 0;
   s.feathers += feathers;
-  emit('newfarm', { farms: s.farms, coins: gain, feathers, reward: rewards[rewards.length - 1] || null, coops: ownedCount(), auto: ['autohatch', 'autocollect'].filter((k) => s.hu[k] > 0) });
+  emit('newfarm', { farms: s.farms, coins: gain, feathers, reward: rewards[rewards.length - 1] || null, coops: ownedCount(), auto: ['autohatch', 'autocollect'].filter((k) => s.hu[k] > 0), mile });
   return true;
 }
 // What a new farm starts with (the player's own farm): the coops built for them from farm 15 (the last farm's coops minus the first, up to
@@ -947,6 +958,107 @@ export function claimDaily(i) {
 }
 
 
+// ---------- milestone farms (P3-3): farms 10, 20 ... 100 ----------
+// Once per save: the first time the player's own farm reaches one, the trophy, the coins (milestoneCoins) and +1% egg value for good are
+// earned. Later generations walk past them again without a second payment, so New Generation is not made faster than the tuning allows.
+export const milesCount = () => (Array.isArray(G.s.miles) ? G.s.miles.length : 0);
+export const hasMilestone = (farmNo) => Array.isArray(G.s.miles) && G.s.miles.includes(farmNo);
+// Called when farm number farmNo (farms bought + 1) is reached. Returns { farm, coins, first } for a milestone farm, else null.
+function milestoneReached(farmNo) {
+  if (!MILESTONE_FARMS.includes(farmNo)) return null;
+  if (hasMilestone(farmNo)) return { farm: farmNo, coins: 0, first: false };
+  const coins = milestoneCoins(farmNo);
+  G.s.miles = [...G.s.miles, farmNo].sort((a, b) => a - b);
+  G.s.coins += coins; fillJar(coins);
+  return { farm: farmNo, coins, first: true };
+}
+// A save from before milestone farms (or one restored from the cloud) that is already past some: they are earned on load, so none is missed.
+// Reset all progress starts again at farm 1, so it earns nothing here. Returns the farm numbers earned.
+export function grantMilestones() {
+  const reached = G.s.gen > 1 ? MAX_FARMS : mainFarms() + 1, late = [];
+  for (const f of MILESTONE_FARMS) if (f <= reached && !hasMilestone(f)) late.push(milestoneReached(f).farm);
+  if (late.length) recalc();
+  return late;
+}
+
+// ---------- Bakery orders (P3-1) ----------
+// Rules in data.js ORDERS. Everything is worked out from the save and the clock (seenNow), nothing needs a server.
+export const ordersOn = () => G.s.tut >= 99;
+export const ordersPaused = () => onCoFarm();   // orders belong to the player's own farm: they wait while the Collective farm is on screen
+// What a size 1 order asks for: the eggs this player collects in ORDERS.minutes minutes of play. `pace` is the eggs collected a minute of play on the
+// player's own farm, followed with a slow average (ORDERS.paceWeight a minute), so it follows how the player really plays (tapping, with or without the
+// Egg Collector) and does not fall to nothing for the few minutes a new farm needs to fill its coops again.
+export const orderBase = () => (G.s.orders.pace || 0) * ORDERS.minutes;
+function orderPace(dt) {
+  const o = G.s.orders;
+  if (onCoFarm() || !ordersOn()) return;
+  o.clock += dt;
+  while (o.clock >= 60) { o.clock -= 60; o.pace = o.pace ? o.pace + (o.acc - o.pace) * ORDERS.paceWeight : o.acc; o.acc = 0; }
+}
+export function ordersSync(now = seenNow()) {
+  const o = G.s.orders;
+  if (!ordersOn() || !o || ordersPaused()) return false;   // (the clock keeps running: what arrived meanwhile comes when the own farm is back)
+  const ms = ORDERS.everyHours * 3600e3, life = ORDERS.expireHours * 3600e3;
+  const before = o.list.length + '|' + o.n + '|' + o.gone;
+  const seen = new Set(o.list.map((x) => x.id));   // only an order the player could have seen is reported as run out
+  const expire = (t) => { const keep = o.list.filter((x) => x.prog >= x.goal || x.at + life > t); o.gone += o.list.filter((x) => !keep.includes(x) && seen.has(x.id)).length; o.list = keep; };
+  // orders that arrived while the game was closed: the ones that would still be waiting (older ones came and went)
+  let t = o.next || now;
+  if (t < now - life - ORDERS.max * ms) t = now - life - ORDERS.max * ms;
+  while (t <= now) {
+    expire(t);
+    if (o.list.length < ORDERS.max) {
+      const tpl = ORDERS.list[o.n % ORDERS.list.length];
+      o.list.push({ id: o.n + 1, k: o.n % ORDERS.list.length, goal: orderGoal(tpl, orderBase()), prog: 0, at: t });
+      o.n++;
+    }
+    t += ms;
+  }
+  expire(now);
+  o.next = o.list.length >= ORDERS.max ? now + ms : t;   // the clock only runs while there is a free place
+  const changed = before !== o.list.length + '|' + o.n + '|' + o.gone;
+  if (changed) o.upd = Date.now();
+  return changed;
+}
+// Eggs collected on the player's own farm count for every waiting order
+function orderAdd(n) {
+  const o = G.s.orders;
+  if (!o || onCoFarm()) return;
+  o.acc += n;
+  if (!o.list.length) return;
+  let ready = 0;
+  for (const x of o.list) { const was = x.prog >= x.goal; x.prog = Math.min(x.goal, x.prog + n); if (!was && x.prog >= x.goal) { o.upd = Date.now(); ready++; } }
+  if (ready) emit('orderready', { n: ready });   // one message, however many orders this collection finished
+}
+export const orderDone = (x) => x.prog >= x.goal;
+export const orderLeft = (x, now = seenNow()) => Math.max(0, x.at + ORDERS.expireHours * 3600e3 - now);
+export const orderCoinsLeft = () => { const d = G.s.orderDay; return d && d.day === today() ? Math.max(0, ORDERS.coinsPerDay - d.coins) : ORDERS.coinsPerDay; };
+// Claims a finished order: { coins, cash, boost (ms added), capped, pts }. Returns null when it is not finished (or the Collective farm is on screen).
+export function claimOrder(id) {
+  const o = G.s.orders, i = o.list.findIndex((x) => x.id === id), x = o.list[i];
+  if (!x || !orderDone(x) || ordersPaused()) return null;
+  const tpl = ORDERS.list[x.k], s = G.s, out = { who: tpl.who, coins: 0, cash: 0, boost: 0, mins: tpl.boost || 0, capped: false, pts: 0 };
+  const day = today();
+  if (!s.orderDay || s.orderDay.day !== day) s.orderDay = { day, coins: 0, pts: 0 };
+  if (tpl.coins) {
+    out.coins = Math.min(tpl.coins, orderCoinsLeft());
+    if (out.coins < tpl.coins) { out.capped = true; }   // the day's coins from orders are used up: the rest is paid as cash
+    if (out.coins) { s.coins += out.coins; fillJar(out.coins); s.orderDay.coins += out.coins; }
+    if (out.capped) out.cash = incomePerSec() * 60 * ORDERS.capCashMins * (1 - out.coins / tpl.coins);
+  }
+  if (tpl.cash) out.cash += incomePerSec() * 60 * tpl.cash;
+  if (out.cash) s.cash += out.cash;
+  if (tpl.boost) out.boost = addBoost(Date.now(), tpl.boost / 60);
+  if (s.orderDay.pts < ORDERS.showPerDay) { s.orderDay.pts++; out.pts = ORDERS.showPts; showPoints(ORDERS.showPts); }
+  o.list.splice(i, 1);
+  o.done++; o.upd = Date.now();
+  ordersSync();
+  return out;
+}
+// how many orders are ready to claim (for the dot on the tab)
+export const ordersReady = () => (ordersOn() && !ordersPaused() ? G.s.orders.list.filter(orderDone).length : 0);
+export function takeOrdersGone() { const o = G.s.orders, n = o.gone; o.gone = 0; return n; }
+
 // ---------- the County Show ----------
 // A 4-week season with weekly tasks and a 30-tier track of Rosettes (data.js SHOW). Everything here is worked out from the
 // clock and the save, so nothing needs a server. The pass is a consumable Play product credited once per order id.
@@ -1298,10 +1410,13 @@ export function load() {
   G.s.settings.daynight = G.s.settings.daynight !== false; G.s.settings.contrast = !!G.s.settings.contrast;
   setNumberStyle(G.s.settings.numbers);
   showSync();
+  sanitizeOrders();
   grantFarmRewards();
   grantGenRewards();
   sanitizeLook();
   recalc();
+  G.milesLate = grantMilestones();   // milestone farms passed before this update (main.js tells the player once)
+  ordersSync();
   // Skills, DNA and gadgets make coops bigger than their Coop Space level, so the flock is checked
   // against the real sizes only now (checking earlier cut the extra chickens and eggs on every start).
   G.s.coops.forEach((c, i) => { const q = G.st.coop[i]; c.chickens = Math.min(c.chickens, q.cap); c.eggs = Math.min(c.eggs, q.eggCap); });
@@ -1396,6 +1511,20 @@ function sanitizeShow() {
   const bc = s.breedClock && typeof s.breedClock === 'object' ? s.breedClock : {};
   s.breedClock = { day: Math.floor(fix(bc.day, 0, 1e7)), sec: fix(bc.sec, 0, 86400) };
 }
+// Bakery orders and milestone farms from a save: anything odd is dropped rather than trusted.
+function sanitizeOrders() {
+  const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
+  const src = s.orders && typeof s.orders === 'object' ? s.orders : {}, o = newOrders();
+  o.n = Math.floor(fix(src.n, 0, 1e9)); o.pace = fix(src.pace, 0, 1e15); o.acc = fix(src.acc, 0, 1e15); o.clock = fix(src.clock, 0, 59.99); o.next = fix(src.next, 0, 1e15); o.done = Math.floor(fix(src.done, 0, 1e9)); o.gone = Math.floor(fix(src.gone, 0, 99)); o.upd = fix(src.upd, 0, 1e15);
+  const seen = new Set();
+  o.list = (Array.isArray(src.list) ? src.list : []).filter((x) => x && typeof x === 'object' && Number.isInteger(x.k) && x.k >= 0 && x.k < ORDERS.list.length).slice(0, ORDERS.max)
+    .map((x) => { const goal = Math.max(1, fix(x.goal, 1, 1e18)); return { id: Math.floor(fix(x.id, 0, 1e9)), k: x.k, goal, prog: fix(x.prog, 0, goal), at: fix(x.at, 0, 1e15) }; })
+    .filter((x) => x.id > 0 && !seen.has(x.id) && seen.add(x.id));
+  s.orders = o;
+  const d = s.orderDay && typeof s.orderDay === 'object' ? s.orderDay : {};
+  s.orderDay = { day: typeof d.day === 'string' ? d.day.slice(0, 12) : '', coins: Math.floor(fix(d.coins, 0, ORDERS.coinsPerDay)), pts: Math.floor(fix(d.pts, 0, ORDERS.showPerDay)) };
+  s.miles = [...new Set((Array.isArray(s.miles) ? s.miles : []).filter((f) => MILESTONE_FARMS.includes(f)))].sort((a, b) => a - b);
+}
 // Collective data from a save: anything odd is dropped rather than trusted.
 function sanitizeCo() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
@@ -1424,7 +1553,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-export const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide', 'show', 'journey'];   // (the farming story is the player's, not the farm's; Heritage Breeds are farm progress: Reset clears them)
+export const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide', 'show', 'journey', 'orderDay'];   // (the farming story is the player's, not the farm's; Heritage Breeds are farm progress: Reset clears them)
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

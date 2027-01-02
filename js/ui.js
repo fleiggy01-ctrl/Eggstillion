@@ -24,6 +24,8 @@ import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js';
 import { notifyAvailable, askPermission, cancelReminders } from './notify.js';
 import { deleteAccount, frenzyLeft } from './collective.js';
 import { onCoFarm, mainFarms } from './state.js';
+import { ORDERS, ORDER_WHO, MILESTONE_FARMS, MILESTONES, milestoneCoins } from './data.js';
+import { seenNow, ordersSync, claimOrder, orderDone, orderLeft, ordersReady, takeOrdersGone, ordersPaused, ordersOn, hasMilestone, milesCount } from './state.js';
 import { PET_IDS, CO, LEGEND_PETS, treatsPerSeason, SHOW, SHOW_ITEMS, seasonOf, showSetOf, BREEDS, BREED_IDS, BREED_SET_IDS, BREED_TABLE, breedInfo } from './data.js';
 import { ownsPass, breedOwned, breedsOwned, breedsOn } from './state.js';
 import { setName } from './state.js';
@@ -1237,7 +1239,98 @@ function panelStore() {
 
 // ---------- daily / ranks ----------
 const giftText = (g) => (g.coins ? `${g.coins} skill coins` : g.cash ? `${g.cash} minutes of earnings` : `egg cash x${BOOST.mult} for ${g.boost} hours`);
-function panelDaily() {
+// Daily tab: the day's gift and challenges, and the Bakery orders (P3-1)
+const DAILY_VIEWS = [['today', 'Daily'], ['orders', 'Bakery orders']];
+let dailyView = 'today';
+function panelDaily(opts = {}) {
+  if (opts.view) dailyView = opts.view;
+  if (!DAILY_VIEWS.some(([id]) => id === dailyView) || (dailyView === 'orders' && !ordersOn())) dailyView = 'today';
+  const root = el('div');
+  const seg = el('div', 'seg');
+  const body = el('div');
+  root.append(seg, body);
+  let sub = null, dotKey = '';
+  const show = (v) => {
+    dailyView = v; dotKey = '';
+    seg.innerHTML = '';
+    DAILY_VIEWS.forEach(([id, name]) => {
+      if (id === 'orders' && !ordersOn()) return;
+      const b = el('button', id === v ? 'on' : '', name);
+      b.dataset.view = id;
+      b.onclick = () => { if (dailyView !== id) buzz('tick'); show(id); $('sheetbody').scrollTop = 0; };
+      seg.appendChild(b);
+    });
+    body.innerHTML = '';
+    sub = v === 'orders' ? panelOrders() : panelDailyToday();
+    body.appendChild(sub.el);
+    fadeIn(sub.el);
+    if (sub.update) sub.update();
+  };
+  show(dailyView);
+  const update = () => {
+    if (sub && sub.update) sub.update();
+    const n = ordersReady(), b = seg.querySelector('[data-view="orders"]');
+    if (b && dotKey !== String(n)) { dotKey = String(n); b.classList.toggle('dot', n > 0); }
+  };
+  return { el: root, update };
+}
+// Daily > Bakery orders: up to 3 deliveries of eggs, each with a reward. Rules in state.js, numbers in data.js ORDERS.
+const ORDER_ICON = { bakery: 'store', cafe: 'egg', fair: 'ribbon' };
+const orderRewardHtml = (tpl) => (tpl.coins ? `${ico('coin')} ${tpl.coins}` : tpl.cash ? `${ico('cash')} ${tpl.cash} min` : `${ico('star')} x${BOOST.mult} ${tpl.boost} min`);
+function panelOrders() {
+  const root = el('div');
+  root.appendChild(el('div', 'note', `Optional deliveries: eggs for the bakery, the café and the county fair. Every egg you collect on your own farm counts once an order has arrived. An order runs out after ${ORDERS.expireHours} hours, and ignoring orders costs nothing.`));
+  const gone = root.appendChild(el('div', 'note bad'));
+  gone.hidden = true;
+  const list = root.appendChild(el('div'));
+  const next = root.appendChild(el('div', 'note'));
+  root.appendChild(el('div', 'note', `A delivery pays cash, a boost or a few coins (up to ${ORDERS.coinsPerDay} coins a day from orders) and gives ${ORDERS.showPts} Rosettes for the County Show (on the first ${ORDERS.showPerDay} deliveries of each day).`));
+  let sig = '', lost = 0;
+  const done = (r) => {
+    sfx.golden(); buzz('medium');
+    toast(r.boost ? `Order delivered! Egg cash x${BOOST.mult} for ${r.mins} min` : r.coins && r.cash ? `Order delivered! +${r.coins} coins and +$${fmt(r.cash)}` : r.coins ? `Order delivered! +${r.coins} coins` : r.capped ? `Order delivered! You found today's order coins already, so it paid +$${fmt(r.cash)} instead.` : `Order delivered! +$${fmt(r.cash)}`, 'star');
+    save(); updateHud();
+  };
+  const build = () => {
+    const o = G.s.orders;
+    list.innerHTML = '';
+    o.list.forEach((x) => {
+      const tpl = ORDERS.list[x.k], who = ORDER_WHO[tpl.who];
+      const row = el('div', 'row task order');
+      row.dataset.order = x.id;
+      row.innerHTML = `<div class="ic">${ico(ORDER_ICON[tpl.who])}</div><div class="info"><b></b><small class="ds"></small><div class="bar"><i></i><em></em></div><small class="left"></small></div>`;
+      row.querySelector('b').textContent = who.name;
+      row.querySelector('.ds').textContent = who.line;
+      const btn = el('button', 'buy coin', '');
+      btn.onclick = () => { const r = claimOrder(x.id); if (r) { done(r); update(); } };
+      row.appendChild(btn);
+      list.appendChild(row);
+      row._f = () => {
+        const fin = orderDone(x);
+        row.classList.toggle('ready', fin);
+        row.querySelector('i').style.width = (x.prog / x.goal) * 100 + '%';
+        row.querySelector('em').textContent = `${fmt(Math.floor(x.prog))} / ${fmt(x.goal)} eggs`;
+        row.querySelector('.left').textContent = fin ? 'Ready! Claim it any time.' : `Runs out in ${fmtTime(orderLeft(x) / 1000)}`;
+        btn.innerHTML = `Claim<small>${orderRewardHtml(tpl)}</small>`;
+        btn.classList.toggle('no', !fin || ordersPaused());
+      };
+    });
+  };
+  const update = () => {
+    const o = G.s.orders;
+    ordersSync();
+    lost += takeOrdersGone();
+    const k = o.list.map((x) => x.id).join(',');
+    if (k !== sig) { sig = k; build(); }
+    list.querySelectorAll('.row').forEach((r) => r._f());
+    gone.hidden = !lost;
+    if (lost) gone.textContent = lost === 1 ? 'An order ran out of time. No problem, a new one will come.' : `${lost} orders ran out of time. No problem, new ones will come.`;
+    next.textContent = ordersPaused() ? 'Orders wait for your own farm. Go back to it to collect eggs for them.'
+      : o.list.length >= ORDERS.max ? `All ${ORDERS.max} places are taken. Finish one to make room for the next.` : `Next order in ${fmtTime(Math.max(0, o.next - seenNow()) / 1000)}.`;
+  };
+  return { el: root, update };
+}
+function panelDailyToday() {
   const root = el('div');
   // daily gift calendar
   root.appendChild(el('div', 'branch', `${ico('daily')} Daily gift`));
@@ -1293,8 +1386,8 @@ function panelRanks() {
   const root = el('div', '', '<div class="note">Loading…</div>');
   loadBoard(G.s, Date.now()).then((b) => {
     root.innerHTML = '';
-    root.appendChild(el('div', 'note', `You are ranked #${b.rank} with ${fmt(Math.floor(G.s.total))} eggs collected.` +
-      (b.simulated ? ' This board uses simulated rivals until an online server is configured.' : '')));
+    root.appendChild(el('div', 'note', `You are ranked #${b.rank} with ${fmt(Math.floor(G.s.total))} eggs collected.`));
+    if (b.simulated) root.appendChild(el('div', 'note practice', `${ico('flag')} Practice rivals: computer farmers on your phone`));   // (P4-1) the other 99 are run by the game until real boards exist
     const mkRow = (r) => el('div', 'rank' + (r.me ? ' me' : ''), `<span class="n">#${r.rank}</span><span class="nm" data-noi18n></span><b>${fmt(r.total)}</b>`);
     b.top.forEach((r) => { const row = mkRow(r); row.querySelector('.nm').textContent = r.name; root.appendChild(row); });
     if (b.rank > 100) { const row = mkRow({ ...b.me, rank: b.rank }); row.querySelector('.nm').textContent = b.me.name; root.appendChild(row); }
@@ -1745,7 +1838,24 @@ function panelAchievements() {
     });
     root.appendChild(row);
   });
-  const update = () => { head.textContent = `${Object.keys(G.s.ach).length} of ${ACHIEVEMENTS.length} achievements earned. Rewards unlock by themselves.`; rows.forEach((f) => f()); };
+  // milestone farms (P3-3): one trophy each for farms 10, 20 ... 100, earned once
+  root.appendChild(el('div', 'branch', `${ico('ribbon')} Milestone farms`));
+  const mnote = root.appendChild(el('div', 'note'));
+  const mrows = MILESTONE_FARMS.map((f) => {
+    const row = el('div', 'row task mile');
+    row.innerHTML = `<div class="ic">${ico('ranks')}</div><div class="info"><b></b><small class="ds"></small></div>`;
+    row.querySelector('b').textContent = `Milestone farm ${f}`;
+    row.querySelector('.ds').textContent = `Reward: ${milestoneCoins(f)} coins and +${MILESTONES.value * 100}% egg value for good`;
+    const tag = el('div', 'tag', '');
+    row.appendChild(tag);
+    root.appendChild(row);
+    return () => { const got = hasMilestone(f); row.classList.toggle('done', got); tag.innerHTML = got ? `${ico('check')} Done` : ''; };
+  });
+  const update = () => {
+    head.textContent = `${Object.keys(G.s.ach).length} of ${ACHIEVEMENTS.length} achievements earned. Rewards unlock by themselves.`; rows.forEach((f) => f());
+    mnote.textContent = `${milesCount()} of ${MILESTONE_FARMS.length} milestone farms reached: +${+(milesCount() * MILESTONES.value * 100).toFixed(0)}% egg value on your own farm. Each one pays once, so a New Generation does not pay them again.`;
+    mrows.forEach((f) => f());
+  };
   return { el: root, update };
 }
 // Me tab: sub-pages for the rooster, clothes, farm themes and the farmhouse, like Spudillion's

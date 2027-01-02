@@ -6,7 +6,7 @@ import {
   G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount,
   keepPets, isMythical, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC,
 } from './state.js';
-import { BREED_IDS, breedInfo, HOUSE_UPG } from './data.js';
+import { BREED_IDS, breedInfo, HOUSE_UPG, MILESTONES, milestoneCoins } from './data.js';
 import { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, drawPetAt, ico } from './sprites.js';
 import { initTabs, updateHud, toast, modal, askBuyCoop, openSettings, openStore, toggleMute, updateMuteButton, buildIntro, closeSheet, backPressed, releaseModals, openTab, applyContrast, applyTextSize, openTabName, choice, techOf, techLvlOf } from './ui.js';
 import { initCloud, uploadNow } from './cloud.js';
@@ -226,14 +226,17 @@ on((type, d) => {
     flocks.forEach((f) => { f.length = 0; });
     sfx.unlock(); save();
     // confetti and a banner first, then the details
-    celebrate('big', 'New farm!');
+    const mile = d.mile && d.mile.first ? d.mile : null;   // a milestone farm reached for the first time: a bigger celebration and a trophy
+    celebrate('big', mile ? `Milestone farm ${mile.farm}!` : 'New farm!');
     setTimeout(() => modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>${d.coops > 1 ? `You bought farm #${d.farms + 1}. You start over with ${d.coops} coops already built.` : `You bought farm #${d.farms + 1}. You start over with one coop.`}</p>` +
       (d.auto && d.auto.length ? `<p>${d.auto.length > 1 ? `Your ${itemName('autohatch')} and ${itemName('autocollect')} came with you.` : `Your ${itemName(d.auto[0])} came with you.`}</p>` : '') +
       `<p>Every egg pays <b>x${G.st.farmMult.toFixed(2)}</b> now, and you earned <b>+${d.coins} coins</b>.</p>` +
+      (mile ? `<p>${ico('ranks')} <b>Milestone farm ${mile.farm}!</b> You earned <b>+${mile.coins} coins</b> and <b>+${MILESTONES.value * 100}% egg value</b> for good.</p>` : '') +
       (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : '') +
       (d.feathers ? `<p>You also found ${ico('feather')} <b>${d.feathers}</b> Golden Feather${d.feathers === 1 ? '' : 's'}.</p>` : ''), 'Cluck yeah!',
       // a happy moment: reaching farm 3 or farm 10 may bring up Google Play's rating box (at most every 120 days)
       () => { if (d.farms === 2 || d.farms === 9) askForReview(); }), 1300);
+    if (mile) trophy(`Milestone farm ${mile.farm}`, `+${mile.coins} coins · +${MILESTONES.value * 100}% egg value`, () => openTab('me', { view: 'ach' }));
   } else if (type === 'newgen') {
     walkers.length = 0;
     flocks.forEach((f) => { f.length = 0; });
@@ -250,6 +253,8 @@ on((type, d) => {
     if (r.slot === 'pet') petTold.add(r.id);   // the trophy says it, so the "New pet" message below is not shown as well
     const what = [r.coins ? `+${r.coins} coins` : '', r.slot === 'pet' ? `New pet: ${itemOf(r.slot, r.id).name}! Tap the paw button to meet it.` : r.slot ? `New look: ${itemOf(r.slot, r.id).name}` : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(d.a))}` : ''].filter(Boolean).join(' · ');
     trophy(d.a.name, what, () => openTab('me', { view: r.tech ? 'coops' : 'ach' }));
+  } else if (type === 'orderready') {
+    toast('A Bakery order is ready! Claim it in the Daily tab.', 'star');   // (held while a panel is open, and never shown twice)
   } else if (type === 'daily') {
     if (!tutorialActive() && G.s.hatched > 0) toast('New daily challenges are ready!'); // not on a brand-new farm
   }
@@ -640,6 +645,12 @@ function startGame() {
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
   if (G.saveLost) modal(`<h3>New farm started</h3><p>${isIOS() ? 'Your save could not be read and there was no backup to go back to, so a new farm has started.' : 'Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.'}</p>`, 'OK');
   whatsNew();
+  // milestone farms the save had already passed when they were added: earned on load, told once
+  if (G.milesLate && G.milesLate.length) {
+    const n = G.milesLate.length, coins = G.milesLate.reduce((a, f) => a + milestoneCoins(f), 0);
+    G.milesLate = []; save();
+    modal(`<h3>${ico('ranks')} Milestone farms</h3><p>${n === 1 ? 'You had already reached a milestone farm.' : `You had already reached ${n} milestone farms.`} You earned <b>+${coins} coins</b> and <b>+${+(n * MILESTONES.value * 100).toFixed(0)}% egg value</b> for good. The trophies are in Me > Achievements.</p>`, 'Great!');
+  }
   // daily gift: offer it once a day, but not during the guided start
   if (calReady() && !tutorialActive() && G.s.giftOffered !== today()) {
     G.s.giftOffered = today(); save();

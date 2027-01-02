@@ -601,6 +601,14 @@ body.minigame #alert, body.minigame #boostchip { visibility: hidden; }
   #farmbar.gen .bar { min-width: 0; flex: 1 1 0; }
   :is(#cobtn, #petbtn, #showbtn) { width: 30px; }
 }
+
+/* Bakery orders, milestone farms and the practice labels (Jan 2027) */
+.seg button.dot::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: #ff5a4a; vertical-align: middle; }
+.row.order .left { display: block; margin-top: 3px; }
+.row.order.ready { outline: 2px solid var(--good); outline-offset: -2px; }
+.row.mile:not(.done) { opacity: .6; }
+.note.practice { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.25); border-radius: 6px; padding: 5px 8px; }
+.ptag { display: inline-block; font-size: 10px; line-height: 1; padding: 2px 5px; margin-left: 2px; border-radius: 4px; border: 1px solid var(--line); color: var(--dim); background: rgba(0,0,0,.25); vertical-align: middle; font-weight: 400; letter-spacing: 0; }
 </style>
 </head>
 <body>
@@ -1287,7 +1295,6 @@ const LANG_ES = {
   "Yellow Cap": "Gorra amarilla",
   "Yellow Overalls": "Overol amarillo",
   "Yellow Scarf": "Bufanda amarilla",
-  "You are ranked {0} with {1} eggs collected. This board uses simulated rivals until an online server is configured.": "Estás en el puesto {0} con {1} huevos recogidos. Esta tabla usa rivales simulados hasta que se configure un servidor en línea.",
   "You bought farm {0}. You start over with one coop.": "Compraste la granja {0}. Empiezas de nuevo con un corral.",
   "You have <0>{0}</0> [i1]. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.": "Tienes <0>{0}</0> [i1]. Las monedas de talento compran talentos permanentes en la pestaña Talentos. También puedes ganarlas gratis con huevos dorados, retos diarios, logros y granjas nuevas.",
   "You have <0>{0}</0> [i1]. Skills stay when you buy a new farm. Earn coins from golden eggs, daily challenges, achievements and new farms. {1} levels learned.": "Tienes <0>{0}</0> [i1]. Los talentos se quedan cuando compras una granja nueva. Gana monedas con huevos dorados, retos diarios, logros y granjas nuevas. Niveles aprendidos: {1}.",
@@ -2343,6 +2350,46 @@ const LANG_ES = {
   "Mint Comb": "Cresta Menta",
   "Meadow Comb": "Cresta Prado",
   "Berry Comb": "Cresta Bayas",
+  "Bakery orders": "Pedidos",
+  "Optional deliveries: eggs for the bakery, the café and the county fair. Every egg you collect on your own farm counts once an order has arrived. An order runs out after {0} hours, and ignoring orders costs nothing.": "Entregas opcionales: huevos para la panadería, la cafetería y la feria del pueblo. Cada huevo que recoges en tu propia granja cuenta cuando llega un pedido. Un pedido caduca a las {0} horas, e ignorarlos no cuesta nada.",
+  "An order ran out of time. No problem, a new one will come.": "Un pedido caducó. No pasa nada, llegará otro.",
+  "{0} orders ran out of time. No problem, new ones will come.": "{0} pedidos caducaron. No pasa nada, llegarán otros.",
+  "Village Bakery": "Panadería del pueblo",
+  "Corner Café": "Cafetería de la esquina",
+  "County Fair": "Feria del pueblo",
+  "Eggs for today's muffins.": "Huevos para los muffins de hoy.",
+  "Eggs for the breakfast rush.": "Huevos para la hora del desayuno.",
+  "Eggs for the big cake contest.": "Huevos para el gran concurso de tartas.",
+  "{0} / {1} eggs": "{0} / {1} huevos",
+  "Ready! Claim it any time.": "¡Listo! Reclámalo cuando quieras.",
+  "[i0] {0} min": "[i0] {0} min",
+  "[i0] {0} {1} min": "[i0] {0} {1} min",
+  "Runs out in {0} {1}": "Caduca en {0} {1}",
+  "Runs out in {0}": "Caduca en {0}",
+  "All {0} places are taken. Finish one to make room for the next.": "Los {0} sitios están ocupados. Termina uno para dejar sitio al siguiente.",
+  "Next order in {0} {1}.": "Próximo pedido en {0} {1}.",
+  "Next order in {0}.": "Próximo pedido en {0}.",
+  "Orders wait for your own farm. Go back to it to collect eggs for them.": "Los pedidos esperan a tu propia granja. Vuelve a ella para recoger huevos para ellos.",
+  "A delivery pays cash, a boost or a few coins (up to {0} coins a day from orders) and gives {1} Rosettes for the County Show (on the first {2} deliveries of each day).": "Una entrega da dinero, una mejora o unas pocas monedas (hasta {0} monedas al día por pedidos) y {1} escarapelas para la Feria del Condado (en las primeras {2} entregas de cada día).",
+  "Order delivered! {0}": "¡Pedido entregado! {0}",
+  "Order delivered! {0} coins": "¡Pedido entregado! {0} monedas",
+  "Order delivered! {0} coins and {1}": "¡Pedido entregado! {0} monedas y {1}",
+  "Order delivered! Egg cash {0} for {1} min": "¡Pedido entregado! Dinero de huevos {0} durante {1} min",
+  "Order delivered! You found today's order coins already, so it paid {0} instead.": "¡Pedido entregado! Ya reuniste las monedas de pedidos de hoy, así que pagó {0} en su lugar.",
+  "A Bakery order is ready! Claim it in the Daily tab.": "¡Un pedido de la panadería está listo! Reclámalo en la pestaña Diario.",
+  "Milestone farm {0}!": "¡Granja hito {0}!",
+  "Milestone farm {0}": "Granja hito {0}",
+  "Milestone farms": "Granjas hito",
+  "<1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "<1>¡Granja hito {0}!</1> Ganaste <2>{1} monedas</2> y <3>{2} de valor del huevo</3> para siempre.",
+  "{0} of {1} milestone farms reached: {2} egg value on your own farm. Each one pays once, so a {3} does not pay them again.": "{0} de {1} granjas hito alcanzadas: {2} de valor del huevo en tu propia granja. Cada una paga una sola vez, así que una {3} no las paga de nuevo.",
+  "Reward: {0} coins and {1} egg value for good": "Recompensa: {0} monedas y {1} de valor del huevo para siempre",
+  "{0} coins · {1} egg value": "{0} monedas · {1} de valor del huevo",
+  "You had already reached a milestone farm. You earned <0>{0} coins</0> and <1>{1} egg value</1> for good. The trophies are in Me > Achievements.": "Ya habías alcanzado una granja hito. Ganaste <0>{0} monedas</0> y <1>{1} de valor del huevo</1> para siempre. Los trofeos están en Yo > Logros.",
+  "You had already reached {0} milestone farms. You earned <1>{1} coins</1> and <2>{2} egg value</2> for good. The trophies are in Me > Achievements.": "Ya habías alcanzado {0} granjas hito. Ganaste <1>{1} monedas</1> y <2>{2} de valor del huevo</2> para siempre. Los trofeos están en Yo > Logros.",
+  "You are ranked {0} with {1} eggs collected.": "Estás en el puesto {0} con {1} huevos recogidos.",
+  "Practice rivals: computer farmers on your phone": "Rivales de práctica: granjeros controlados por el juego en tu teléfono",
+  "Practice": "Práctica",
+  "[i0] <1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "[i0] <1>¡Granja hito {0}!</1> Ganaste <2>{1} monedas</2> y <3>{2} de valor del huevo</3> para siempre.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _adj: {
@@ -2841,7 +2888,6 @@ const LANG_PT = {
   "Yellow Cap": "Boné Amarelo",
   "Yellow Overalls": "Macacão Amarelo",
   "Yellow Scarf": "Cachecol Amarelo",
-  "You are ranked {0} with {1} eggs collected. This board uses simulated rivals until an online server is configured.": "Você está em {0}º lugar com {1} ovos coletados. Este ranking usa rivais simulados até um servidor online ser configurado.",
   "You bought farm {0}. You start over with one coop.": "Você comprou a fazenda {0}. Você recomeça com um galinheiro.",
   "You have <0>{0}</0> [i1]. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.": "Você tem <0>{0}</0> [i1]. As Moedas de Habilidade compram talentos permanentes na aba Talentos. Você também ganha de graça com ovos dourados, desafios diários, conquistas e novas fazendas.",
   "You have <0>{0}</0> [i1]. Skills stay when you buy a new farm. Earn coins from golden eggs, daily challenges, achievements and new farms. {1} levels learned.": "Você tem <0>{0}</0> [i1]. Os talentos continuam quando você compra uma nova fazenda. Ganhe moedas com ovos dourados, desafios diários, conquistas e novas fazendas. {1} níveis aprendidos.",
@@ -3897,6 +3943,46 @@ const LANG_PT = {
   "Mint Comb": "Crista Hortelã",
   "Meadow Comb": "Crista Campina",
   "Berry Comb": "Crista Frutas Vermelhas",
+  "Bakery orders": "Encomendas",
+  "Optional deliveries: eggs for the bakery, the café and the county fair. Every egg you collect on your own farm counts once an order has arrived. An order runs out after {0} hours, and ignoring orders costs nothing.": "Entregas opcionais: ovos para a padaria, o café e a festa da vila. Cada ovo que você coleta na sua própria fazenda conta depois que uma encomenda chega. Uma encomenda expira após {0} horas, e ignorar as encomendas não custa nada.",
+  "An order ran out of time. No problem, a new one will come.": "Uma encomenda expirou. Sem problema, vem outra.",
+  "{0} orders ran out of time. No problem, new ones will come.": "{0} encomendas expiraram. Sem problema, vêm outras.",
+  "Village Bakery": "Padaria da Vila",
+  "Corner Café": "Café da Esquina",
+  "County Fair": "Festa da Vila",
+  "Eggs for today's muffins.": "Ovos para os muffins de hoje.",
+  "Eggs for the breakfast rush.": "Ovos para a correria do café da manhã.",
+  "Eggs for the big cake contest.": "Ovos para o grande concurso de bolos.",
+  "{0} / {1} eggs": "{0} / {1} ovos",
+  "Ready! Claim it any time.": "Pronto! Resgate quando quiser.",
+  "[i0] {0} min": "[i0] {0} min",
+  "[i0] {0} {1} min": "[i0] {0} {1} min",
+  "Runs out in {0} {1}": "Expira em {0} {1}",
+  "Runs out in {0}": "Expira em {0}",
+  "All {0} places are taken. Finish one to make room for the next.": "As {0} vagas estão ocupadas. Termine uma para abrir espaço para a próxima.",
+  "Next order in {0} {1}.": "Próxima encomenda em {0} {1}.",
+  "Next order in {0}.": "Próxima encomenda em {0}.",
+  "Orders wait for your own farm. Go back to it to collect eggs for them.": "As encomendas esperam pela sua própria fazenda. Volte a ela para coletar ovos para elas.",
+  "A delivery pays cash, a boost or a few coins (up to {0} coins a day from orders) and gives {1} Rosettes for the County Show (on the first {2} deliveries of each day).": "Uma entrega dá dinheiro, um bônus ou algumas moedas (até {0} moedas por dia em encomendas) e {1} rosetas para a Feira do Condado (nas primeiras {2} entregas de cada dia).",
+  "Order delivered! {0}": "Encomenda entregue! {0}",
+  "Order delivered! {0} coins": "Encomenda entregue! {0} moedas",
+  "Order delivered! {0} coins and {1}": "Encomenda entregue! {0} moedas e {1}",
+  "Order delivered! Egg cash {0} for {1} min": "Encomenda entregue! Dinheiro dos ovos {0} por {1} min",
+  "Order delivered! You found today's order coins already, so it paid {0} instead.": "Encomenda entregue! Você já achou as moedas de encomendas de hoje, então pagou {0}.",
+  "A Bakery order is ready! Claim it in the Daily tab.": "Uma encomenda da padaria está pronta! Resgate na aba Diárias.",
+  "Milestone farm {0}!": "Fazenda marco {0}!",
+  "Milestone farm {0}": "Fazenda marco {0}",
+  "Milestone farms": "Fazendas marco",
+  "<1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "<1>Fazenda marco {0}!</1> Você ganhou <2>{1} moedas</2> e <3>{2} de valor dos ovos</3> para sempre.",
+  "{0} of {1} milestone farms reached: {2} egg value on your own farm. Each one pays once, so a {3} does not pay them again.": "{0} de {1} fazendas marco alcançadas: {2} de valor dos ovos na sua própria fazenda. Cada uma paga uma vez só, então uma {3} não paga de novo.",
+  "Reward: {0} coins and {1} egg value for good": "Recompensa: {0} moedas e {1} de valor dos ovos para sempre",
+  "{0} coins · {1} egg value": "{0} moedas · {1} de valor dos ovos",
+  "You had already reached a milestone farm. You earned <0>{0} coins</0> and <1>{1} egg value</1> for good. The trophies are in Me > Achievements.": "Você já tinha alcançado uma fazenda marco. Ganhou <0>{0} moedas</0> e <1>{1} de valor dos ovos</1> para sempre. Os troféus estão em Eu > Conquistas.",
+  "You had already reached {0} milestone farms. You earned <1>{1} coins</1> and <2>{2} egg value</2> for good. The trophies are in Me > Achievements.": "Você já tinha alcançado {0} fazendas marco. Ganhou <1>{1} moedas</1> e <2>{2} de valor dos ovos</2> para sempre. Os troféus estão em Eu > Conquistas.",
+  "You are ranked {0} with {1} eggs collected.": "Você está na posição {0} com {1} ovos coletados.",
+  "Practice rivals: computer farmers on your phone": "Rivais de treino: fazendeiros do computador no seu celular",
+  "Practice": "Treino",
+  "[i0] <1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "[i0] <1>Fazenda marco {0}!</1> Você ganhou <2>{1} moedas</2> e <3>{2} de valor dos ovos</3> para sempre.",
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" },
   _num: { dec: ",", group: "." },
   _adj: {
@@ -4307,7 +4393,6 @@ const LANG_DE = {
   "Yellow Cap": "Gelbe Kappe",
   "Yellow Overalls": "Gelbe Latzhose",
   "Yellow Scarf": "Gelber Schal",
-  "You are ranked {0} with {1} eggs collected. This board uses simulated rivals until an online server is configured.": "Du bist Rang {0} mit {1} gesammelten Eiern. Diese Rangliste nutzt simulierte Rivalen, bis ein Online-Server eingerichtet ist.",
   "You bought farm {0}. You start over with one coop.": "Du hast Hof {0} gekauft. Du fängst mit einem Stall neu an.",
   "You have <0>{0}</0> [i1]. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.": "Du hast <0>{0}</0> [i1]. Mit Skill-Münzen kaufst du im Tab Skills dauerhafte Skills. Du bekommst sie auch gratis durch goldene Eier, Tagesaufgaben, Erfolge und neue Höfe.",
   "You have <0>{0}</0> [i1]. Skills stay when you buy a new farm. Earn coins from golden eggs, daily challenges, achievements and new farms. {1} levels learned.": "Du hast <0>{0}</0> [i1]. Skills bleiben, wenn du einen neuen Hof kaufst. Verdiene Münzen mit goldenen Eiern, Tagesaufgaben, Erfolgen und neuen Höfen. {1} Stufen gelernt.",
@@ -5452,6 +5537,46 @@ const LANG_DE = {
   "Mint Comb": "Minze-Kamm",
   "Meadow Comb": "Wiesen-Kamm",
   "Berry Comb": "Beeren-Kamm",
+  "Bakery orders": "Bestellungen",
+  "Optional deliveries: eggs for the bakery, the café and the county fair. Every egg you collect on your own farm counts once an order has arrived. An order runs out after {0} hours, and ignoring orders costs nothing.": "Freiwillige Lieferungen: Eier für die Bäckerei, das Café und den Jahrmarkt. Jedes Ei, das du auf deinem eigenen Hof sammelst, zählt, sobald eine Bestellung da ist. Eine Bestellung läuft nach {0} Stunden ab, und wer sie ignoriert, verliert nichts.",
+  "An order ran out of time. No problem, a new one will come.": "Eine Bestellung ist abgelaufen. Kein Problem, es kommt eine neue.",
+  "{0} orders ran out of time. No problem, new ones will come.": "{0} Bestellungen sind abgelaufen. Kein Problem, es kommen neue.",
+  "Village Bakery": "Dorfbäckerei",
+  "Corner Café": "Café an der Ecke",
+  "County Fair": "Jahrmarkt",
+  "Eggs for today's muffins.": "Eier für die Muffins von heute.",
+  "Eggs for the breakfast rush.": "Eier für den Frühstücksansturm.",
+  "Eggs for the big cake contest.": "Eier für den großen Kuchenwettbewerb.",
+  "{0} / {1} eggs": "{0} / {1} Eier",
+  "Ready! Claim it any time.": "Fertig! Hol es dir, wann du willst.",
+  "[i0] {0} min": "[i0] {0} Min.",
+  "[i0] {0} {1} min": "[i0] {0} {1} Min.",
+  "Runs out in {0} {1}": "Läuft in {0} {1} ab",
+  "Runs out in {0}": "Läuft in {0} ab",
+  "All {0} places are taken. Finish one to make room for the next.": "Alle {0} Plätze sind belegt. Erledige eine Bestellung, damit die nächste Platz hat.",
+  "Next order in {0} {1}.": "Nächste Bestellung in {0} {1}.",
+  "Next order in {0}.": "Nächste Bestellung in {0}.",
+  "Orders wait for your own farm. Go back to it to collect eggs for them.": "Die Bestellungen warten auf deinen eigenen Hof. Geh zurück und sammle Eier für sie.",
+  "A delivery pays cash, a boost or a few coins (up to {0} coins a day from orders) and gives {1} Rosettes for the County Show (on the first {2} deliveries of each day).": "Eine Lieferung bringt Geld, einen Boost oder ein paar Münzen (bis zu {0} Münzen am Tag aus Bestellungen) und gibt {1} Rosetten für die Landschau (bei den ersten {2} Lieferungen jedes Tages).",
+  "Order delivered! {0}": "Bestellung geliefert! {0}",
+  "Order delivered! {0} coins": "Bestellung geliefert! {0} Münzen",
+  "Order delivered! {0} coins and {1}": "Bestellung geliefert! {0} Münzen und {1}",
+  "Order delivered! Egg cash {0} for {1} min": "Bestellung geliefert! Eiergeld {0} für {1} Min.",
+  "Order delivered! You found today's order coins already, so it paid {0} instead.": "Bestellung geliefert! Die Münzen aus Bestellungen für heute sind schon gefunden, deshalb gab es stattdessen {0}.",
+  "A Bakery order is ready! Claim it in the Daily tab.": "Eine Bäckerei-Bestellung ist fertig! Hol sie im Tab Täglich ab.",
+  "Milestone farm {0}!": "Meilenstein-Hof {0}!",
+  "Milestone farm {0}": "Meilenstein-Hof {0}",
+  "Milestone farms": "Meilenstein-Höfe",
+  "<1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "<1>Meilenstein-Hof {0}!</1> Du hast <2>{1} Münzen</2> und dauerhaft <3>{2} Eierwert</3> verdient.",
+  "{0} of {1} milestone farms reached: {2} egg value on your own farm. Each one pays once, so a {3} does not pay them again.": "{0} von {1} Meilenstein-Höfen erreicht: {2} Eierwert auf deinem eigenen Hof. Jeder zahlt nur einmal, darum zahlt eine {3} sie nicht noch einmal.",
+  "Reward: {0} coins and {1} egg value for good": "Belohnung: {0} Münzen und dauerhaft {1} Eierwert",
+  "{0} coins · {1} egg value": "{0} Münzen · {1} Eierwert",
+  "You had already reached a milestone farm. You earned <0>{0} coins</0> and <1>{1} egg value</1> for good. The trophies are in Me > Achievements.": "Du hattest schon einen Meilenstein-Hof erreicht. Du hast <0>{0} Münzen</0> und dauerhaft <1>{1} Eierwert</1> verdient. Die Trophäen findest du unter Ich > Erfolge.",
+  "You had already reached {0} milestone farms. You earned <1>{1} coins</1> and <2>{2} egg value</2> for good. The trophies are in Me > Achievements.": "Du hattest schon {0} Meilenstein-Höfe erreicht. Du hast <1>{1} Münzen</1> und dauerhaft <2>{2} Eierwert</2> verdient. Die Trophäen findest du unter Ich > Erfolge.",
+  "You are ranked {0} with {1} eggs collected.": "Du bist auf Platz {0} mit {1} gesammelten Eiern.",
+  "Practice rivals: computer farmers on your phone": "Übungs-Gegner: Computer-Farmer auf deinem Handy",
+  "Practice": "Übung",
+  "[i0] <1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "[i0] <1>Meilenstein-Hof {0}!</1> Du hast <2>{1} Münzen</2> und dauerhaft <3>{2} Eierwert</3> verdient.",
   _time: { h: '{0} Std', m: '{0} Min', s: '{0} Sek', d: '{0} T' },
   _num: { dec: ',', group: '.' },
   _adj: { Sunny: 'Sonnig', Cozy: 'Gemütlich', Lucky: 'Glücklich', Happy: 'Fröhlich', Golden: 'Golden', Misty: 'Neblig', Merry: 'Lustig', Breezy: 'Luftig', Clover: ['Klee'], Maple: ['Ahorn'], Windy: 'Windig', Plucky: 'Mutig' },
@@ -5935,7 +6060,6 @@ const LANG_ID = {
   "Yellow Cap": "Topi Kuning",
   "Yellow Overalls": "Overall Kuning",
   "Yellow Scarf": "Syal Kuning",
-  "You are ranked {0} with {1} eggs collected. This board uses simulated rivals until an online server is configured.": "Kamu peringkat {0} dengan {1} telur terkumpul. Papan ini memakai lawan simulasi sampai server online diatur.",
   "You bought farm {0}. You start over with one coop.": "Kamu membeli ladang {0}. Kamu mulai lagi dengan satu kandang.",
   "You have <0>{0}</0> [i1]. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.": "Kamu punya <0>{0}</0> [i1]. Koin Skill membeli skill permanen di tab Skill. Kamu juga bisa dapat gratis dari telur emas, tantangan harian, pencapaian, dan ladang baru.",
   "You have <0>{0}</0> [i1]. Skills stay when you buy a new farm. Earn coins from golden eggs, daily challenges, achievements and new farms. {1} levels learned.": "Kamu punya <0>{0}</0> [i1]. Skill tetap ada saat kamu membeli ladang baru. Dapatkan koin dari telur emas, tantangan harian, pencapaian, dan ladang baru. {1} level dipelajari.",
@@ -6991,6 +7115,46 @@ const LANG_ID = {
   "Mint Comb": "Jengger Mint",
   "Meadow Comb": "Jengger Padang",
   "Berry Comb": "Jengger Beri",
+  "Bakery orders": "Pesanan",
+  "Optional deliveries: eggs for the bakery, the café and the county fair. Every egg you collect on your own farm counts once an order has arrived. An order runs out after {0} hours, and ignoring orders costs nothing.": "Pengiriman opsional: telur untuk toko roti, kafe, dan bazar desa. Setiap telur yang kamu kumpulkan di peternakanmu sendiri dihitung setelah pesanan datang. Pesanan habis waktunya setelah {0} jam, dan mengabaikan pesanan tidak merugikan apa pun.",
+  "An order ran out of time. No problem, a new one will come.": "Satu pesanan habis waktunya. Tidak apa-apa, akan datang yang baru.",
+  "{0} orders ran out of time. No problem, new ones will come.": "{0} pesanan habis waktunya. Tidak apa-apa, akan datang yang baru.",
+  "Village Bakery": "Toko Roti Desa",
+  "Corner Café": "Kafe Sudut",
+  "County Fair": "Bazar Desa",
+  "Eggs for today's muffins.": "Telur untuk muffin hari ini.",
+  "Eggs for the breakfast rush.": "Telur untuk jam sarapan yang ramai.",
+  "Eggs for the big cake contest.": "Telur untuk lomba kue besar.",
+  "{0} / {1} eggs": "{0} / {1} telur",
+  "Ready! Claim it any time.": "Siap! Ambil kapan saja.",
+  "[i0] {0} min": "[i0] {0} mnt",
+  "[i0] {0} {1} min": "[i0] {0} {1} mnt",
+  "Runs out in {0} {1}": "Habis dalam {0} {1}",
+  "Runs out in {0}": "Habis dalam {0}",
+  "All {0} places are taken. Finish one to make room for the next.": "Semua {0} tempat terisi. Selesaikan satu agar ada ruang untuk berikutnya.",
+  "Next order in {0} {1}.": "Pesanan berikutnya dalam {0} {1}.",
+  "Next order in {0}.": "Pesanan berikutnya dalam {0}.",
+  "Orders wait for your own farm. Go back to it to collect eggs for them.": "Pesanan menunggu peternakanmu sendiri. Kembali ke sana untuk mengumpulkan telur untuk pesanan.",
+  "A delivery pays cash, a boost or a few coins (up to {0} coins a day from orders) and gives {1} Rosettes for the County Show (on the first {2} deliveries of each day).": "Satu pengiriman memberi uang, boost, atau beberapa koin (hingga {0} koin sehari dari pesanan) dan {1} roset untuk Pameran Kabupaten (pada {2} pengiriman pertama setiap hari).",
+  "Order delivered! {0}": "Pesanan terkirim! {0}",
+  "Order delivered! {0} coins": "Pesanan terkirim! {0} koin",
+  "Order delivered! {0} coins and {1}": "Pesanan terkirim! {0} koin dan {1}",
+  "Order delivered! Egg cash {0} for {1} min": "Pesanan terkirim! Uang telur {0} selama {1} mnt",
+  "Order delivered! You found today's order coins already, so it paid {0} instead.": "Pesanan terkirim! Koin pesanan hari ini sudah kamu dapat, jadi dibayar {0} sebagai gantinya.",
+  "A Bakery order is ready! Claim it in the Daily tab.": "Pesanan toko roti sudah siap! Ambil di tab Harian.",
+  "Milestone farm {0}!": "Peternakan tonggak {0}!",
+  "Milestone farm {0}": "Peternakan tonggak {0}",
+  "Milestone farms": "Peternakan tonggak",
+  "<1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "<1>Peternakan tonggak {0}!</1> Kamu mendapat <2>{1} koin</2> dan <3>{2} nilai telur</3> selamanya.",
+  "{0} of {1} milestone farms reached: {2} egg value on your own farm. Each one pays once, so a {3} does not pay them again.": "{0} dari {1} peternakan tonggak tercapai: {2} nilai telur di peternakanmu sendiri. Masing-masing hanya membayar sekali, jadi {3} tidak membayarnya lagi.",
+  "Reward: {0} coins and {1} egg value for good": "Hadiah: {0} koin dan {1} nilai telur selamanya",
+  "{0} coins · {1} egg value": "{0} koin · {1} nilai telur",
+  "You had already reached a milestone farm. You earned <0>{0} coins</0> and <1>{1} egg value</1> for good. The trophies are in Me > Achievements.": "Kamu sudah mencapai satu peternakan tonggak. Kamu mendapat <0>{0} koin</0> dan <1>{1} nilai telur</1> selamanya. Piala ada di Aku > Pencapaian.",
+  "You had already reached {0} milestone farms. You earned <1>{1} coins</1> and <2>{2} egg value</2> for good. The trophies are in Me > Achievements.": "Kamu sudah mencapai {0} peternakan tonggak. Kamu mendapat <1>{1} koin</1> dan <2>{2} nilai telur</2> selamanya. Piala ada di Aku > Pencapaian.",
+  "You are ranked {0} with {1} eggs collected.": "Kamu di peringkat {0} dengan {1} telur terkumpul.",
+  "Practice rivals: computer farmers on your phone": "Saingan latihan: peternak komputer di ponselmu",
+  "Practice": "Latihan",
+  "[i0] <1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "[i0] <1>Peternakan tonggak {0}!</1> Kamu mendapat <2>{1} koin</2> dan <3>{2} nilai telur</3> selamanya.",
   _time: { h: '{0} jam', m: '{0} mnt', s: '{0} dtk', d: '{0} hr' },
   _num: { dec: ',', group: '.' },
   _adj: {
@@ -7479,7 +7643,6 @@ const LANG_RU = {
   "Yellow Cap": "Жёлтая кепка",
   "Yellow Overalls": "Жёлтый комбинезон",
   "Yellow Scarf": "Жёлтый шарф",
-  "You are ranked {0} with {1} eggs collected. This board uses simulated rivals until an online server is configured.": "Ты на месте {0}, собрано яиц: {1}. Пока не подключён онлайн-сервер, в таблице играют виртуальные соперники.",
   "You bought farm {0}. You start over with one coop.": "Ты купил ферму {0}. Начинаешь заново с одним курятником.",
   "You have <0>{0}</0> [i1]. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.": "У тебя <0>{0}</0> [i1]. За монеты навыков на вкладке «Навыки» покупаются постоянные навыки. Их также можно получить бесплатно за золотые яйца, задания дня, достижения и новые фермы.",
   "You have <0>{0}</0> [i1]. Skills stay when you buy a new farm. Earn coins from golden eggs, daily challenges, achievements and new farms. {1} levels learned.": "У тебя <0>{0}</0> [i1]. Навыки остаются при покупке новой фермы. Монеты дают золотые яйца, задания дня, достижения и новые фермы. Выучено уровней: {1}.",
@@ -8535,6 +8698,46 @@ const LANG_RU = {
   "Mint Comb": "Мятный гребень",
   "Meadow Comb": "Луговой гребень",
   "Berry Comb": "Ягодный гребень",
+  "Bakery orders": "Заказы",
+  "Optional deliveries: eggs for the bakery, the café and the county fair. Every egg you collect on your own farm counts once an order has arrived. An order runs out after {0} hours, and ignoring orders costs nothing.": "Необязательные доставки: яйца для пекарни, кафе и местного праздника. Каждое яйцо, собранное на твоей ферме, засчитывается, когда заказ уже пришёл. Заказ пропадает через {0} ч, а если его пропустить, ничего не теряется.",
+  "An order ran out of time. No problem, a new one will come.": "Один заказ пропал по времени. Ничего страшного, придёт новый.",
+  "{0} orders ran out of time. No problem, new ones will come.": "Заказов пропало по времени: {0}. Ничего страшного, придут новые.",
+  "Village Bakery": "Деревенская пекарня",
+  "Corner Café": "Кафе на углу",
+  "County Fair": "Местный праздник",
+  "Eggs for today's muffins.": "Яйца для сегодняшних маффинов.",
+  "Eggs for the breakfast rush.": "Яйца для утреннего наплыва гостей.",
+  "Eggs for the big cake contest.": "Яйца для большого конкурса тортов.",
+  "{0} / {1} eggs": "{0} / {1} яиц",
+  "Ready! Claim it any time.": "Готово! Забери в любое время.",
+  "[i0] {0} min": "[i0] {0} мин",
+  "[i0] {0} {1} min": "[i0] {0} {1} мин",
+  "Runs out in {0} {1}": "Пропадёт через {0} {1}",
+  "Runs out in {0}": "Пропадёт через {0}",
+  "All {0} places are taken. Finish one to make room for the next.": "Все {0} места заняты. Выполни один, чтобы освободить место для следующего.",
+  "Next order in {0} {1}.": "Следующий заказ через {0} {1}.",
+  "Next order in {0}.": "Следующий заказ через {0}.",
+  "Orders wait for your own farm. Go back to it to collect eggs for them.": "Заказы ждут твою собственную ферму. Вернись на неё, чтобы собирать яйца для заказов.",
+  "A delivery pays cash, a boost or a few coins (up to {0} coins a day from orders) and gives {1} Rosettes for the County Show (on the first {2} deliveries of each day).": "Доставка приносит деньги, бонус или несколько монет (до {0} монет в день за заказы) и {1} розеток для Окружной ярмарки (за первые {2} доставки каждого дня).",
+  "Order delivered! {0}": "Заказ доставлен! {0}",
+  "Order delivered! {0} coins": "Заказ доставлен! Монеты: {0}",
+  "Order delivered! {0} coins and {1}": "Заказ доставлен! Монеты: {0} и {1}",
+  "Order delivered! Egg cash {0} for {1} min": "Заказ доставлен! Деньги за яйца {0} на {1} мин",
+  "Order delivered! You found today's order coins already, so it paid {0} instead.": "Заказ доставлен! Монеты за заказы на сегодня уже собраны, поэтому вместо них выплачено {0}.",
+  "A Bakery order is ready! Claim it in the Daily tab.": "Заказ пекарни готов! Забери его во вкладке «Сегодня».",
+  "Milestone farm {0}!": "Веха: ферма {0}!",
+  "Milestone farm {0}": "Веха: ферма {0}",
+  "Milestone farms": "Вехи-фермы",
+  "<1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "<1>Веха: ферма {0}!</1> Ты получил <2>монеты: {1}</2> и <3>{2} к цене яиц</3> навсегда.",
+  "{0} of {1} milestone farms reached: {2} egg value on your own farm. Each one pays once, so a {3} does not pay them again.": "Достигнуто вех: {0} из {1}. На твоей ферме: {2} к цене яиц. Каждая веха награждает один раз, поэтому {3} не платит за них снова.",
+  "Reward: {0} coins and {1} egg value for good": "Награда: монеты {0} и {1} к цене яиц навсегда",
+  "{0} coins · {1} egg value": "Монеты: {0} · {1} к цене яиц",
+  "You had already reached a milestone farm. You earned <0>{0} coins</0> and <1>{1} egg value</1> for good. The trophies are in Me > Achievements.": "Ты уже дошёл до одной вехи-фермы. Ты получил <0>монеты: {0}</0> и <1>{1} к цене яиц</1> навсегда. Кубки лежат в разделе Я > Достижения.",
+  "You had already reached {0} milestone farms. You earned <1>{1} coins</1> and <2>{2} egg value</2> for good. The trophies are in Me > Achievements.": "Ты уже дошёл до вех-ферм: {0}. Ты получил <1>монеты: {1}</1> и <2>{2} к цене яиц</2> навсегда. Кубки лежат в разделе Я > Достижения.",
+  "You are ranked {0} with {1} eggs collected.": "Ты на месте {0}: собрано яиц — {1}.",
+  "Practice rivals: computer farmers on your phone": "Тренировочные соперники: компьютерные фермеры на твоём телефоне",
+  "Practice": "Тренировка",
+  "[i0] <1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "[i0] <1>Веха: ферма {0}!</1> Ты получил <2>монеты: {1}</2> и <3>{2} к цене яиц</3> навсегда.",
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" },
   _num: { dec: ",", group: "\u00a0" },
   _adj: {
@@ -9043,7 +9246,6 @@ const LANG_HI = {
   "Yellow Cap": "पीली टोपी",
   "Yellow Overalls": "पीला ओवरऑल",
   "Yellow Scarf": "पीला मफ़लर",
-  "You are ranked {0} with {1} eggs collected. This board uses simulated rivals until an online server is configured.": "आपका रैंक {0} है, {1} अंडे इकट्ठा करके। जब तक ऑनलाइन सर्वर नहीं जुड़ता, यह बोर्ड नक़ली प्रतिद्वंद्वियों से चलता है।",
   "You bought farm {0}. You start over with one coop.": "आपने फ़ार्म {0} खरीदा। आप एक दड़बे से फिर शुरू करते हैं।",
   "You have <0>{0}</0> [i1]. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.": "आपके पास <0>{0}</0> [i1] हैं। हुनर सिक्कों से आप हुनर टैब में हमेशा के लिए हुनर खरीदते हैं। इन्हें सुनहरे अंडों, रोज़ की चुनौतियों, उपलब्धियों और नए फ़ार्मों से मुफ़्त भी पा सकते हैं।",
   "You have <0>{0}</0> [i1]. Skills stay when you buy a new farm. Earn coins from golden eggs, daily challenges, achievements and new farms. {1} levels learned.": "आपके पास <0>{0}</0> [i1] हैं। नया फ़ार्म खरीदने पर भी हुनर बने रहते हैं। सिक्के सुनहरे अंडों, रोज़ की चुनौतियों, उपलब्धियों और नए फ़ार्मों से कमाएँ। {1} लेवल सीखे गए।",
@@ -10099,6 +10301,46 @@ const LANG_HI = {
   "Mint Comb": "पुदीना कलगी",
   "Meadow Comb": "हरा मैदान कलगी",
   "Berry Comb": "बेरी कलगी",
+  "Bakery orders": "ऑर्डर",
+  "Optional deliveries: eggs for the bakery, the café and the county fair. Every egg you collect on your own farm counts once an order has arrived. An order runs out after {0} hours, and ignoring orders costs nothing.": "वैकल्पिक डिलीवरी: बेकरी, कैफ़े और गाँव के मेले के लिए अंडे। ऑर्डर आने के बाद आपके अपने खेत में इकट्ठा किया हर अंडा गिना जाता है। ऑर्डर {0} घंटे बाद खत्म हो जाता है, और उन्हें छोड़ देने से कुछ नहीं खोता।",
+  "An order ran out of time. No problem, a new one will come.": "एक ऑर्डर का समय खत्म हो गया। कोई बात नहीं, नया आएगा।",
+  "{0} orders ran out of time. No problem, new ones will come.": "{0} ऑर्डर का समय खत्म हो गया। कोई बात नहीं, नए आएँगे।",
+  "Village Bakery": "गाँव की बेकरी",
+  "Corner Café": "नुक्कड़ का कैफ़े",
+  "County Fair": "गाँव का मेला",
+  "Eggs for today's muffins.": "आज के मफ़िन के लिए अंडे।",
+  "Eggs for the breakfast rush.": "नाश्ते की भीड़ के लिए अंडे।",
+  "Eggs for the big cake contest.": "बड़े केक मुकाबले के लिए अंडे।",
+  "{0} / {1} eggs": "{0} / {1} अंडे",
+  "Ready! Claim it any time.": "तैयार! जब चाहें पाएँ।",
+  "[i0] {0} min": "[i0] {0} मिनट",
+  "[i0] {0} {1} min": "[i0] {0} {1} मिनट",
+  "Runs out in {0} {1}": "{0} {1} में खत्म",
+  "Runs out in {0}": "{0} में खत्म",
+  "All {0} places are taken. Finish one to make room for the next.": "सभी {0} जगहें भरी हैं। अगले के लिए जगह बनाने को एक पूरा करें।",
+  "Next order in {0} {1}.": "अगला ऑर्डर {0} {1} में।",
+  "Next order in {0}.": "अगला ऑर्डर {0} में।",
+  "Orders wait for your own farm. Go back to it to collect eggs for them.": "ऑर्डर आपके अपने खेत का इंतज़ार करते हैं। उनके लिए अंडे इकट्ठा करने वहाँ लौटें।",
+  "A delivery pays cash, a boost or a few coins (up to {0} coins a day from orders) and gives {1} Rosettes for the County Show (on the first {2} deliveries of each day).": "एक डिलीवरी से नकद, बूस्ट या कुछ सिक्के मिलते हैं (ऑर्डर से रोज़ {0} सिक्के तक) और काउंटी शो के लिए {1} रोज़ेट मिलते हैं (हर दिन की पहली {2} डिलीवरी पर)।",
+  "Order delivered! {0}": "ऑर्डर पहुँच गया! {0}",
+  "Order delivered! {0} coins": "ऑर्डर पहुँच गया! {0} सिक्के",
+  "Order delivered! {0} coins and {1}": "ऑर्डर पहुँच गया! {0} सिक्के और {1}",
+  "Order delivered! Egg cash {0} for {1} min": "ऑर्डर पहुँच गया! {1} मिनट के लिए अंडे का कैश {0}",
+  "Order delivered! You found today's order coins already, so it paid {0} instead.": "ऑर्डर पहुँच गया! आज के ऑर्डर वाले सिक्के आप पा चुके हैं, इसलिए इसके बदले {0} मिला।",
+  "A Bakery order is ready! Claim it in the Daily tab.": "बेकरी का ऑर्डर तैयार है! रोज़ाना टैब में पाएँ।",
+  "Milestone farm {0}!": "मील का पत्थर: खेत {0}!",
+  "Milestone farm {0}": "मील का पत्थर: खेत {0}",
+  "Milestone farms": "मील के पत्थर वाले खेत",
+  "<1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "<1>मील का पत्थर: खेत {0}!</1> आपको <2>{1} सिक्के</2> और हमेशा के लिए <3>{2} अंडे का मूल्य</3> मिला।",
+  "{0} of {1} milestone farms reached: {2} egg value on your own farm. Each one pays once, so a {3} does not pay them again.": "{1} में से {0} मील के पत्थर वाले खेत पूरे: आपके अपने खेत पर {2} अंडे का मूल्य। हर एक सिर्फ़ एक बार इनाम देता है, इसलिए {3} में वे दोबारा इनाम नहीं देते।",
+  "Reward: {0} coins and {1} egg value for good": "इनाम: {0} सिक्के और हमेशा के लिए {1} अंडे का मूल्य",
+  "{0} coins · {1} egg value": "{0} सिक्के · {1} अंडे का मूल्य",
+  "You had already reached a milestone farm. You earned <0>{0} coins</0> and <1>{1} egg value</1> for good. The trophies are in Me > Achievements.": "आप पहले ही एक मील के पत्थर वाले खेत तक पहुँच चुके थे। आपको <0>{0} सिक्के</0> और हमेशा के लिए <1>{1} अंडे का मूल्य</1> मिला। ट्रॉफ़ियाँ मैं > उपलब्धियाँ में हैं।",
+  "You had already reached {0} milestone farms. You earned <1>{1} coins</1> and <2>{2} egg value</2> for good. The trophies are in Me > Achievements.": "आप पहले ही {0} मील के पत्थर वाले खेतों तक पहुँच चुके थे। आपको <1>{1} सिक्के</1> और हमेशा के लिए <2>{2} अंडे का मूल्य</2> मिला। ट्रॉफ़ियाँ मैं > उपलब्धियाँ में हैं।",
+  "You are ranked {0} with {1} eggs collected.": "आप {0} रैंक पर हैं, {1} अंडे इकट्ठा किए।",
+  "Practice rivals: computer farmers on your phone": "अभ्यास वाले प्रतिद्वंद्वी: आपके फ़ोन पर कंप्यूटर किसान",
+  "Practice": "अभ्यास",
+  "[i0] <1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "[i0] <1>मील का पत्थर: खेत {0}!</1> आपको <2>{1} सिक्के</2> और हमेशा के लिए <3>{2} अंडे का मूल्य</3> मिला।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" },
   _adj: {
     Sunny: { m: "धूप भरा", f: "धूप भरी" },
@@ -10606,7 +10848,6 @@ const LANG_JA = {
   "Yellow Cap": "黄色いキャップ",
   "Yellow Overalls": "黄色いオーバーオール",
   "Yellow Scarf": "黄色いマフラー",
-  "You are ranked {0} with {1} eggs collected. This board uses simulated rivals until an online server is configured.": "あなたは {1} 個のたまごで {0} 位です。オンラインサーバーが整うまで、このランキングは仮のライバルを使っています。",
   "You bought farm {0}. You start over with one coop.": "農場{0}を買いました。小屋1つから出直しです。",
   "You have <0>{0}</0> [i1]. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.": "<0>{0}</0> [i1] を持っています。スキルコインで「スキル」タブの永久スキルを買えます。黄金のたまご、デイリーチャレンジ、実績、新しい農場から無料でもらえます。",
   "You have <0>{0}</0> [i1]. Skills stay when you buy a new farm. Earn coins from golden eggs, daily challenges, achievements and new farms. {1} levels learned.": "<0>{0}</0> [i1] を持っています。新しい農場を買ってもスキルは残ります。コインは黄金のたまご、デイリーチャレンジ、実績、新しい農場でもらえます。覚えたレベル: {1}。",
@@ -11662,6 +11903,46 @@ const LANG_JA = {
   "Mint Comb": "ミントのとさか",
   "Meadow Comb": "メドウのとさか",
   "Berry Comb": "ベリーのとさか",
+  "Bakery orders": "注文",
+  "Optional deliveries: eggs for the bakery, the café and the county fair. Every egg you collect on your own farm counts once an order has arrived. An order runs out after {0} hours, and ignoring orders costs nothing.": "おまかせの配達です。パン屋さん、カフェ、町のお祭りにたまごを届けよう。注文が届いてから、自分の農場で集めたたまごがぜんぶ数えられます。注文は{0}時間で期限切れになりますが、無視しても損はありません。",
+  "An order ran out of time. No problem, a new one will come.": "注文が1件、期限切れになりました。だいじょうぶ、また新しい注文が来ます。",
+  "{0} orders ran out of time. No problem, new ones will come.": "注文が{0}件、期限切れになりました。だいじょうぶ、また新しい注文が来ます。",
+  "Village Bakery": "むらのパン屋さん",
+  "Corner Café": "かどのカフェ",
+  "County Fair": "町のお祭り",
+  "Eggs for today's muffins.": "今日のマフィンのためのたまご。",
+  "Eggs for the breakfast rush.": "朝ごはんのラッシュのためのたまご。",
+  "Eggs for the big cake contest.": "大ケーキコンテストのためのたまご。",
+  "{0} / {1} eggs": "{0} / {1} 個",
+  "Ready! Claim it any time.": "できた！いつでも受け取れます。",
+  "[i0] {0} min": "[i0] {0}分",
+  "[i0] {0} {1} min": "[i0] {0} {1}分",
+  "Runs out in {0} {1}": "あと{0} {1}で期限切れ",
+  "Runs out in {0}": "あと{0}で期限切れ",
+  "All {0} places are taken. Finish one to make room for the next.": "{0}件ぜんぶ埋まっています。1件終わらせると、次の注文が入れます。",
+  "Next order in {0} {1}.": "次の注文まで{0} {1}。",
+  "Next order in {0}.": "次の注文まで{0}。",
+  "Orders wait for your own farm. Go back to it to collect eggs for them.": "注文は自分の農場で進みます。たまごを集めに自分の農場へ戻ろう。",
+  "A delivery pays cash, a boost or a few coins (up to {0} coins a day from orders) and gives {1} Rosettes for the County Show (on the first {2} deliveries of each day).": "配達すると、お金、ブースト、または少しのコインがもらえます（注文からは1日{0}コインまで）。郡のショーのロゼットも{1}個もらえます（1日の最初の{2}回まで）。",
+  "Order delivered! {0}": "注文を届けました！{0}",
+  "Order delivered! {0} coins": "注文を届けました！{0}コイン",
+  "Order delivered! {0} coins and {1}": "注文を届けました！{0}コインと{1}",
+  "Order delivered! Egg cash {0} for {1} min": "注文を届けました！たまごの現金 {0} を {1}分",
+  "Order delivered! You found today's order coins already, so it paid {0} instead.": "注文を届けました！今日の注文コインはもう集めたので、代わりに{0}をもらいました。",
+  "A Bakery order is ready! Claim it in the Daily tab.": "パン屋さんの注文ができたよ！「毎日」タブで受け取ろう。",
+  "Milestone farm {0}!": "マイルストーン農場 {0}！",
+  "Milestone farm {0}": "マイルストーン農場 {0}",
+  "Milestone farms": "マイルストーン農場",
+  "<1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "<1>マイルストーン農場 {0}！</1> <2>{1}コイン</2>と、ずっと続く<3>たまごの価値 {2}</3>をゲット。",
+  "{0} of {1} milestone farms reached: {2} egg value on your own farm. Each one pays once, so a {3} does not pay them again.": "マイルストーン農場 {1}か所のうち{0}か所に到達: 自分の農場でたまごの価値 {2}。ごほうびは1回だけなので、{3}でもう一度もらえることはありません。",
+  "Reward: {0} coins and {1} egg value for good": "ごほうび: {0}コインと、ずっと続くたまごの価値 {1}",
+  "{0} coins · {1} egg value": "{0}コイン · たまごの価値 {1}",
+  "You had already reached a milestone farm. You earned <0>{0} coins</0> and <1>{1} egg value</1> for good. The trophies are in Me > Achievements.": "すでにマイルストーン農場に到達していました。<0>{0}コイン</0>と、ずっと続く<1>たまごの価値 {1}</1>をゲット。トロフィーは「自分」>「実績」にあります。",
+  "You had already reached {0} milestone farms. You earned <1>{1} coins</1> and <2>{2} egg value</2> for good. The trophies are in Me > Achievements.": "すでにマイルストーン農場に{0}か所到達していました。<1>{1}コイン</1>と、ずっと続く<2>たまごの価値 {2}</2>をゲット。トロフィーは「自分」>「実績」にあります。",
+  "You are ranked {0} with {1} eggs collected.": "あなたは{0}位。集めたたまごは{1}個です。",
+  "Practice rivals: computer farmers on your phone": "練習用のライバル: スマホの中のコンピューターの農家",
+  "Practice": "練習",
+  "[i0] <1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "[i0] <1>マイルストーン農場 {0}！</1> <2>{1}コイン</2>と、ずっと続く<3>たまごの価値 {2}</3>をゲット。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Sunny: "日だまりの", Cozy: "ぽかぽかの", Lucky: "幸運の", Happy: "しあわせの",
@@ -12151,7 +12432,6 @@ const LANG_KO = {
   "Yellow Cap": "노란 모자",
   "Yellow Overalls": "노란 멜빵바지",
   "Yellow Scarf": "노란 목도리",
-  "You are ranked {0} with {1} eggs collected. This board uses simulated rivals until an online server is configured.": "알 {1}개를 모아 {0}위예요. 온라인 서버가 설정되기 전까지는 가상 라이벌이 순위표에 나와요.",
   "You bought farm {0}. You start over with one coop.": "농장 {0} 구매 완료! 닭장 하나로 다시 시작해요.",
   "You have <0>{0}</0> [i1]. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.": "[i1] <0>{0}</0> 보유 중. 스킬 코인으로 스킬 탭에서 영구 스킬을 살 수 있어요. 황금 알, 일일 도전, 업적, 새 농장에서 무료로 얻을 수도 있어요.",
   "You have <0>{0}</0> [i1]. Skills stay when you buy a new farm. Earn coins from golden eggs, daily challenges, achievements and new farms. {1} levels learned.": "[i1] <0>{0}</0> 보유 중. 새 농장을 사도 스킬은 그대로예요. 황금 알, 일일 도전, 업적, 새 농장에서 코인을 얻어요. 배운 레벨: {1}.",
@@ -13207,6 +13487,46 @@ const LANG_KO = {
   "Mint Comb": "민트 볏",
   "Meadow Comb": "초원 볏",
   "Berry Comb": "베리 볏",
+  "Bakery orders": "주문",
+  "Optional deliveries: eggs for the bakery, the café and the county fair. Every egg you collect on your own farm counts once an order has arrived. An order runs out after {0} hours, and ignoring orders costs nothing.": "선택해서 하는 배달이에요. 빵집, 카페, 마을 축제에 달걀을 가져다줘요. 주문이 도착한 뒤 내 농장에서 모은 달걀이 모두 세어져요. 주문은 {0}시간이 지나면 사라지지만, 무시해도 잃는 건 없어요.",
+  "An order ran out of time. No problem, a new one will come.": "주문 하나가 시간이 지나 사라졌어요. 괜찮아요, 새 주문이 올 거예요.",
+  "{0} orders ran out of time. No problem, new ones will come.": "주문 {0}개가 시간이 지나 사라졌어요. 괜찮아요, 새 주문이 올 거예요.",
+  "Village Bakery": "마을 빵집",
+  "Corner Café": "모퉁이 카페",
+  "County Fair": "마을 축제",
+  "Eggs for today's muffins.": "오늘 머핀에 쓸 달걀.",
+  "Eggs for the breakfast rush.": "아침 손님 맞이에 쓸 달걀.",
+  "Eggs for the big cake contest.": "큰 케이크 대회에 쓸 달걀.",
+  "{0} / {1} eggs": "{0} / {1}개",
+  "Ready! Claim it any time.": "완료! 언제든 받을 수 있어요.",
+  "[i0] {0} min": "[i0] {0}분",
+  "[i0] {0} {1} min": "[i0] {0} {1}분",
+  "Runs out in {0} {1}": "{0} {1} 후에 사라져요",
+  "Runs out in {0}": "{0} 후에 사라져요",
+  "All {0} places are taken. Finish one to make room for the next.": "{0}자리가 모두 찼어요. 하나를 끝내면 다음 주문이 들어와요.",
+  "Next order in {0} {1}.": "다음 주문까지 {0} {1}.",
+  "Next order in {0}.": "다음 주문까지 {0}.",
+  "Orders wait for your own farm. Go back to it to collect eggs for them.": "주문은 내 농장에서만 진행돼요. 달걀을 모으러 내 농장으로 돌아가요.",
+  "A delivery pays cash, a boost or a few coins (up to {0} coins a day from orders) and gives {1} Rosettes for the County Show (on the first {2} deliveries of each day).": "배달하면 현금, 부스트, 또는 코인 몇 개를 받아요(주문으로는 하루 최대 코인 {0}개). 카운티 쇼 로제트도 {1}개 받아요(하루 첫 {2}번 배달까지).",
+  "Order delivered! {0}": "주문 배달 완료! {0}",
+  "Order delivered! {0} coins": "주문 배달 완료! 코인 {0}개",
+  "Order delivered! {0} coins and {1}": "주문 배달 완료! 코인 {0}개와 {1}",
+  "Order delivered! Egg cash {0} for {1} min": "주문 배달 완료! 알 현금 {0}, {1}분",
+  "Order delivered! You found today's order coins already, so it paid {0} instead.": "주문 배달 완료! 오늘 주문 코인은 이미 다 받아서, 대신 {0}을(를) 받았어요.",
+  "A Bakery order is ready! Claim it in the Daily tab.": "빵집 주문이 준비됐어요! 매일 탭에서 받아요.",
+  "Milestone farm {0}!": "이정표 농장 {0}!",
+  "Milestone farm {0}": "이정표 농장 {0}",
+  "Milestone farms": "이정표 농장",
+  "<1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "<1>이정표 농장 {0}!</1> <2>코인 {1}개</2>와 영구 <3>달걀 가치 {2}</3>를 받았어요.",
+  "{0} of {1} milestone farms reached: {2} egg value on your own farm. Each one pays once, so a {3} does not pay them again.": "이정표 농장 {1}곳 중 {0}곳 도달: 내 농장에서 달걀 가치 {2}. 보상은 한 번만 주어져서, {3}에서는 다시 받지 않아요.",
+  "Reward: {0} coins and {1} egg value for good": "보상: 코인 {0}개와 영구 달걀 가치 {1}",
+  "{0} coins · {1} egg value": "코인 {0}개 · 달걀 가치 {1}",
+  "You had already reached a milestone farm. You earned <0>{0} coins</0> and <1>{1} egg value</1> for good. The trophies are in Me > Achievements.": "이미 이정표 농장에 도달했어요. <0>코인 {0}개</0>와 영구 <1>달걀 가치 {1}</1>를 받았어요. 트로피는 나 > 업적에 있어요.",
+  "You had already reached {0} milestone farms. You earned <1>{1} coins</1> and <2>{2} egg value</2> for good. The trophies are in Me > Achievements.": "이미 이정표 농장 {0}곳에 도달했어요. <1>코인 {1}개</1>와 영구 <2>달걀 가치 {2}</2>를 받았어요. 트로피는 나 > 업적에 있어요.",
+  "You are ranked {0} with {1} eggs collected.": "나는 {0}위예요. 모은 달걀은 {1}개예요.",
+  "Practice rivals: computer farmers on your phone": "연습용 라이벌: 휴대폰 안의 컴퓨터 농부",
+  "Practice": "연습",
+  "[i0] <1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "[i0] <1>이정표 농장 {0}!</1> <2>코인 {1}개</2>와 영구 <3>달걀 가치 {2}</3>를 받았어요.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" },
   _adj: { Sunny: "화창한", Cozy: "아늑한", Lucky: "행운의", Happy: "행복한", Golden: "황금빛", Misty: "안개 낀", Merry: "즐거운", Breezy: "산들바람 부는", Clover: "클로버", Maple: "단풍", Windy: "바람 부는", Plucky: "씩씩한" },
   _noun: { Meadow: "목초지", Acres: "에이커", Roost: "보금자리", Hollow: "골짜기", Barnyard: "헛간 마당", Hills: "언덕", Pastures: "방목지", Glen: "숲골", Corner: "모퉁이", Ridge: "산등성이", Valley: "계곡", Grove: "숲" },
@@ -13688,7 +14008,6 @@ const LANG_ZH = {
   "Yellow Cap": "黄鸭舌帽",
   "Yellow Overalls": "黄背带裤",
   "Yellow Scarf": "黄围巾",
-  "You are ranked {0} with {1} eggs collected. This board uses simulated rivals until an online server is configured.": "你排名第 {0}，已收集 {1} 个蛋。在线服务器设置好之前，这个榜单使用的是模拟对手。",
   "You bought farm {0}. You start over with one coop.": "你买下了农场 {0}，从一个鸡舍重新开始。",
   "You have <0>{0}</0> [i1]. Skill coins buy permanent skills in the Skills tab. You can also earn them for free from golden eggs, daily challenges, achievements and new farms.": "你有 <0>{0}</0> [i1]。技能币可以在“技能”页面购买永久技能。你也可以从金蛋、每日挑战、成就和新农场免费获得。",
   "You have <0>{0}</0> [i1]. Skills stay when you buy a new farm. Earn coins from golden eggs, daily challenges, achievements and new farms. {1} levels learned.": "你有 <0>{0}</0> [i1]。买新农场时技能会保留。技能币可从金蛋、每日挑战、成就和新农场获得。已学习 {1} 级。",
@@ -14744,6 +15063,46 @@ const LANG_ZH = {
   "Mint Comb": "薄荷鸡冠",
   "Meadow Comb": "草地鸡冠",
   "Berry Comb": "浆果鸡冠",
+  "Bakery orders": "订单",
+  "Optional deliveries: eggs for the bakery, the café and the county fair. Every egg you collect on your own farm counts once an order has arrived. An order runs out after {0} hours, and ignoring orders costs nothing.": "可选的送货：给面包店、咖啡馆和乡村集市送鸡蛋。订单送达后，你在自己农场收集的每个鸡蛋都会计入。订单 {0} 小时后失效，不理会也没有任何损失。",
+  "An order ran out of time. No problem, a new one will come.": "有一个订单过期了。没关系，很快会有新的。",
+  "{0} orders ran out of time. No problem, new ones will come.": "有 {0} 个订单过期了。没关系，很快会有新的。",
+  "Village Bakery": "村里面包店",
+  "Corner Café": "街角咖啡馆",
+  "County Fair": "乡村集市",
+  "Eggs for today's muffins.": "给今天的松饼用的鸡蛋。",
+  "Eggs for the breakfast rush.": "给早餐高峰用的鸡蛋。",
+  "Eggs for the big cake contest.": "给大型蛋糕比赛用的鸡蛋。",
+  "{0} / {1} eggs": "{0} / {1} 个蛋",
+  "Ready! Claim it any time.": "完成了！随时可以领取。",
+  "[i0] {0} min": "[i0] {0} 分钟",
+  "[i0] {0} {1} min": "[i0] {0} {1} 分钟",
+  "Runs out in {0} {1}": "{0} {1} 后失效",
+  "Runs out in {0}": "{0} 后失效",
+  "All {0} places are taken. Finish one to make room for the next.": "{0} 个位置都满了。完成一个，下一个才会进来。",
+  "Next order in {0} {1}.": "{0} {1} 后有新订单。",
+  "Next order in {0}.": "{0} 后有新订单。",
+  "Orders wait for your own farm. Go back to it to collect eggs for them.": "订单要在你自己的农场上完成。回到那里收集鸡蛋吧。",
+  "A delivery pays cash, a boost or a few coins (up to {0} coins a day from orders) and gives {1} Rosettes for the County Show (on the first {2} deliveries of each day).": "送货可获得现金、加成或少量技能币（订单每天最多 {0} 个），并为郡集获得 {1} 个花结（每天前 {2} 次送货）。",
+  "Order delivered! {0}": "订单已送达！{0}",
+  "Order delivered! {0} coins": "订单已送达！{0} 个技能币",
+  "Order delivered! {0} coins and {1}": "订单已送达！{0} 个技能币和 {1}",
+  "Order delivered! Egg cash {0} for {1} min": "订单已送达！蛋现金 {0}，持续 {1} 分钟",
+  "Order delivered! You found today's order coins already, so it paid {0} instead.": "订单已送达！今天订单的技能币已经拿满，所以改为获得 {0}。",
+  "A Bakery order is ready! Claim it in the Daily tab.": "面包店订单完成了！在“每日”页面领取。",
+  "Milestone farm {0}!": "里程碑农场 {0}！",
+  "Milestone farm {0}": "里程碑农场 {0}",
+  "Milestone farms": "里程碑农场",
+  "<1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "<1>里程碑农场 {0}！</1> 你获得了 <2>{1} 个技能币</2>和永久的 <3>{2} 鸡蛋价值</3>。",
+  "{0} of {1} milestone farms reached: {2} egg value on your own farm. Each one pays once, so a {3} does not pay them again.": "{1} 个里程碑农场已达成 {0} 个：在你自己的农场上鸡蛋价值 {2}。每个只奖励一次，所以{3}时不会再奖励。",
+  "Reward: {0} coins and {1} egg value for good": "奖励：{0} 个技能币和永久的 {1} 鸡蛋价值",
+  "{0} coins · {1} egg value": "{0} 个技能币 · {1} 鸡蛋价值",
+  "You had already reached a milestone farm. You earned <0>{0} coins</0> and <1>{1} egg value</1> for good. The trophies are in Me > Achievements.": "你之前已经达到过一个里程碑农场。你获得了 <0>{0} 个技能币</0>和永久的 <1>{1} 鸡蛋价值</1>。奖杯在 我 > 成就 里。",
+  "You had already reached {0} milestone farms. You earned <1>{1} coins</1> and <2>{2} egg value</2> for good. The trophies are in Me > Achievements.": "你之前已经达到过 {0} 个里程碑农场。你获得了 <1>{1} 个技能币</1>和永久的 <2>{2} 鸡蛋价值</2>。奖杯在 我 > 成就 里。",
+  "You are ranked {0} with {1} eggs collected.": "你排名第 {0}，共收集了 {1} 个鸡蛋。",
+  "Practice rivals: computer farmers on your phone": "练习对手：你手机上的电脑农夫",
+  "Practice": "练习",
+  "[i0] <1>Milestone farm {0}!</1> You earned <2>{1} coins</2> and <3>{2} egg value</3> for good.": "[i0] <1>里程碑农场 {0}！</1> 你获得了 <2>{1} 个技能币</2>和永久的 <3>{2} 鸡蛋价值</3>。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Sunny: '阳光', Cozy: '温馨', Lucky: '幸运', Happy: '快乐', Golden: '金色', Misty: '薄雾', Merry: '欢乐', Breezy: '微风', Clover: '三叶草', Maple: '枫叶', Windy: '多风', Plucky: '勇敢' },
   _noun: { Meadow: '草地', Acres: '田野', Roost: '鸡架', Hollow: '山谷', Barnyard: '谷仓院', Hills: '山丘', Pastures: '牧场', Glen: '幽谷', Corner: '角落', Ridge: '山脊', Valley: '河谷', Grove: '小树林' },
@@ -15636,6 +15995,54 @@ const DAILY_TEMPLATES = [
   { id: 'crow',    text: (n) => `Tap the farmhouse ${n} times`,      target: () => 30 },
 ];
 
+// ---- Bakery orders (P3-1 of the retention roadmap, Jan 2027): optional deliveries in Daily > Bakery ----
+// Up to `max` orders wait at once. A new one arrives every `everyHours` while there is a free place (the clock does not bank while all
+// places are taken). An order that is not finished `expireHours` after it arrived goes away; a finished one waits until it is claimed.
+// Every order counts the eggs collected on the player's own farm from the moment it arrives (not on the Collective farm, not while the
+// game is closed). Ignoring orders costs nothing, and they never ask for ads or purchases. Treats are a pass reward only, so none here.
+// goal: what this player collects in `minutes` minutes of play (state.js orderBase) x size, so an order takes about 10 to 30 minutes of
+// normal play, whoever plays (test/playtest.mjs measures it). It is fixed when the order arrives.
+const ORDERS = {
+  max: 3,
+  everyHours: 2,
+  expireHours: 24,
+  minutes: 10,            // minutes of the farm's laying a size 1 order asks for
+  paceWeight: 0.1,        // how fast the player's pace (eggs collected a minute of play) follows what they really collect: a tenth a minute
+  minGoal: 30,            // at least this many eggs
+  // the customers in turn: who, size (x the unit goal: 10 to 30 minutes of normal play), and the reward: cash = minutes of earnings,
+  // coins = skill coins (2 to 5, at most coinsPerDay a day from orders; over that the order pays capCashMins minutes of earnings), boost = minutes of x2 egg cash.
+  // The rewards are small on purpose: with 10 and 20 minutes and a 1 hour boost the bots (which claim every order at once) finished a hardcore first run 13% faster.
+  list: [
+    { who: 'bakery', size: 1,   cash: 5 },
+    { who: 'cafe',   size: 1.2, coins: 2 },
+    { who: 'fair',   size: 2,   boost: 15 },
+    { who: 'bakery', size: 1.6, coins: 3 },
+    { who: 'cafe',   size: 2,   cash: 10 },
+    { who: 'fair',   size: 3,   coins: 5 },
+  ],
+  coinsPerDay: 10,
+  capCashMins: 10,
+  showPts: 5, showPerDay: 3,   // Rosettes for a claimed order, and how many claims a day give them (so at most 15 a day)
+};
+// Eggs an order asks for, where `base` is what a size 1 order asks for (2 significant digits, so the number reads easily)
+const orderGoal = (tpl, base) => {
+  const raw = Math.max(ORDERS.minGoal, base * tpl.size), mag = Math.pow(10, Math.max(0, Math.floor(Math.log10(raw)) - 1));
+  return Math.round(raw / mag) * mag;
+};
+const ORDER_WHO = {
+  bakery: { name: 'Village Bakery', line: "Eggs for today's muffins." },
+  cafe:   { name: 'Corner Café',    line: 'Eggs for the breakfast rush.' },
+  fair:   { name: 'County Fair',    line: 'Eggs for the big cake contest.' },
+};
+
+// ---- Milestone farms (P3-3, Jan 2027): farms 10, 20 ... 100 ----
+// The first time a milestone farm is reached (once per save, so a New Generation does not pay them again): a bigger celebration, a
+// trophy in Me > Achievements, coins that grow a little with the farm (farm 10: 15 coins ... farm 100: 60, 375 in all, about 2% of what the
+// farms pay) and +1% egg value for good (up to +10%). The trophies and the bonus stay through New Generations; Reset all progress clears them.
+const MILESTONES = { every: 10, coinsBase: 10, coinsPerFarm: 0.5, value: 0.01 };
+const MILESTONE_FARMS = Array.from({ length: MAX_FARMS / MILESTONES.every }, (_, i) => (i + 1) * MILESTONES.every);
+const milestoneCoins = (farmNo) => Math.round(MILESTONES.coinsBase + MILESTONES.coinsPerFarm * farmNo);
+
 // ---- Farm backgrounds: decor placement is seeded so each theme looks the same every run ----
 const themeDef = (id) => THEMES.find((t) => t.id === id) || SHOW_ITEMS.theme.find((t) => t.id === id) || GEN_ITEMS.theme.find((t) => t.id === id) || THEMES[0];
 
@@ -16056,15 +16463,15 @@ function showReward(track, tier, season) {
   return r;
 }
 
-// ---- Heritage Breeds (the starter set from farm 12, the rest from farm 30) ----
+// ---- Heritage Breeds (the starter set from farm 10, the rest from farm 30) ----
 // Rare hens now and then hatch. 24 breeds in 6 sets of 4, each a recolour or pattern of the hen drawing (look: see drawBreed in
 // sprites.js). Each breed gives a small lasting bonus of its set's kind; a whole set gives a bigger one. Kept through new farms
 // and Replant-style restarts; Reset all progress clears them. A breed found again is turned into skill coins.
 const BREEDS = {
   startFarms: 29,         // farm 30 = 29 farms bought
   // The starter set (Jan 2027): the first set of 4 can be found earlier, so a casual player has a collecting goal long before farm 30. Only its 4 breeds
-  // can turn up before farm 30, at starterPerHour finds an hour of play (and the first one on the first hatch at farm 12). The other 20 start at farm 30.
-  starterFarms: 11,       // farm 12 = 11 farms bought
+  // can turn up before farm 30, at starterPerHour finds an hour of play (and the first one on the first hatch at farm 10). The other 20 start at farm 30.
+  starterFarms: 9,        // farm 10 = 9 farms bought
   starterSet: 0,          // index of the starter set in `sets` (Fluffballs)
   starterPerHour: 1.5,
   chance: 0.00001,        // per chicken hatched: a small share (the farms hatch about the same number of chickens whoever plays)
@@ -16116,7 +16523,7 @@ const breedInfo = (id) => BREED_TABLE[id] || null;
 const breedsOfSet = (i) => BREED_LIST.filter((b) => b[2] === i).map((b) => b[0]);
 const BREED_SET_IDS = BREEDS.sets.map((_, i) => breedsOfSet(i));
 
-return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,REBUILD,AWAY,FARM_ADJ,FARM_NOUN,farmName,GEN,genMult,genFeathers,GEN_PERKS,GEN_HEIRLOOM,GEN_FARMHANDS,GEN_FX,genPerkCost,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,PETS,LEGEND_PETS,PET_RARITY,PET_RANKS,TREAT_COST,nextRarity,PET_SKILL_MAX,PET_SKILLS,PET_IDS,PET_ORDER,petInfo,MINI,MINIS,MINI_IDS,petXpFor,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,SHOW_ITEMS,GEN_ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,COSTUME_SETS,SEASON_PACKS,seasonWindow,seasonOnSale,BUNDLES,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,themeDef,ACHIEVEMENTS,JOURNEY_STEPS,FIRST_GOALS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,purchasedKeys,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,farmEnd,CO_PROFILES,CO_CURVE,SHOW,treatsPerSeason,SHOW_BASE_KEYS,SHOW_TASKS,SHOW_WEEKS,showWeekNo,seasonOf,seasonStart,seasonEnd,weekInSeason,showThemeOf,showActive,tierOf,SHOW_SETS,SHOW_LOOKS,showSetOf,isShowKey,isGenKey,GEN_LOOKS,GEN_THEME,showReward,BREEDS,BREED_IDS,BREED_TABLE,breedInfo,breedsOfSet,BREED_SET_IDS};
+return {GAME,BUILD,WHATS_NEW,W,H,MAX_COOPS,HOUSE_BOX,DOOR,HOME,LANE1,LANE2,GAPS,slot,route,coopCost,COOP_UPG,coopUpgCost,capAt,eggCapAt,intervalAt,eggValue,coopTier,HOUSE_UPG,houseUpgCost,HATCH_BASE,COLLECT_BASE,houseTier,HOUSE_PAIRS,HOUSE_SINGLES,housePartFarm,autoHouse,houseOpen,houseParts,MAX_FARMS,BUYABLE_FARMS,farmCost,FARM_BONUS,farmCoins,farmStartCash,REBUILD,AWAY,FARM_ADJ,FARM_NOUN,farmName,GEN,genMult,genFeathers,GEN_PERKS,GEN_HEIRLOOM,GEN_FARMHANDS,GEN_FX,genPerkCost,SLOTS,FEATHERS,COMBS,HATS,COSTUMES,ACCS,PETS,LEGEND_PETS,PET_RARITY,PET_RANKS,TREAT_COST,nextRarity,PET_SKILL_MAX,PET_SKILLS,PET_IDS,PET_ORDER,petInfo,MINI,MINIS,MINI_IDS,petXpFor,THEMES,FARM_REWARDS,DAILY_LOOKS,ITEMS,SHOW_ITEMS,GEN_ITEMS,itemOf,DEFAULT_LOOK,isFree,priceText,COSTUME_SETS,SEASON_PACKS,seasonWindow,seasonOnSale,BUNDLES,PRODUCTS,DAILY_ITEM_SLOTS,aestDay,dailyEnds,dailyTheme,dailyItems,dailyOnSale,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,GOLDEN_CHANCE,goldenValue,DAILY_TEMPLATES,ORDERS,orderGoal,ORDER_WHO,MILESTONES,MILESTONE_FARMS,milestoneCoins,themeDef,ACHIEVEMENTS,JOURNEY_STEPS,FIRST_GOALS,COOP_TECH,TECH_ACH,techGoals,techLevel,techName,techFx,techShown,STAT_TEXT,BRANCHES,TIER_COST,SKILLS,skillCost,COIN_PACKS,firstId,ADS,BOOST,COIN_BOOSTS,PRO,STARTER,purchasedKeys,JAR,CALENDAR,VISITOR,EVENTS,eventNow,CO,CO_BOOSTS,DNA,DNA_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,WEEK_MS,farmEnd,CO_PROFILES,CO_CURVE,SHOW,treatsPerSeason,SHOW_BASE_KEYS,SHOW_TASKS,SHOW_WEEKS,showWeekNo,seasonOf,seasonStart,seasonEnd,weekInSeason,showThemeOf,showActive,tierOf,SHOW_SETS,SHOW_LOOKS,showSetOf,isShowKey,isGenKey,GEN_LOOKS,GEN_THEME,showReward,BREEDS,BREED_IDS,BREED_TABLE,breedInfo,breedsOfSet,BREED_SET_IDS};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences (upgrades, skills, achievements, looks, farms), so the
@@ -16146,7 +16553,7 @@ return {gameNames};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { BRANCHES, ITEMS, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, purchasedKeys, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_RANKS, TREAT_COST, nextRarity, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo: basePetInfo, petXpFor, MINI, MINIS, MINI_IDS, LEGEND_PETS, JOURNEY_STEPS, GEN, GEN_FX, GEN_HEIRLOOM, GEN_FARMHANDS, REBUILD, AWAY, GEN_PERKS, GEN_LOOKS, GEN_THEME, genMult, genFeathers, genPerkCost, isGenKey, SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS, } = M_data;
+const { BRANCHES, ITEMS, MAX_COOPS, COOP_UPG, HOUSE_UPG, DEFAULT_LOOK, DAILY_TEMPLATES, GOLDEN_CHANCE, SKILLS, ACHIEVEMENTS, MAX_FARMS, BUYABLE_FARMS, FARM_REWARDS, PRODUCTS, COSTUME_SETS, BUNDLES, purchasedKeys, COIN_PACKS, ADS, firstId, coopCost, coopUpgCost, capAt, eggCapAt, intervalAt, eggValue, houseUpgCost, HATCH_BASE, COLLECT_BASE, skillCost, farmCost, FARM_BONUS, farmCoins, farmStartCash, goldenValue, isFree, itemOf, BOOST, STARTER, JAR, CALENDAR, VISITOR, eventNow, housePartFarm, techFx, COOP_TECH, COIN_BOOSTS, PRO, CO, DNA, DNA_MAX, CO_BOOSTS, farmEnd, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_RANKS, TREAT_COST, nextRarity, PET_SKILLS, PET_SKILL_MAX, PET_IDS, petInfo: basePetInfo, petXpFor, MINI, MINIS, MINI_IDS, LEGEND_PETS, JOURNEY_STEPS, GEN, GEN_FX, GEN_HEIRLOOM, GEN_FARMHANDS, REBUILD, AWAY, GEN_PERKS, GEN_LOOKS, GEN_THEME, genMult, genFeathers, genPerkCost, isGenKey, ORDERS, ORDER_WHO, orderGoal, MILESTONES, MILESTONE_FARMS, milestoneCoins, SHOW, SHOW_TASKS, showThemeOf, seasonOf, weekOf, tierOf, showReward, showActive, isShowKey, SHOW_ITEMS, BREEDS, BREED_IDS, BREED_TABLE, BREED_SET_IDS, } = M_data;
 
 const { checkName } = M_namecheck;
 
@@ -16164,6 +16571,9 @@ const newTreats = () => ({ got: 0, used: 0 });
 // player came back after more than 5 minutes away, offline = of those, how many had eggs or cash waiting. Stays on this phone: the only way it
 // leaves is the text of an email the player sends with Settings > Send feedback.
 const newJourney = () => ({ at: {}, returns: 0, offline: 0 });
+// Bakery orders (P3-1): n = orders made so far (picks the customer), next = when the next one arrives (0: at once), list = the waiting ones
+// { id, k: which customer, goal, prog, at }, done = orders claimed, gone = expired and not yet told to the player, upd = last change (cloud merge).
+const newOrders = () => ({ n: 0, pace: 0, acc: 0, clock: 0, next: 0, list: [], done: 0, gone: 0, upd: 0 });
 const newShow = () => ({ season: 0, points: 0, claimedFree: [], claimedPaid: [], week: 0, tasks: [], playDay: '', playPts: 0, playAcc: 0, pending: null });
 function newState() {
   return {
@@ -16221,6 +16631,9 @@ function newState() {
     breeds: {},               // Heritage Breeds found: { silkie: 2 } (times found; 1 means owned)
     breedClock: { day: 0, sec: 0 },   // seconds of play counted towards the hourly share today
     breedMeter: 0,            // the hourly share of the next find (1 = a breed hatches with the next chicken)
+    orders: newOrders(),      // Daily > Bakery orders (this farm: Reset all progress clears them)
+    orderDay: { day: '', coins: 0, pts: 0 },   // what orders gave today: skill coins and Rosette claims (kept by Reset, so it cannot be used to get round the daily limits)
+    miles: [],                // milestone farms reached (10, 20 ... 100), once per save: each gives +1% egg value for good
     journey: newJourney(),    // Me > My stats > Your farming story: play time at each first, and how often the player came back (this phone only)
   };
 }
@@ -16278,6 +16691,7 @@ function recalc() {
   st.autoCollect = hu('autocollect') > 0;
   st.collectEvery = Math.max(0.5, COLLECT_BASE * Math.pow(0.85, hu('collector')) * M('collect') * (1 - pf.quick));
   st.farmMult = Math.pow(1 + FARM_BONUS + A('farmb'), s.farms);
+  st.mile = onCoFarm() ? 0 : MILESTONES.value * milesCount();   // milestone farms: +1% egg value each, on the player's own farm
   // New Generation: a lasting egg cash multiplier and the Generation tree. They belong to the player's own farm, so the
   // Collective farm (where every group plays on the same terms) does not get them.
   const gp = (id) => (onCoFarm() ? 0 : genPerk(id));
@@ -16287,7 +16701,7 @@ function recalc() {
   st.starter = s.purchases[STARTER.id] ? STARTER.cashMult : 1;
   const onCo = onCoFarm();
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Laying Frenzy sent by a Collective member
-  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.gen * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet * st.petOwn * (1 + bf.value);
+  st.valueMult = (1 + 0.25 * hu('market') + A('value')) * st.farmMult * st.gen * st.boost * st.starter * st.rush * (1 + tf.value) * (1 + dnaBonus('value')) * M('cashx') * (1 + pf.charm) * st.teamPet * st.petOwn * (1 + bf.value) * (1 + st.mile);
   st.tapBonus = (1 + A('tap') + pf.tapper) * M('tapx');
   st.offlineEff = Math.min(1.5, 0.5 + A('offline')) * (1 + dnaBonus('away'));
   st.awayCap = OFFLINE_CAP_SEC + 3600 * A('away');   // how much time away counts (Long Nap skill adds hours)
@@ -16390,6 +16804,7 @@ function collect(i, manual = false) {
   G.s.total += n;
   if (onCoFarm() && Date.now() < farmEnd(G.s.co.week)) G.s.co.eggs += n;   // eggs on the Collective farm count toward the group's weekly goal (Monday to Saturday)
   dailyAdd('eggs', n);
+  orderAdd(n);
   return { n, cash };
 }
 // Skill Coins found by tapping today, up to TAP_COINS_PER_DAY. Returns how many of n may be given.
@@ -16444,8 +16859,9 @@ function tick(dt) {
     if (G.collectT >= G.st.collectEvery) { G.collectT = 0; collectAll(); }
   }
   G.achT += dt;
-  if (G.achT >= 1) { G.achT = 0; checkAchievements(); showSync(); journeyNote(); }
+  if (G.achT >= 1) { G.achT = 0; checkAchievements(); showSync(); journeyNote(); ordersSync(); }
   showPlay(dt);
+  orderPace(dt);
   const share = breedShare();
   if (share > 0) {   // the hourly share of finds, for up to dayCapHours of play a day
     const day = Math.floor(seenNow() / 86400e3);
@@ -16564,14 +16980,15 @@ function buyFarm() {
   s.bestFarms = Math.max(s.bestFarms || 0, s.farms);   // the Dragon stays earned after Reset all progress
   s.coins += gain;
   fillJar(gain);
+  const mile = milestoneReached(s.farms + 1);   // before recalc, so the +1% counts at once
   startHomeFarm(from);
   recalc();
   const rewards = grantFarmRewards();
   // later generations: the look is already owned, so every few farms pay a Golden Feather instead
-  if (s.farms === BREEDS.starterFarms && !breedsOwned().length) s.breedMeter = Math.max(s.breedMeter || 0, 1);   // farm 12: the next hatch brings the first starter breed
+  if (s.farms === BREEDS.starterFarms && !breedsOwned().length) s.breedMeter = Math.max(s.breedMeter || 0, 1);   // farm 10: the next hatch brings the first starter breed
   const feathers = s.gen > 1 && s.farms % GEN.repeatEvery === 0 ? GEN.repeatFeathers : 0;
   s.feathers += feathers;
-  emit('newfarm', { farms: s.farms, coins: gain, feathers, reward: rewards[rewards.length - 1] || null, coops: ownedCount(), auto: ['autohatch', 'autocollect'].filter((k) => s.hu[k] > 0) });
+  emit('newfarm', { farms: s.farms, coins: gain, feathers, reward: rewards[rewards.length - 1] || null, coops: ownedCount(), auto: ['autohatch', 'autocollect'].filter((k) => s.hu[k] > 0), mile });
   return true;
 }
 // What a new farm starts with (the player's own farm): the coops built for them from farm 15 (the last farm's coops minus the first, up to
@@ -17090,6 +17507,107 @@ function claimDaily(i) {
 }
 
 
+// ---------- milestone farms (P3-3): farms 10, 20 ... 100 ----------
+// Once per save: the first time the player's own farm reaches one, the trophy, the coins (milestoneCoins) and +1% egg value for good are
+// earned. Later generations walk past them again without a second payment, so New Generation is not made faster than the tuning allows.
+const milesCount = () => (Array.isArray(G.s.miles) ? G.s.miles.length : 0);
+const hasMilestone = (farmNo) => Array.isArray(G.s.miles) && G.s.miles.includes(farmNo);
+// Called when farm number farmNo (farms bought + 1) is reached. Returns { farm, coins, first } for a milestone farm, else null.
+function milestoneReached(farmNo) {
+  if (!MILESTONE_FARMS.includes(farmNo)) return null;
+  if (hasMilestone(farmNo)) return { farm: farmNo, coins: 0, first: false };
+  const coins = milestoneCoins(farmNo);
+  G.s.miles = [...G.s.miles, farmNo].sort((a, b) => a - b);
+  G.s.coins += coins; fillJar(coins);
+  return { farm: farmNo, coins, first: true };
+}
+// A save from before milestone farms (or one restored from the cloud) that is already past some: they are earned on load, so none is missed.
+// Reset all progress starts again at farm 1, so it earns nothing here. Returns the farm numbers earned.
+function grantMilestones() {
+  const reached = G.s.gen > 1 ? MAX_FARMS : mainFarms() + 1, late = [];
+  for (const f of MILESTONE_FARMS) if (f <= reached && !hasMilestone(f)) late.push(milestoneReached(f).farm);
+  if (late.length) recalc();
+  return late;
+}
+
+// ---------- Bakery orders (P3-1) ----------
+// Rules in data.js ORDERS. Everything is worked out from the save and the clock (seenNow), nothing needs a server.
+const ordersOn = () => G.s.tut >= 99;
+const ordersPaused = () => onCoFarm();   // orders belong to the player's own farm: they wait while the Collective farm is on screen
+// What a size 1 order asks for: the eggs this player collects in ORDERS.minutes minutes of play. `pace` is the eggs collected a minute of play on the
+// player's own farm, followed with a slow average (ORDERS.paceWeight a minute), so it follows how the player really plays (tapping, with or without the
+// Egg Collector) and does not fall to nothing for the few minutes a new farm needs to fill its coops again.
+const orderBase = () => (G.s.orders.pace || 0) * ORDERS.minutes;
+function orderPace(dt) {
+  const o = G.s.orders;
+  if (onCoFarm() || !ordersOn()) return;
+  o.clock += dt;
+  while (o.clock >= 60) { o.clock -= 60; o.pace = o.pace ? o.pace + (o.acc - o.pace) * ORDERS.paceWeight : o.acc; o.acc = 0; }
+}
+function ordersSync(now = seenNow()) {
+  const o = G.s.orders;
+  if (!ordersOn() || !o || ordersPaused()) return false;   // (the clock keeps running: what arrived meanwhile comes when the own farm is back)
+  const ms = ORDERS.everyHours * 3600e3, life = ORDERS.expireHours * 3600e3;
+  const before = o.list.length + '|' + o.n + '|' + o.gone;
+  const seen = new Set(o.list.map((x) => x.id));   // only an order the player could have seen is reported as run out
+  const expire = (t) => { const keep = o.list.filter((x) => x.prog >= x.goal || x.at + life > t); o.gone += o.list.filter((x) => !keep.includes(x) && seen.has(x.id)).length; o.list = keep; };
+  // orders that arrived while the game was closed: the ones that would still be waiting (older ones came and went)
+  let t = o.next || now;
+  if (t < now - life - ORDERS.max * ms) t = now - life - ORDERS.max * ms;
+  while (t <= now) {
+    expire(t);
+    if (o.list.length < ORDERS.max) {
+      const tpl = ORDERS.list[o.n % ORDERS.list.length];
+      o.list.push({ id: o.n + 1, k: o.n % ORDERS.list.length, goal: orderGoal(tpl, orderBase()), prog: 0, at: t });
+      o.n++;
+    }
+    t += ms;
+  }
+  expire(now);
+  o.next = o.list.length >= ORDERS.max ? now + ms : t;   // the clock only runs while there is a free place
+  const changed = before !== o.list.length + '|' + o.n + '|' + o.gone;
+  if (changed) o.upd = Date.now();
+  return changed;
+}
+// Eggs collected on the player's own farm count for every waiting order
+function orderAdd(n) {
+  const o = G.s.orders;
+  if (!o || onCoFarm()) return;
+  o.acc += n;
+  if (!o.list.length) return;
+  let ready = 0;
+  for (const x of o.list) { const was = x.prog >= x.goal; x.prog = Math.min(x.goal, x.prog + n); if (!was && x.prog >= x.goal) { o.upd = Date.now(); ready++; } }
+  if (ready) emit('orderready', { n: ready });   // one message, however many orders this collection finished
+}
+const orderDone = (x) => x.prog >= x.goal;
+const orderLeft = (x, now = seenNow()) => Math.max(0, x.at + ORDERS.expireHours * 3600e3 - now);
+const orderCoinsLeft = () => { const d = G.s.orderDay; return d && d.day === today() ? Math.max(0, ORDERS.coinsPerDay - d.coins) : ORDERS.coinsPerDay; };
+// Claims a finished order: { coins, cash, boost (ms added), capped, pts }. Returns null when it is not finished (or the Collective farm is on screen).
+function claimOrder(id) {
+  const o = G.s.orders, i = o.list.findIndex((x) => x.id === id), x = o.list[i];
+  if (!x || !orderDone(x) || ordersPaused()) return null;
+  const tpl = ORDERS.list[x.k], s = G.s, out = { who: tpl.who, coins: 0, cash: 0, boost: 0, mins: tpl.boost || 0, capped: false, pts: 0 };
+  const day = today();
+  if (!s.orderDay || s.orderDay.day !== day) s.orderDay = { day, coins: 0, pts: 0 };
+  if (tpl.coins) {
+    out.coins = Math.min(tpl.coins, orderCoinsLeft());
+    if (out.coins < tpl.coins) { out.capped = true; }   // the day's coins from orders are used up: the rest is paid as cash
+    if (out.coins) { s.coins += out.coins; fillJar(out.coins); s.orderDay.coins += out.coins; }
+    if (out.capped) out.cash = incomePerSec() * 60 * ORDERS.capCashMins * (1 - out.coins / tpl.coins);
+  }
+  if (tpl.cash) out.cash += incomePerSec() * 60 * tpl.cash;
+  if (out.cash) s.cash += out.cash;
+  if (tpl.boost) out.boost = addBoost(Date.now(), tpl.boost / 60);
+  if (s.orderDay.pts < ORDERS.showPerDay) { s.orderDay.pts++; out.pts = ORDERS.showPts; showPoints(ORDERS.showPts); }
+  o.list.splice(i, 1);
+  o.done++; o.upd = Date.now();
+  ordersSync();
+  return out;
+}
+// how many orders are ready to claim (for the dot on the tab)
+const ordersReady = () => (ordersOn() && !ordersPaused() ? G.s.orders.list.filter(orderDone).length : 0);
+function takeOrdersGone() { const o = G.s.orders, n = o.gone; o.gone = 0; return n; }
+
 // ---------- the County Show ----------
 // A 4-week season with weekly tasks and a 30-tier track of Rosettes (data.js SHOW). Everything here is worked out from the
 // clock and the save, so nothing needs a server. The pass is a consumable Play product credited once per order id.
@@ -17218,10 +17736,10 @@ function takeShowSummary() { const p = G.s.show.pending; G.s.show.pending = null
 
 // ---------- Heritage Breeds ----------
 const breedsOn = () => !onCoFarm() && G.s.farms >= BREEDS.startFarms;
-// the starter set: its 4 breeds, found from farm 12 until the player has them all (or from farm 30 with the rest)
+// the starter set: its 4 breeds, found from farm 10 until the player has them all (or from farm 30 with the rest)
 const STARTER_IDS = () => BREED_SET_IDS[BREEDS.starterSet];
 const starterOn = () => !onCoFarm() && G.s.farms >= BREEDS.starterFarms && G.s.farms < BREEDS.startFarms && STARTER_IDS().some((id) => !breedOwned(id));
-// finds an hour of play right now: the full rate from farm 30, the starter rate from farm 12 while starter breeds are missing, else none
+// finds an hour of play right now: the full rate from farm 30, the starter rate from farm 10 while starter breeds are missing, else none
 const breedShare = () => (breedsOn() ? BREEDS.perHour : starterOn() ? BREEDS.starterPerHour : 0);
 const breedOwned = (id) => ((G.s.breeds || {})[id] || 0) > 0;
 const breedsOwned = () => BREED_IDS.filter(breedOwned);
@@ -17441,10 +17959,13 @@ function load() {
   G.s.settings.daynight = G.s.settings.daynight !== false; G.s.settings.contrast = !!G.s.settings.contrast;
   setNumberStyle(G.s.settings.numbers);
   showSync();
+  sanitizeOrders();
   grantFarmRewards();
   grantGenRewards();
   sanitizeLook();
   recalc();
+  G.milesLate = grantMilestones();   // milestone farms passed before this update (main.js tells the player once)
+  ordersSync();
   // Skills, DNA and gadgets make coops bigger than their Coop Space level, so the flock is checked
   // against the real sizes only now (checking earlier cut the extra chickens and eggs on every start).
   G.s.coops.forEach((c, i) => { const q = G.st.coop[i]; c.chickens = Math.min(c.chickens, q.cap); c.eggs = Math.min(c.eggs, q.eggCap); });
@@ -17539,6 +18060,20 @@ function sanitizeShow() {
   const bc = s.breedClock && typeof s.breedClock === 'object' ? s.breedClock : {};
   s.breedClock = { day: Math.floor(fix(bc.day, 0, 1e7)), sec: fix(bc.sec, 0, 86400) };
 }
+// Bakery orders and milestone farms from a save: anything odd is dropped rather than trusted.
+function sanitizeOrders() {
+  const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
+  const src = s.orders && typeof s.orders === 'object' ? s.orders : {}, o = newOrders();
+  o.n = Math.floor(fix(src.n, 0, 1e9)); o.pace = fix(src.pace, 0, 1e15); o.acc = fix(src.acc, 0, 1e15); o.clock = fix(src.clock, 0, 59.99); o.next = fix(src.next, 0, 1e15); o.done = Math.floor(fix(src.done, 0, 1e9)); o.gone = Math.floor(fix(src.gone, 0, 99)); o.upd = fix(src.upd, 0, 1e15);
+  const seen = new Set();
+  o.list = (Array.isArray(src.list) ? src.list : []).filter((x) => x && typeof x === 'object' && Number.isInteger(x.k) && x.k >= 0 && x.k < ORDERS.list.length).slice(0, ORDERS.max)
+    .map((x) => { const goal = Math.max(1, fix(x.goal, 1, 1e18)); return { id: Math.floor(fix(x.id, 0, 1e9)), k: x.k, goal, prog: fix(x.prog, 0, goal), at: fix(x.at, 0, 1e15) }; })
+    .filter((x) => x.id > 0 && !seen.has(x.id) && seen.add(x.id));
+  s.orders = o;
+  const d = s.orderDay && typeof s.orderDay === 'object' ? s.orderDay : {};
+  s.orderDay = { day: typeof d.day === 'string' ? d.day.slice(0, 12) : '', coins: Math.floor(fix(d.coins, 0, ORDERS.coinsPerDay)), pts: Math.floor(fix(d.pts, 0, ORDERS.showPerDay)) };
+  s.miles = [...new Set((Array.isArray(s.miles) ? s.miles : []).filter((f) => MILESTONE_FARMS.includes(f)))].sort((a, b) => a - b);
+}
 // Collective data from a save: anything odd is dropped rather than trusted.
 function sanitizeCo() {
   const s = G.s, fix = (v, lo = 0, hi = Infinity) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
@@ -17567,7 +18102,7 @@ function sanitizeCo() {
 // Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: things bought
 // with real money (and the records that stop a coin pack being paid twice), achievements and their
 // rewards, the name and settings. Looks unlocked by buying farms go back to locked.
-const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide', 'show', 'journey'];   // (the farming story is the player's, not the farm's; Heritage Breeds are farm progress: Reset clears them)
+const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'bestFarms', 'co', 'dna', 'coWins', 'coPicks', 'maxNow', 'ads', 'daily', 'tapCoins', 'name', 'settings', 'purchases', 'credited', 'firstUsed', 'ach', 'seenIntro', 'created', 'playTime', 'seenBuild', 'holdTip', 'tut', 'reviewAsked', 'jar', 'jarLevel', 'cal', 'techHide', 'show', 'journey', 'orderDay'];   // (the farming story is the player's, not the farm's; Heritage Breeds are farm progress: Reset clears them)
 function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
@@ -17587,7 +18122,7 @@ function resetSave() {
   sanitizeLook(); recalc();
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newTreats,newJourney,newShow,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,genPerk,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoinsLeft,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,farmStart,genReady,nextGenFeathers,nextGenMult,grantGenRewards,startGeneration,genPerkState,buyGenPerk,skillState,buySkill,journeyNote,journeyLine,statValue,achProgress,checkAchievements,owns,legendProgress,legendEarned,keepPets,petInfo,petRecord,petLevel,bestPetLevel,petPoints,isMythical,wornPet,petFx,buyPetSkill,treatsLeft,petMaxed,upgradeState,upgradePet,namePet,petShownName,petGamesLeft,xpForResult,petBest,awardPetXp,customName,setName,treatsSpent,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,passKey,ownsPass,creditShowPass,showTier,showPoints,showTask,showSync,showLeft,showClaim,showClaimable,showClaimAll,takeShowSummary,breedsOn,STARTER_IDS,starterOn,breedOwned,breedsOwned,breedFx,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,newTreats,newJourney,newOrders,newShow,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,dnaLevel,dnaBonus,freshCoFarm,skillLevel,genPerk,skillLevels,recalc,coopUpgradeCost,techStart,houseUpgradeCost,ownedCount,coopFull,nextOpenCoop,totalChickens,TAP_SPEEDUP,tapHouse,selectCoop,tapCoinsLeft,tapCoop,tick,BUY_MODES,bulkCost,coopBuildCost,nextCoopCost,buyCoop,buyCoopUpgrade,buyHouseUpgrade,allFarmsOwned,grantFarmRewards,nextFarmCost,canBuyAnything,canBuyFarm,farmCostAt,farmCoinsAt,buyFarm,farmStart,genReady,nextGenFeathers,nextGenMult,grantGenRewards,startGeneration,genPerkState,buyGenPerk,skillState,buySkill,journeyNote,journeyLine,statValue,achProgress,checkAchievements,owns,legendProgress,legendEarned,keepPets,petInfo,petRecord,petLevel,bestPetLevel,petPoints,isMythical,wornPet,petFx,buyPetSkill,treatsLeft,petMaxed,upgradeState,upgradePet,namePet,petShownName,petGamesLeft,xpForResult,petBest,awardPetXp,customName,setName,treatsSpent,packOf,firstOfferAvailable,creditCoinPack,seenNow,today,adsLeftToday,creditAdReward,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,coinBoost,buyCoinBoost,rushLeft,canUseCoinBoost,useCoinBoost,ownsPro,grantPro,calReady,calIndex,claimCal,creditVisitor,jarCap,jarPayout,jarReady,fillJar,creditJar,ownsStarter,grantStarter,grantProduct,equip,ensureDaily,dailyAdd,dailyReward,claimDaily,milesCount,hasMilestone,grantMilestones,ordersOn,ordersPaused,orderBase,ordersSync,orderDone,orderLeft,orderCoinsLeft,claimOrder,ordersReady,takeOrdersGone,passKey,ownsPass,creditShowPass,showTier,showPoints,showTask,showSync,showLeft,showClaim,showClaimable,showClaimAll,takeShowSummary,breedsOn,STARTER_IDS,starterOn,breedOwned,breedsOwned,breedFx,boostShare,applyOffline,save,stopSaving,autosaves,saveSummary,exportCode,readCode,replaceSave,load,RESET_KEEPS,resetSave};
 })();
 const M_collective = (() => {
 // Collectives: 4 to 6 players share a weekly egg goal. Each plays a Collective farm that starts at level 1
@@ -19045,10 +19580,29 @@ function mergePurchases(keep, other) {
   out.show = mergeShow(keep.show, other && other.show);   // the higher Rosettes of the same season, and every claim
   out.pets = mergePets(keep.pets, other && other.pets);   // the higher rarity and skill levels of each pet
   out.treats = mergeTreats(keep, other, out.pets);
+  out.orders = mergeOrders(keep.orders, other && other.orders);   // the newer Bakery orders
+  out.orderDay = mergeOrderDay(keep.orderDay, other && other.orderDay);
+  out.miles = [...new Set([...(Array.isArray(keep.miles) ? keep.miles : []), ...(Array.isArray(other && other.miles) ? other.miles : [])])].sort((x, y) => x - y);   // milestone farms reached on either phone
   const ads = (s) => (s && s.ads && typeof s.ads.day === 'string' ? s.ads : { day: '', count: 0 });
   const a = ads(keep), b = ads(other);
   out.ads = a.day === b.day ? { day: a.day, count: Math.max(+a.count || 0, +b.count || 0) } : (a.day > b.day ? a : b);
   return out;
+}
+
+// Bakery orders from two saves: the object changed last wins (its `upd` time); orders are a small, short-lived thing, so nothing is combined
+function mergeOrders(a, b) {
+  const ok = (x) => x && typeof x === 'object' && Array.isArray(x.list);
+  if (!ok(a)) return ok(b) ? b : a;
+  if (!ok(b)) return a;
+  return (+b.upd || 0) > (+a.upd || 0) ? b : a;
+}
+// What orders gave today (skill coins, Rosette claims): the same day keeps the higher numbers, so one phone cannot undo the other's limit
+function mergeOrderDay(a, b) {
+  const ok = (x) => x && typeof x === 'object' && typeof x.day === 'string';
+  if (!ok(a)) return ok(b) ? b : a;
+  if (!ok(b) || b.day < a.day) return a;
+  if (b.day > a.day) return b;
+  return { day: a.day, coins: Math.max(+a.coins || 0, +b.coins || 0), pts: Math.max(+a.pts || 0, +b.pts || 0) };
 }
 
 // Pets from two saves: each pet keeps the record with the higher level (its XP, name and points), the higher rarity,
@@ -19204,7 +19758,7 @@ async function initCloud(hadLocalSave, hooks = {}) {
   await checkCloud(hadLocalSave);
 }
 
-return {cloud,onCloudChange,cloudPayload,parseCloud,progressOf,mergePurchases,mergePets,mergeTreats,mergeShow,decide,applyCloud,uploadNow,signInCloud,initCloud};
+return {cloud,onCloudChange,cloudPayload,parseCloud,progressOf,mergePurchases,mergeOrders,mergeOrderDay,mergePets,mergeTreats,mergeShow,decide,applyCloud,uploadNow,signInCloud,initCloud};
 })();
 const M_notify = (() => {
 // Reminders (Android app only, off until the player turns them on in Settings).
@@ -20188,6 +20742,10 @@ const { notifyAvailable, askPermission, cancelReminders } = M_notify;
 const { deleteAccount, frenzyLeft } = M_collective;
 
 const { onCoFarm, mainFarms } = M_state;
+
+const { ORDERS, ORDER_WHO, MILESTONE_FARMS, MILESTONES, milestoneCoins } = M_data;
+
+const { seenNow, ordersSync, claimOrder, orderDone, orderLeft, ordersReady, takeOrdersGone, ordersPaused, ordersOn, hasMilestone, milesCount } = M_state;
 
 const { PET_IDS, CO, LEGEND_PETS, treatsPerSeason, SHOW, SHOW_ITEMS, seasonOf, showSetOf, BREEDS, BREED_IDS, BREED_SET_IDS, BREED_TABLE, breedInfo } = M_data;
 
@@ -21406,7 +21964,98 @@ function panelStore() {
 
 // ---------- daily / ranks ----------
 const giftText = (g) => (g.coins ? `${g.coins} skill coins` : g.cash ? `${g.cash} minutes of earnings` : `egg cash x${BOOST.mult} for ${g.boost} hours`);
-function panelDaily() {
+// Daily tab: the day's gift and challenges, and the Bakery orders (P3-1)
+const DAILY_VIEWS = [['today', 'Daily'], ['orders', 'Bakery orders']];
+let dailyView = 'today';
+function panelDaily(opts = {}) {
+  if (opts.view) dailyView = opts.view;
+  if (!DAILY_VIEWS.some(([id]) => id === dailyView) || (dailyView === 'orders' && !ordersOn())) dailyView = 'today';
+  const root = el('div');
+  const seg = el('div', 'seg');
+  const body = el('div');
+  root.append(seg, body);
+  let sub = null, dotKey = '';
+  const show = (v) => {
+    dailyView = v; dotKey = '';
+    seg.innerHTML = '';
+    DAILY_VIEWS.forEach(([id, name]) => {
+      if (id === 'orders' && !ordersOn()) return;
+      const b = el('button', id === v ? 'on' : '', name);
+      b.dataset.view = id;
+      b.onclick = () => { if (dailyView !== id) buzz('tick'); show(id); $('sheetbody').scrollTop = 0; };
+      seg.appendChild(b);
+    });
+    body.innerHTML = '';
+    sub = v === 'orders' ? panelOrders() : panelDailyToday();
+    body.appendChild(sub.el);
+    fadeIn(sub.el);
+    if (sub.update) sub.update();
+  };
+  show(dailyView);
+  const update = () => {
+    if (sub && sub.update) sub.update();
+    const n = ordersReady(), b = seg.querySelector('[data-view="orders"]');
+    if (b && dotKey !== String(n)) { dotKey = String(n); b.classList.toggle('dot', n > 0); }
+  };
+  return { el: root, update };
+}
+// Daily > Bakery orders: up to 3 deliveries of eggs, each with a reward. Rules in state.js, numbers in data.js ORDERS.
+const ORDER_ICON = { bakery: 'store', cafe: 'egg', fair: 'ribbon' };
+const orderRewardHtml = (tpl) => (tpl.coins ? `${ico('coin')} ${tpl.coins}` : tpl.cash ? `${ico('cash')} ${tpl.cash} min` : `${ico('star')} x${BOOST.mult} ${tpl.boost} min`);
+function panelOrders() {
+  const root = el('div');
+  root.appendChild(el('div', 'note', `Optional deliveries: eggs for the bakery, the café and the county fair. Every egg you collect on your own farm counts once an order has arrived. An order runs out after ${ORDERS.expireHours} hours, and ignoring orders costs nothing.`));
+  const gone = root.appendChild(el('div', 'note bad'));
+  gone.hidden = true;
+  const list = root.appendChild(el('div'));
+  const next = root.appendChild(el('div', 'note'));
+  root.appendChild(el('div', 'note', `A delivery pays cash, a boost or a few coins (up to ${ORDERS.coinsPerDay} coins a day from orders) and gives ${ORDERS.showPts} Rosettes for the County Show (on the first ${ORDERS.showPerDay} deliveries of each day).`));
+  let sig = '', lost = 0;
+  const done = (r) => {
+    sfx.golden(); buzz('medium');
+    toast(r.boost ? `Order delivered! Egg cash x${BOOST.mult} for ${r.mins} min` : r.coins && r.cash ? `Order delivered! +${r.coins} coins and +$${fmt(r.cash)}` : r.coins ? `Order delivered! +${r.coins} coins` : r.capped ? `Order delivered! You found today's order coins already, so it paid +$${fmt(r.cash)} instead.` : `Order delivered! +$${fmt(r.cash)}`, 'star');
+    save(); updateHud();
+  };
+  const build = () => {
+    const o = G.s.orders;
+    list.innerHTML = '';
+    o.list.forEach((x) => {
+      const tpl = ORDERS.list[x.k], who = ORDER_WHO[tpl.who];
+      const row = el('div', 'row task order');
+      row.dataset.order = x.id;
+      row.innerHTML = `<div class="ic">${ico(ORDER_ICON[tpl.who])}</div><div class="info"><b></b><small class="ds"></small><div class="bar"><i></i><em></em></div><small class="left"></small></div>`;
+      row.querySelector('b').textContent = who.name;
+      row.querySelector('.ds').textContent = who.line;
+      const btn = el('button', 'buy coin', '');
+      btn.onclick = () => { const r = claimOrder(x.id); if (r) { done(r); update(); } };
+      row.appendChild(btn);
+      list.appendChild(row);
+      row._f = () => {
+        const fin = orderDone(x);
+        row.classList.toggle('ready', fin);
+        row.querySelector('i').style.width = (x.prog / x.goal) * 100 + '%';
+        row.querySelector('em').textContent = `${fmt(Math.floor(x.prog))} / ${fmt(x.goal)} eggs`;
+        row.querySelector('.left').textContent = fin ? 'Ready! Claim it any time.' : `Runs out in ${fmtTime(orderLeft(x) / 1000)}`;
+        btn.innerHTML = `Claim<small>${orderRewardHtml(tpl)}</small>`;
+        btn.classList.toggle('no', !fin || ordersPaused());
+      };
+    });
+  };
+  const update = () => {
+    const o = G.s.orders;
+    ordersSync();
+    lost += takeOrdersGone();
+    const k = o.list.map((x) => x.id).join(',');
+    if (k !== sig) { sig = k; build(); }
+    list.querySelectorAll('.row').forEach((r) => r._f());
+    gone.hidden = !lost;
+    if (lost) gone.textContent = lost === 1 ? 'An order ran out of time. No problem, a new one will come.' : `${lost} orders ran out of time. No problem, new ones will come.`;
+    next.textContent = ordersPaused() ? 'Orders wait for your own farm. Go back to it to collect eggs for them.'
+      : o.list.length >= ORDERS.max ? `All ${ORDERS.max} places are taken. Finish one to make room for the next.` : `Next order in ${fmtTime(Math.max(0, o.next - seenNow()) / 1000)}.`;
+  };
+  return { el: root, update };
+}
+function panelDailyToday() {
   const root = el('div');
   // daily gift calendar
   root.appendChild(el('div', 'branch', `${ico('daily')} Daily gift`));
@@ -21462,8 +22111,8 @@ function panelRanks() {
   const root = el('div', '', '<div class="note">Loading…</div>');
   loadBoard(G.s, Date.now()).then((b) => {
     root.innerHTML = '';
-    root.appendChild(el('div', 'note', `You are ranked #${b.rank} with ${fmt(Math.floor(G.s.total))} eggs collected.` +
-      (b.simulated ? ' This board uses simulated rivals until an online server is configured.' : '')));
+    root.appendChild(el('div', 'note', `You are ranked #${b.rank} with ${fmt(Math.floor(G.s.total))} eggs collected.`));
+    if (b.simulated) root.appendChild(el('div', 'note practice', `${ico('flag')} Practice rivals: computer farmers on your phone`));   // (P4-1) the other 99 are run by the game until real boards exist
     const mkRow = (r) => el('div', 'rank' + (r.me ? ' me' : ''), `<span class="n">#${r.rank}</span><span class="nm" data-noi18n></span><b>${fmt(r.total)}</b>`);
     b.top.forEach((r) => { const row = mkRow(r); row.querySelector('.nm').textContent = r.name; root.appendChild(row); });
     if (b.rank > 100) { const row = mkRow({ ...b.me, rank: b.rank }); row.querySelector('.nm').textContent = b.me.name; root.appendChild(row); }
@@ -21914,7 +22563,24 @@ function panelAchievements() {
     });
     root.appendChild(row);
   });
-  const update = () => { head.textContent = `${Object.keys(G.s.ach).length} of ${ACHIEVEMENTS.length} achievements earned. Rewards unlock by themselves.`; rows.forEach((f) => f()); };
+  // milestone farms (P3-3): one trophy each for farms 10, 20 ... 100, earned once
+  root.appendChild(el('div', 'branch', `${ico('ribbon')} Milestone farms`));
+  const mnote = root.appendChild(el('div', 'note'));
+  const mrows = MILESTONE_FARMS.map((f) => {
+    const row = el('div', 'row task mile');
+    row.innerHTML = `<div class="ic">${ico('ranks')}</div><div class="info"><b></b><small class="ds"></small></div>`;
+    row.querySelector('b').textContent = `Milestone farm ${f}`;
+    row.querySelector('.ds').textContent = `Reward: ${milestoneCoins(f)} coins and +${MILESTONES.value * 100}% egg value for good`;
+    const tag = el('div', 'tag', '');
+    row.appendChild(tag);
+    root.appendChild(row);
+    return () => { const got = hasMilestone(f); row.classList.toggle('done', got); tag.innerHTML = got ? `${ico('check')} Done` : ''; };
+  });
+  const update = () => {
+    head.textContent = `${Object.keys(G.s.ach).length} of ${ACHIEVEMENTS.length} achievements earned. Rewards unlock by themselves.`; rows.forEach((f) => f());
+    mnote.textContent = `${milesCount()} of ${MILESTONE_FARMS.length} milestone farms reached: +${+(milesCount() * MILESTONES.value * 100).toFixed(0)}% egg value on your own farm. Each one pays once, so a New Generation does not pay them again.`;
+    mrows.forEach((f) => f());
+  };
   return { el: root, update };
 }
 // Me tab: sub-pages for the rooster, clothes, farm themes and the farmhouse, like Spudillion's
@@ -22196,6 +22862,8 @@ const { sfx, unlockAudio } = M_audio;
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+// the small tag on every other member (P4-1): they are practice farmers run by the game, not real players
+const practiceTag = () => el('span', 'ptag', 'Practice');
 const name = (txt) => { const s = el('span', 'who', ''); s.textContent = txt; s.setAttribute('data-noi18n', ''); return s; };
 let open = false, built = '', touching = false, sig = '';
 
@@ -22393,7 +23061,7 @@ function memberView(p, now) {
     row.lastChild.className = 'pv';
     const info = el('div', 'info');
     const nb = el('b', '');
-    nb.append(name(memberName(m)));
+    nb.append(name(memberName(m)), ' ', practiceTag());
     info.append(nb, el('small', '', `Farm ${m.level} · ${ico('egg')} ${fmt(counted(memberEggs(m, now)))} this week`));
     const pn = memberPetName(m);
     if (pn) { const ps = el('small', 'petname', `${ico('paw')} `); ps.append(m.pet && m.pet.name && !isReported(m) ? name(pn) : el('span', '', pn)); info.append(ps); }   // a typed pet name stays as it is; a pet's kind is translated
@@ -22516,7 +23184,7 @@ function startVisit(m) {
   bar.innerHTML = '';
   const t = el('span', '', 'Visiting ');
   t.append(name(memberName(m)));
-  t.append(` · Farm ${m.level}`);
+  t.append(` · Farm ${m.level} `, practiceTag());
   const back = el('button', '', 'Back');
   back.onclick = endVisit;
   bar.append(t, back);
@@ -23537,7 +24205,7 @@ const { gameNames } = M_names;
 
 const { G, on, load, save, tick, tapHouse, tapCoop, nextOpenCoop, coopFull, ownedCount, keepPets, isMythical, ensureDaily, today, applyOffline, canBuyAnything, nextFarmCost, allFarmsOwned, creditVisitor, calReady, adsLeftToday, OFFLINE_CAP_SEC, } = M_state;
 
-const { BREED_IDS, breedInfo, HOUSE_UPG } = M_data;
+const { BREED_IDS, breedInfo, HOUSE_UPG, MILESTONES, milestoneCoins } = M_data;
 
 const { renderBg, drawRooster, drawHen, drawEgg, drawCoin, drawCoop, drawHouse, drawSheep, drawPetAt, ico } = M_sprites;
 
@@ -23776,14 +24444,17 @@ on((type, d) => {
     flocks.forEach((f) => { f.length = 0; });
     sfx.unlock(); save();
     // confetti and a banner first, then the details
-    celebrate('big', 'New farm!');
+    const mile = d.mile && d.mile.first ? d.mile : null;   // a milestone farm reached for the first time: a bigger celebration and a trophy
+    celebrate('big', mile ? `Milestone farm ${mile.farm}!` : 'New farm!');
     setTimeout(() => modal(`<h3>Welcome to ${farmName(d.farms)}!</h3><p>${d.coops > 1 ? `You bought farm #${d.farms + 1}. You start over with ${d.coops} coops already built.` : `You bought farm #${d.farms + 1}. You start over with one coop.`}</p>` +
       (d.auto && d.auto.length ? `<p>${d.auto.length > 1 ? `Your ${itemName('autohatch')} and ${itemName('autocollect')} came with you.` : `Your ${itemName(d.auto[0])} came with you.`}</p>` : '') +
       `<p>Every egg pays <b>x${G.st.farmMult.toFixed(2)}</b> now, and you earned <b>+${d.coins} coins</b>.</p>` +
+      (mile ? `<p>${ico('ranks')} <b>Milestone farm ${mile.farm}!</b> You earned <b>+${mile.coins} coins</b> and <b>+${MILESTONES.value * 100}% egg value</b> for good.</p>` : '') +
       (d.reward ? `<p>New look unlocked: <b>${itemOf(d.reward.slot, d.reward.id).name}</b>. Find it in the Me tab.</p>` : '') +
       (d.feathers ? `<p>You also found ${ico('feather')} <b>${d.feathers}</b> Golden Feather${d.feathers === 1 ? '' : 's'}.</p>` : ''), 'Cluck yeah!',
       // a happy moment: reaching farm 3 or farm 10 may bring up Google Play's rating box (at most every 120 days)
       () => { if (d.farms === 2 || d.farms === 9) askForReview(); }), 1300);
+    if (mile) trophy(`Milestone farm ${mile.farm}`, `+${mile.coins} coins · +${MILESTONES.value * 100}% egg value`, () => openTab('me', { view: 'ach' }));
   } else if (type === 'newgen') {
     walkers.length = 0;
     flocks.forEach((f) => { f.length = 0; });
@@ -23800,6 +24471,8 @@ on((type, d) => {
     if (r.slot === 'pet') petTold.add(r.id);   // the trophy says it, so the "New pet" message below is not shown as well
     const what = [r.coins ? `+${r.coins} coins` : '', r.slot === 'pet' ? `New pet: ${itemOf(r.slot, r.id).name}! Tap the paw button to meet it.` : r.slot ? `New look: ${itemOf(r.slot, r.id).name}` : '', r.tech ? `Coop tech: ${techName(techOf(r.tech), techLvlOf(d.a))}` : ''].filter(Boolean).join(' · ');
     trophy(d.a.name, what, () => openTab('me', { view: r.tech ? 'coops' : 'ach' }));
+  } else if (type === 'orderready') {
+    toast('A Bakery order is ready! Claim it in the Daily tab.', 'star');   // (held while a panel is open, and never shown twice)
   } else if (type === 'daily') {
     if (!tutorialActive() && G.s.hatched > 0) toast('New daily challenges are ready!'); // not on a brand-new farm
   }
@@ -24190,6 +24863,12 @@ function startGame() {
   if (G.restoredFrom) modal(`<h3>Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
   if (G.saveLost) modal(`<h3>New farm started</h3><p>${isIOS() ? 'Your save could not be read and there was no backup to go back to, so a new farm has started.' : 'Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.'}</p>`, 'OK');
   whatsNew();
+  // milestone farms the save had already passed when they were added: earned on load, told once
+  if (G.milesLate && G.milesLate.length) {
+    const n = G.milesLate.length, coins = G.milesLate.reduce((a, f) => a + milestoneCoins(f), 0);
+    G.milesLate = []; save();
+    modal(`<h3>${ico('ranks')} Milestone farms</h3><p>${n === 1 ? 'You had already reached a milestone farm.' : `You had already reached ${n} milestone farms.`} You earned <b>+${coins} coins</b> and <b>+${+(n * MILESTONES.value * 100).toFixed(0)}% egg value</b> for good. The trophies are in Me > Achievements.</p>`, 'Great!');
+  }
   // daily gift: offer it once a day, but not during the guided start
   if (calReady() && !tutorialActive() && G.s.giftOffered !== today()) {
     G.s.giftOffered = today(); save();

@@ -610,6 +610,54 @@ export const DAILY_TEMPLATES = [
   { id: 'crow',    text: (n) => `Tap the farmhouse ${n} times`,      target: () => 30 },
 ];
 
+// ---- Bakery orders (P3-1 of the retention roadmap, Jan 2027): optional deliveries in Daily > Bakery ----
+// Up to `max` orders wait at once. A new one arrives every `everyHours` while there is a free place (the clock does not bank while all
+// places are taken). An order that is not finished `expireHours` after it arrived goes away; a finished one waits until it is claimed.
+// Every order counts the eggs collected on the player's own farm from the moment it arrives (not on the Collective farm, not while the
+// game is closed). Ignoring orders costs nothing, and they never ask for ads or purchases. Treats are a pass reward only, so none here.
+// goal: what this player collects in `minutes` minutes of play (state.js orderBase) x size, so an order takes about 10 to 30 minutes of
+// normal play, whoever plays (test/playtest.mjs measures it). It is fixed when the order arrives.
+export const ORDERS = {
+  max: 3,
+  everyHours: 2,
+  expireHours: 24,
+  minutes: 10,            // minutes of the farm's laying a size 1 order asks for
+  paceWeight: 0.1,        // how fast the player's pace (eggs collected a minute of play) follows what they really collect: a tenth a minute
+  minGoal: 30,            // at least this many eggs
+  // the customers in turn: who, size (x the unit goal: 10 to 30 minutes of normal play), and the reward: cash = minutes of earnings,
+  // coins = skill coins (2 to 5, at most coinsPerDay a day from orders; over that the order pays capCashMins minutes of earnings), boost = minutes of x2 egg cash.
+  // The rewards are small on purpose: with 10 and 20 minutes and a 1 hour boost the bots (which claim every order at once) finished a hardcore first run 13% faster.
+  list: [
+    { who: 'bakery', size: 1,   cash: 5 },
+    { who: 'cafe',   size: 1.2, coins: 2 },
+    { who: 'fair',   size: 2,   boost: 15 },
+    { who: 'bakery', size: 1.6, coins: 3 },
+    { who: 'cafe',   size: 2,   cash: 10 },
+    { who: 'fair',   size: 3,   coins: 5 },
+  ],
+  coinsPerDay: 10,
+  capCashMins: 10,
+  showPts: 5, showPerDay: 3,   // Rosettes for a claimed order, and how many claims a day give them (so at most 15 a day)
+};
+// Eggs an order asks for, where `base` is what a size 1 order asks for (2 significant digits, so the number reads easily)
+export const orderGoal = (tpl, base) => {
+  const raw = Math.max(ORDERS.minGoal, base * tpl.size), mag = Math.pow(10, Math.max(0, Math.floor(Math.log10(raw)) - 1));
+  return Math.round(raw / mag) * mag;
+};
+export const ORDER_WHO = {
+  bakery: { name: 'Village Bakery', line: "Eggs for today's muffins." },
+  cafe:   { name: 'Corner Café',    line: 'Eggs for the breakfast rush.' },
+  fair:   { name: 'County Fair',    line: 'Eggs for the big cake contest.' },
+};
+
+// ---- Milestone farms (P3-3, Jan 2027): farms 10, 20 ... 100 ----
+// The first time a milestone farm is reached (once per save, so a New Generation does not pay them again): a bigger celebration, a
+// trophy in Me > Achievements, coins that grow a little with the farm (farm 10: 15 coins ... farm 100: 60, 375 in all, about 2% of what the
+// farms pay) and +1% egg value for good (up to +10%). The trophies and the bonus stay through New Generations; Reset all progress clears them.
+export const MILESTONES = { every: 10, coinsBase: 10, coinsPerFarm: 0.5, value: 0.01 };
+export const MILESTONE_FARMS = Array.from({ length: MAX_FARMS / MILESTONES.every }, (_, i) => (i + 1) * MILESTONES.every);
+export const milestoneCoins = (farmNo) => Math.round(MILESTONES.coinsBase + MILESTONES.coinsPerFarm * farmNo);
+
 // ---- Farm backgrounds: decor placement is seeded so each theme looks the same every run ----
 export const themeDef = (id) => THEMES.find((t) => t.id === id) || SHOW_ITEMS.theme.find((t) => t.id === id) || GEN_ITEMS.theme.find((t) => t.id === id) || THEMES[0];
 

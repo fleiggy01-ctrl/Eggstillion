@@ -590,3 +590,11 @@ body.minigame #alert, body.minigame #boostchip { visibility: hidden; }
   #farmbar.gen .bar { min-width: 0; flex: 1 1 0; }
   :is(#cobtn, #petbtn, #showbtn) { width: 30px; }
 }
+
+/* Bakery orders, milestone farms and the practice labels (Jan 2027) */
+.seg button.dot::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: #ff5a4a; vertical-align: middle; }
+.row.order .left { display: block; margin-top: 3px; }
+.row.order.ready { outline: 2px solid var(--good); outline-offset: -2px; }
+.row.mile:not(.done) { opacity: .6; }
+.note.practice { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.25); border-radius: 6px; padding: 5px 8px; }
+.ptag { display: inline-block; font-size: 10px; line-height: 1; padding: 2px 5px; margin-left: 2px; border-radius: 4px; border: 1px solid var(--line); color: var(--dim); background: rgba(0,0,0,.25); vertical-align: middle; font-weight: 400; letter-spacing: 0; }

@@ -149,7 +149,7 @@ assert.ok(S.buyFarm());
 assert.equal(G.s.coins - c1, S.farmCoinsAt(0) > 0 ? 5 : 0, 'the first run pays every coin');
 assert.ok(lastEvent('newfarm')[1].reward, 'the first run unlocks a look');
 fresh();
-G.s.gen = 2; G.s.farms = 0; S.recalc();
+G.s.gen = 2; G.s.farms = 0; G.s.miles = D.MILESTONE_FARMS.slice(); S.recalc();   // (generation 2 has walked past every milestone farm: they pay once per save)
 S.grantFarmRewards();
 for (const r of D.FARM_REWARDS) G.s.owned[`${r.slot}:${r.id}`] = 1;   // the looks are owned from the first run
 G.s.coins = 0; G.s.feathers = 0;

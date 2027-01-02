@@ -68,10 +68,29 @@ export function mergePurchases(keep, other) {
   out.show = mergeShow(keep.show, other && other.show);   // the higher Rosettes of the same season, and every claim
   out.pets = mergePets(keep.pets, other && other.pets);   // the higher rarity and skill levels of each pet
   out.treats = mergeTreats(keep, other, out.pets);
+  out.orders = mergeOrders(keep.orders, other && other.orders);   // the newer Bakery orders
+  out.orderDay = mergeOrderDay(keep.orderDay, other && other.orderDay);
+  out.miles = [...new Set([...(Array.isArray(keep.miles) ? keep.miles : []), ...(Array.isArray(other && other.miles) ? other.miles : [])])].sort((x, y) => x - y);   // milestone farms reached on either phone
   const ads = (s) => (s && s.ads && typeof s.ads.day === 'string' ? s.ads : { day: '', count: 0 });
   const a = ads(keep), b = ads(other);
   out.ads = a.day === b.day ? { day: a.day, count: Math.max(+a.count || 0, +b.count || 0) } : (a.day > b.day ? a : b);
   return out;
+}
+
+// Bakery orders from two saves: the object changed last wins (its `upd` time); orders are a small, short-lived thing, so nothing is combined
+export function mergeOrders(a, b) {
+  const ok = (x) => x && typeof x === 'object' && Array.isArray(x.list);
+  if (!ok(a)) return ok(b) ? b : a;
+  if (!ok(b)) return a;
+  return (+b.upd || 0) > (+a.upd || 0) ? b : a;
+}
+// What orders gave today (skill coins, Rosette claims): the same day keeps the higher numbers, so one phone cannot undo the other's limit
+export function mergeOrderDay(a, b) {
+  const ok = (x) => x && typeof x === 'object' && typeof x.day === 'string';
+  if (!ok(a)) return ok(b) ? b : a;
+  if (!ok(b) || b.day < a.day) return a;
+  if (b.day > a.day) return b;
+  return { day: a.day, coins: Math.max(+a.coins || 0, +b.coins || 0), pts: Math.max(+a.pts || 0, +b.pts || 0) };
 }
 
 // Pets from two saves: each pet keeps the record with the higher level (its XP, name and points), the higher rarity,

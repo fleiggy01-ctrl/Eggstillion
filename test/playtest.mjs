@@ -3,6 +3,7 @@
 // aligned: the run starts on Monday 4 Jan 2027 00:00 AEST (the first day of County Show season 1), so the season tiers line up with 28-day seasons.
 // Env NOGEN=1: the bots stop at farm 100 (the game before New Generations); otherwise they start a New Generation
 // as soon as it is available and spend their Golden Feathers in the Generation tree, and the report adds a table per generation.
+// Env NOORDERS=1: the bots leave the Bakery orders alone (they are optional; by default every bot claims a finished order at once).
 // Env NOSHOW=1: the bots do not open the daily gift, play the pet games or claim County Show rewards (the game as the old playtest saw it).
 // Prints, per profile: when key moments happen, progress by day, and "stalls" (time in a session with
 // nothing affordable to buy, which is where players get bored).
@@ -23,12 +24,17 @@ const ALLBREEDS = Number(process.env.ALLBREEDS || 0);
 if (ALLBREEDS > 1) for (const st of D.BREEDS.sets) { st.per *= ALLBREEDS; st.bonus *= ALLBREEDS; }
 // (experiments) GENMULT=x: the egg cash multiplier per generation (data.js GEN.mult)
 if (process.env.GENMULT) D.GEN.mult = Number(process.env.GENMULT);
+if (process.env.ORDERSHARE) D.ORDERS.paceWeight = Number(process.env.ORDERSHARE);
+if (process.env.ORDERSCALE) for (const t of D.ORDERS.list) { if (t.cash) t.cash *= Number(process.env.ORDERSCALE); if (t.boost) t.boost *= Number(process.env.ORDERSCALE); }   // (experiments) scales the cash and boost rewards of orders
+if (process.env.ORDERPTS) D.ORDERS.showPts = Number(process.env.ORDERPTS);
+if (process.env.ORDERCOINS) D.ORDERS.coinsPerDay = Number(process.env.ORDERCOINS);
 if (process.env.GENCOIN) D.GEN.coinShare = Number(process.env.GENCOIN);
 const NOPERKS = !!process.env.NOPERKS;
 const only = process.argv[3] && process.argv[3] !== 'all' ? process.argv[3] : '';
 const ALIGNED = process.argv[4] === 'aligned';
 const SHOWBOT = !process.env.NOSHOW;
 const GENBOT = !process.env.NOGEN;
+const ORDERBOT = !process.env.NOORDERS && !!S.claimOrder;   // (the old game has no orders)
 const DAYMS = 86400e3, ALIGN0 = Date.UTC(2027, 0, 3, 14, 0, 0);   // Monday 4 Jan 2027 00:00 AEST
 const dayStartMs = (day) => (ALIGNED ? ALIGN0 + day * DAYMS : new RealDate(2027, 0, 10 + day, 0, 0, 0).getTime());
 
@@ -124,6 +130,7 @@ function play(name, p) {
   simNow = dayStartMs(0);
   G.s = S.newState(); G.hatchCd = 0; G.collectT = 0; G.alerted = -1; S.recalc();
   G.s.lastSeen = simNow;
+  G.s.tut = 99;   // (the bots skip the guided start; Bakery orders come once it is done)
   if (p.pro) S.grantPro();
   let boostsUsed = 0;
   spentFeathers = 0;
@@ -134,6 +141,7 @@ function play(name, p) {
   const dt = 0.1;
   let firstBreedFarm = 0;
   const tiers = [], breedDay = {}, ch0 = { v: 0 }, rebuilds = [];
+  const ordSeen = new Map(), ordMins = [], ordDay = Array(DAYS).fill(0), ordCoins = { n: 0 }, miles = [];
   let minisToday = 0;
   for (let day = 0; day < DAYS; day++) {
     minisToday = 0;
@@ -197,6 +205,10 @@ function play(name, p) {
         // the game's "Saving up?" hint: 3 minutes with nothing to buy, once per farm
         idleT += dt;
         if (idleT >= 1) { idleT = 0; idle = S.canBuyAnything() ? 0 : idle + 1; if (idle >= 180 && hintFarm !== G.s.farms) { hintFarm = G.s.farms; hints++; } }
+        if (ORDERBOT && G.s.orders) {
+          for (const x of G.s.orders.list) if (!ordSeen.has(x.id)) ordSeen.set(x.id, played);
+          for (const x of [...G.s.orders.list]) if (S.orderDone(x)) { const tpl = D.ORDERS.list[x.k], r = S.claimOrder(x.id); if (r) { ordDay[day]++; ordMins.push({ size: tpl.size, min: (played - ordSeen.get(x.id)) / 60 }); ordCoins.n += r.coins; } }
+        }
         if (p.dailies) G.s.daily.tasks.forEach((_, i) => { const r = S.claimDaily(i); if (r) coinsDaily += r; });
         played += dt;
         G.s.playTime = played;   // (the game counts it in main.js)
@@ -207,6 +219,7 @@ function play(name, p) {
         if (G.st.autoCollect) mark('Egg Collector', played);
         if (Object.keys(G.s.skills).length) mark('first skill', played);
         for (const f of [1, 2, 3, 5, 10, 20, 30, 50, 99]) if (G.s.farms >= f && G.s.gen === 1) mark(`farm ${f + 1}`, played);
+        if (G.s.miles && G.s.miles.length > miles.length) miles.push([G.s.miles[G.s.miles.length - 1], day + 1]);
       }
       if (process.env.STALLDBG) console.log(`day ${day + 1} ${hour}:00 ${mins}min farm ${G.s.farms + 1} buy-gap ${((mins * 60 - lastBuyT) / 60).toFixed(0)}min cash ${fmt(G.s.cash)} nextFarm ${fmt(S.nextFarmCost())} rate ${fmt(G.st.cashRate)}/s`);
       G.s.lastSeen = simNow;
@@ -238,6 +251,12 @@ function play(name, p) {
   console.log(`  coop taps: ${fmt(taps)}; golden egg chance at the end ${(G.st.goldenChance * 100).toFixed(1)}%`);
   console.log(`  coins: ${coinsGold} from golden eggs, ${coinsDaily} from dailies. Time with the chosen coop full: ${(fullTime / 60).toFixed(1)} min.`);
   console.log(`  "Saving up?" hints shown: ${hints}`);
+  if (ORDERBOT && G.s.orders) {
+    const tot = ordDay.reduce((a, b) => a + b, 0), md = (a) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] : 0), q = (a, f) => (a.length ? [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * f))] : 0);
+    const m1 = ordMins.filter((o) => o.size === 1).map((o) => o.min), all = ordMins.map((o) => o.min);
+    console.log(`  Bakery orders: ${tot} claimed in ${DAYS} days = ${(tot / DAYS).toFixed(2)} a day (by day: ${ordDay.slice(0, 14).join(' ')}${DAYS > 14 ? ' ...' : ''}); play minutes from arrival to done: median ${md(all).toFixed(1)}, 10%-90% ${q(all, 0.1).toFixed(1)}-${q(all, 0.9).toFixed(1)}; size 1 orders median ${md(m1).toFixed(1)} (${m1.length}); order coins ${ordCoins.n}; gone unseen ${G.s.orders.gone}; expired-unfinished waiting ${G.s.orders.list.length}`);
+  }
+  if (miles.length) console.log(`  Milestone farms (farm: day reached): ${miles.map(([f, d]) => `${f}: ${d}`).join(', ')}; egg value +${((G.st.mile || 0) * 100).toFixed(0)}%`);
   { const from = D.REBUILD ? D.REBUILD.fromFarm : 15, late = rebuilds.filter((r) => r.farm >= from).map((r) => r.taps), early = rebuilds.filter((r) => r.farm < from).map((r) => r.taps);
     const md = (a) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] : '-');
     console.log(`  rebuild taps after buying a farm (coops 2 taps each, automation 1 + House tab): farms 2-14: ${early.length} farms, median ${md(early)}, max ${early.length ? Math.max(...early) : '-'}; from farm ${from}: ${late.length} farms, median ${md(late)}, max ${late.length ? Math.max(...late) : '-'}`); }
