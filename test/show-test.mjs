@@ -279,7 +279,7 @@ assert.ok(D.isShowKey('hat:sunny_hat')); assert.ok(!D.isShowKey('hat:straw'));
   let got = 0; const un = S.tick; const offHandlers = [];
   G.listeners.push((type) => { if (type === 'breed') got++; });
   G.s.breedMeter = 1; G.hatchCd = 0; S.tapHouse();
-  assert.equal(got, 0, 'no breeds before farm 12 (10 farms bought)');
+  assert.equal(got, 0, 'no breeds before farm 10 (8 farms bought)');
   G.s.farms = 28; G.s.breedMeter = 1; G.hatchCd = 0; G.s.coops[0].chickens = 0; S.recalc(); S.tapHouse();
   assert.equal(got, 1, 'the starter set can be found before farm 30'); assert.ok(D.breedsOfSet(D.BREEDS.starterSet).includes(S.breedsOwned()[0]), 'and only from the starter set (test/roadmap-test.mjs has the rest)');
   got = 0; G.s.breeds = {};

@@ -425,7 +425,7 @@ export function buyFarm() {
   recalc();
   const rewards = grantFarmRewards();
   // later generations: the look is already owned, so every few farms pay a Golden Feather instead
-  if (s.farms === BREEDS.starterFarms && !breedsOwned().length) s.breedMeter = Math.max(s.breedMeter || 0, 1);   // farm 12: the next hatch brings the first starter breed
+  if (s.farms === BREEDS.starterFarms && !breedsOwned().length) s.breedMeter = Math.max(s.breedMeter || 0, 1);   // farm 10: the next hatch brings the first starter breed
   const feathers = s.gen > 1 && s.farms % GEN.repeatEvery === 0 ? GEN.repeatFeathers : 0;
   s.feathers += feathers;
   emit('newfarm', { farms: s.farms, coins: gain, feathers, reward: rewards[rewards.length - 1] || null, coops: ownedCount(), auto: ['autohatch', 'autocollect'].filter((k) => s.hu[k] > 0) });
@@ -1075,10 +1075,10 @@ export function takeShowSummary() { const p = G.s.show.pending; G.s.show.pending
 
 // ---------- Heritage Breeds ----------
 export const breedsOn = () => !onCoFarm() && G.s.farms >= BREEDS.startFarms;
-// the starter set: its 4 breeds, found from farm 12 until the player has them all (or from farm 30 with the rest)
+// the starter set: its 4 breeds, found from farm 10 until the player has them all (or from farm 30 with the rest)
 export const STARTER_IDS = () => BREED_SET_IDS[BREEDS.starterSet];
 export const starterOn = () => !onCoFarm() && G.s.farms >= BREEDS.starterFarms && G.s.farms < BREEDS.startFarms && STARTER_IDS().some((id) => !breedOwned(id));
-// finds an hour of play right now: the full rate from farm 30, the starter rate from farm 12 while starter breeds are missing, else none
+// finds an hour of play right now: the full rate from farm 30, the starter rate from farm 10 while starter breeds are missing, else none
 const breedShare = () => (breedsOn() ? BREEDS.perHour : starterOn() ? BREEDS.starterPerHour : 0);
 export const breedOwned = (id) => ((G.s.breeds || {})[id] || 0) > 0;
 export const breedsOwned = () => BREED_IDS.filter(breedOwned);

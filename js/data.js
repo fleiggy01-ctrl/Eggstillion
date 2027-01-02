@@ -1030,15 +1030,15 @@ export function showReward(track, tier, season) {
   return r;
 }
 
-// ---- Heritage Breeds (the starter set from farm 12, the rest from farm 30) ----
+// ---- Heritage Breeds (the starter set from farm 10, the rest from farm 30) ----
 // Rare hens now and then hatch. 24 breeds in 6 sets of 4, each a recolour or pattern of the hen drawing (look: see drawBreed in
 // sprites.js). Each breed gives a small lasting bonus of its set's kind; a whole set gives a bigger one. Kept through new farms
 // and Replant-style restarts; Reset all progress clears them. A breed found again is turned into skill coins.
 export const BREEDS = {
   startFarms: 29,         // farm 30 = 29 farms bought
   // The starter set (Jan 2027): the first set of 4 can be found earlier, so a casual player has a collecting goal long before farm 30. Only its 4 breeds
-  // can turn up before farm 30, at starterPerHour finds an hour of play (and the first one on the first hatch at farm 12). The other 20 start at farm 30.
-  starterFarms: 11,       // farm 12 = 11 farms bought
+  // can turn up before farm 30, at starterPerHour finds an hour of play (and the first one on the first hatch at farm 10). The other 20 start at farm 30.
+  starterFarms: 9,        // farm 10 = 9 farms bought
   starterSet: 0,          // index of the starter set in `sets` (Fluffballs)
   starterPerHour: 1.5,
   chance: 0.00001,        // per chicken hatched: a small share (the farms hatch about the same number of chickens whoever plays)

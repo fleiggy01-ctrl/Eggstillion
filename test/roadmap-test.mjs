@@ -203,18 +203,18 @@ const H = 3600e3, T0 = now;
 // ---------- P2-2: the starter breeds ----------
 {
   const B = D.BREEDS, starter = D.breedsOfSet(B.starterSet);
-  assert.equal(B.starterFarms, 11); assert.equal(starter.length, 4);
+  assert.equal(B.starterFarms, 9); assert.equal(starter.length, 4);
   assert.ok(B.starterFarms < B.startFarms);
   const rr = Math.random;
   const grow = (farms, secs) => { fresh(); Object.assign(G.s, { farms }); S.recalc(); const m0 = G.s.breedMeter; for (let t = 0; t < secs; t++) S.tick(1); return G.s.breedMeter - m0; };
-  assert.equal(grow(B.starterFarms - 1, 600), 0, 'no hourly share before farm 12');
-  const a = grow(B.starterFarms, 3600); assert.ok(Math.abs(a - B.starterPerHour) < 0.01, `farm 12 to 29: ${B.starterPerHour} finds an hour (got ${a})`);
+  assert.equal(grow(B.starterFarms - 1, 600), 0, 'no hourly share before farm 10');
+  const a = grow(B.starterFarms, 3600); assert.ok(Math.abs(a - B.starterPerHour) < 0.01, `farm 10 to 29: ${B.starterPerHour} finds an hour (got ${a})`);
   const b = grow(B.startFarms, 3600); assert.ok(Math.abs(b - B.perHour) < 0.01, 'from farm 30: the normal rate');
   // the day cap applies to both
   const c = grow(B.starterFarms, 3 * 3600); assert.ok(Math.abs(c - B.starterPerHour * B.dayCapHours) < 0.01, 'at most dayCapHours of play a day count');
-  // reaching farm 12 brings the first one with the next hatch
+  // reaching farm 10 brings the first one with the next hatch
   fresh(); Object.assign(G.s, { farms: B.starterFarms - 1, cash: 1e15 }); S.recalc(); S.buyFarm();
-  assert.ok(G.s.breedMeter >= 1, 'the first starter breed is ready at farm 12');
+  assert.ok(G.s.breedMeter >= 1, 'the first starter breed is ready at farm 10');
   const seen = []; S.on((t, d) => { if (t === 'breed') seen.push(d.id); });
   G.hatchCd = 0; S.tapHouse(); assert.equal(seen.length, 1); assert.ok(starter.includes(seen[0]), 'a starter breed'); assert.equal(S.breedsOwned().length, 1);
   // before farm 30 only the starter set, each once, never a duplicate; then nothing more to find
