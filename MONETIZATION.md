@@ -125,7 +125,7 @@ Regenerate this table with `node tools/products.mjs`.
   (`creditShowPass` in `js/state.js`). The season is the one the order was made in (RevenueCat's `purchaseDate`), so a restore
   on a new phone puts each pass back on its own season. Buying mid-season opens every paid tier already reached. When a season
   ends, everything reached and not yet claimed (free and paid) is given automatically at the next start, with one summary
-  popup. Rosettes never come from ads, and the free row is complete without the pass. Reset all progress and new farms keep
+  popup. Rosettes never come from ads, and the free row is complete without the pass: since 3 Jan it has three season looks (a Comb at tier 5, Feathers at 15, a Scarf at 30), so even a casual player gets a look in week 1; the pass keeps its three (Hat 10, Farm 20, Outfit 30) and its Treats. Reset all progress and new farms keep
   the Show progress, the pass and the season looks; the cloud merge keeps the higher Rosettes of the same season and every
   claim and pass from both saves (`mergeShow` in `js/cloud.js`). In Play Console create it as a **consumable** in-app product
   (`node tools/play-products.mjs --only show_pass --apply`). The description changed with the Treats: re-run it so Play Console shows
