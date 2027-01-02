@@ -5,7 +5,7 @@ Play shows up to 500 characters per language for each release. When uploading a 
 **Release notes**. Play splits it by the language tags. Tags that don't match a listing language are ignored.
 
 For every update: add a new section at the top with the version and build, keep each language under
-500 characters, bump `BUILD` in `js/data.js` and `versionCode` in `android/app/build.gradle`, and add a matching
+500 characters, bump `BUILD` in `js/data.js` (only when adding a What's new entry) and `versionCode` in `android/version.properties` (every upload), and add a matching
 entry to the in-game "What's new" list (`WHATS_NEW` in `js/data.js`).
 
 Each language's notes come from its listing in `store/listings/<code>.md`.

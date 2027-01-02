@@ -1,0 +1,114 @@
+{
+ "env": {
+  "browser": "151.0.7922.10",
+  "note": "headless Chromium, software rendering, no device"
+ },
+ "coldStartNewPlayerMs": {
+  "medianTitleInteractive": 134,
+  "medianIntroUp": 193
+ },
+ "coldStartReturningPlayerMs": {
+  "runs": 7,
+  "medianLoad": 116,
+  "medianTitleInteractive": 138,
+  "medianInGame": 575,
+  "worstInGame": 591
+ },
+ "frameNormal": {
+  "frames": 1202,
+  "meanMs": 16.65,
+  "p50": 16.7,
+  "p95": 16.7,
+  "p99": 16.8,
+  "max": 16.8,
+  "over33ms": 0
+ },
+ "petGameStarted": true,
+ "framePetGame": {
+  "frames": 901,
+  "meanMs": 16.65,
+  "p50": 16.7,
+  "p95": 16.7,
+  "p99": 16.8,
+  "max": 16.8,
+  "over33ms": 0
+ },
+ "heapKB10min": [
+  {
+   "min": 0,
+   "kb": 7103
+  },
+  {
+   "min": 1,
+   "kb": 8629
+  },
+  {
+   "min": 2,
+   "kb": 7842
+  },
+  {
+   "min": 3,
+   "kb": 7655
+  },
+  {
+   "min": 4,
+   "kb": 7960
+  },
+  {
+   "min": 5,
+   "kb": 7255
+  },
+  {
+   "min": 6,
+   "kb": 7765
+  },
+  {
+   "min": 7,
+   "kb": 7767
+  },
+  {
+   "min": 8,
+   "kb": 8343
+  },
+  {
+   "min": 9,
+   "kb": 8306
+  },
+  {
+   "min": 10,
+   "kb": 7269
+  },
+  {
+   "min": "10 (after GC)",
+   "kb": 7286
+  }
+ ],
+ "frameAfter10min": {
+  "frames": 481,
+  "meanMs": 16.65,
+  "p50": 16.7,
+  "p95": 16.8,
+  "p99": 16.8,
+  "max": 16.8,
+  "over33ms": 0
+ },
+ "pageErrors": [],
+ "pageErrorCount": 0,
+ "offline": {
+  "1d": {
+   "ms": 0.8,
+   "paidAwaySeconds": 28800,
+   "eggs": 0
+  },
+  "7d": {
+   "ms": 0.1,
+   "paidAwaySeconds": 28800,
+   "eggs": 0
+  },
+  "30d": {
+   "ms": 0.1,
+   "paidAwaySeconds": 28800,
+   "eggs": 0
+  }
+ }
+}

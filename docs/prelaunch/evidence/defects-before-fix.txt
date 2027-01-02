@@ -1,0 +1,3 @@
+## purchase-test and save-test against baseline code (js/ from af3860a)
+AssertionError [ERR_ASSERTION]: the offline message does not promise "not charged" and points to Restore
+AssertionError [ERR_ASSERTION]: when the main save does not fit because of autosave copies, the copies give way (the save itself matters more)

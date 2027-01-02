@@ -1,0 +1,46 @@
+{
+ "coldLaunchWithPendingPayout": {
+  "open": true,
+  "text": " What's new | Eggstillion now speaks 10 languages (Settings > Language). | Hold a Bu",
+  "cards": 1,
+  "welcomeCount": 0
+ },
+ "cashAfterLaunch": 5400.087,
+ "modalSequenceAtLaunch": [
+  " What's new | Eggstillion now speaks 10 ",
+  " Your daily gift is ready! |  | Open it ",
+  "Welcome back! |  | You were away 3h 0m. "
+ ],
+ "afterClose": {
+  "open": false,
+  "text": "",
+  "cards": 1,
+  "welcomeCount": 0
+ },
+ "afterFiveQuickResumes": {
+  "open": false,
+  "text": "",
+  "cards": 1,
+  "welcomeCount": 0
+ },
+ "afterResumeWith2hAway_3events": {
+  "open": true,
+  "text": "Welcome back! |  | You were away 2h 0m. |  | Your hens laid 3.60K eggs and the Egg Colle",
+  "cards": 1,
+  "welcomeCount": 1
+ },
+ "cashGrowth": {
+  "before": 5400.087,
+  "after": 9000.087
+ },
+ "resumeWhileSettingsOpen": {
+  "sheetOpen": false,
+  "modalOpen": true,
+  "modalCards": 1
+ },
+ "afterReload": {
+  "title": true,
+  "total": 59008
+ },
+ "pageErrors": []
+}

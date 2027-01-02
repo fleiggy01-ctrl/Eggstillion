@@ -10,7 +10,7 @@ export const GAME = {
   privacyUrl: 'https://bustedpluggerstudios.com/eggstillion/privacy.html',
   helpUrl: 'https://bustedpluggerstudios.com/eggstillion/help.html', // answers to common questions
 };
-// Build number: bump it with versionCode in android/app/build.gradle for every Play upload.
+// Build number: drives the "What's new" popup (seenBuild in the save). It is not the Android versionCode: that lives in android/version.properties and goes up for every Play upload.
 export const BUILD = 2;
 // "What's new" after an update (shown once, to players who already had a farm). [icon, text]
 // Build 1 is the big rebuild, so players of the old web version see what changed.
