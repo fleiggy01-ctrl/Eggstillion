@@ -39,6 +39,8 @@ const PROFILES = {
   casual:   { sessions: [[8, 3], [13, 4], [20, 5]], react: 2, tapsPerSec: 0.6, houseTaps: 0.5, moveDelay: 8, shop: 'random', shopEvery: 45, skills: true, dailies: true, minis: 0.5 },
   regular:  { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], react: 0.8, tapsPerSec: 1, houseTaps: 1, moveDelay: 3, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, minis: 3 },
   hardcore: { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], react: 0.2, tapsPerSec: 2, houseTaps: 3, moveDelay: 0.5, shop: 'smart', shopEvery: 5, skills: true, dailies: true, minis: 5 },
+  // the same three short sessions as casual, but a buyer who takes the cheapest upgrade (a casual player who follows the game's hints)
+  'casual-sensible': { sessions: [[8, 3], [13, 4], [20, 5]], react: 2, tapsPerSec: 0.6, houseTaps: 0.5, moveDelay: 8, shop: 'cheapest', shopEvery: 45, skills: true, dailies: true, minis: 0.5 },
   'hardcore-no-house-taps': { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], react: 0.2, tapsPerSec: 2, houseTaps: 0, moveDelay: 0.5, shop: 'smart', shopEvery: 5, skills: true, dailies: true, minis: 5 },
   'regular-pro': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], react: 0.8, tapsPerSec: 1, houseTaps: 1, moveDelay: 3, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, pro: true, minis: 3 },
   'regular-buys-boosts': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], react: 0.8, tapsPerSec: 1, houseTaps: 1, moveDelay: 3, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, boosts: true, minis: 3 },
@@ -116,7 +118,7 @@ function shopVisit(p, rnd) {
 }
 
 function play(name, p) {
-  let seed = 12345;
+  let seed = Number(process.env.SEED || 12345);   // SEED=n: another run of the random choices (docs/RETENTION-REVIEW.md section 9 uses seeds 1-8)
   const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
   Math.random = rnd;
   simNow = dayStartMs(0);
@@ -130,7 +132,8 @@ function play(name, p) {
   const daily = [];
   let genStall = 0, hints = 0, hintFarm = -1, idle = 0, idleT = 0, taps = 0, played = 0, maxStall = 0, stallAt = '', coinsDaily = 0, coinsGold = 0, offlineCash = 0, fullTime = 0;
   const dt = 0.1;
-  const tiers = [], breedDay = {}, ch0 = { v: 0 };
+  let firstBreedFarm = 0;
+  const tiers = [], breedDay = {}, ch0 = { v: 0 }, rebuilds = [];
   let minisToday = 0;
   for (let day = 0; day < DAYS; day++) {
     minisToday = 0;
@@ -173,7 +176,13 @@ function play(name, p) {
         if (shopT >= p.shopEvery) {
           shopT = 0;
           // a new farm once it is affordable and the bot has run out of good buys on this one
-          if (S.canBuyFarm() && G.s.farms < D.BUYABLE_FARMS && (t - lastBuyT >= 60 || shopOptions().every((o) => o.cost > G.s.cash))) { S.buyFarm(); lastBuyT = t; }
+          if (S.canBuyFarm() && G.s.farms < D.BUYABLE_FARMS && (t - lastBuyT >= 60 || shopOptions().every((o) => o.cost > G.s.cash))) {
+            // rebuild taps: what it takes to get back what the farm had (its coops and both automations): 2 taps a coop (button + Yes), and the House tab + 1 tap each for the automation
+            const pre = { coops: S.ownedCount(), ah: G.st.autoHatch, ac: G.st.autoCollect };
+            S.buyFarm(); lastBuyT = t;
+            const lostAuto = (pre.ah && !G.st.autoHatch ? 1 : 0) + (pre.ac && !G.st.autoCollect ? 1 : 0);
+            if (G.s.gen === 1) rebuilds.push({ farm: G.s.farms + 1, taps: 2 * Math.max(0, pre.coops - S.ownedCount()) + (lostAuto ? 1 + lostAuto : 0) });
+          }
           if (shopVisit(p, rnd) > 0) lastBuyT = t;
           // farm 100 is the end of the game: nothing left to save for, so it isn't a wait
           else if (G.s.farms < D.BUYABLE_FARMS && t - lastBuyT > maxStall) { maxStall = t - lastBuyT; stallAt = `day ${day + 1}, ${hour}:00 session, farm ${G.s.farms + 1}${G.s.gen > 1 ? ` (gen ${G.s.gen})` : ''}`; }
@@ -190,6 +199,8 @@ function play(name, p) {
         if (idleT >= 1) { idleT = 0; idle = S.canBuyAnything() ? 0 : idle + 1; if (idle >= 180 && hintFarm !== G.s.farms) { hintFarm = G.s.farms; hints++; } }
         if (p.dailies) G.s.daily.tasks.forEach((_, i) => { const r = S.claimDaily(i); if (r) coinsDaily += r; });
         played += dt;
+        G.s.playTime = played;   // (the game counts it in main.js)
+        if (S.owns('pet', 'kitten')) mark('first pet (kitten)', played);
         if (S.ownedCount() >= 2) mark('coop 2', played);
         if (S.ownedCount() >= 6) mark('all 6 coops', played);
         if (G.st.autoHatch) mark('Auto Hatchery', played);
@@ -201,7 +212,7 @@ function play(name, p) {
       G.s.lastSeen = simNow;
       if (SHOWBOT) S.showClaimAll();   // the player opens the County Show after a session
     }
-    { const n = S.breedsOwned().length; for (const k of [6, 12, 18, 24]) if (n >= k && !(k in breedDay)) breedDay[k] = day + 1; }
+    { const n = S.breedsOwned().length; for (const k of [1, 6, 12, 18, 24]) if (n >= k && !(k in breedDay)) { breedDay[k] = day + 1; if (k === 1) firstBreedFarm = G.s.farms + 1; } }
     tiers.push(G.s.show.season >= 1 ? [G.s.show.season, S.showTier(), G.s.show.points] : [0, 0, 0]);
     daily.push({ day: day + 1, gen: G.s.gen, farms: G.s.farms, total: G.s.total, coins: G.s.coins, skills: S.skillLevels(), played: played / 60, rate: G.st.cashRate });
   }
@@ -227,9 +238,13 @@ function play(name, p) {
   console.log(`  coop taps: ${fmt(taps)}; golden egg chance at the end ${(G.st.goldenChance * 100).toFixed(1)}%`);
   console.log(`  coins: ${coinsGold} from golden eggs, ${coinsDaily} from dailies. Time with the chosen coop full: ${(fullTime / 60).toFixed(1)} min.`);
   console.log(`  "Saving up?" hints shown: ${hints}`);
+  { const from = D.REBUILD ? D.REBUILD.fromFarm : 15, late = rebuilds.filter((r) => r.farm >= from).map((r) => r.taps), early = rebuilds.filter((r) => r.farm < from).map((r) => r.taps);
+    const md = (a) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] : '-');
+    console.log(`  rebuild taps after buying a farm (coops 2 taps each, automation 1 + House tab): farms 2-14: ${early.length} farms, median ${md(early)}, max ${early.length ? Math.max(...early) : '-'}; from farm ${from}: ${late.length} farms, median ${md(late)}, max ${late.length ? Math.max(...late) : '-'}`); }
+  { const j = G.s.journey; if (j) console.log(`  farming story (minutes played): ${JSON.stringify(Object.fromEntries(Object.entries(j.at).map(([k, v]) => [k, Math.round(v / 6) / 10])))}; returns ${j.returns}, offline claims ${j.offline}`); }
   console.log(`  longest wait with nothing to buy: ${(maxStall / 60).toFixed(1)} min (${stallAt}). Offline cash: ${fmt(offlineCash)}`);
   const nb = S.breedsOwned().length;
-  console.log(`  Heritage Breeds: ${nb}/24 at the end; ${Object.entries(breedDay).map(([k, d]) => `${k} by day ${d}`).join(', ') || 'none yet'}; hatched ${fmt(G.s.hatched)}; breed bonuses: ${Object.entries(G.st.breed).filter(([, v]) => v).map(([k, v]) => `${k} +${(v * 100).toFixed(1)}%`).join(', ') || 'none'}`);
+  console.log(`  Heritage Breeds: ${nb}/24 at the end; ${Object.entries(breedDay).map(([k, d]) => `${k} by day ${d}${k === '1' ? ` (farm ${firstBreedFarm})` : ''}`).join(', ') || 'none yet'}; hatched ${fmt(G.s.hatched)}; breed bonuses: ${Object.entries(G.st.breed).filter(([, v]) => v).map(([k, v]) => `${k} +${(v * 100).toFixed(1)}%`).join(', ') || 'none'}`);
   // County Show: the tier (of 30) at the end of each day in the list, per season
   const fmtT = (d) => { const t = tiers[d - 1]; return t ? `d${d}: s${t[0]} tier ${t[1]} (${fmt(t[2])})` : ''; };
   console.log(`  County Show: ${[7, 14, 21, 28, DAYS].filter((d, i, a) => d <= DAYS && a.indexOf(d) === i).map(fmtT).join(' | ')}`);

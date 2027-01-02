@@ -57,7 +57,8 @@ for (let season = 1; season <= 13; season++) {
     free += f.coins || 0; paid += p.coins || 0;
     if (f.item) freeItems.push([t, f.item]); if (p.item) paidItems.push([t, p.item]);
   }
-  assert.equal(freeItems.length, 2); assert.deepEqual(freeItems.map((x) => x[0]), [15, 30], 'two free looks, at tiers 15 and 30');
+  assert.equal(freeItems.length, 3); assert.deepEqual(freeItems.map((x) => x[0]), [5, 15, 30], 'three free looks, at tiers 5, 15 and 30');
+  assert.equal(freeItems[0][1][0], 'comb', 'the tier 5 look is a comb');
   assert.equal(paidItems.length, 3, 'three exclusive looks on the pass');
   assert.ok(paid >= 2.5 * free && paid <= 4 * free, `pass coins are about 3x the free coins (${paid} vs ${free})`);
   for (const [, [slot, id]] of [...freeItems, ...paidItems]) assert.ok(D.itemOf(slot, id), `${slot}:${id} exists`);
@@ -162,7 +163,7 @@ assert.ok(D.isShowKey('hat:sunny_hat')); assert.ok(!D.isShowKey('hat:straw'));
   G.s.show.points = 30 * D.SHOW.perTier; G.s.show.claimedFree = []; G.s.show.claimedPaid = [];
   const b0 = G.s.boostInv.rush + G.s.boostInv.warp;
   const done = S.showClaimAll();
-  assert.equal(done.items.length, 5, 'two free and three pass looks');
+  assert.equal(done.items.length, 6, 'three free and three pass looks');
   for (const [slot, id] of done.items) assert.ok(G.s.owned[`${slot}:${id}`] && S.owns(slot, id), 'looks are owned');
   assert.ok(G.s.boostInv.rush + G.s.boostInv.warp > b0);
   assert.ok(done.cash > 0);
@@ -272,13 +273,16 @@ assert.ok(D.isShowKey('hat:sunny_hat')); assert.ok(!D.isShowKey('hat:straw'));
   assert.equal(new Set(D.BREED_IDS).size, 24);
   // finds: none before farm 30, none on the Collective farm
   const hatchMany = (n) => { let found = 0; G.s.coops[0].own = true; for (let k = 0; k < n; k++) { G.hatchCd = 0; G.s.coops[0].chickens = 0; S.recalc(); S.tapHouse(); } };
-  fresh(); Object.assign(G.s, { farms: 28 }); S.recalc();
+  fresh(); Object.assign(G.s, { farms: D.BREEDS.starterFarms - 1 }); S.recalc();
   const realRandom = Math.random, chance0 = D.BREEDS.chance; Math.random = () => 0.0000001;   // the luckiest roll
   D.BREEDS.chance = 0;   // (only the hourly share brings a find in this check)
   let got = 0; const un = S.tick; const offHandlers = [];
   G.listeners.push((type) => { if (type === 'breed') got++; });
   G.s.breedMeter = 1; G.hatchCd = 0; S.tapHouse();
-  assert.equal(got, 0, 'no breeds before farm 30 (29 farms bought)');
+  assert.equal(got, 0, 'no breeds before farm 12 (10 farms bought)');
+  G.s.farms = 28; G.s.breedMeter = 1; G.hatchCd = 0; G.s.coops[0].chickens = 0; S.recalc(); S.tapHouse();
+  assert.equal(got, 1, 'the starter set can be found before farm 30'); assert.ok(D.breedsOfSet(D.BREEDS.starterSet).includes(S.breedsOwned()[0]), 'and only from the starter set (test/roadmap-test.mjs has the rest)');
+  got = 0; G.s.breeds = {};
   G.s.farms = 29; G.hatchCd = 0; G.s.coops[0].chickens = 0; S.recalc();
   G.s.breedMeter = 1; const r = S.tapHouse();
   assert.equal(got, 1, 'from farm 30 a hatch can bring a rare hen'); assert.equal(S.breedsOwned().length, 1);

@@ -117,16 +117,19 @@ assert.ok(S.buyGenPerk('fox')); assert.ok(S.xpForResult('done') > D.MINI.xp, 'Fo
 assert.ok(S.buyGenPerk('show')); assert.ok(G.st.rosette > 1);
 assert.ok(S.buyGenPerk('gild')); assert.ok(G.s.owned[`theme:${D.GEN_THEME.id}`], 'the cosmetic perk gives the theme');
 assert.equal(S.buyGenPerk('gild'), false, 'a one-level perk is bought once');
-// starting a farm with the perks: coops and automation
+// starting a farm with the perks: Farmhands = extra levels on the starting coop, Heirloom Hatchery = Bigger Clutch and Warm Incubator
+// levels (the Auto Hatchery and Egg Collector no longer need a perk: they stay through new farms; test/roadmap-test.mjs)
 assert.ok(S.buyGenPerk('coops')); assert.ok(S.buyGenPerk('coops'));
 assert.ok(S.buyGenPerk('hatchery')); assert.ok(S.buyGenPerk('hatchery'));
-G.s.farms = D.BUYABLE_FARMS; G.s.cash = 0; S.recalc();
+G.s.farms = D.BUYABLE_FARMS; G.s.cash = 0; G.s.hu = { autohatch: 1, autocollect: 1, market: 3 }; S.recalc();
 assert.ok(S.startGeneration());
-assert.equal(S.ownedCount(), 3, 'Farmhands: 2 extra coops');
-assert.equal(G.s.hu.autohatch, 1); assert.equal(G.s.hu.autocollect, 1); assert.ok(G.st.autoHatch && G.st.autoCollect, 'Heirloom Hatchery');
-assert.equal(G.s.gen, 3); assert.ok(G.s.maxCoops >= 3);
+assert.equal(S.ownedCount(), 1, 'Farmhands no longer build coops');
+assert.equal(G.s.coops[0].cap, 2 * D.GEN_FARMHANDS.perLevel, 'Farmhands: extra Coop Space levels'); assert.equal(G.s.coops[0].speed, 2 * D.GEN_FARMHANDS.perLevel, 'Farmhands: extra Laying Speed levels');
+assert.equal(G.s.hu.hatch, 2 * D.GEN_HEIRLOOM.perLevel); assert.equal(G.s.hu.collector, 2 * D.GEN_HEIRLOOM.perLevel, 'Heirloom Hatchery: farmhouse levels'); assert.ok(!G.s.hu.batch);
+assert.ok(!G.s.hu.autohatch && !G.s.hu.autocollect && !G.s.hu.market && !G.st.autoHatch && !G.st.autoCollect, 'a New Generation resets the automation and the farmhouse upgrades');
+assert.equal(G.s.gen, 3);
 G.s.cash = S.nextFarmCost(); assert.ok(S.buyFarm());
-assert.equal(S.ownedCount(), 3, 'a normal new farm also starts with the perks');
+assert.equal(G.s.coops[0].cap, 2 * D.GEN_FARMHANDS.perLevel); assert.equal(G.s.hu.hatch, 2 * D.GEN_HEIRLOOM.perLevel, 'a normal new farm also starts with the perks');
 // perks are for the player's own farm: no effect on the Collective farm
 { const own = { cash: 5, coops: G.s.coops, hu: {}, farms: 40, sel: 0 };
   const keep = { cash: G.s.cash, coops: G.s.coops, hu: G.s.hu, farms: G.s.farms, sel: G.s.sel };
